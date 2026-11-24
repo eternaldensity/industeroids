@@ -7,7 +7,7 @@ extends CharacterBody3D
 
 const WALK_SPEED: float = 3.6
 const SPRINT_SPEED: float = 5.5
-const JETPACK_THRUST: float = 8.0
+const JETPACK_THRUST: float = 26.0
 const GRAVITY: float = -0.02  # very light microgravity drift
 const MOUSE_SENS: float = 0.002
 const MAT_AIR: int = 0
@@ -112,9 +112,26 @@ func _physics_process(delta: float) -> void:
     _update_flash(delta)
     if build_mode:
         _update_hologram()
+
+    # local "up" is away from the asteroid centre; on the underside it points down
+    var up := Vector3.UP
+    var near_asteroid := false
+    if asteroid != null:
+        var to_center: Vector3 = asteroid.global_position - global_position
+        var dist := to_center.length()
+        var r: float = asteroid.radius_m if "radius_m" in asteroid else 25.0
+        up = -to_center.normalized()
+        near_asteroid = dist < r + 15.0
+    up_direction = up
+
+    # keep the eye above the player's body along the surface normal (no head clipping)
+    camera.position = global_transform.basis.inverse() * (up * 1.6)
+
     var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-    var yaw_basis := Basis(Vector3.UP, yaw)
-    var wish := (yaw_basis.z * input_dir.y + yaw_basis.x * input_dir.x)
+    var cam_fwd := -camera.global_transform.basis.z
+    var cam_right := camera.global_transform.basis.x
+    var wish := cam_fwd * (-input_dir.y) + cam_right * input_dir.x
+    wish = wish - up * wish.dot(up)  # project onto the tangent plane
     if wish.length() > 0.001:
         wish = wish.normalized()
 
@@ -124,24 +141,35 @@ func _physics_process(delta: float) -> void:
     var load_factor := 1.0 - 0.3 * (cargo_mass_kg / cargo_capacity_kg)
     speed *= load_factor
 
-    velocity.x = wish.x * speed
-    velocity.z = wish.z * speed
+    # tangential steering (does not wipe out jetpack/vertical velocity)
+    var normal_vel := up * velocity.dot(up)
+    var tangent_vel := velocity - normal_vel
+    tangent_vel = tangent_vel.move_toward(wish * speed, 30.0 * delta)
+    velocity = tangent_vel + normal_vel
 
-    # spherical gravity toward asteroid centre when close
-    if asteroid != null:
-        var to_center: Vector3 = asteroid.global_position - global_position
-        var dist := to_center.length()
-        var r: float = asteroid.radius_m if "radius_m" in asteroid else 25.0
-        if dist < r + 15.0:
-            velocity += to_center.normalized() * 9.8 * delta
+    # spherical gravity toward the centre
+    if near_asteroid:
+        velocity += -up * 9.8 * delta
 
-    # jetpack: Space = thrust forward, Ctrl = brake
+    # jetpack: thrust along the look direction (look up to gain altitude)
     if Input.is_action_pressed("jetpack") and jetpack_fuel > 0.0:
-        var thrust_dir: Vector3 = -camera.global_transform.basis.z
+        var thrust_dir := -camera.global_transform.basis.z
         velocity += thrust_dir * JETPACK_THRUST * delta
-        jetpack_fuel -= 8.0 * delta
+        jetpack_fuel -= 10.0 * delta
     else:
-        jetpack_fuel = minf(100.0, jetpack_fuel + 3.0 * delta)
+        jetpack_fuel = minf(100.0, jetpack_fuel + 6.0 * delta)
+
+    velocity = velocity.limit_length(20.0)
+
+    # ground contact: cancel motion into the surface
+    var space := get_world_3d().direct_space_state
+    if space != null:
+        var q := PhysicsRayQueryParameters3D.create(global_position - up * 0.45, global_position - up * 0.95)
+        var hit := space.intersect_ray(q)
+        if not hit.is_empty():
+            var vn := velocity.dot(up)
+            if vn < 0.0:
+                velocity -= up * vn
 
     move_and_slide()
     _update_crosshair()

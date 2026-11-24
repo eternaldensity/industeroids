@@ -1,0 +1,225 @@
+# 00 — Vision
+
+**Document status:** Draft for implementation
+**Version:** 0.1 (Stage 5)
+**Owner:** Design direction
+**Related:** `01-core-loop.md`, `02-world-and-asteroids.md`, `03-mining-and-construction.md`
+
+---
+
+## 1. High concept
+
+**INDSTEROIDS** is a first-person asteroid mining and factory-building game set in a shattered moon belt. You are an independent rockhound with a debt, a drill, and a Class-D seed rig. Carve into finite, rotating asteroids; anchor machines into the rock; refine ore; automate production; and decide what happens when the rock runs out.
+
+> **The rock is the factory. The factory has mass.**
+
+It is *Satisfactory*'s embodiment, *Factorio*'s automation integrity, *Deep Rock Galactic*'s destructible rock, and *Hardspace: Shipbreaker*'s physical consequence — inside a world where every tonne you remove changes the place you are standing.
+
+---
+
+## 2. Elevator pitch
+
+> In the Vesper Reach, a shattered moon has scattered its core across a gas giant's orbit. You are one of thousands of licensed prospectors carving a living out of the debris. Your seed rig can drill, smelt, and print; your claim is finite; your debt is not. Build a factory inside an asteroid, mine it hollow, and turn the wreck into a permanent holding — or abandon it and chase a richer rock. Every claim is a decision. Every charter is a legacy.
+
+**Tagline:** *A rock. A rig. A reason.*
+
+---
+
+## 3. Player fantasy
+
+### 3.1 The fantasy in one sentence
+> "I turn dead rocks into working factories, and I can feel the rock change as I do it."
+
+### 3.2 Fantasy decomposition
+| Need | How Industeroids satisfies it |
+|---|---|
+| **Competence** | Tools have clear numbers; the scanner tells the truth; a well-planned cut or production line works |
+| **Ownership** | You place every machine, route every belt, light every room; the base is yours to name and photograph |
+| **Consequence** | Ore is finite; mass shifts; structures strain; the market reacts; factions remember |
+| **Discovery** | Procedural asteroids with authored vugs, derelicts, precursor ruins, and anomalies |
+| **Legacy** | Depleted claims become charters, holdings, and permanent infrastructure visible in the belt |
+| **Companionship** | 1–4 player co-op with emergent industrial roles and shared blueprints |
+
+### 3.3 Power fantasy ladder
+1. **Survivor:** hand-drill a seam, smelt a plate, print a bracket.
+2. **Prospector:** read a rock, plan a cut, extract a vein without collapsing the roof.
+3. **Builder:** carve a room, anchor a smelter, route power and heat, light the space.
+4. **Industrialist:** a self-running chain that turns raw ore into machines.
+5. **Magnate:** multiple claims, drone routes, orbital shipments, contracts, a charter.
+6. **Architect:** a belt-scale Foundry Ring that changes the fate of the Vesper Reach.
+
+---
+
+## 4. Setting
+
+### 4.1 The Vesper Reach
+Two hundred years ago, the moon **Nyx** shattered. The official story is a tidal catastrophe. The truth is worse: Nyx was an engine, and it failed. Its debris formed the **Vesper Reach**, a belt of ice, metal, and impossible alloys orbiting the gas giant **Erebus**. The **Belt Assay Authority (BAA)** licenses claims, the **Meridian Combine** buys everything, the **Freehold Union** keeps independents alive, the **Lyceum** wants the truth preserved, and **Rustworks** sells to anyone with credits.
+
+The player arrives with a **Class-D seed rig**, a lien held by Meridian, and a license that expires in 90 days. The campaign is the story of what they build before the lien comes due — and what they find in the rock.
+
+### 4.2 Tone
+- **Blue-collar sci-fi.** Used-future, visible welds, hazard stripes, warm work lights against cold vacuum.
+- **Dry, not grim.** Corporate satire, radio banter, competence porn. Think *The Expanse*'s texture, *DRG*'s camaraderie, *Satisfactory*'s absurd productivity.
+- **Scale without nihilism.** The belt is dangerous, but the player is competent. Failure is usually recoverable, expensive, and instructive.
+- **Mystery with restraint.** Precursor ruins are environmental storytelling, not a lore dump. The final choice is about industry, not chosen-one prophecy.
+
+### 4.3 Factions
+| Faction | Fantasy | Gameplay role | Relationship to player |
+|---|---|---|---|
+| **Meridian Combine** | Efficiency, scale, ownership | Largest buyer; equipment licenses; buyout offers | Starts as lien holder; can become partner or rival |
+| **Freehold Union** | Mutual aid, independence | Co-op contracts; shared blueprints; mutual defense | Natural ally of small operators |
+| **The Lyceum** | Knowledge, preservation | Research contracts; anomaly analysis; precursor tech | Gates exotic tech and the "seal" ending |
+| **Rustworks** | Scavenging, black market | Cheap gear; illegal modifications; pirate contracts | Risky shortcuts; can betray |
+
+Reputation is a resource (−100 to +100 per faction) that affects prices, licenses, contract access, and story branches. It is not a morality meter; all factions are useful and flawed.
+
+### 4.4 Story arc (four acts)
+- **Act I — Claimfall:** learn the loop, establish a first outpost, discover a precursor fragment in a routine claim. Meridian takes interest.
+- **Act II — The Cold Forge:** expand to a second sector, choose a faction patron, uncover evidence that Nyx was engineered. The belt's economy destabilizes.
+- **Act III — The Grid:** build orbital infrastructure, face a claim war, decide whether to share or monopolize the discovery.
+- **Act IV — The Foundry Ring:** build a belt-scale structure that can **Ignite** the Nyx engine (move the belt), **Seal** it (preserve the Reach), or **Sell** it (Meridian ending). The sandbox continues after the choice.
+
+Story delivery: 12 authored story contracts, 30+ audio logs, radio chatter, environmental tableaux, and faction hub conversations. No mandatory cutscenes longer than 60 seconds; all story content is skippable and replayable.
+
+---
+
+## 5. Pillars and anti-pillars
+
+### 5.1 Pillars
+1. **The rock is the factory.** One volumetric world for mining and construction.
+2. **Mass has meaning.** Extraction changes inertia, spin, structure, and logistics.
+3. **Industry you can walk through.** Machines have bodies, ports, heat, noise, and maintenance access.
+4. **Finite claims, lasting charters.** Depletion drives the campaign; prestige preserves legacy.
+5. **The belt is a place.** Orbits, traffic, factions, weather, and history.
+6. **Automation without alienation.** Manual play is viable; automation is earned; QoL is deep.
+7. **Solo or crew.** 1–4 co-op with emergent industrial roles.
+8. **Buildable, moddable, performant.** Data-driven, benchmarked, and extensible.
+
+### 5.2 Anti-pillars
+- No hunger/thirst/sleep survival micromanagement.
+- No infinite ore in the core economy.
+- No full Newtonian flight sim by default.
+- No RTS combat layer or PvP at launch.
+- No forced prestige reset.
+- No abstract menu-only factory.
+- No 500-recipe content bloat at launch.
+- No always-online requirement.
+- No generative-AI shipping assets without a human art pass.
+
+---
+
+## 6. Modes
+
+| Mode | Description | Target |
+|---|---|---|
+| **Campaign** | 4 acts, 8 charters, 6 sectors, Foundry Ring endgame; guided but systemic | 40–80 h |
+| **Free Claim** | Custom seed, sector, difficulty, asteroid richness; all tech or progression | Endless |
+| **Co-op** | 1–4 players in any mode; host-authoritative; drop-in/out | Launch |
+| **Creative** | Unlimited resources, all blueprints, no hazards; blueprint testing | Launch |
+| **Challenge Contracts** | Weekly seeded claims with modifiers and leaderboards | Post-launch |
+| **Endless Belt** | Post-campaign procedural sectors, escalating contracts, anomalies | Post-launch / included |
+
+No PvP, no battle royale, no live-service season pass. Cosmetic DLC and expansions are possible; the core game is complete at launch.
+
+---
+
+## 7. Differentiators
+
+1. **Carve-to-build continuum** — the hole is the room; no mode switch.
+2. **Mass budget** — extraction changes spin, structure, orbit, and route timing.
+3. **Finite claims** — depletion is the campaign engine.
+4. **Diegetic prestige** — old factories persist as AI-run holdings.
+5. **Structural integrity** — load-bearing mining and construction.
+6. **Heat in vacuum** — radiators and coolant as first-class factory constraints.
+7. **Orbital logistics** — windows, drift, and transfer planning.
+8. **Authored vugs in procedural rock** — memorable interiors at scale.
+9. **Industrial co-op roles** — prospector, rigger, operator, quartermaster.
+10. **Deterministic material quality** — ore composition and fabrication precision, not RNG.
+
+---
+
+## 8. Audience and positioning
+
+### 8.1 Primary audience
+- **Factory optimizers** (Factorio, Satisfactory, DSP) who want a new constraint set.
+- **Immersive builders** (Satisfactory, Subnautica, Planet Crafter) who want a place to inhabit.
+- **Mining/progression players** (DRG, Hydroneer, SteamWorld Dig) who want a strong verb and a reason to go deeper.
+- **Co-op groups** looking for a long-tail building game.
+
+### 8.2 Secondary audience
+- Space-sandbox roleplayers (Space Engineers, Elite) who want a grounded industrial fantasy.
+- Incremental players who enjoy the charter meta and offline progress.
+- Streamers who want emergent physics/structure stories.
+
+### 8.3 Anti-audience
+- Players who want a pure shooter or PvP game.
+- Players who want a pure idle game with no spatial reasoning.
+- Players who refuse first-person 3D controls.
+- Players on very low-end hardware at 4K.
+
+### 8.4 Positioning statement
+> For players who love factory games but want the world to push back, **Industeroids** is the first-person asteroid industry game where the ore is the terrain, the terrain is the factory floor, and the factory has mass.
+
+---
+
+## 9. Commercial targets
+
+| Metric | Target | Notes |
+|---|---|---|
+| Price | $29.99 | Early Access at $24.99 if needed; 1.0 at $29.99 |
+| Launch owners | 250k–1.5M | Based on Satisfactory/DSP/Astro Colony comparables |
+| Upside | 3M+ | If the "carve + build + mass" trailer moment breaks out |
+| Review target | 85%+ positive | Polish and onboarding are the gates |
+| Session length | 30–120 min | Short-session respect; time acceleration |
+| Campaign length | 40–80 h | 8 charters × 5–10 h |
+| Long tail | 200+ h | Endless belt, blueprints, co-op, mods |
+| Platforms | Windows/Linux, Steam Deck Verified | PC first |
+| Localization | EN, DE, FR, ES, PT-BR, RU, ZH-Hans, JA, KO | At launch or shortly after |
+
+---
+
+## 10. Success criteria
+
+### 10.1 Player experience
+- 80% of first-time players build a working machine in a carved room within 30 minutes.
+- 70% of players automate a full chain (ore → component) within 2 hours.
+- 60% of players complete a first charter (deplete or convert a claim) within 8 hours.
+- 40% of players try co-op.
+- "I can feel the mass change" is a top-3 positive review theme.
+
+### 10.2 Technical
+- 1080p/60 on GTX 1060 / RX 580; 1440p/60 on RTX 3060.
+- 8 detailed asteroids + 150 machines + 10k belt items at 60 fps.
+- Save/load <5 s for a 100-hour save.
+- 4-player co-op stable for 4-hour sessions.
+- Crash-free rate >99.5%.
+
+### 10.3 Production
+- Vertical slice in 6–9 months.
+- 1.0 in 24 months with a team of 8–12.
+- Mod API and Workshop at 1.0.
+- No mandatory crunch; content complete 8 weeks before launch.
+
+---
+
+## 11. What this game is not
+
+- It is not a realistic orbital mechanics simulator. It uses orbital *planning* and assisted flight.
+- It is not a survival game. Oxygen and power are environmental constraints, not meters to feed.
+- It is not a combat game. Combat is self-defense and optional hazard.
+- It is not a live-service game. No battle pass, no daily chores, no always-online.
+- It is not a Factorio clone in 3D. The rock, the mass, and the finite claim are the point.
+- It is not a story-first game. The systems are the story; narrative frames them.
+
+---
+
+## 12. Open questions for later chapters
+
+- How much structural simulation is legible without becoming a chore? (Ch. 03)
+- What is the exact voxel resolution/performance tradeoff? (Ch. 02, 09)
+- How does co-op share authority over voxel edits and factory state? (Ch. 09)
+- How large can a claim get before navigation becomes tedious? (Ch. 02)
+- What is the minimum heat model that still feels meaningful? (Ch. 04)
+- How do we make the charter choice emotionally satisfying rather than a menu? (Ch. 06)
+
+*Next: `01-core-loop.md`.*

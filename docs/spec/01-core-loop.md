@@ -1,0 +1,355 @@
+# 01 — Core Loop
+
+**Status:** Draft
+**Version:** 0.1
+**Depends on:** `00-vision.md`
+**Feeds into:** `02-world-and-asteroids.md`, `03-mining-and-construction.md`, `06-progression-and-economy.md`
+
+---
+
+## 1. Loop hierarchy
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ CAMPAIGN (40–80 h)                                                   │
+│  8 charters → 6 sectors → Foundry Ring → ending → endless belt      │
+│                                                                      │
+│  ┌────────────────────────────────────────────────────────────────┐  │
+│  │ CHARTER (4–8 h)                                                │  │
+│  │  claim → outpost → automated chain → contract → depletion      │  │
+│  │  → legacy choice (hold / sell / keep) → next claim             │  │
+│  │                                                                │  │
+│  │  ┌──────────────────────────────────────────────────────────┐  │  │
+│  │  │ SESSION (45–120 min)                                     │  │  │
+│  │  │  scan → carve → refine → build → power → automate        │  │  │
+│  │  │  → export → upgrade → expand                             │  │  │
+│  │  │                                                          │  │  │
+│  │  │  ┌────────────────────────────────────────────────────┐  │  │  │
+│  │  │  │ MINUTE (30–300 s)                                  │  │  │  │
+│  │  │  │  aim → drill → collect → haul → process → place    │  │  │  │
+│  │  │  └────────────────────────────────────────────────────┘  │  │  │
+│  │  └──────────────────────────────────────────────────────────┘  │  │
+│  └────────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+The loops are nested, not sequential. A player can spend an entire session on the minute loop (carving a cathedral) or an entire session on the charter loop (planning logistics) and still make progress.
+
+---
+
+## 2. The minute loop
+
+### 2.1 Verbs and feedback
+
+| Verb | Input | Immediate feedback | Systemic consequence |
+|---|---|---|---|
+| **Scan** | Hold Q | Composition overlay, vein glow, confidence bars, structural stress | Reveals what is worth mining and what is dangerous |
+| **Drill** | Hold LMB | Dust, sparks, rock chips, heat shimmer, sound pitch | Removes voxels; adds ore to inventory; heats rock; changes mass |
+| **Cut** | RMB / tool mode | Clean line, glowing edge, falling slab | Creates precise openings, salvage, and structural cuts |
+| **Collect** | E / vacuum | Chunk flies to backpack; weight feedback | Inventory mass affects movement |
+| **Haul** | Walk / jetpack / tether | Sway, thrust, tether tension | Moves mass to processing |
+| **Process** | Machine panel | Animated jaws, heat glow, output pop | Converts ore to usable material; creates byproducts |
+| **Build** | B → place | Hologram, snap, anchor spin, dust | Adds module, mass, load, power/heat demand |
+| **Connect** | Drag belt/pipe/cable | Live route preview, flow arrows | Creates logistics/power/heat network |
+| **Operate** | E on panel | Gauges, recipe, throughput, alarms | Changes factory behavior |
+| **Defend** | Weapon / turret | Hit markers, alarms | Protects claim from hazards/pirates |
+
+The minute loop must feel good with **no factory at all**. If drilling and building are not satisfying in the first five minutes, no amount of automation will save the game.
+
+### 2.2 Feedback rules
+- **Every removal is permanent and visible.** No respawning ore, no cosmetic holes.
+- **Every number has a physical referent.** 60 u/min is a visible stream of chunks, not a UI abstraction.
+- **Every warning has a tell.** Structural stress creaks and dusts; heat glows; power flickers; depletion changes scanner color.
+- **Every action has a cost.** Drilling heats the rock; building adds mass; hauling slows you; overclocking draws power and heat.
+
+### 2.3 Minute-loop targets
+- **Time to first ore:** <60 s from spawn.
+- **Time to first smelted plate:** <8 min.
+- **Time to first placed machine:** <15 min.
+- **Time to first automated chain:** 20–30 min.
+- **Time to first "I built a room" moment:** <20 min.
+
+---
+
+## 3. The session loop
+
+A session is a **claim visit** or a **project push**. The player should always have a clear next goal and the ability to stop at a natural boundary.
+
+### 3.1 Session beats
+
+| Beat | Duration | Player question | Systems |
+|---|---|---|---|
+| **Arrive / orient** | 2–5 min | Where am I? What is this rock? | Orbit map, scanner, claim console |
+| **Prospect** | 5–10 min | What is valuable and safe? | Deep scan, composition, structure, hazards |
+| **Establish** | 10–20 min | Where do I put the rig? | Landing, anchors, power, storage |
+| **Extract** | 10–30 min | How do I get the ore out? | Drilling, hauling, crushing, smelting |
+| **Automate** | 15–40 min | How do I make this run without me? | Belts, machines, power, heat, logic |
+| **Export / contract** | 5–15 min | How do I get paid? | Storage, ships, mass driver, market |
+| **Upgrade / expand** | 5–20 min | What do I unlock next? | Research, licenses, blueprints |
+| **Leave / charter** | 2–10 min | What happens to this place? | Depletion, holding, towing, sale |
+
+### 3.2 Session shapes
+- **Builder session:** carve a new wing, route power, decorate. Low risk, high ownership.
+- **Industrialist session:** fix bottlenecks, scale a chain, fulfill a bulk contract. High optimization.
+- **Prospector session:** explore a new asteroid, find a vug, survive a hazard. High discovery.
+- **Trader session:** move goods, arbitrage, negotiate contracts. Low physicality.
+- **Co-op session:** split roles, build a big project, defend a claim. Social.
+
+The game should support all five without forcing one.
+
+### 3.3 Stop points
+The player can stop at any time, but the game creates natural boundaries:
+- A contract delivered.
+- A machine chain self-running.
+- A charter milestone.
+- A day/night cycle (orbital light) ending.
+- A ship departure window.
+
+Autosave at each boundary; manual save anywhere in single-player. No "you must finish this shift" pressure.
+
+---
+
+## 4. The claim loop
+
+A **claim** is a licensed asteroid (or small group) with a finite budget of ore and a set of local conditions. The claim loop is the heart of the campaign.
+
+### 4.1 Stages
+
+1. **Select:** choose a claim from the belt map based on scan data, contracts, faction offers, and orbit.
+2. **Survey:** travel, dock, deep-scan; reveal composition, structure, hazards, and one hidden feature.
+3. **Establish:** land the seed rig, anchor it, deploy power/storage, create a safe zone.
+4. **Extract:** mine the highest-value ore first; decide what to leave as pillars/ballast.
+5. **Process:** build the minimum chain to turn ore into sellable/usable products.
+6. **Automate:** scale extraction and processing; add logistics; reduce player labor.
+7. **Fulfill:** complete local contracts, export surplus, build reputation.
+8. **Deplete / stabilize:** mine out, or convert the rock into a permanent facility.
+9. **Legacy choice:** hold (AI-run), sell (credits), keep (visit/manual), tow (late game).
+10. **Charter:** file the claim, earn Charter Marks, unlock the next sector/tech.
+
+### 4.2 Claim duration
+- **Tutorial claim:** 45–75 min, 2,000–4,000 u ore, one safe biome.
+- **Standard claim:** 3–6 h, 20,000–80,000 u ore, 2–4 hazards.
+- **Rich claim:** 6–12 h, 100,000–400,000 u, rare resources, high risk.
+- **Planetoid:** 15–30 h, 1M+ u, multiple biomes, late-game megaproject.
+
+The player can leave a claim early; the lease continues to cost money until filed/sold. This creates a soft pressure to finish or abandon deliberately.
+
+### 4.3 Legacy choices
+| Choice | Requirement | Benefit | Cost | Narrative |
+|---|---|---|---|---|
+| **Hold** | Claim console + 1 holding module | AI-run production (5–10% of peak), passive income, visitable | Upkeep; requires defense | "I built something that outlives me." |
+| **Sell** | Clear title | Lump sum credits + faction rep | Lose access; may be strip-mined by buyer | "Someone else's problem." |
+| **Keep** | None | Full access; manual/remote operation | No passive income; lease/upkeep | "This is mine." |
+| **Tow** | Late-game tug | Move asteroid to a yard; permanent factory | Huge fuel/time cost | "I brought the rock with me." |
+| **Hollow** | Structural tech | Convert to habitat/orbital station | No ore income; high build cost | "The rock becomes the home." |
+
+This choice is the emotional core of the charter loop. It must be presented as a **project**, not a pop-up.
+
+---
+
+## 5. The charter loop (campaign)
+
+A **charter** is a chapter of the campaign: a region, a goal, a set of contracts, and a tech era. Charters are not prestige resets; they are **phases of the same company**.
+
+### 5.1 Charter structure
+| Charter | Act | Sector | Theme | Key unlock | Goal |
+|---|---|---|---|---|---|
+| **1. Claimfall** | I | Cinder Shoal | First claim, survival | Seed rig, hand drill, smelter | Establish a self-sufficient outpost |
+| **2. Cold Forge** | I | Cinder Shoal | Metals and structure | Belts, crusher, steel, anchors | Build a 3-stage production chain |
+| **3. The Grid** | II | Rustline | Power and heat | Fission, radiators, automation | Run a claim with no manual feeding for 1 h |
+| **4. Volatiles** | II | Rustline | Chemistry and fuel | Refinery, polymers, fuel | Export 10,000 u of fuel/chemicals |
+| **5. Precision** | III | Glass Belt | Electronics and drones | Circuits, sensors, drone hubs | Automate a drone logistics network |
+| **6. Heavy Industry** | III | Glass Belt | Titanium, shipyard | Foundry, ship modules, mass driver | Build and launch a crewed ship |
+| **7. Orbital** | IV | Nyx Debris | Stations and megastructure | Station modules, fusion, tug | Build an orbital depot and tow a rock |
+| **8. The Foundry Ring** | IV | Nyx Core | Endgame | Exotic tech, ring segments | Complete the Foundry Ring and choose an ending |
+
+Each charter has:
+- 3–5 story contracts.
+- 5–10 procedural contracts.
+- 1–3 claim options.
+- 2–4 tech tree branches.
+- 1 signature hazard/anomaly.
+- 1 legacy decision.
+
+### 5.2 Campaign pacing
+| Playtime | Milestone | Player feeling |
+|---|---|---|
+| 0–30 min | First hole, first plate, first machine | "I can do this." |
+| 30–90 min | First automated chain | "It runs without me." |
+| 2–4 h | First claim depleted/chartered | "I built a place." |
+| 4–8 h | Second claim, first drone | "I'm getting good." |
+| 8–15 h | First orbital export / megastructure | "This is big." |
+| 15–30 h | Faction choice, claim war | "This matters." |
+| 30–50 h | Foundry Ring construction | "I'm shaping the belt." |
+| 50–80 h | Ending + endless | "I want to build more." |
+
+### 5.3 Endgame
+The **Foundry Ring** is a belt-scale megastructure assembled from 5–8 charter contributions:
+- **Ring segments** built in orbit from processed asteroid mass.
+- **Mass drivers** delivering payloads.
+- **Power spine** (fusion/beamed).
+- **Control core** (precursor interface).
+
+The final choice:
+- **Ignite:** restart the Nyx engine; the belt moves to a stable orbit; new resources, new dangers; sandbox continues.
+- **Seal:** shut it down; preserve the Reach; factions react; sandbox continues with a "guardian" ending.
+- **Sell:** hand control to Meridian; massive payout; corporate ending; sandbox continues under new management.
+
+All endings unlock **Endless Belt** and keep the player's blueprints/charters.
+
+---
+
+## 6. Time model
+
+### 6.1 Scales
+| Context | Time scale | Notes |
+|---|---|---|
+| Flight, EVA, combat, building | 1× | Real-time |
+| Machine/factory simulation | 1× | Always runs |
+| Safe anchored management | 10× | Player can move but hazards still tick |
+| Orbital planning / waiting | 60× | Player must be seated/anchored; no combat |
+| Offline | 1× up to 8 h | Capped by storage, contracts, power; summary on return |
+
+Time acceleration is a **tool**, not a cheat: it advances orbits, contracts, market, and factory, but also hazards, wear, and faction actions. It cannot be used during active combat or while a structure is failing.
+
+### 6.2 Day/night and orbits
+- Erebus's shadow creates 40–70 min light/dark cycles depending on orbit.
+- Solar power varies; batteries/RTG/fission matter.
+- Orbital positions change; transfer windows open/close.
+- The player can plan around windows with a **transfer planner**.
+
+### 6.3 Offline simulation
+- Factory runs at 1× for up to 8 h.
+- Capped by input buffers, storage, power, heat, and contract deadlines.
+- No combat, no structural collapse, no random disasters offline (but wear and market drift occur).
+- Return summary: produced, consumed, earned, warnings, contracts expired.
+- Optional "catch-up" at 10× for the first 10 min after return.
+
+---
+
+## 7. Failure, recovery, and difficulty
+
+### 7.1 Failure states
+There is no game over. Failure is **costly and recoverable**:
+- **Death:** respawn at the seed rig/medbay; lose carried items (recoverable via a death cache); pay a medical fee; suit/gear durability loss.
+- **Structural collapse:** local damage; modules destroyed; ore buried; player can rebuild or abandon.
+- **Power/heat failure:** machines throttle/stop; damage if ignored; no permanent loss unless fire/explosion.
+- **Claim loss:** lease expires or faction seizes claim; player can buy it back or move on.
+- **Debt:** lien comes due; Meridian offers a work contract/refinance; no foreclosure spiral.
+- **Ship loss:** escape pod; insurance payout; cargo lost; recoverable.
+
+### 7.2 Difficulty options
+| Setting | Options | Default |
+|---|---|---|
+| **Economy** | Lenient / Standard / Tight | Standard |
+| **Hazards** | Low / Standard / High | Standard |
+| **Combat** | Off / Self-defense / Hostile belt | Self-defense |
+| **Structure** | Off / Telegraph / Realistic | Telegraph |
+| **Heat** | Simplified / Standard / Detailed | Standard |
+| **Suit** | Generous / Standard / Hard | Standard |
+| **Ore richness** | Rich / Standard / Scarce | Standard |
+| **Time pressure** | None / Lease / Hard deadlines | Lease |
+
+All difficulty options can be changed mid-game (except in challenge contracts) and are explained in plain language.
+
+### 7.3 "No fail" mode
+For players who want the building fantasy without pressure:
+- No lease/debt deadlines.
+- No combat.
+- Structural collapse disabled (warnings only).
+- Ore richness rich.
+- Death respawns with all items.
+- Achievements still earnable; separate save flag.
+
+---
+
+## 8. Onboarding: the first 30 minutes
+
+### 8.1 Beat sheet
+| Time | Beat | Teaching | Player action |
+|---|---|---|---|
+| 0:00 | Wake in seed rig, radio intro from Mags | Tone, controls, objective | Look around, open hatch |
+| 1:00 | Step onto asteroid; mag-boots | Movement, low-g, scan | Walk, jump, scan |
+| 3:00 | First vein revealed | Scanner, composition | Drill 20 u of ore |
+| 5:00 | Carry ore to rig; weight feedback | Inventory, mass | Haul, deposit |
+| 7:00 | Smelt first ingot | Processing, power | Load smelter, collect plate |
+| 9:00 | Print first bracket | Fabricator, build | Craft, place |
+| 11:00 | Carve a small room | Destruction + construction | Drill 3×3×3 m room |
+| 14:00 | Place storage + light | Build grammar | Place, connect power |
+| 17:00 | First mining rig | Automation | Place rig on vein, belt to smelter |
+| 22:00 | First contract | Economy | Deliver 100 plates |
+| 27:00 | First choice | Agency | Keep ore for upgrade or sell for license |
+| 30:00 | Mags: "That's a claim." | Ownership | Free play |
+
+### 8.2 Tutorial rules
+- No modal pop-ups longer than 2 sentences.
+- Teach by **doing**, not reading; optional codex entries for depth.
+- The tutorial claim is small, safe, and rich enough to succeed.
+- Skippable after the first 5 minutes; a "veteran start" option gives the seed rig and a contract.
+- Failure in the tutorial is impossible (hazards reduced, no collapse, generous suit).
+- The first "wow" is the carved room with a working machine inside it.
+
+### 8.3 First-hour checklist (design QA)
+- [ ] Player has drilled, collected, smelted, fabricated, built, and automated.
+- [ ] Player has seen the scanner, the build hologram, and a machine panel.
+- [ ] Player has earned and spent credits.
+- [ ] Player has a named base/claim.
+- [ ] Player has seen one faction character and one narrative hook.
+- [ ] Player has a reason to log in tomorrow (next tech/contract).
+
+---
+
+## 9. Retention and long-tail
+
+### 9.1 Session hooks
+- **Short-term:** "finish this chain," "fill this contract," "scan that anomaly."
+- **Mid-term:** "unlock the next tier," "charter this claim," "build the ship."
+- **Long-term:** "complete the Foundry Ring," "collect all blueprints," "reach max reputation," "build the perfect base."
+
+### 9.2 Retention without dark patterns
+- No daily login rewards, energy timers, or loot boxes.
+- Offline progress is a convenience, not a monetization lever.
+- Blueprints and cosmetics are earned, not sold (DLC expansions may add content).
+- Challenge contracts are optional and rotating, not a chore.
+- The game respects the player's time: time acceleration, blueprints, remote management, and save-anywhere.
+
+### 9.3 Replayability
+- Procedural asteroids + authored vugs.
+- Multiple build strategies (belts vs. drones vs. mass drivers; central vs. distributed).
+- Faction alignments and endings.
+- Co-op roles and shared blueprints.
+- Mods and custom scenarios.
+- Endless Belt with escalating modifiers.
+
+---
+
+## 10. Pacing budgets
+
+| Activity | Target share of playtime | Notes |
+|---|---:|---|
+| Mining/carving | 20% | Strong verb; not the whole game |
+| Building/construction | 25% | Ownership; blueprint-assisted later |
+| Factory tuning/logistics | 20% | Optimization; statistics |
+| Exploration/anomalies | 10% | Discovery; authored vugs |
+| Economy/contracts | 10% | Decisions; market |
+| Travel/orbits | 5% | Should feel meaningful, not tedious |
+| Combat/hazards | 5% | Self-defense and environmental |
+| Story/characters | 5% | Framing; skippable |
+
+If any activity exceeds its budget by 2× in playtesting, it needs a QoL or content fix.
+
+---
+
+## 11. Acceptance criteria
+
+- [ ] A new player can complete the first 30-minute beat sheet without external help.
+- [ ] A session can end at any of the defined stop points with a saved, coherent state.
+- [ ] The claim loop supports all five legacy choices, and each is reachable in the campaign.
+- [ ] Time acceleration advances factory/orbit/economy correctly and cannot be exploited in combat.
+- [ ] Offline simulation produces a bounded, explainable summary and never destroys the base.
+- [ ] All difficulty options are functional, explained, and change the stated systems.
+- [ ] Death/claim loss/debt are recoverable without save-scumming.
+- [ ] The first hour contains at least one "wow" moment and one meaningful choice.
+- [ ] The charter loop can be completed without engaging with prestige, and prestige is optional.
+
+*Next: `02-world-and-asteroids.md`.*

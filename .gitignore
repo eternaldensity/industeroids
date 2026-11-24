@@ -1,0 +1,6 @@
+# Raw wiki caches and large dumps. Derived summaries in data/ are committed.
+raw/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

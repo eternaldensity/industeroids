@@ -161,6 +161,16 @@ func _unhandled_input(event: InputEvent) -> void:
             if sm != null:
                 sm.load_game(asteroid, self)
             return
+        # Keyboard fallback for drilling (if mouse buttons are not reaching the game)
+        if event.keycode == KEY_E:
+            _drill(1.0)
+            return
+        if event.keycode == KEY_F:
+            _drill(5.0)
+            return
+        if event.keycode == KEY_G:
+            _drill(10.0)
+            return
     if event is InputEventMouseButton and event.pressed:
         # Always capture mouse on first click
         if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -181,6 +191,8 @@ func _unhandled_input(event: InputEvent) -> void:
                 _drill(10.0)
 
 func _update_hologram() -> void:
+    if asteroid == null:
+        asteroid = get_tree().get_first_node_in_group("asteroid")
     var from := camera.global_position
     var to := from + (-camera.global_transform.basis.z) * 30.0
     var space := get_world_3d().direct_space_state
@@ -228,6 +240,9 @@ func _place_machine() -> void:
 
 func _drill(radius: float) -> void:
     if asteroid == null:
+        asteroid = get_tree().get_first_node_in_group("asteroid")
+    if asteroid == null:
+        print("Drill failed: no asteroid in group")
         return
     var from := camera.global_position
     var to := from + (-camera.global_transform.basis.z) * 30.0
@@ -237,6 +252,7 @@ func _drill(radius: float) -> void:
     var q := PhysicsRayQueryParameters3D.create(from, to)
     var hit := space.intersect_ray(q)
     if hit.is_empty():
+        print("Drill failed: raycast missed (from=%s to=%s)" % [str(from), str(to)])
         return
     var t0 := Time.get_ticks_msec()
     var removed: int = asteroid.drill_sphere(hit.position, radius)

@@ -35,13 +35,13 @@ light_color = Color(1.0, 0.96, 0.9, 1)
 light_energy = 1.6
 shadow_enabled = true
 
-[node name="Player" parent="." instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 32)
-
 [node name="Asteroid" type="Node3D" parent="."]
 script = ExtResource("2")
 radius_m = 25.0
 seed = 12345
+
+[node name="Player" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 32)
 
 [node name="Furnace" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 28)

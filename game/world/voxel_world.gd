@@ -261,7 +261,7 @@ func _rebuild_mesh_gdscript() -> void:
                         var ny: int = vy + int(DIRS[fi].y)
                         var nz: int = vz + int(DIRS[fi].z)
                         var nmat: int = get_voxel(nx, ny, nz)
-                        if nmat != MAT_AIR and nmat == mat:
+                        if nmat != MAT_AIR:
                             continue
                         var nrm: Vector3 = FACE_NORMALS[fi]
                         st.set_normal(nrm)
@@ -283,6 +283,7 @@ func _rebuild_mesh_gdscript() -> void:
                         st.add_index(base_idx + 3)
     var arr_mesh := st.commit()
     mesh_instance.mesh = arr_mesh
+    print("GDScript mesh: %d surfaces, %d verts" % [arr_mesh.get_surface_count(), arr_mesh.surface_get_array_len(0) if arr_mesh.get_surface_count() > 0 else 0])
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.45, 0.38, 0.32)
     mat.roughness = 0.9

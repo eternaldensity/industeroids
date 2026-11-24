@@ -109,8 +109,8 @@ impl VoxelMesher {
                         let mut ncoords = coords;
                         ncoords[fa] = coords[fa] + neighbor_offset;
                         let nmat = get_voxel_flat(voxels.as_slice(), ncoords[0], ncoords[1], ncoords[2], sx, sy, sz);
-                        if nmat != 0 && nmat == mat {
-                            continue; // same material, no face needed
+                        if nmat != 0 {
+                            continue; // solid neighbor: face is fully covered
                         }
 
                         mask[u + v * u_dim] = mat;

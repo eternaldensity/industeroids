@@ -175,7 +175,7 @@ func _unhandled_input(event: InputEvent) -> void:
             return
         # Keyboard fallback for drilling (if mouse buttons are not reaching the game)
         if event.keycode == KEY_E:
-            _drill(1.0)
+            _drill(0.5)
             return
         if event.keycode == KEY_F:
             _drill(5.0)
@@ -196,7 +196,7 @@ func _unhandled_input(event: InputEvent) -> void:
                 hologram.visible = false
         else:
             if event.button_index == MOUSE_BUTTON_LEFT:
-                _drill(1.0)
+                _drill(0.5)
             elif event.button_index == MOUSE_BUTTON_RIGHT:
                 _drill(5.0)
             elif event.button_index == MOUSE_BUTTON_MIDDLE:

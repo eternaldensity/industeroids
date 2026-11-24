@@ -46,6 +46,7 @@ var bricks: Dictionary = {}
 var dirty: bool = true
 var mesh_instance: MeshInstance3D
 var body: StaticBody3D
+var collision_shape: CollisionShape3D
 var rng: RandomNumberGenerator
 var mesher: Object = null
 
@@ -61,11 +62,9 @@ func _ready() -> void:
     body = StaticBody3D.new()
     body.name = "VoxelBody"
     add_child(body)
-    var col := CollisionShape3D.new()
-    var shape := SphereShape3D.new()
-    shape.radius = radius_m
-    col.shape = shape
-    body.add_child(col)
+    collision_shape = CollisionShape3D.new()
+    collision_shape.shape = ConcavePolygonShape3D.new()
+    body.add_child(collision_shape)
 
     # Use Rust mesher (fast greedy meshing, air-only culling)
     if ClassDB.class_exists("VoxelMesher"):
@@ -237,7 +236,18 @@ func _rebuild_mesh_rust() -> void:
     arr.surface_set_material(0, mat)
     mesh_instance.mesh = arr
 
+    _update_collision(verts, idxs)
     print("Rust mesh rebuild: %d verts, %d tris, %.2f ms" % [verts.size(), idxs.size() / 3, dt])
+
+func _update_collision(verts: PackedVector3Array, idxs: PackedInt32Array) -> void:
+    var faces := PackedVector3Array()
+    faces.resize(idxs.size())
+    for i in range(idxs.size()):
+        faces[i] = verts[idxs[i]]
+    var shape := ConcavePolygonShape3D.new()
+    shape.set_faces(faces)
+    shape.backface_collision = true
+    collision_shape.shape = shape
 
 func _rebuild_mesh_gdscript() -> void:
     # (original GDScript face-culling, kept as fallback)
@@ -286,6 +296,9 @@ func _rebuild_mesh_gdscript() -> void:
                         st.add_index(base_idx + 3)
     var arr_mesh := st.commit()
     mesh_instance.mesh = arr_mesh
+    if arr_mesh.get_surface_count() > 0:
+        var arrays := arr_mesh.surface_get_arrays(0)
+        _update_collision(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_INDEX])
     print("GDScript mesh: %d surfaces, %d verts" % [arr_mesh.get_surface_count(), arr_mesh.surface_get_array_len(0) if arr_mesh.get_surface_count() > 0 else 0])
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.45, 0.38, 0.32)
@@ -295,9 +308,9 @@ func _rebuild_mesh_gdscript() -> void:
 
 func drill_sphere(world_pos: Vector3, radius_m: float) -> int:
     var r_vox := int(ceil(radius_m / VOXEL_SIZE))
-    var cx := int(round(world_pos.x / VOXEL_SIZE))
-    var cy := int(round(world_pos.y / VOXEL_SIZE))
-    var cz := int(round(world_pos.z / VOXEL_SIZE))
+    var cx := int(floor(world_pos.x / VOXEL_SIZE))
+    var cy := int(floor(world_pos.y / VOXEL_SIZE))
+    var cz := int(floor(world_pos.z / VOXEL_SIZE))
     var removed := 0
     var r2 := radius_m * radius_m
     for vx in range(cx - r_vox, cx + r_vox + 1):

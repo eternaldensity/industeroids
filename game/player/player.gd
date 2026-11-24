@@ -53,15 +53,16 @@ var pitch: float = 0.0
 @onready var camera: Camera3D = $Camera3D
 
 func _ready() -> void:
+    add_to_group("player")
     asteroid = get_tree().get_first_node_in_group("asteroid")
-    mass_label = $HUD/MassLabel
-    mass_bar = $HUD/MassBar
-    spin_label = $HUD/SpinLabel
-    removed_label = $HUD/RemovedLabel
+    mass_label = $HUD/StatsPanel/VBox/MassLabel
+    mass_bar = $HUD/StatsPanel/VBox/MassBar
+    spin_label = $HUD/StatsPanel/VBox/SpinLabel
+    removed_label = $HUD/StatsPanel/VBox/RemovedLabel
     mass_flash = $HUD/MassFlash
     beep_player = $BeepPlayer if has_node("BeepPlayer") else null
     crosshair = $HUD/Crosshair if has_node("HUD/Crosshair") else null
-    cargo_label = $HUD/CargoLabel if has_node("HUD/CargoLabel") else null
+    cargo_label = $HUD/StatsPanel/VBox/CargoLabel if has_node("HUD/StatsPanel/VBox/CargoLabel") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         initial_spin = asteroid.get_spin_rpm()

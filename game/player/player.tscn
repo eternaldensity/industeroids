@@ -1,9 +1,33 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://game/player/player.gd" id="1"]
 [ext_resource type="AudioStreamWAV" path="res://game/audio/beep.wav" id="2"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.04, 0.06, 0.09, 0.78)
+border_width_left = 2
+border_color = Color(0.3, 0.55, 0.65, 0.7)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.06, 0.09, 0.65)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1")
@@ -15,40 +39,68 @@ shape = SubResource("CapsuleShape3D_1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 current = true
 
+[node name="BeepPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2")
+volume_db = -6.0
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
-[node name="MassLabel" type="Label" parent="HUD"]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 360.0
-offset_bottom = 40.0
-text = "Mass: -- t"
-theme_override_font_sizes/font_size = 18
+[node name="StatsPanel" type="PanelContainer" parent="HUD"]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 400.0
+offset_bottom = 150.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_1")
 
-[node name="MassBar" type="ProgressBar" parent="HUD"]
-offset_left = 16.0
-offset_top = 42.0
-offset_right = 360.0
-offset_bottom = 62.0
+[node name="VBox" type="VBoxContainer" parent="HUD/StatsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MassLabel" type="Label" parent="HUD/StatsPanel/VBox"]
+layout_mode = 2
+text = "Mass: -- t"
+theme_override_font_sizes/font_size = 20
+
+[node name="MassBar" type="ProgressBar" parent="HUD/StatsPanel/VBox"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
 max_value = 100.0
 value = 100.0
 show_percentage = false
 
-[node name="SpinLabel" type="Label" parent="HUD"]
-offset_left = 16.0
-offset_top = 66.0
-offset_right = 360.0
-offset_bottom = 86.0
+[node name="SpinLabel" type="Label" parent="HUD/StatsPanel/VBox"]
+layout_mode = 2
 text = "Spin: -- rpm"
 theme_override_font_sizes/font_size = 14
 
-[node name="RemovedLabel" type="Label" parent="HUD"]
-offset_left = 16.0
-offset_top = 88.0
-offset_right = 360.0
-offset_bottom = 108.0
+[node name="RemovedLabel" type="Label" parent="HUD/StatsPanel/VBox"]
+layout_mode = 2
 text = "Removed: -- t"
 theme_override_font_sizes/font_size = 14
+
+[node name="CargoLabel" type="Label" parent="HUD/StatsPanel/VBox"]
+layout_mode = 2
+text = "Cargo: 0 iron, 0 ice  (0/200)"
+theme_override_font_sizes/font_size = 14
+
+[node name="TutorialPanel" type="PanelContainer" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -340.0
+offset_top = 12.0
+offset_right = 340.0
+offset_bottom = 78.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2")
+
+[node name="TutorialLabel" type="Label" parent="HUD/TutorialPanel"]
+layout_mode = 2
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1.0, 0.92, 0.6, 1)
 
 [node name="MassFlash" type="Label" parent="HUD"]
 anchors_preset = 8
@@ -56,9 +108,9 @@ anchor_left = 0.5
 anchor_top = 0.35
 anchor_right = 0.5
 anchor_bottom = 0.35
-offset_left = -120.0
+offset_left = -200.0
 offset_top = -14.0
-offset_right = 120.0
+offset_right = 200.0
 offset_bottom = 14.0
 text = ""
 horizontal_alignment = 1
@@ -66,36 +118,38 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(1.0, 0.85, 0.3, 1)
 modulate = Color(1, 1, 1, 0)
 
-[node name="BeepPlayer" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("2")
-volume_db = -6.0
-
 [node name="Crosshair" type="Label" parent="HUD"]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -6.0
-offset_top = -10.0
-offset_right = 6.0
-offset_bottom = 10.0
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 12.0
 text = "+"
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 24
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
 
-[node name="CargoLabel" type="Label" parent="HUD"]
-offset_left = 16.0
-offset_top = 112.0
-offset_right = 420.0
-offset_bottom = 132.0
-text = "Cargo: 0 iron, 0 ice  (0/100)"
-theme_override_font_sizes/font_size = 14
+[node name="HintPanel" type="PanelContainer" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -440.0
+offset_top = -46.0
+offset_right = 440.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_2")
 
-[node name="Hint" type="Label" parent="HUD"]
-offset_left = 16.0
-offset_top = 116.0
-offset_right = 640.0
-offset_bottom = 140.0
-text = "LMB/E: drill 1m   RMB/F: charge 5m   MMB/G: charge 10m   B: build   Esc: free mouse   F5/F9: save/load"
-theme_override_font_sizes/font_size = 14
+[node name="Hint" type="Label" parent="HUD/HintPanel"]
+layout_mode = 2
+text = "LMB/E drill  ·  RMB/F 5m  ·  MMB/G 10m  ·  B build  ·  E deposit near furnace  ·  Esc mouse  ·  F5/F9 save/load"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)

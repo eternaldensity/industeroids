@@ -22,17 +22,22 @@ var asteroid: Node
 var player: Node
 
 func _ready() -> void:
+    call_deferred("_setup")
+
+func _setup() -> void:
     asteroid = get_tree().get_first_node_in_group("asteroid")
     player = get_tree().get_first_node_in_group("player")
-    # find or create label
-    var hud = get_tree().root.find_child("HUD", true, false)
-    if hud:
-        label = Label.new()
-        label.position = Vector2(16, 160)
-        label.size = Vector2(600, 60)
-        label.add_theme_font_size_override("font_size", 16)
-        label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
-        hud.add_child(label)
+    if player != null:
+        label = player.get_node_or_null("HUD/TutorialPanel/TutorialLabel")
+    if label == null:
+        var hud = get_tree().root.find_child("HUD", true, false)
+        if hud:
+            label = Label.new()
+            label.position = Vector2(16, 160)
+            label.size = Vector2(600, 60)
+            label.add_theme_font_size_override("font_size", 15)
+            label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
+            hud.add_child(label)
     _update_label()
 
 func _process(delta: float) -> void:

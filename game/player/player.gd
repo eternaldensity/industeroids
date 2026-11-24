@@ -21,6 +21,7 @@ var mass_bar: ProgressBar
 var spin_label: Label
 var removed_label: Label
 var mass_flash: Label
+var beep_player: AudioStreamPlayer
 
 var initial_mass: float = 0.0
 var flash_timer: float = 0.0
@@ -44,6 +45,7 @@ func _ready() -> void:
     spin_label = $HUD/SpinLabel
     removed_label = $HUD/RemovedLabel
     mass_flash = $HUD/MassFlash
+    beep_player = $BeepPlayer
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         mass_bar.max_value = initial_mass
@@ -235,6 +237,8 @@ func _flash_mass(removed_voxels: int, dt_ms: int) -> void:
     mass_flash.text = "-%.0f t  (%.2f%%)  %d ms" % [removed_t, pct, dt_ms]
     mass_flash.modulate.a = 1.0
     flash_timer = 1.5
+    if beep_player != null:
+        beep_player.play()
 
 func _update_flash(delta: float) -> void:
     if flash_timer <= 0.0:

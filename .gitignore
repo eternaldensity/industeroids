@@ -4,3 +4,8 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+
+# Godot editor cache/import artifacts
+.godot/
+*.import
+*.translation

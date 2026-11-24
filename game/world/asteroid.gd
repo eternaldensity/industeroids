@@ -14,10 +14,16 @@ var spin_rpm: float = 0.5
 var inertia: float = 0.0
 var removed_mass_t: float = 0.0
 
-@onready var mesh: MeshInstance3D = $MeshInstance3D
-@onready var body: StaticBody3D = $StaticBody3D
+var mesh: MeshInstance3D
+var body: StaticBody3D
 
 func _ready() -> void:
+    mesh = MeshInstance3D.new()
+    mesh.name = "MeshInstance3D"
+    add_child(mesh)
+    body = StaticBody3D.new()
+    body.name = "StaticBody3D"
+    add_child(body)
     _recompute_mass()
     _build_mesh()
     print("Asteroid ready: radius=%f m mass=%.0f t spin=%.2f rpm" % [radius_m, mass_t, spin_rpm])

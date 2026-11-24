@@ -81,10 +81,10 @@ func _process(delta: float) -> void:
 
 func _deposit_into_furnace() -> void:
     # find nearest furnace within 3m of belt end
-    var furnaces := get_tree().get_nodes_in_group("furnace")
+    var machines := get_tree().get_nodes_in_group("machine")
     var best: Node = null
     var best_dist: float = 3.0
-    for f in furnaces:
+    for f in machines:
         var d: float = f.global_position.distance_to(end_pos)
         if d < best_dist:
             best_dist = d

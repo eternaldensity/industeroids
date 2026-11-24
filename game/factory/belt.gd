@@ -18,7 +18,11 @@ var spawn_interval: float = 60.0 / RATE_U_MIN  # seconds per item
 var belt_mesh: MeshInstance3D
 var label: Label3D
 
+func receive_item() -> void:
+    _spawn_item()
+
 func _ready() -> void:
+    add_to_group("belt")
     start_pos = Vector3(0, 0, -2)
     end_pos = Vector3(0, 0, 2)
     direction = (end_pos - start_pos).normalized()
@@ -76,21 +80,36 @@ func _process(delta: float) -> void:
         var mesh: MeshInstance3D = items[idx].mesh
         mesh.queue_free()
         items.remove_at(idx)
-        # deposit into nearest furnace
-        _deposit_into_furnace()
+        # deposit into nearest machine or chain to next belt
+        _deposit_into_machine()
 
-func _deposit_into_furnace() -> void:
-    # find nearest furnace within 3m of belt end
+func _deposit_into_machine() -> void:
+    # find nearest machine within 3m of belt end
+    var belt_end_world := global_position + end_pos
     var machines := get_tree().get_nodes_in_group("machine")
     var best: Node = null
     var best_dist: float = 3.0
     for f in machines:
-        var d: float = f.global_position.distance_to(end_pos)
+        var d: float = f.global_position.distance_to(belt_end_world)
         if d < best_dist:
             best_dist = d
             best = f
     if best != null and best.has_method("add_input"):
         best.add_input(1)
+        return
+    # no machine: try to chain to a nearby belt
+    var belts := get_tree().get_nodes_in_group("belt")
+    var best_belt: Node = null
+    var best_belt_dist: float = 2.0
+    for b in belts:
+        if b == self:
+            continue
+        var d: float = b.global_position.distance_to(belt_end_world)
+        if d < best_belt_dist:
+            best_belt_dist = d
+            best_belt = b
+    if best_belt != null and best_belt.has_method("receive_item"):
+        best_belt.receive_item()
 
 func _spawn_item() -> void:
     var mesh := MeshInstance3D.new()

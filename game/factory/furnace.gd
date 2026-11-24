@@ -61,6 +61,8 @@ func _tick(tick_dt: float) -> void:
             progress = 0.0
             if input_ore < INPUT_PER_CYCLE:
                 processing = false
+            # auto-deposit output into nearby belt
+            _deposit_output()
     else:
         processing = false
         progress = 0.0
@@ -80,7 +82,24 @@ func get_output() -> int:
 func add_input(amount: int) -> void:
     input_ore += amount
 
+func _deposit_output() -> void:
+    # deposit one output item into nearest belt within 3m
+    var belts := get_tree().get_nodes_in_group("belt")
+    var best: Node = null
+    var best_dist: float = 3.0
+    for b in belts:
+        var d: float = b.global_position.distance_to(global_position)
+        if d < best_dist:
+            best_dist = d
+            best = b
+    if best != null and best.has_method("receive_item"):
+        if output_ingot > 0:
+            output_ingot -= 1
+            best.receive_item()
+            _update_label()
+
 func take_output(amount: int) -> int:
     var take := mini(amount, output_ingot)
     output_ingot -= take
+    _update_label()
     return take

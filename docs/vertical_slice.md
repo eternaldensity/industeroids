@@ -13,7 +13,7 @@
 - [x] Player controller: walk/sprint/jetpack/mag-boots in microgravity.
 - [x] First machine: furnace with recipe, 10 Hz tick, power/heat (simplified).
 - [x] Belt segment: items move at 240 u/min; visible cubes.
-- [ ] Save/load round-trip for a small edit + machine. (pending)
+- [x] Save/load round-trip for voxel edits + machines (F5/F9). JSON format, 520k edits saved/loaded.
 
 **Exit:** a player can carve a 2×2×2 m room, place a furnace, and see mass/spin change. 60 fps on min spec.
 

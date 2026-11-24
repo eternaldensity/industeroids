@@ -34,6 +34,7 @@ var crosshair: Label
 var cargo_label: Label
 
 var initial_mass: float = 0.0
+var initial_spin: float = 0.5
 var flash_timer: float = 0.0
 
 # Build mode
@@ -63,6 +64,7 @@ func _ready() -> void:
     cargo_label = $HUD/CargoLabel if has_node("HUD/CargoLabel") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
+        initial_spin = asteroid.get_spin_rpm()
         mass_bar.max_value = initial_mass
         var r: float = asteroid.radius_m if "radius_m" in asteroid else 25.0
         global_position = Vector3(0, r + 2.0, 0)
@@ -339,7 +341,8 @@ func _update_hud() -> void:
     var removed: float = asteroid.get_removed_mass_t()
     mass_label.text = "Mass: %.0f t" % mass
     mass_bar.value = mass
-    spin_label.text = "Spin: %.4f rpm" % spin
+    var spin_pct: float = ((spin - initial_spin) / initial_spin) * 100.0 if initial_spin > 0 else 0.0
+    spin_label.text = "Spin: %.4f rpm  (%+.1f%% vs start)" % [spin, spin_pct]
     removed_label.text = "Removed: %.1f t (%.2f%%)" % [removed, (removed / initial_mass) * 100.0 if initial_mass > 0 else 0.0]
     _update_cargo_label()
 

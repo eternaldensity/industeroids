@@ -15,6 +15,8 @@
 - [x] Voxel DDA raycast for exact drill targeting (hits the voxel under the reticle).
 - [x] Drill targeting offset fixed (floor not round in drill_sphere); 1m drill uses 0.5m radius = exactly one voxel.
 - [x] Concave trimesh collision replaces sphere proxy; player can walk/fall into drilled holes.
+- [x] Tuning: 18 m asteroid; 5 m charge = +2% spin, 10 m = +13%; 1-2% mass change visible on HUD.
+- [x] Ore loop: visible iron veins -> drill -> cargo -> E deposit -> 10 ore/6 s smelt.
 - [x] Player controller: mouse look, WASD, jetpack, spherical gravity, spawn on surface (WASD verified 2.6m/s).
 - [x] Voxel edit: remove 1 m radius (33 voxels, mesh rebuild OK).
 - [x] Mass/inertia readout: mass, spin, removed-mass HUD.

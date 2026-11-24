@@ -233,6 +233,7 @@ func _rebuild_mesh_rust() -> void:
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.45, 0.38, 0.32)
     mat.roughness = 0.9
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
     arr.surface_set_material(0, mat)
     mesh_instance.mesh = arr
 
@@ -289,6 +290,7 @@ func _rebuild_mesh_gdscript() -> void:
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.45, 0.38, 0.32)
     mat.roughness = 0.9
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
     mesh_instance.material_override = mat
 
 func drill_sphere(world_pos: Vector3, radius_m: float) -> int:
@@ -315,6 +317,47 @@ func drill_sphere(world_pos: Vector3, radius_m: float) -> int:
         _rebuild_mesh()
         print("Drilled %d voxels; mass=%.0f removed=%.1f" % [removed, mass_t, removed_mass_t])
     return removed
+
+# Voxel DDA raycast: returns the first solid voxel and its face normal.
+func raycast_voxel(from: Vector3, to: Vector3) -> Dictionary:
+    var vf := from / VOXEL_SIZE
+    var vt := to / VOXEL_SIZE
+    var dir := vt - vf
+    if dir.length() < 0.0001:
+        return {}
+    var v := Vector3i(floor(vf.x), floor(vf.y), floor(vf.z))
+    var step := Vector3i(sign(dir.x), sign(dir.y), sign(dir.z))
+    var t_delta := Vector3(
+        abs(1.0 / dir.x) if abs(dir.x) > 0.0001 else INF,
+        abs(1.0 / dir.y) if abs(dir.y) > 0.0001 else INF,
+        abs(1.0 / dir.z) if abs(dir.z) > 0.0001 else INF
+    )
+    var t_max := Vector3(
+        ((v.x + (1 if step.x > 0 else 0)) - vf.x) / dir.x if abs(dir.x) > 0.0001 else INF,
+        ((v.y + (1 if step.y > 0 else 0)) - vf.y) / dir.y if abs(dir.y) > 0.0001 else INF,
+        ((v.z + (1 if step.z > 0 else 0)) - vf.z) / dir.z if abs(dir.z) > 0.0001 else INF
+    )
+    for i in range(256):
+        if get_voxel(v.x, v.y, v.z) != MAT_AIR:
+            var n := Vector3i.ZERO
+            if t_max.x < t_max.y and t_max.x < t_max.z:
+                n = Vector3i(-step.x, 0, 0)
+            elif t_max.y < t_max.z:
+                n = Vector3i(0, -step.y, 0)
+            else:
+                n = Vector3i(0, 0, -step.z)
+            var center := (Vector3(v) + Vector3(0.5, 0.5, 0.5)) * VOXEL_SIZE
+            return {"voxel": v, "position": center, "normal": Vector3(n)}
+        if t_max.x < t_max.y and t_max.x < t_max.z:
+            v.x += step.x
+            t_max.x += t_delta.x
+        elif t_max.y < t_max.z:
+            v.y += step.y
+            t_max.y += t_delta.y
+        else:
+            v.z += step.z
+            t_max.z += t_delta.z
+    return {}
 
 func raycast_hit(from: Vector3, to: Vector3) -> Dictionary:
     var space := get_world_3d().direct_space_state

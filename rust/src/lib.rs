@@ -193,12 +193,17 @@ impl VoxelMesher {
                         c3[pa1] = u as i32;
                         c3[pa2] = (v + h) as i32;
 
-                        // For negative directions, reverse winding
-                        let corners = if positive {
+                        // Winding: base order for positive faces is CCW.
+                        // Reverse for negative faces. Y-axis faces are left-handed
+                        // in (perp1, perp2, face_axis), so flip them too.
+                        let mut corners = if positive {
                             [c0, c1, c2, c3]
                         } else {
                             [c0, c3, c2, c1]
                         };
+                        if fa == 1 {
+                            corners = [corners[0], corners[3], corners[2], corners[1]];
+                        }
 
                         let base_idx = vert_count;
                         for ci in 0..4 {

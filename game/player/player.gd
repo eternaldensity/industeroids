@@ -134,11 +134,7 @@ func _update_crosshair() -> void:
         return
     var from := camera.global_position
     var to := from + (-camera.global_transform.basis.z) * 30.0
-    var space := get_world_3d().direct_space_state
-    if space == null:
-        return
-    var q := PhysicsRayQueryParameters3D.create(from, to)
-    var hit := space.intersect_ray(q)
+    var hit: Dictionary = asteroid.raycast_voxel(from, to)
     if hit.is_empty():
         crosshair.modulate = Color(1, 1, 1, 0.6)
         crosshair.text = "+"
@@ -258,17 +254,11 @@ func _drill(radius: float) -> void:
     if asteroid == null:
         asteroid = get_tree().get_first_node_in_group("asteroid")
     if asteroid == null:
-        print("Drill failed: no asteroid in group")
         return
     var from := camera.global_position
     var to := from + (-camera.global_transform.basis.z) * 30.0
-    var space := get_world_3d().direct_space_state
-    if space == null:
-        return
-    var q := PhysicsRayQueryParameters3D.create(from, to)
-    var hit := space.intersect_ray(q)
+    var hit: Dictionary = asteroid.raycast_voxel(from, to)
     if hit.is_empty():
-        print("Drill failed: raycast missed (from=%s to=%s)" % [str(from), str(to)])
         return
     var t0 := Time.get_ticks_msec()
     var removed: int = asteroid.drill_sphere(hit.position, radius)

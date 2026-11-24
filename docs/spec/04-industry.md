@@ -97,7 +97,7 @@ Every production branch should consume at least two backbones. This is the "indu
 | **T5 Exotic** | Fusion core, vesperite lattice, ring segment, precursor interface | Charter 7–8 | Endgame |
 
 Target item count:
-- 15 raw + 35 T1 + 30 T2 + 30 T3 + 25 T4 + 15 T5 = 150. Variants/traits add 20 → 170 max.
+- 15 raw + 35 T1 + 30 T2 + 30 T3 + 25 T4 + 5–15 T5 = 140–150. Variants/traits add 20 → 170 max.
 - Machines: 15 families × 4 tiers = 60, plus 15 logistics/power/command/decor = 75.
 - Recipes: 60 refining/smelting + 70 fabrication + 40 chemistry + 30 construction + 20 power + 20 alternates = 240.
 
@@ -228,11 +228,11 @@ All content is data-driven; the schema is validated at build time.
 Ratio math:
 - `600 ore → 480 concentrate` (80% yield).
 - `480 concentrate / 100 per furnace = 4.8 → 5 furnaces`.
-- `500 ingot → 300 alloy` needs 300 ingot; 2 arc furnaces at 150 each.
+- `500 ingot → 300 alloy` needs 300 ingot; 1 arc furnace at 300 u/min output.
 - `300 alloy → 120 beam` at 120/min; 1 fabricator.
 - Belts: Mk II (720 u/min) handles ore/concentrate; Mk I (240) handles alloy/beam.
-- Power: 25 + 15 + 5×60 + 2×150 + 250 = 840 kW; one fission reactor (500 kW) + battery/fuel cell, or two reactors.
-- Heat: 15 + 10 + 5×40 + 2×100 + 150 = 425 kW; radiators ~85 m² at 400 K (or fewer at higher temp).
+- Power: 25 + 15 + 5×60 + 150 + 250 = 740 kW; one fission reactor (500 kW) plus battery/fuel-cell buffer for peaks, or two reactors for headroom.
+- Heat: 15 + 10 + 5×40 + 100 + 150 = 475 kW; radiators ~95 m² at 400 K (or fewer at higher temperature).
 
 This is the **first industrial chain**; it should be buildable in 2–4 hours and visibly satisfying.
 
@@ -275,7 +275,7 @@ Alternates are unlocked by research, contracts, or faction reputation. They crea
 
 ### 6.1 Power budget
 - A starting outpost: seed rig RTG 2 kW + solar 5 kW + battery 100 kWh; enough for lights, hand tools, a furnace (60 kW) only with battery buffering.
-- First fission reactor (500 kW) unlocks the first real factory: 5 furnaces (300 kW) + crusher (15) + fabricator (250) = 565 kW; tight, encourages efficiency.
+- First fission reactor (500 kW) unlocks the first real factory: 5 furnaces (300 kW) + crusher (15) + fabricator (250) = 565 kW nameplate; battery buffering or underclocking is required, which encourages efficiency.
 - Fusion (50 MW) unlocks megafactory and orbital industry.
 - Beamed power (5 MW) enables remote outposts and orbital rings.
 

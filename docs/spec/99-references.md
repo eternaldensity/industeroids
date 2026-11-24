@@ -130,6 +130,7 @@
 | Version | Date | Changes |
 |---|---|---|
 | 0.1 | 2026-11-24 | Research plan, market landscape, teardowns, wiki tooling/benchmarks, synthesis, full spec chapters 00–10, references |
+| 0.1.1 | 2026-11-24 | Review pass: corrected furnace/arc-furnace ratios, power/heat totals, anchor load, shaped-charge radius, muncher stats, pump rates, machine count, and orbital pacing; added numbers audit and docs checker |
 
 ---
 
@@ -161,6 +162,7 @@ If you reuse this specification, please attribute **Industeroids design research
 | `docs/spec/08-content-plan.md` | Launch content matrix, post-launch |
 | `docs/spec/09-technology.md` | Godot architecture, data, save, multiplayer, perf |
 | `docs/spec/10-production.md` | Team, schedule, budget, pipelines, risks |
+| `docs/spec/11-numbers-audit.md` | Constants, formulas, corrections, tunables |
 | `docs/spec/99-references.md` | This document |
 | `tools/` | Wiki/market/data/asset tooling |
 | `data/` | Derived datasets |

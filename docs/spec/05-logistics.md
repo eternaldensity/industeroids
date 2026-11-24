@@ -41,7 +41,7 @@ The player should always be able to answer: **what is moving, where, why, and wh
 |---|---:|---:|---:|---|
 | Pipe Mk I | 120 m³/min | 1 MPa | — | Basic |
 | Pipe Mk II | 360 m³/min | 2 MPa | — | High flow |
-| Pump | 120 m³/min | +1 MPa | 5 kW | Head lift |
+| Pump Mk I/II | 120/360 m³/min | +1/2 MPa | 5/10 kW | Head lift |
 | Valve | — | — | — | Flow control |
 | Tank | 5,000 m³ | — | — | Buffer |
 | Vent | — | — | — | Emergency dump |
@@ -274,8 +274,8 @@ If exceeded: aggregate far belts, reduce drone visual count, simplify routes, or
 1. **Mine:** mining rig 600 u/min → belt Mk II → crusher 600 → 480 concentrate/min.
 2. **Store:** two silos (5,000 u each) buffer 10,000 u.
 3. **Ship:** hauler docks at the claim's remote station; loads 10,000 u in 5 min; transfers to the local market.
-4. **Economics:** concentrate sells for 120 cr/u; 10,000 u = 1.2M cr; fuel/lease/crew = 150k; net 1.05M.
-5. **Alternative:** build a smelter on-site (5 furnaces) → 500 ingot/min → sell at 400 cr/u; net higher, but requires 300 kW power, 200 kW heat, 20 t modules, and 3 h of building.
+4. **Economics:** concentrate sells for 60 cr/u; 10,000 u = 600k cr; fuel/lease/crew = 150k; net 450k.
+5. **Alternative:** build a smelter on-site (5 furnaces) → 500 ingot/min → sell at 80 cr/u; net higher per tonne, but requires 300 kW power, 200 kW heat, 20 t modules, and 3 h of building.
 6. **Decision:** the player chooses based on time, power, and contract deadlines. This is the game.
 
 ---

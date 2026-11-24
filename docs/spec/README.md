@@ -1,6 +1,6 @@
 # Industeroids — Game Specification
 
-**Version:** 0.1 (first complete draft)
+**Version:** 0.1.1 (reviewed first draft)
 **Date:** 2026-11-24
 **Status:** Ready for review; not yet implementation-locked.
 
@@ -21,7 +21,8 @@ This directory contains the implementation-oriented specification for **Induster
 9. `08-content-plan.md` — launch content matrix, post-launch.
 10. `09-technology.md` — Godot architecture, data, save, multiplayer, performance.
 11. `10-production.md` — team, schedule, budget, Blender/ComfyUI, risks.
-12. `99-references.md` — sources, glossary, provenance, decision log.
+12. `11-numbers-audit.md` — constants, formulas, corrections, tunables.
+13. `99-references.md` — sources, glossary, provenance, decision log.
 
 Research inputs are in `../research/`; derived data is in `../../data/`.
 

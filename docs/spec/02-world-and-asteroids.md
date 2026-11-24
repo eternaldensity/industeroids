@@ -16,7 +16,7 @@ The game takes place in the **Vesper Reach**, a debris belt orbiting the gas gia
 |---|---|---|
 | Player height | 1.8 m | Standard human |
 | Playable asteroid radius | 20–150 m | 25–120 m typical; 300–600 m planetoids as set pieces |
-| Asteroid mass | 160k–18M t | Density 1.8–4.5 t/m³ |
+| Asteroid mass | 160k–35M t (typical 25–120 m: 160k–18M t) | Density 1.8–4.5 t/m³ |
 | Claim sector | 5–20 km | Local navigation space |
 | Belt sector | 180k–750k km radius | Orbital band around Erebus |
 | Resource unit (u) | 50 kg | 1 belt item = 1 u; 20 u = 1 t |

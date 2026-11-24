@@ -58,7 +58,7 @@ The minute loop must feel good with **no factory at all**. If drilling and build
 
 ### 2.2 Feedback rules
 - **Every removal is permanent and visible.** No respawning ore, no cosmetic holes.
-- **Every number has a physical referent.** 60 u/min is a visible stream of chunks, not a UI abstraction.
+- **Every number has a physical referent.** 120 u/min is a visible stream of chunks, not a UI abstraction.
 - **Every warning has a tell.** Structural stress creaks and dusts; heat glows; power flickers; depletion changes scanner color.
 - **Every action has a cost.** Drilling heats the rock; building adds mass; hauling slows you; overclocking draws power and heat.
 
@@ -178,7 +178,7 @@ Each charter has:
 | 30–90 min | First automated chain | "It runs without me." |
 | 2–4 h | First claim depleted/chartered | "I built a place." |
 | 4–8 h | Second claim, first drone | "I'm getting good." |
-| 8–15 h | First orbital export / megastructure | "This is big." |
+| 18–28 h | First orbital depot / mass driver | "This is big." |
 | 15–30 h | Faction choice, claim war | "This matters." |
 | 30–50 h | Foundry Ring construction | "I'm shaping the belt." |
 | 50–80 h | Ending + endless | "I want to build more." |

@@ -246,8 +246,8 @@ Refined goods multiply value: ingots 2–4×, alloys 5–10×, components 20–5
 ### 5.5 Economy tuning targets
 | Milestone | Net worth | Income/day | Notes |
 |---|---:|---:|---|
-| First claim | 50k–200k | 10k–30k | Manual/automated |
-| First charter | 500k–1M | 50k–150k | Holding + contracts |
+| First claim | 200k–600k | 30k–100k | Manual/automated |
+| First charter | 1M–3M | 100k–300k | Holding + contracts |
 | Mid-game | 5M–20M | 500k–2M | Multiple claims |
 | Orbital | 50M–200M | 5M–20M | Ships, mass drivers |
 | Endgame | 500M+ | 50M+ | Megastructure |

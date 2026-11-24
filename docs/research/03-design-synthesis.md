@@ -252,7 +252,7 @@ The vertical slice is successful if H1, H2, and H4 pass and H3/H6 show clear sig
 | Backbone intermediates | 5–6 | Shared demand engine (see benchmark) |
 | Max chain depth | 8–12 | Deep enough to plan; shorter than Factorio's 13 |
 | First automation | 20–30 min | Genre onboarding promise |
-| First megastructure | 8–15 h | Visible mid-game "wow" |
+| First orbital infrastructure | 18–28 h | Visible mid-game "wow" (revised from 8–15 h during spec review) |
 
 ---
 

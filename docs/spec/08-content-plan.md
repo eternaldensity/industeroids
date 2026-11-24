@@ -94,7 +94,7 @@ Solar panel, RTG, fuel cell, fission reactor, fusion reactor, beamed receiver, b
 ### 4.6 Heat and fluids (8)
 Radiator, heat pipe, coolant pump, heat pump, water pump, tank, valve, vent.
 
-### 4.7 Logistics and storage (13)
+### 4.7 Logistics and storage (16)
 Belt Mk I–IV, splitter, merger, lift, drone hub Mk I–III, ship dock, mass driver, catch net, container, silo, orbital depot.
 
 ### 4.8 Habitation, research, defense, command (14)
@@ -103,7 +103,7 @@ Hab module, galley, medbay, gym, rec room, research lab, scanner array, observat
 ### 4.9 Decor (5)
 Lights, paint, windows, furniture, signage.
 
-**Total:** ~75.
+**Total:** ~74 base (75 with variants).
 
 ### 4.10 Machine design rules
 - Each family shares a visual language (color, shape, ports) but each tier is distinct.

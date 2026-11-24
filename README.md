@@ -12,6 +12,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Teardowns:** [`docs/research/02-teardowns.md`](docs/research/02-teardowns.md)
 - **Design synthesis:** [`docs/research/03-design-synthesis.md`](docs/research/03-design-synthesis.md)
 - **Data benchmarks:** [`docs/research/04-data-benchmarks.md`](docs/research/04-data-benchmarks.md)
+- **Numbers audit:** [`docs/spec/11-numbers-audit.md`](docs/spec/11-numbers-audit.md)
 
 ## Repository map
 
@@ -35,7 +36,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 6 — spec: industry and progression
 - [x] Stage 7 — spec: experience and content
 - [x] Stage 8 — spec: technology and production
-- [ ] Stage 9 — review and release
+- [x] Stage 9 — review and release
 
 ## Quick start for tools
 
@@ -45,6 +46,8 @@ python3 tools/wiki/factorio_dataset.py
 python3 tools/wiki/satisfactory_dataset.py
 python3 tools/wiki/dsp_dataset.py
 python3 tools/wiki/benchmark.py
+python3 tools/check_docs.py
+python3 tools/balance_check.py
 python3 -m unittest discover -s tests -v
 ```
 

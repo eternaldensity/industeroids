@@ -58,11 +58,11 @@ Oxygen and power are **environmental constraints**, not survival meters. They cr
 | **Hand drill** | Start | 0.5 m bite | 120 u/min | 2 kW | 1 kW | Starter; precision; soft rock |
 | **Cutter** | Charter 1 | 0.3 m beam | 240 u/min | 4 kW | 3 kW | Clean cuts, salvage, trimming |
 | **Thermal lance** | Charter 3 | 0.8 m bore | 720 u/min | 12 kW | 20 kW | Hard rock, deep holes |
-| **Shaped charge** | Charter 3 | 4 m radius | 2,000 u instant | — | blast | Bulk removal, fracture, controlled collapse |
+| **Shaped charge** | Charter 3 | 2 m radius | 2,000 u instant | — | blast | Bulk removal, fracture, controlled collapse |
 | **Mining rig** | Charter 2 | 2 m bore | 600 u/min | 25 kW | 15 kW | First automated extraction |
 | **Bore rig** | Charter 5 | 4 m bore | 1,800 u/min | 120 kW | 80 kW | Industrial extraction |
 | **Nano cutter** | Charter 7 | 0.2 m beam | 1,200 u/min | 8 kW | 2 kW | Exotic materials, precision |
-| **Asteroid muncher** | Charter 8 | 10 m intake | 4,800 u/min | 500 kW | 300 kW | Endgame bulk consumption |
+| **Asteroid muncher** | Charter 8 | 10 m intake | 12,000 u/min | 2 MW | 1.2 MW | Endgame bulk consumption |
 
 Rates assume 100% tool efficiency and average rock hardness (5/10). Harder rock reduces rate; softer rock increases it. Tool wear is a maintenance cost, not a per-swing annoyance.
 
@@ -262,10 +262,10 @@ Heat is the **vacuum-specific factory puzzle**. Unlike Satisfactory's fluids, he
 1. **Scan:** room site is basalt (hardness 6), no fractures; 12 m from the seed rig.
 2. **Carve:** hand drill 1,350 u of rock (27 m³ × 2.5 t/m³ = 67.5 t = 1,350 u) in ~11 min; or mining rig in ~2.25 min. Mass removed: 67.5 t.
 3. **Reinforce:** two steel ribs on the ceiling (+100% local); 0.4 t each; 20 min? No, build time 30 s.
-4. **Anchor smelter:** 6 t module, 4 anchors × 100 kN; at 0.5 rpm and 12 m radius, load ≈ 0.4 kN per anchor; ample margin.
+4. **Anchor smelter:** 6 t module, 4 anchors × 100 kN; at 0.5 rpm and 12 m radius, load ≈ 0.2 kN total, ~0.05 kN per anchor; ample margin.
 5. **Power:** cable from rig (5 kW) to smelter (60 kW); need a generator upgrade or battery; the rig's RTG is insufficient. Player builds a solar panel (5 kW) + battery, or a fission generator later.
 6. **Heat:** smelter 40 kW heat; one 8 m² radiator at 400 K dissipates 40 kW; place on surface, clear of dust.
-7. **Belt:** mining rig 600 u/min → belt Mk II 720 u/min → smelter 300 u/min; smelter is the bottleneck; add a second smelter or underclock the rig.
+7. **Belt:** mining rig 600 u/min → belt Mk II 720 u/min → furnace row (6 × 100 = 600 u/min). Start with 3 furnaces (300 u/min) and a buffer, or underclock the rig; the furnace row is the bottleneck until it is balanced.
 8. **Result:** a lit, working room with a visible bottleneck; the player learns ratios by looking.
 
 This example is the **vertical slice acceptance test**.

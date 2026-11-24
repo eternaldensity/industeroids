@@ -9,6 +9,16 @@
 
 ## 1. What is implemented and verified
 
+### Gameplay friction & progression (added after the interaction test)
+- **Timed drill**: hold LMB to break a voxel; time depends on material hardness (regolith 0.6, basalt 1.0, iron 1.6, ice 0.9). Progress bar under the crosshair.
+- **Limited drill range**: 3.5 m at Mk I, +1.5 m per upgrade; out-of-range targets cannot be drilled.
+- **Drill upgrades**: Mk I–III, power 1.0 → 2.0 → 4.0, range 3.5 → 5.0 → 6.5 m (50 cr each).
+- **Physical drops**: breaking a voxel spawns a pickup; pickups float, magnet toward the player at 4.5 m, and are only collected if cargo has space. Cargo-full drops stay on the ground.
+- **Demolition charges**: limited inventory (start 2), place with **G** on a surface within 8 m, remote detonate with **H** (4 m blast). Charges are bought at the terminal for 10 cr.
+- **Terminal economy**: sell ingots (5 cr each), buy charges (10 cr), upgrade the drill (50 cr). Press **T** near the terminal.
+- **Ore loop**: hold-drill iron → collect drops → deposit at furnace (E) → smelt 10 ore/6 s → collect ingots (E) → sell at terminal (T) → buy charges/upgrades.
+- **World setup** places the starting furnace and terminal on a flat shelf near the spawn, so the loop is reachable on foot.
+
 ### World and mining
 - **Voxel asteroid** at 1 m resolution, 16³ bricks, 18 m radius, ~10.8k triangles.
 - **Rust greedy mesher** (`VoxelMesher.build_mesh`): air-only face culling, per-vertex material colours.
@@ -92,9 +102,9 @@
 2. Open `C:\Users\Admin\dev\industeroids\project.godot` in **Godot 4.7**.
 3. Press **Play**.
 
-**Controls:** WASD move · mouse look · Space jetpack out · Ctrl jetpack in · LMB/E drill · RMB/F 5 m · MMB/G 10 m · B build · R rotate · E deposit near furnace · F5/F9 save/load · Esc free mouse.
+**Controls:** WASD move · mouse look · Space jetpack out · Ctrl jetpack in · **hold LMB** drill · **G** place charge · **H** detonate · **E** deposit/collect at furnace · **T** terminal · B build · R rotate · F5/F9 save/load · Esc free mouse.
 
-**First loop:** look for red iron patches → drill → walk to the orange furnace → press E → watch it smelt.
+**First loop:** find red iron → hold LMB to drill → walk over the drops → E at the furnace to deposit → E again to collect ingots → T at the terminal to sell → buy a charge or a drill upgrade.
 
 ---
 

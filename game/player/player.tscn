@@ -19,10 +19,51 @@ current = true
 [node name="MassLabel" type="Label" parent="HUD"]
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 420.0
-offset_bottom = 96.0
-text = "Mass: -- t  Spin: -- rpm  Removed: -- t"
+offset_right = 360.0
+offset_bottom = 40.0
+text = "Mass: -- t"
 theme_override_font_sizes/font_size = 18
+
+[node name="MassBar" type="ProgressBar" parent="HUD"]
+offset_left = 16.0
+offset_top = 42.0
+offset_right = 360.0
+offset_bottom = 62.0
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="SpinLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 66.0
+offset_right = 360.0
+offset_bottom = 86.0
+text = "Spin: -- rpm"
+theme_override_font_sizes/font_size = 14
+
+[node name="RemovedLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 88.0
+offset_right = 360.0
+offset_bottom = 108.0
+text = "Removed: -- t"
+theme_override_font_sizes/font_size = 14
+
+[node name="MassFlash" type="Label" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.35
+anchor_right = 0.5
+anchor_bottom = 0.35
+offset_left = -120.0
+offset_top = -14.0
+offset_right = 120.0
+offset_bottom = 14.0
+text = ""
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1.0, 0.85, 0.3, 1)
+modulate = Color(1, 1, 1, 0)
 
 [node name="Crosshair" type="Label" parent="HUD"]
 anchors_preset = 8
@@ -40,8 +81,8 @@ theme_override_font_sizes/font_size = 24
 
 [node name="Hint" type="Label" parent="HUD"]
 offset_left = 16.0
-offset_top = 100.0
-offset_right = 520.0
-offset_bottom = 124.0
-text = "LMB: drill 1m  |  WASD move  |  Space jetpack  |  Shift sprint"
+offset_top = 116.0
+offset_right = 640.0
+offset_bottom = 140.0
+text = "LMB: drill 1m   RMB: shaped charge 5m   WASD move   Space jetpack   Shift sprint"
 theme_override_font_sizes/font_size = 14

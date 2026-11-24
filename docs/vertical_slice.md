@@ -70,6 +70,14 @@
 - Multiple sectors, 4-player, full content, localization, mod API, ships, stations, orbital mechanics, charters/prestige, factions, story beyond "First Light," photo mode, achievements.
 - Those land in Phase 2 (alpha) and Phase 3 (beta).
 
+## Rust GDExtension status
+
+The Rust toolchain is proven working:
+- `rust/Cargo.toml` + `rust/src/lib.rs` build a `cdylib` via `godot-rust` (`gdext`).
+- `industeroids.gdextension` registers the extension in Godot 4.7.
+- `VoxelMesher` class instantiates and methods work (`hello()`, `add()`).
+- Next: port the voxel mesher (greedy face culling) to Rust for performance.
+
 ## How to run (once Godot is available)
 
 1. Install Godot 4.5+ (Windows/Linux) from https://godotengine.org.

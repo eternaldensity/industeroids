@@ -136,9 +136,12 @@ func _generate() -> void:
                 var depth := radius_m - sqrt(d2)
                 if depth < 1.5:
                     mat = MAT_REGOLITH
-                if rng.randf() < 0.05 and depth > 0.5:
+                # coherent ore veins (wavy planes) rather than random speckles
+                var vein := sin(vx * 0.35) + sin(vy * 0.35 + 1.3) + sin(vz * 0.35 + 2.1)
+                if vein > 1.0 and depth > 0.5:
                     mat = MAT_IRON
-                if rng.randf() < 0.02 and depth > 1.0:
+                var ice_vein := sin(vx * 0.28 + 3.0) + sin(vy * 0.28 + 0.7) + sin(vz * 0.28 + 4.2)
+                if ice_vein > 1.5 and depth > 1.0:
                     mat = MAT_ICE
                 set_voxel(vx, vy, vz, mat)
                 if mat != MAT_AIR:

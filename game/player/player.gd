@@ -3,7 +3,7 @@ extends CharacterBody3D
 # Vertical-slice player controller + build mode.
 # LMB: drill 1m (normal) / place machine (build mode).
 # RMB: shaped charge 5m (normal) / cancel (build mode).
-# B: toggle build mode.
+# B: toggle build mode.  R: rotate hologram (build mode).  1/2: select machine.
 
 const WALK_SPEED: float = 3.2
 const SPRINT_SPEED: float = 5.5
@@ -30,7 +30,11 @@ var flash_timer: float = 0.0
 var build_mode: bool = false
 var hologram: MeshInstance3D = null
 var selected_machine: String = "furnace"
+var machine_options: Array[String] = ["furnace"]
+var machine_index: int = 0
+var hologram_rotation: float = 0.0
 var placed_machines: Array[Node3D] = []
+var hologram_valid: bool = false
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -53,7 +57,7 @@ func _create_hologram() -> void:
     box.size = Vector3(2, 2, 2)
     hologram.mesh = box
     var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.2, 0.8, 0.3, 0.4)
+    mat.albedo_color = Color(0.2, 0.9, 0.3, 0.45)
     mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     hologram.material_override = mat
@@ -100,10 +104,21 @@ func _unhandled_input(event: InputEvent) -> void:
             hologram.visible = build_mode
             print("Build mode: %s" % ("ON" if build_mode else "OFF"))
             return
+        if build_mode:
+            if event.keycode == KEY_R:
+                hologram_rotation += 90.0
+                hologram.rotation_degrees.y = hologram_rotation
+                return
+            if event.keycode == KEY_1:
+                machine_index = 0
+                selected_machine = machine_options[0]
+                print("Selected: %s" % selected_machine)
+                return
     if event is InputEventMouseButton and event.pressed:
         if build_mode:
             if event.button_index == MOUSE_BUTTON_LEFT:
-                _place_machine()
+                if hologram_valid:
+                    _place_machine()
             elif event.button_index == MOUSE_BUTTON_RIGHT:
                 build_mode = false
                 hologram.visible = false
@@ -118,6 +133,7 @@ func _update_hologram() -> void:
     var to := from + (-camera.global_transform.basis.z) * 30.0
     var space := get_world_3d().direct_space_state
     if space == null:
+        hologram.visible = false
         return
     var q := PhysicsRayQueryParameters3D.create(from, to)
     var hit := space.intersect_ray(q)
@@ -131,24 +147,34 @@ func _update_hologram() -> void:
     pos.y = roundf(pos.y / 0.5) * 0.5
     pos.z = roundf(pos.z / 0.5) * 0.5
     hologram.global_position = pos
+    # validity: not inside asteroid (distance from center > radius + margin)
+    var dist: float = pos.distance_to(asteroid.global_position) if asteroid != null else 999.0
+    var radius: float = asteroid.radius_m if asteroid != null and "radius_m" in asteroid else 25.0
+    hologram_valid = dist > radius - 1.0
+    # color: green if valid, red if invalid
+    var mat: StandardMaterial3D = hologram.material_override as StandardMaterial3D
+    if mat != null:
+        if hologram_valid:
+            mat.albedo_color = Color(0.2, 0.9, 0.3, 0.45)
+        else:
+            mat.albedo_color = Color(0.9, 0.2, 0.2, 0.45)
 
 func _place_machine() -> void:
-    if hologram == null or not hologram.visible:
+    if hologram == null or not hologram.visible or not hologram_valid:
         return
     var pos: Vector3 = hologram.global_position
-    # check not inside asteroid
-    if asteroid != null and asteroid.get_mass_t() > 0:
-        var dist := pos.distance_to(asteroid.global_position)
-        if dist < 24.0:
-            # too close to asteroid center, might be inside
-            pass
-    # create furnace
     var FurnaceScript = load("res://game/factory/furnace.gd")
+    if FurnaceScript == null:
+        return
     var machine: Node3D = FurnaceScript.new()
-    machine.global_position = pos
-    get_tree().current_scene.add_child(machine)
+    if machine == null:
+        return
+    var parent: Node = get_tree().current_scene
+    if parent == null:
+        parent = get_tree().root
+    parent.add_child(machine)
     placed_machines.append(machine)
-    print("Placed furnace #%d at %s" % [placed_machines.size(), str(pos)])
+    print("Placed furnace #%d at %s (rot %.0f)" % [placed_machines.size(), str(pos), hologram_rotation])
 
 func _drill(radius: float) -> void:
     if asteroid == null:

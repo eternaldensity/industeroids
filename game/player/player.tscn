@@ -84,5 +84,5 @@ offset_left = 16.0
 offset_top = 116.0
 offset_right = 640.0
 offset_bottom = 140.0
-text = "LMB: drill 1m   RMB: shaped charge 5m   WASD move   Space jetpack   Shift sprint"
+text = "LMB: drill 1m/RMB: charge 5m  |  B: build mode  R: rotate  1: furnace  |  WASD move  Space jetpack  Shift sprint"
 theme_override_font_sizes/font_size = 14

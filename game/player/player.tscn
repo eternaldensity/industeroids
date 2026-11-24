@@ -89,5 +89,5 @@ offset_left = 16.0
 offset_top = 116.0
 offset_right = 640.0
 offset_bottom = 140.0
-text = "LMB: drill 1m/RMB: charge 5m  |  B: build mode  R: rotate  1: furnace  |  WASD move  Space jetpack  Shift sprint"
+text = "LMB/E: drill 1m   RMB/F: charge 5m   MMB/G: charge 10m   B: build   Esc: free mouse   F5/F9: save/load"
 theme_override_font_sizes/font_size = 14

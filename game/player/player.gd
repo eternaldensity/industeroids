@@ -24,6 +24,7 @@ var spin_label: Label
 var removed_label: Label
 var mass_flash: Label
 var beep_player: AudioStreamPlayer
+var crosshair: Label
 
 var initial_mass: float = 0.0
 var flash_timer: float = 0.0
@@ -51,12 +52,17 @@ func _ready() -> void:
     removed_label = $HUD/RemovedLabel
     mass_flash = $HUD/MassFlash
     beep_player = $BeepPlayer if has_node("BeepPlayer") else null
+    crosshair = $HUD/Crosshair if has_node("HUD/Crosshair") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         mass_bar.max_value = initial_mass
         var r: float = asteroid.radius_m if "radius_m" in asteroid else 25.0
         global_position = Vector3(0, 0, r + 2.0)
         look_at(Vector3.ZERO, Vector3.UP)
+    # make HUD labels ignore mouse so clicks reach _unhandled_input
+    for child in $HUD.get_children():
+        if child is Control:
+            child.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _update_hud()
     _create_hologram()
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -129,6 +135,24 @@ func _physics_process(delta: float) -> void:
                 velocity = Vector3.ZERO
 
     move_and_slide()
+    _update_crosshair()
+
+func _update_crosshair() -> void:
+    if crosshair == null or asteroid == null:
+        return
+    var from := camera.global_position
+    var to := from + (-camera.global_transform.basis.z) * 30.0
+    var space := get_world_3d().direct_space_state
+    if space == null:
+        return
+    var q := PhysicsRayQueryParameters3D.create(from, to)
+    var hit := space.intersect_ray(q)
+    if hit.is_empty():
+        crosshair.modulate = Color(1, 1, 1, 0.6)
+        crosshair.text = "+"
+    else:
+        crosshair.modulate = Color(1, 0.3, 0.2, 1.0)
+        crosshair.text = "◉"
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed:

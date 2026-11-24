@@ -32,6 +32,8 @@ var mass_flash: Label
 var beep_player: AudioStreamPlayer
 var crosshair: Label
 var cargo_label: Label
+var interact_panel: PanelContainer
+var interact_label: Label
 
 var initial_mass: float = 0.0
 var initial_spin: float = 0.5
@@ -63,6 +65,8 @@ func _ready() -> void:
     beep_player = $BeepPlayer if has_node("BeepPlayer") else null
     crosshair = $HUD/Crosshair if has_node("HUD/Crosshair") else null
     cargo_label = $HUD/StatsPanel/VBox/CargoLabel if has_node("HUD/StatsPanel/VBox/CargoLabel") else null
+    interact_panel = $HUD/InteractPanel if has_node("HUD/InteractPanel") else null
+    interact_label = $HUD/InteractPanel/InteractLabel if has_node("HUD/InteractPanel/InteractLabel") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         initial_spin = asteroid.get_spin_rpm()
@@ -139,6 +143,29 @@ func _physics_process(delta: float) -> void:
 
     move_and_slide()
     _update_crosshair()
+    _update_interact_prompt()
+
+func _update_interact_prompt() -> void:
+    if interact_panel == null:
+        return
+    var near: Node = null
+    var best := 5.0
+    for f in get_tree().get_nodes_in_group("furnace"):
+        var d: float = f.global_position.distance_to(global_position)
+        if d < best:
+            best = d
+            near = f
+    if near == null:
+        interact_panel.visible = false
+        return
+    var ore: int = cargo.get(MAT_IRON, 0)
+    if ore > 0:
+        interact_label.text = "[E]  Deposit %d iron ore into furnace" % ore
+        interact_label.modulate = Color(0.6, 0.95, 0.7)
+    else:
+        interact_label.text = "Furnace  ·  mine red iron veins, then press E here"
+        interact_label.modulate = Color(0.8, 0.85, 0.9)
+    interact_panel.visible = true
 
 func _update_crosshair() -> void:
     if crosshair == null or asteroid == null:

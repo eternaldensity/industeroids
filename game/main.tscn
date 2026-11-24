@@ -37,7 +37,7 @@ shadow_enabled = true
 
 [node name="Asteroid" type="Node3D" parent="."]
 script = ExtResource("2")
-radius_m = 25.0
+radius_m = 18.0
 seed = 12345
 
 [node name="Player" parent="." instance=ExtResource("1")]

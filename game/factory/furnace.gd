@@ -4,9 +4,9 @@ extends Node3D
 # Recipe: 20 iron ore -> 20 iron ingot, 12s, 60 kW, 40 kW heat.
 # Runs at a fixed 10 Hz tick (spec: factory sim 10 Hz).
 
-const RECIPE_TIME: float = 12.0
-const INPUT_PER_CYCLE: int = 20
-const OUTPUT_PER_CYCLE: int = 20
+const RECIPE_TIME: float = 6.0
+const INPUT_PER_CYCLE: int = 10
+const OUTPUT_PER_CYCLE: int = 10
 const TICK_RATE: float = 10.0
 
 var input_ore: int = 0
@@ -39,7 +39,7 @@ func _ready() -> void:
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
 
-    input_ore = 20
+    input_ore = 10
 
 func _process(delta: float) -> void:
     _tick_accum += delta

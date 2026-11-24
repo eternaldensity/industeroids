@@ -5,14 +5,15 @@ extends CharacterBody3D
 # LMB: drill 1m.  RMB: shaped charge 5m.  MMB: shaped charge 10m.
 # B: build mode.  R: rotate hologram.  1: furnace.  F5/F9: save/load.
 
-const WALK_SPEED: float = 3.2
+const WALK_SPEED: float = 3.6
 const SPRINT_SPEED: float = 5.5
 const JETPACK_THRUST: float = 8.0
 const GRAVITY: float = -0.02  # very light microgravity drift
 const MOUSE_SENS: float = 0.002
 const MAT_IRON: int = 2
 const MAT_ICE: int = 3
-const CARGO_CAP: int = 100
+const CARGO_CAP: int = 200
+const VOXEL_VOLUME: float = 1.0
 
 var cargo_mass_kg: float = 0.0
 var cargo: Dictionary = {}  # material id -> units
@@ -183,7 +184,7 @@ func _unhandled_input(event: InputEvent) -> void:
         # Keyboard fallback for drilling (if mouse buttons are not reaching the game)
         if event.keycode == KEY_E:
             if not _try_deposit():
-                _drill(0.5)
+                _drill(0.6)
             return
         if event.keycode == KEY_F:
             _drill(5.0)
@@ -204,7 +205,7 @@ func _unhandled_input(event: InputEvent) -> void:
                 hologram.visible = false
         else:
             if event.button_index == MOUSE_BUTTON_LEFT:
-                _drill(0.5)
+                _drill(0.6)
             elif event.button_index == MOUSE_BUTTON_RIGHT:
                 _drill(5.0)
             elif event.button_index == MOUSE_BUTTON_MIDDLE:
@@ -268,13 +269,14 @@ func _drill(radius: float) -> void:
     var hit: Dictionary = asteroid.raycast_voxel(from, to)
     if hit.is_empty():
         return
+    var spin_before: float = asteroid.get_spin_rpm()
     var t0 := Time.get_ticks_msec()
     var removed: int = asteroid.drill_sphere(hit.position, radius)
     var dt := Time.get_ticks_msec() - t0
     if removed > 0:
         _collect_materials(asteroid.last_removed_materials)
         _update_hud()
-        _flash_mass(removed, dt)
+        _flash_mass(removed, dt, spin_before)
 
 func _collect_materials(materials: Dictionary) -> void:
     for mat in materials:
@@ -341,17 +343,20 @@ func _update_hud() -> void:
     removed_label.text = "Removed: %.1f t (%.2f%%)" % [removed, (removed / initial_mass) * 100.0 if initial_mass > 0 else 0.0]
     _update_cargo_label()
 
-func _flash_mass(removed_voxels: int, dt_ms: int) -> void:
+func _flash_mass(removed_voxels: int, dt_ms: int, spin_before: float = 0.0) -> void:
     if mass_flash == null:
         return
-    var removed_t: float = removed_voxels * 0.5 * 2.5
+    var removed_t: float = removed_voxels * VOXEL_VOLUME * 2.5
     var pct: float = (removed_t / initial_mass) * 100.0 if initial_mass > 0 else 0.0
-    mass_flash.text = "-%.0f t  (%.2f%%)  %d ms" % [removed_t, pct, dt_ms]
+    var spin_after: float = asteroid.get_spin_rpm() if asteroid != null else 0.0
+    var spin_pct: float = ((spin_after - spin_before) / spin_before) * 100.0 if spin_before > 0 else 0.0
+    mass_flash.text = "-%.0f t  (%.2f%%)  spin %+.2f%%  %d ms" % [removed_t, pct, spin_pct, dt_ms]
     mass_flash.modulate.a = 1.0
     flash_timer = 1.5
-    var bp = get_node_or_null("BeepPlayer")
-    if bp != null:
-        bp.play()
+    if spin_label != null:
+        spin_label.modulate = Color(1.0, 0.85, 0.3)
+    if beep_player != null:
+        beep_player.play()
 
 func _update_flash(delta: float) -> void:
     if flash_timer <= 0.0:
@@ -361,3 +366,5 @@ func _update_flash(delta: float) -> void:
     mass_flash.modulate.a = clampf(flash_timer / 1.5, 0.0, 1.0)
     if flash_timer <= 0.0:
         mass_flash.text = ""
+        if spin_label != null:
+            spin_label.modulate = Color(1, 1, 1)

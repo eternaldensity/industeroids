@@ -115,11 +115,18 @@ func _physics_process(delta: float) -> void:
         velocity += to_center * 0.3 * delta
         jetpack_fuel = minf(100.0, jetpack_fuel + 2.0 * delta)
 
-    # mag-boots: snap to surface when close
-    var hit := _raycast_down()
-    if not hit.is_empty() and hit.position.distance_to(global_position) < 2.0 and not Input.is_action_pressed("jetpack"):
-        global_position = hit.position + hit.normal * 1.8
-        velocity = Vector3.ZERO
+    # mag-boots: snap to asteroid surface when close
+    if asteroid != null and not Input.is_action_pressed("jetpack"):
+        var to_center: Vector3 = (asteroid.global_position - global_position).normalized()
+        var space := get_world_3d().direct_space_state
+        if space != null:
+            var from: Vector3 = global_position
+            var to_pt: Vector3 = from + to_center * 3.0
+            var q := PhysicsRayQueryParameters3D.create(from, to_pt)
+            var hit := space.intersect_ray(q)
+            if not hit.is_empty() and hit.position.distance_to(global_position) < 2.5:
+                global_position = hit.position + hit.normal * 1.8
+                velocity = Vector3.ZERO
 
     move_and_slide()
 
@@ -155,9 +162,9 @@ func _unhandled_input(event: InputEvent) -> void:
                 sm.load_game(asteroid, self)
             return
     if event is InputEventMouseButton and event.pressed:
+        # Always capture mouse on first click
         if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
             Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-            return
         if build_mode:
             if event.button_index == MOUSE_BUTTON_LEFT:
                 if hologram_valid:

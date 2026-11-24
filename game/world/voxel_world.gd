@@ -66,8 +66,7 @@ func _ready() -> void:
     col.shape = shape
     body.add_child(col)
 
-    # Try to load Rust mesher
-    # TEMPORARY: use GDScript fallback for correct rendering; Rust greedy has winding issues to fix
+    # Use GDScript fallback mesher (Rust greedy has winding/overdraw issues to fix)
     mesher = null
     print("Using GDScript voxel mesher (fallback)")
 

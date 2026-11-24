@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3 uid="uid://indsteroids_main"]
+
+[ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1"]
+[ext_resource type="Script" path="res://game/world/asteroid.gd" id="2"]
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7071, -0.5, 0.5, 0, 0.7071, 0.7071, -0.7071, -0.5, 0.5, 0, 0, 0)
+light_energy = 1.4
+shadow_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 6)
+
+[node name="Asteroid" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("2")
+radius_m = 25.0
+seed = 12345
+
+[node name="HUD" type="CanvasLayer" parent="."]

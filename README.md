@@ -13,6 +13,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Design synthesis:** [`docs/research/03-design-synthesis.md`](docs/research/03-design-synthesis.md)
 - **Data benchmarks:** [`docs/research/04-data-benchmarks.md`](docs/research/04-data-benchmarks.md)
 - **Numbers audit:** [`docs/spec/11-numbers-audit.md`](docs/spec/11-numbers-audit.md)
+- **Vertical slice backlog:** [`docs/vertical_slice.md`](docs/vertical_slice.md)
 
 ## Repository map
 

@@ -10,8 +10,13 @@ const SPRINT_SPEED: float = 5.5
 const JETPACK_THRUST: float = 8.0
 const GRAVITY: float = -0.02  # very light microgravity drift
 const MOUSE_SENS: float = 0.002
+const MAT_IRON: int = 2
+const MAT_ICE: int = 3
+const CARGO_CAP: int = 100
 
 var cargo_mass_kg: float = 0.0
+var cargo: Dictionary = {}  # material id -> units
+var cargo_units: int = 0
 var cargo_capacity_kg: float = 5000.0
 var suit_oxygen_s: float = 1200.0
 var suit_power_s: float = 1800.0
@@ -25,6 +30,7 @@ var removed_label: Label
 var mass_flash: Label
 var beep_player: AudioStreamPlayer
 var crosshair: Label
+var cargo_label: Label
 
 var initial_mass: float = 0.0
 var flash_timer: float = 0.0
@@ -53,6 +59,7 @@ func _ready() -> void:
     mass_flash = $HUD/MassFlash
     beep_player = $BeepPlayer if has_node("BeepPlayer") else null
     crosshair = $HUD/Crosshair if has_node("HUD/Crosshair") else null
+    cargo_label = $HUD/CargoLabel if has_node("HUD/CargoLabel") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         mass_bar.max_value = initial_mass
@@ -175,7 +182,8 @@ func _unhandled_input(event: InputEvent) -> void:
             return
         # Keyboard fallback for drilling (if mouse buttons are not reaching the game)
         if event.keycode == KEY_E:
-            _drill(0.5)
+            if not _try_deposit():
+                _drill(0.5)
             return
         if event.keycode == KEY_F:
             _drill(5.0)
@@ -264,8 +272,49 @@ func _drill(radius: float) -> void:
     var removed: int = asteroid.drill_sphere(hit.position, radius)
     var dt := Time.get_ticks_msec() - t0
     if removed > 0:
+        _collect_materials(asteroid.last_removed_materials)
         _update_hud()
         _flash_mass(removed, dt)
+
+func _collect_materials(materials: Dictionary) -> void:
+    for mat in materials:
+        if mat == MAT_IRON or mat == MAT_ICE:
+            var add: int = materials[mat]
+            var space: int = CARGO_CAP - cargo_units
+            add = mini(add, space)
+            if add > 0:
+                cargo[mat] = cargo.get(mat, 0) + add
+                cargo_units += add
+    _update_cargo_label()
+
+func _try_deposit() -> bool:
+    var furnaces = get_tree().get_nodes_in_group("furnace")
+    for f in furnaces:
+        if f.global_position.distance_to(global_position) < 5.0:
+            var ore: int = cargo.get(MAT_IRON, 0)
+            if ore > 0 and f.has_method("add_input"):
+                f.add_input(ore)
+                cargo_units -= ore
+                cargo.erase(MAT_IRON)
+                _update_cargo_label()
+                _flash("%d iron ore -> furnace" % ore)
+                return true
+            # near furnace but no ore: still consume the E press so we don't drill the furnace
+            return true
+    return false
+
+func _update_cargo_label() -> void:
+    if cargo_label == null:
+        return
+    var iron: int = cargo.get(MAT_IRON, 0)
+    var ice: int = cargo.get(MAT_ICE, 0)
+    cargo_label.text = "Cargo: %d iron, %d ice  (%d/%d)" % [iron, ice, cargo_units, CARGO_CAP]
+
+func _flash(text: String) -> void:
+    if mass_flash != null:
+        mass_flash.text = text
+        mass_flash.modulate.a = 1.0
+        flash_timer = 1.2
 
 func _update_suit(delta: float) -> void:
     suit_oxygen_s = maxf(0.0, suit_oxygen_s - delta)
@@ -290,6 +339,7 @@ func _update_hud() -> void:
     mass_bar.value = mass
     spin_label.text = "Spin: %.4f rpm" % spin
     removed_label.text = "Removed: %.1f t (%.2f%%)" % [removed, (removed / initial_mass) * 100.0 if initial_mass > 0 else 0.0]
+    _update_cargo_label()
 
 func _flash_mass(removed_voxels: int, dt_ms: int) -> void:
     if mass_flash == null:

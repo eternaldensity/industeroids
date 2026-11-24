@@ -4,12 +4,12 @@ extends Node
 # Shows step-by-step objectives on screen. Advances when the player completes each step.
 
 var steps: Array[Dictionary] = [
-    {"text": "Step 1: Press F to scan the asteroid. Look for iron ore (red).", "done": false},
-    {"text": "Step 2: Aim at iron ore and hold LMB to drill. Collect 20 units.", "done": false},
-    {"text": "Step 3: Carry ore to the furnace (orange box). It auto-processes.", "done": false},
-    {"text": "Step 4: Press B for build mode. Aim at a flat surface, LMB to place a furnace.", "done": false},
-    {"text": "Step 5: Press RMB (shaped charge 5m) on the asteroid. Watch the mass change!", "done": false},
-    {"text": "Step 6: Press F5 to save. Press F9 to load. Try it!", "done": false},
+    {"text": "Step 1: Look for red iron-ore patches on the surface. Aim at one.", "done": false},
+    {"text": "Step 2: LMB (or E) to drill. The reticle turns red over rock. Collect iron.", "done": false},
+    {"text": "Step 3: Walk to the orange furnace, press E to deposit ore. Watch it smelt.", "done": false},
+    {"text": "Step 4: Press B for build mode, aim at a flat spot, LMB to place a furnace.", "done": false},
+    {"text": "Step 5: RMB (5m charge) or MMB (10m). Watch the mass and spin change.", "done": false},
+    {"text": "Step 6: Press F5 to save, F9 to load. Try drilling a hole and walking in.", "done": false},
     {"text": "Tutorial complete! Explore, build, and experiment.", "done": false},
 ]
 

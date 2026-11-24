@@ -84,6 +84,14 @@ text = "+"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 24
 
+[node name="CargoLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 112.0
+offset_right = 420.0
+offset_bottom = 132.0
+text = "Cargo: 0 iron, 0 ice  (0/100)"
+theme_override_font_sizes/font_size = 14
+
 [node name="Hint" type="Label" parent="HUD"]
 offset_left = 16.0
 offset_top = 116.0

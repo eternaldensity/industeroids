@@ -74,6 +74,7 @@ impl VoxelMesher {
         let mut vertices: PackedVector3Array = PackedVector3Array::default();
         let mut normals: PackedVector3Array = PackedVector3Array::default();
         let mut indices: PackedInt32Array = PackedInt32Array::default();
+        let mut colors: PackedColorArray = PackedColorArray::default();
         let mut vert_count: i32 = 0;
 
         // Process each of 6 face directions
@@ -206,6 +207,13 @@ impl VoxelMesher {
                         }
 
                         let base_idx = vert_count;
+                        let col = match mat {
+                            1 => Color::from_rgb(0.42, 0.36, 0.30), // basalt
+                            2 => Color::from_rgb(0.70, 0.32, 0.20), // iron ore
+                            3 => Color::from_rgb(0.55, 0.75, 0.88), // ice
+                            4 => Color::from_rgb(0.52, 0.48, 0.42), // regolith
+                            _ => Color::from_rgb(0.45, 0.38, 0.32),
+                        };
                         for ci in 0..4 {
                             let (cx, cy, cz) = (corners[ci][0], corners[ci][1], corners[ci][2]);
                             let px = cx as f32 * vs + ox;
@@ -213,6 +221,7 @@ impl VoxelMesher {
                             let pz = cz as f32 * vs + oz;
                             vertices.push(Vector3::new(px, py, pz));
                             normals.push(Vector3::new(nxn, nyn, nzn));
+                            colors.push(col);
                             vert_count += 1;
                         }
 
@@ -231,6 +240,7 @@ impl VoxelMesher {
     result.set("vertices", &vertices);
     result.set("normals", &normals);
     result.set("indices", &indices);
+    result.set("colors", &colors);
     result.set("vertex_count", vert_count as i64);
     result
 }

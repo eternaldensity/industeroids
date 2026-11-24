@@ -39,7 +39,7 @@ func _ready() -> void:
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
 
-    input_ore = 60
+    input_ore = 20
 
 func _process(delta: float) -> void:
     _tick_accum += delta

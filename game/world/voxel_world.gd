@@ -41,6 +41,7 @@ var inertia: float = 0.0
 var removed_mass_t: float = 0.0
 var removed_volume_m3: float = 0.0
 var solid_voxels: int = 0
+var last_removed_materials: Dictionary = {}
 
 var bricks: Dictionary = {}
 var dirty: bool = true
@@ -135,9 +136,9 @@ func _generate() -> void:
                 var depth := radius_m - sqrt(d2)
                 if depth < 1.5:
                     mat = MAT_REGOLITH
-                if rng.randf() < 0.03 and depth > 2.0:
+                if rng.randf() < 0.05 and depth > 0.5:
                     mat = MAT_IRON
-                if rng.randf() < 0.015 and depth > 3.0 and wy < 0:
+                if rng.randf() < 0.02 and depth > 1.0:
                     mat = MAT_ICE
                 set_voxel(vx, vy, vz, mat)
                 if mat != MAT_AIR:
@@ -220,6 +221,7 @@ func _rebuild_mesh_rust() -> void:
     var verts: PackedVector3Array = result["vertices"]
     var norms: PackedVector3Array = result["normals"]
     var idxs: PackedInt32Array = result["indices"]
+    var cols: PackedColorArray = result.get("colors", PackedColorArray())
 
     var arr := ArrayMesh.new()
     var arrays := []
@@ -227,12 +229,15 @@ func _rebuild_mesh_rust() -> void:
     arrays[Mesh.ARRAY_VERTEX] = verts
     arrays[Mesh.ARRAY_NORMAL] = norms
     arrays[Mesh.ARRAY_INDEX] = idxs
+    if cols.size() == verts.size():
+        arrays[Mesh.ARRAY_COLOR] = cols
     arr.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
     var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.45, 0.38, 0.32)
+    mat.albedo_color = Color(1, 1, 1)
     mat.roughness = 0.9
     mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    mat.vertex_color_use_as_albedo = true
     arr.surface_set_material(0, mat)
     mesh_instance.mesh = arr
 
@@ -312,6 +317,7 @@ func drill_sphere(world_pos: Vector3, radius_m: float) -> int:
     var cy := int(floor(world_pos.y / VOXEL_SIZE))
     var cz := int(floor(world_pos.z / VOXEL_SIZE))
     var removed := 0
+    last_removed_materials.clear()
     var r2 := radius_m * radius_m
     for vx in range(cx - r_vox, cx + r_vox + 1):
         for vy in range(cy - r_vox, cy + r_vox + 1):
@@ -321,7 +327,9 @@ func drill_sphere(world_pos: Vector3, radius_m: float) -> int:
                 var wz := (vz - cz) * VOXEL_SIZE
                 if wx*wx + wy*wy + wz*wz > r2:
                     continue
-                if get_voxel(vx, vy, vz) != MAT_AIR:
+                var m := get_voxel(vx, vy, vz)
+                if m != MAT_AIR:
+                    last_removed_materials[m] = last_removed_materials.get(m, 0) + 1
                     set_voxel(vx, vy, vz, MAT_AIR)
                     solid_voxels -= 1
                     removed += 1

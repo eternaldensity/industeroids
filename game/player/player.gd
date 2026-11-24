@@ -10,6 +10,7 @@ const SPRINT_SPEED: float = 5.5
 const JETPACK_THRUST: float = 8.0
 const GRAVITY: float = -0.02  # very light microgravity drift
 const MOUSE_SENS: float = 0.002
+const MAT_AIR: int = 0
 const MAT_IRON: int = 2
 const MAT_ICE: int = 3
 const CARGO_CAP: int = 200
@@ -244,26 +245,41 @@ func _unhandled_input(event: InputEvent) -> void:
 func _update_hologram() -> void:
     if asteroid == null:
         asteroid = get_tree().get_first_node_in_group("asteroid")
-    var from := camera.global_position
-    var to := from + (-camera.global_transform.basis.z) * 30.0
-    var space := get_world_3d().direct_space_state
-    if space == null:
+    if asteroid == null:
         hologram.visible = false
         return
-    var q := PhysicsRayQueryParameters3D.create(from, to)
-    var hit := space.intersect_ray(q)
+    var from := camera.global_position
+    var to := from + (-camera.global_transform.basis.z) * 30.0
+    var hit: Dictionary = asteroid.raycast_voxel(from, to)
     if hit.is_empty():
         hologram.visible = false
         return
     hologram.visible = true
-    var pos: Vector3 = hit.position
-    pos.x = roundf(pos.x / 0.5) * 0.5
-    pos.y = roundf(pos.y / 0.5) * 0.5
-    pos.z = roundf(pos.z / 0.5) * 0.5
-    hologram.global_position = pos
-    var dist: float = pos.distance_to(asteroid.global_position) if asteroid != null else 999.0
-    var radius: float = asteroid.radius_m if asteroid != null and "radius_m" in asteroid else 25.0
-    hologram_valid = dist > radius - 1.0
+    var v: Vector3i = hit["voxel"]
+    var n: Vector3 = hit["normal"]
+    var candidate := Vector3.ZERO
+    var ok := false
+    if n.y > 0.5:
+        # top face: sit the 2x2 machine on the highest voxel of its 2x2 footprint
+        var x0: int = v.x
+        var z0: int = v.z
+        var max_top: int = -999
+        for dx in range(2):
+            for dz in range(2):
+                for y in range(v.y + 4, v.y - 4, -1):
+                    if asteroid.get_voxel(x0 + dx, y, z0 + dz) != MAT_AIR:
+                        max_top = maxi(max_top, y)
+                        break
+        var base_y: float = float(max_top + 1)
+        candidate = Vector3(x0 + 1.0, base_y + 1.0, z0 + 1.0)
+        ok = asteroid.is_area_clear(candidate, Vector3(0.9, 0.9, 0.9))
+    else:
+        # side face: mount against the wall
+        var voxel_center := Vector3(v.x + 0.5, v.y + 0.5, v.z + 0.5)
+        candidate = voxel_center + n * 1.0
+        ok = asteroid.is_area_clear(candidate, Vector3(0.9, 0.9, 0.9))
+    hologram.global_position = candidate
+    hologram_valid = ok
     var mat: StandardMaterial3D = hologram.material_override as StandardMaterial3D
     if mat != null:
         if hologram_valid:

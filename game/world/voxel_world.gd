@@ -383,6 +383,24 @@ func raycast_voxel(from: Vector3, to: Vector3) -> Dictionary:
             t_max.z += t_delta.z
     return {}
 
+func is_area_clear(center: Vector3, half_extents: Vector3) -> bool:
+    var min_v := Vector3i(
+        int(floor((center.x - half_extents.x) / VOXEL_SIZE)),
+        int(floor((center.y - half_extents.y) / VOXEL_SIZE)),
+        int(floor((center.z - half_extents.z) / VOXEL_SIZE))
+    )
+    var max_v := Vector3i(
+        int(floor((center.x + half_extents.x) / VOXEL_SIZE)),
+        int(floor((center.y + half_extents.y) / VOXEL_SIZE)),
+        int(floor((center.z + half_extents.z) / VOXEL_SIZE))
+    )
+    for vx in range(min_v.x, max_v.x + 1):
+        for vy in range(min_v.y, max_v.y + 1):
+            for vz in range(min_v.z, max_v.z + 1):
+                if get_voxel(vx, vy, vz) != MAT_AIR:
+                    return false
+    return true
+
 func raycast_hit(from: Vector3, to: Vector3) -> Dictionary:
     var space := get_world_3d().direct_space_state
     if space == null:

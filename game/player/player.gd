@@ -88,7 +88,7 @@ func _ready() -> void:
 func _create_hologram() -> void:
     hologram = MeshInstance3D.new()
     var box := BoxMesh.new()
-    box.size = Vector3(2, 2, 2)
+    box.size = Vector3(1, 1, 1)
     hologram.mesh = box
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.2, 0.9, 0.3, 0.45)
@@ -257,27 +257,17 @@ func _update_hologram() -> void:
     hologram.visible = true
     var v: Vector3i = hit["voxel"]
     var n: Vector3 = hit["normal"]
+    var voxel_center := Vector3(v.x + 0.5, v.y + 0.5, v.z + 0.5)
     var candidate := Vector3.ZERO
     var ok := false
     if n.y > 0.5:
-        # top face: sit the 2x2 machine on the highest voxel of its 2x2 footprint
-        var x0: int = v.x
-        var z0: int = v.z
-        var max_top: int = -999
-        for dx in range(2):
-            for dz in range(2):
-                for y in range(v.y + 4, v.y - 4, -1):
-                    if asteroid.get_voxel(x0 + dx, y, z0 + dz) != MAT_AIR:
-                        max_top = maxi(max_top, y)
-                        break
-        var base_y: float = float(max_top + 1)
-        candidate = Vector3(x0 + 1.0, base_y + 1.0, z0 + 1.0)
-        ok = asteroid.is_area_clear(candidate, Vector3(0.9, 0.9, 0.9))
+        # top face: 1 m machine sits centred on the voxel's top face
+        candidate = Vector3(v.x + 0.5, v.y + 1.5, v.z + 0.5)
+        ok = asteroid.is_area_clear(candidate, Vector3(0.45, 0.45, 0.45))
     else:
-        # side face: mount against the wall
-        var voxel_center := Vector3(v.x + 0.5, v.y + 0.5, v.z + 0.5)
+        # side face: mount flush against the wall
         candidate = voxel_center + n * 1.0
-        ok = asteroid.is_area_clear(candidate, Vector3(0.9, 0.9, 0.9))
+        ok = asteroid.is_area_clear(candidate, Vector3(0.45, 0.45, 0.45))
     hologram.global_position = candidate
     hologram_valid = ok
     var mat: StandardMaterial3D = hologram.material_override as StandardMaterial3D

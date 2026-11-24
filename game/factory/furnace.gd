@@ -24,7 +24,7 @@ func _ready() -> void:
     add_to_group("machine")
     mesh_instance = MeshInstance3D.new()
     var box := BoxMesh.new()
-    box.size = Vector3(2, 2, 2)
+    box.size = Vector3(1, 1, 1)
     mesh_instance.mesh = box
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.8, 0.4, 0.15)
@@ -34,7 +34,7 @@ func _ready() -> void:
 
     label = Label3D.new()
     label.text = "Furnace: idle"
-    label.position = Vector3(0, 1.5, 0)
+    label.position = Vector3(0, 0.9, 0)
     label.font_size = 32
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)

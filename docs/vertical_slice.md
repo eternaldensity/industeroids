@@ -9,7 +9,9 @@
 - [ ] Godot 4.5 project opens on Windows and Linux; build runs.
 - [x] Voxel spike: 0.5 m brick map, 25 m asteroid. Internal faces culled (604k->94k tris).
 - [x] Drill fixed: asteroid ordered before player + lazy lookup; LMB/E drill, RMB/F 5m, MMB/G 10m.
-- [x] Player controller: mouse look, WASD, jetpack brake, mag-boots toward asteroid center, spawn on surface.
+- [x] Drill hitch reduced: 1m voxels + Rust greedy mesher (10k tris) -> 56ms per 5m drill.
+- [x] Belt mesh axis fixed: box long axis is Z, aligned with item flow.
+- [x] Player controller: mouse look, WASD, jetpack, spherical gravity, spawn on surface (WASD verified 2.6m/s).
 - [x] Voxel edit: remove 1 m radius (33 voxels, mesh rebuild OK).
 - [x] Mass/inertia readout: mass, spin, removed-mass HUD.
 - [x] Player controller: walk/sprint/jetpack/mag-boots in microgravity.

@@ -83,6 +83,16 @@ layout_mode = 2
 text = "Cargo: 0 iron, 0 ice  (0/200)"
 theme_override_font_sizes/font_size = 14
 
+[node name="ChargesLabel" type="Label" parent="HUD/StatsPanel/VBox"]
+layout_mode = 2
+text = "Charges: 2   Drill Mk 1 (3.5 m)"
+theme_override_font_sizes/font_size = 14
+
+[node name="CreditsLabel" type="Label" parent="HUD/StatsPanel/VBox"]
+layout_mode = 2
+text = "Credits: 0"
+theme_override_font_sizes/font_size = 14
+
 [node name="TutorialPanel" type="PanelContainer" parent="HUD"]
 anchors_preset = 5
 anchor_left = 0.5
@@ -133,6 +143,21 @@ horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 26
 
+[node name="DrillBar" type="ProgressBar" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60.0
+offset_top = 26.0
+offset_right = 60.0
+offset_bottom = 38.0
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
 [node name="InteractPanel" type="PanelContainer" parent="HUD"]
 visible = false
 anchors_preset = 7
@@ -171,7 +196,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_2")
 
 [node name="Hint" type="Label" parent="HUD/HintPanel"]
 layout_mode = 2
-text = "LMB/E drill  ·  RMB/F 5m  ·  MMB/G 10m  ·  B build  ·  E deposit  ·  Space/Ctrl jetpack up/down  ·  Esc mouse  ·  F5/F9"
+text = "Hold LMB: drill  ·  G: place charge  ·  H: detonate  ·  E: furnace  ·  T: terminal  ·  B: build  ·  Space/Ctrl: jetpack  ·  Esc: mouse"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)

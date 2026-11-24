@@ -389,6 +389,14 @@ func raycast_voxel(from: Vector3, to: Vector3) -> Dictionary:
             t_max.z += t_delta.z
     return {}
 
+func hardness_of(mat: int) -> float:
+    match mat:
+        2: return 1.6  # iron ore
+        3: return 0.9  # ice
+        1: return 1.0  # basalt
+        4: return 0.6  # regolith
+        _: return 1.0
+
 func is_area_clear(center: Vector3, half_extents: Vector3) -> bool:
     var min_v := Vector3i(
         int(floor((center.x - half_extents.x) / VOXEL_SIZE)),

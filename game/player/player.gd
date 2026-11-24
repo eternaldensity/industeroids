@@ -13,8 +13,26 @@ const MOUSE_SENS: float = 0.002
 const MAT_AIR: int = 0
 const MAT_IRON: int = 2
 const MAT_ICE: int = 3
+const MAT_INGOT: int = 5
 const CARGO_CAP: int = 200
 const VOXEL_VOLUME: float = 1.0
+const CHARGE_BLAST: float = 4.0
+const CHARGE_COST: int = 10
+const DRILL_UPGRADE_COST: int = 50
+
+# Drill / progression state
+var drill_level: int = 1
+var drill_range: float = 3.5
+var drill_power: float = 1.0
+var drill_target: Vector3i = Vector3i(9999, 9999, 9999)
+var drill_progress: float = 0.0
+var debug_drill_hold: bool = false
+var charges: int = 2
+var credits: int = 0
+var placed_charges: Array[Node3D] = []
+var terminal_ui: PanelContainer
+var terminal_info: Label
+var terminal_open: bool = false
 
 var cargo_mass_kg: float = 0.0
 var cargo: Dictionary = {}  # material id -> units
@@ -35,6 +53,9 @@ var crosshair: Label
 var cargo_label: Label
 var interact_panel: PanelContainer
 var interact_label: Label
+var charges_label: Label
+var credits_label: Label
+var drill_bar: ProgressBar
 
 var initial_mass: float = 0.0
 var initial_spin: float = 0.5
@@ -71,6 +92,9 @@ func _ready() -> void:
     cargo_label = $HUD/StatsPanel/VBox/CargoLabel if has_node("HUD/StatsPanel/VBox/CargoLabel") else null
     interact_panel = $HUD/InteractPanel if has_node("HUD/InteractPanel") else null
     interact_label = $HUD/InteractPanel/InteractLabel if has_node("HUD/InteractPanel/InteractLabel") else null
+    charges_label = $HUD/StatsPanel/VBox/ChargesLabel if has_node("HUD/StatsPanel/VBox/ChargesLabel") else null
+    credits_label = $HUD/StatsPanel/VBox/CreditsLabel if has_node("HUD/StatsPanel/VBox/CreditsLabel") else null
+    drill_bar = $HUD/DrillBar if has_node("HUD/DrillBar") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         initial_spin = asteroid.get_spin_rpm()
@@ -87,7 +111,10 @@ func _ready() -> void:
         if child is Control:
             child.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _update_hud()
+    _update_progression_hud()
+    _update_drill_bar()
     _create_hologram()
+    _create_terminal_ui()
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _create_hologram() -> void:
@@ -197,6 +224,7 @@ func _physics_process(delta: float) -> void:
                 velocity -= up * vn
 
     move_and_slide()
+    _update_drill(delta)
     _update_crosshair()
     _update_interact_prompt()
 
@@ -265,16 +293,21 @@ func _unhandled_input(event: InputEvent) -> void:
             if sm != null:
                 sm.load_game(asteroid, self)
             return
-        # Keyboard fallback for drilling (if mouse buttons are not reaching the game)
+        # E: deposit into furnace (or, if not near one, context prompt)
         if event.keycode == KEY_E:
-            if not _try_deposit():
-                _drill(0.6)
+            _try_deposit()
             return
-        if event.keycode == KEY_F:
-            _drill(5.0)
-            return
+        # G: place a demolition charge on the targeted surface
         if event.keycode == KEY_G:
-            _drill(10.0)
+            _place_charge()
+            return
+        # H: remote detonate all placed charges
+        if event.keycode == KEY_H:
+            _detonate_charges()
+            return
+        # T: open the trade/upgrade terminal if near one
+        if event.keycode == KEY_T:
+            _try_terminal()
             return
     if event is InputEventMouseButton and event.pressed:
         # Always capture mouse on first click
@@ -287,13 +320,6 @@ func _unhandled_input(event: InputEvent) -> void:
             elif event.button_index == MOUSE_BUTTON_RIGHT:
                 build_mode = false
                 hologram.visible = false
-        else:
-            if event.button_index == MOUSE_BUTTON_LEFT:
-                _drill(0.6)
-            elif event.button_index == MOUSE_BUTTON_RIGHT:
-                _drill(5.0)
-            elif event.button_index == MOUSE_BUTTON_MIDDLE:
-                _drill(10.0)
 
 func _compute_placement(v: Vector3i, n: Vector3) -> Dictionary:
     if asteroid == null:
@@ -381,24 +407,257 @@ func _place_machine() -> void:
         machine.add_child(plate)
     placed_machines.append(machine)
 
-func _drill(radius: float) -> void:
-    if asteroid == null:
-        asteroid = get_tree().get_first_node_in_group("asteroid")
-    if asteroid == null:
+# ---- Timed drill ---------------------------------------------------------
+func _update_drill(delta: float) -> void:
+    if build_mode or asteroid == null:
+        drill_progress = 0.0
+        _update_drill_bar()
+        return
+    if not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or debug_drill_hold):
+        if drill_progress > 0.0:
+            drill_progress = 0.0
+            _update_drill_bar()
         return
     var from := camera.global_position
-    var to := from + (-camera.global_transform.basis.z) * 30.0
+    var to := from + (-camera.global_transform.basis.z) * drill_range
     var hit: Dictionary = asteroid.raycast_voxel(from, to)
     if hit.is_empty():
+        drill_progress = 0.0
+        _update_drill_bar()
         return
+    var v: Vector3i = hit["voxel"]
+    if v != drill_target:
+        drill_target = v
+        drill_progress = 0.0
+    var mat: int = asteroid.get_voxel(v.x, v.y, v.z)
+    var hardness: float = asteroid.hardness_of(mat)
+    drill_progress += (drill_power / hardness) * delta
+    _update_drill_bar()
+    if drill_progress >= 1.0:
+        drill_progress = 0.0
+        drill_target = Vector3i(9999, 9999, 9999)
+        _break_voxel(v, mat)
+
+func _break_voxel(v: Vector3i, mat: int) -> void:
     var spin_before: float = asteroid.get_spin_rpm()
+    var center := Vector3(v.x + 0.5, v.y + 0.5, v.z + 0.5)
     var t0 := Time.get_ticks_msec()
-    var removed: int = asteroid.drill_sphere(hit.position, radius)
+    var removed: int = asteroid.drill_sphere(center, 0.6)
     var dt := Time.get_ticks_msec() - t0
     if removed > 0:
-        _collect_materials(asteroid.last_removed_materials)
+        _spawn_pickup(center, mat, 1)
         _update_hud()
         _flash_mass(removed, dt, spin_before)
+
+func _spawn_pickup(pos: Vector3, mat: int, units: int) -> void:
+    var PickupScript = load("res://game/world/pickup.gd")
+    if PickupScript == null:
+        return
+    var pk = PickupScript.new()
+    pk.setup(mat, units)
+    var parent: Node = get_tree().current_scene
+    if parent == null:
+        parent = get_tree().root
+    parent.add_child(pk)
+    pk.global_position = pos + Vector3(randf_range(-0.3, 0.3), 0.6, randf_range(-0.3, 0.3))
+
+func try_collect(mat: int, units: int) -> bool:
+    if cargo_units + units > CARGO_CAP:
+        _flash("Cargo full — sell at terminal (T)")
+        return false
+    cargo[mat] = cargo.get(mat, 0) + units
+    cargo_units += units
+    _update_cargo_label()
+    _flash("+%d %s" % [units, _mat_name(mat)])
+    return true
+
+func _mat_name(mat: int) -> String:
+    match mat:
+        2: return "iron ore"
+        3: return "ice"
+        4: return "regolith"
+        _: return "basalt"
+
+# ---- Demolition charges --------------------------------------------------
+func _place_charge() -> void:
+    if asteroid == null:
+        return
+    if charges <= 0:
+        _flash("No charges — buy one at the terminal (T)")
+        return
+    var from := camera.global_position
+    var to := from + (-camera.global_transform.basis.z) * 8.0
+    var hit: Dictionary = asteroid.raycast_voxel(from, to)
+    if hit.is_empty():
+        _flash("No surface in range")
+        return
+    var ChargeScript = load("res://game/factory/charge.gd")
+    if ChargeScript == null:
+        return
+    var c = ChargeScript.new()
+    var parent: Node = get_tree().current_scene
+    if parent == null:
+        parent = get_tree().root
+    parent.add_child(c)
+    c.global_position = hit["position"] + hit["normal"] * 0.3
+    placed_charges.append(c)
+    charges -= 1
+    _update_progression_hud()
+    _flash("Charge placed (%d left) — H to detonate" % charges)
+
+func _detonate_charges() -> void:
+    if placed_charges.is_empty():
+        _flash("No charges placed")
+        return
+    var list := placed_charges.duplicate()
+    placed_charges.clear()
+    for c in list:
+        if not is_instance_valid(c):
+            continue
+        var pos: Vector3 = c.global_position
+        var spin_before: float = asteroid.get_spin_rpm()
+        var t0 := Time.get_ticks_msec()
+        var removed: int = asteroid.drill_sphere(pos, CHARGE_BLAST)
+        var dt := Time.get_ticks_msec() - t0
+        if removed > 0:
+            _scatter_drops(pos, asteroid.last_removed_materials)
+            _update_hud()
+            _flash_mass(removed, dt, spin_before)
+        c.queue_free()
+
+func _scatter_drops(pos: Vector3, materials: Dictionary) -> void:
+    for mat in materials:
+        var count: int = materials[mat]
+        var pickups: int = clampi(int(ceil(count / 8.0)), 1, 8)
+        var per: int = int(ceil(float(count) / pickups))
+        for i in range(pickups):
+            _spawn_pickup(pos + Vector3(randf_range(-2, 2), randf_range(-1, 2), randf_range(-2, 2)), mat, per)
+
+func _create_terminal_ui() -> void:
+    var canvas := CanvasLayer.new()
+    canvas.layer = 10
+    add_child(canvas)
+    terminal_ui = PanelContainer.new()
+    terminal_ui.position = Vector2(520, 220)
+    terminal_ui.custom_minimum_size = Vector2(460, 300)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.03, 0.05, 0.08, 0.96)
+    style.border_width_left = 2
+    style.border_color = Color(0.2, 0.9, 0.7, 0.9)
+    style.corner_radius_top_left = 8
+    style.corner_radius_top_right = 8
+    style.corner_radius_bottom_left = 8
+    style.corner_radius_bottom_right = 8
+    style.content_margin_left = 16
+    style.content_margin_top = 12
+    style.content_margin_right = 16
+    style.content_margin_bottom = 12
+    terminal_ui.add_theme_stylebox_override("panel", style)
+    canvas.add_child(terminal_ui)
+    var vb := VBoxContainer.new()
+    vb.add_theme_constant_override("separation", 8)
+    terminal_ui.add_child(vb)
+    var title := Label.new()
+    title.text = "BELT ASSAY TERMINAL"
+    title.add_theme_font_size_override("font_size", 20)
+    title.add_theme_color_override("font_color", Color(0.3, 0.95, 0.75))
+    vb.add_child(title)
+    terminal_info = Label.new()
+    terminal_info.add_theme_font_size_override("font_size", 15)
+    vb.add_child(terminal_info)
+    var sell := Button.new()
+    sell.text = "Sell ingots  (+5 cr each)"
+    sell.pressed.connect(_on_sell)
+    vb.add_child(sell)
+    var buy := Button.new()
+    buy.text = "Buy demolition charge  (%d cr)" % CHARGE_COST
+    buy.pressed.connect(_on_buy_charge)
+    vb.add_child(buy)
+    var up := Button.new()
+    up.text = "Upgrade drill  (%d cr)" % DRILL_UPGRADE_COST
+    up.pressed.connect(_on_upgrade)
+    vb.add_child(up)
+    var close := Button.new()
+    close.text = "Close  (T)"
+    close.pressed.connect(_close_terminal)
+    vb.add_child(close)
+    terminal_ui.visible = false
+
+func _try_terminal() -> void:
+    if terminal_open:
+        _close_terminal()
+        return
+    for t in get_tree().get_nodes_in_group("terminal"):
+        if t.global_position.distance_to(global_position) < 6.0:
+            terminal_open = true
+            terminal_ui.visible = true
+            Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+            _refresh_terminal()
+            return
+    _flash("No terminal nearby")
+
+func _refresh_terminal() -> void:
+    if terminal_info == null:
+        return
+    var ingots: int = cargo.get(MAT_INGOT, 0)
+    terminal_info.text = "Credits: %d    Ingots: %d    Charges: %d\nDrill Mk %d  ·  range %.1f m  ·  power %.1f" % [credits, ingots, charges, drill_level, drill_range, drill_power]
+
+func _on_sell() -> void:
+    var ingots: int = cargo.get(MAT_INGOT, 0)
+    if ingots <= 0:
+        _flash("No ingots to sell")
+        return
+    credits += ingots * 5
+    cargo_units -= ingots
+    cargo.erase(MAT_INGOT)
+    _update_cargo_label()
+    _update_progression_hud()
+    _refresh_terminal()
+    _flash("Sold %d ingots (+%d cr)" % [ingots, ingots * 5])
+
+func _on_buy_charge() -> void:
+    if credits < CHARGE_COST:
+        _flash("Need %d cr" % CHARGE_COST)
+        return
+    credits -= CHARGE_COST
+    charges += 1
+    _update_progression_hud()
+    _refresh_terminal()
+    _flash("Bought a charge")
+
+func _on_upgrade() -> void:
+    if drill_level >= 3:
+        _flash("Drill already maxed")
+        return
+    if credits < DRILL_UPGRADE_COST:
+        _flash("Need %d cr" % DRILL_UPGRADE_COST)
+        return
+    credits -= DRILL_UPGRADE_COST
+    drill_level += 1
+    drill_power *= 2.0
+    drill_range += 1.5
+    _update_progression_hud()
+    _refresh_terminal()
+    _flash("Drill upgraded to Mk %d" % drill_level)
+
+func _close_terminal() -> void:
+    terminal_open = false
+    if terminal_ui != null:
+        terminal_ui.visible = false
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+# ---- Progression HUD -----------------------------------------------------
+func _update_progression_hud() -> void:
+    if charges_label != null:
+        charges_label.text = "Charges: %d   Drill Mk %d (%.1f m)" % [charges, drill_level, drill_range]
+    if credits_label != null:
+        credits_label.text = "Credits: %d" % credits
+
+func _update_drill_bar() -> void:
+    if drill_bar == null:
+        return
+    drill_bar.value = drill_progress * 100.0
+    drill_bar.visible = drill_progress > 0.001
 
 func _collect_materials(materials: Dictionary) -> void:
     for mat in materials:
@@ -423,7 +682,17 @@ func _try_deposit() -> bool:
                 _update_cargo_label()
                 _flash("%d iron ore -> furnace" % ore)
                 return true
-            # near furnace but no ore: still consume the E press so we don't drill the furnace
+            if f.has_method("get_output") and f.get_output() > 0:
+                var take: int = mini(f.get_output(), CARGO_CAP - cargo_units)
+                if take > 0:
+                    f.take_output(take)
+                    cargo[MAT_INGOT] = cargo.get(MAT_INGOT, 0) + take
+                    cargo_units += take
+                    _update_cargo_label()
+                    _flash("+%d ingots" % take)
+                else:
+                    _flash("Cargo full")
+                return true
             return true
     return false
 
@@ -432,7 +701,8 @@ func _update_cargo_label() -> void:
         return
     var iron: int = cargo.get(MAT_IRON, 0)
     var ice: int = cargo.get(MAT_ICE, 0)
-    cargo_label.text = "Cargo: %d iron, %d ice  (%d/%d)" % [iron, ice, cargo_units, CARGO_CAP]
+    var ingots: int = cargo.get(MAT_INGOT, 0)
+    cargo_label.text = "Cargo: %d iron, %d ice, %d ingots  (%d/%d)" % [iron, ice, ingots, cargo_units, CARGO_CAP]
 
 func _flash(text: String) -> void:
     if mass_flash != null:

@@ -1,114 +1,113 @@
-# Vertical Slice Backlog — Industeroids
+# Vertical Slice — Status & Backlog
 
-**Status:** In progress (scaffold created)
-**Goal:** Prove H1, H2, H4 in 6–9 months with a 10–12 person team.
-**Scope:** One 30 m asteroid, one vug, one faction, one claim, 15 machines, 35 recipes, 6 techs, 2 h of play, 2-player co-op, vertical-slice art/audio, save/load, 60 fps on min spec.
+**Status:** Playable prototype complete (single-player)
+**Goal:** Prove H1 (carve + build), H2 (mass legibility), H4 (place a 20-machine line) with a real, running build.
+**Engine:** Godot 4.7.2 (Steam build) + Rust GDExtension (`godot-rust` 0.5.6)
+**Last updated:** 2026-11-24
 
-## Milestone 0 — Tech spikes (weeks 1–4)
+---
 
-- [ ] Godot 4.5 project opens on Windows and Linux; build runs.
-- [x] Voxel spike: 0.5 m brick map, 25 m asteroid. Internal faces culled (604k->94k tris).
-- [x] Drill fixed: asteroid ordered before player + lazy lookup; LMB/E drill, RMB/F 5m, MMB/G 10m.
-- [x] Drill hitch reduced: 1m voxels + Rust greedy mesher (10k tris) -> 56ms per 5m drill.
-- [x] Belt mesh axis fixed: box long axis is Z, aligned with item flow.
-- [x] Y-face winding fixed in Rust mesher; asteroid material culls disabled (no see-through when drilling).
-- [x] Voxel DDA raycast for exact drill targeting (hits the voxel under the reticle).
-- [x] Drill targeting offset fixed (floor not round in drill_sphere); 1m drill uses 0.5m radius = exactly one voxel.
-- [x] Concave trimesh collision replaces sphere proxy; player can walk/fall into drilled holes.
-- [x] Tuning: 18 m asteroid; 5 m charge = +2% spin, 10 m = +13%; 1-2% mass change visible on HUD.
-- [x] Ore loop: visible iron veins -> drill -> cargo -> E deposit -> 10 ore/6 s smelt.
-- [x] Player controller: mouse look, WASD, jetpack, spherical gravity, spawn on surface (WASD verified 2.6m/s).
-- [x] Voxel edit: remove 1 m radius (33 voxels, mesh rebuild OK).
-- [x] Mass/inertia readout: mass, spin, removed-mass HUD.
-- [x] Player controller: walk/sprint/jetpack/mag-boots in microgravity.
-- [x] First machine: furnace with recipe, 10 Hz tick, power/heat (simplified).
-- [x] Belt segment: items move at 240 u/min; visible cubes.
-- [x] Save/load round-trip for voxel edits + machines (F5/F9). JSON format, 520k edits saved/loaded.
+## 1. What is implemented and verified
 
-**Exit:** a player can carve a 2×2×2 m room, place a furnace, and see mass/spin change. 60 fps on min spec.
+### World and mining
+- **Voxel asteroid** at 1 m resolution, 16³ bricks, 18 m radius, ~10.8k triangles.
+- **Rust greedy mesher** (`VoxelMesher.build_mesh`): air-only face culling, per-vertex material colours.
+  - Full rebuild ~11 ms; 5 m drill ~40 ms end-to-end.
+- **Exact voxel raycast** (DDA with last-axis normal tracking) — the reticle picks the voxel you are looking at.
+- **Drilling**: LMB/E removes the target voxel (0.5 m radius), RMB/F 5 m charge, MMB/G 10 m charge.
+- **Mass and spin**: 18 m asteroid = 61,013 t. 5 m charge removes ~745 t (1.2 %) and changes spin by ~+2 %; 10 m charge ~+13 %.
+- **Visible ore veins**: coherent wavy vein fields rendered as rust-red iron and blue ice patches (~3.3 % of the view).
+- **Concave trimesh collision** rebuilt from the live mesh — drilled holes are walkable and you can fall into them.
+- **Save/load** (F5/F9): seed, radius, voxel edits, machines, player position; JSON round-trip verified.
 
-## Milestone 1 — Carve + build (weeks 5–12)
+### Player
+- First-person controller with **local-gravity orientation**: the body basis is parallel-transported across the sphere, so there is no pole snap (2° max step across the pole vs 178° with a fixed reference).
+- WASD moves in the local tangent plane; mouse look yaw around the local up, pitch on the camera.
+- **Jetpack**: Space = away from the asteroid centre, Ctrl = toward it (thrust 26 m/s² vs gravity 9.8).
+- Camera rides along the local up, so it never clips through the underside.
+- Suit HUD: mass, mass bar, spin (+% vs start), removed mass, cargo.
 
-- [ ] Voxel material set: basalt, hematite, ice, regolith, precursor.
-- [ ] Scanner (passive + active pulse) with composition/structure/confidence.
-- [ ] Hand drill, cutter, thermal lance with rates and heat.
-- [ ] Carve modes: bore, slice, sphere, precision, fracture.
-- [ ] Build mode: hologram, snap, rotate, nudge, zoop, undo, dismantle.
-- [ ] Anchors and structural graph (coarse) with strain gauge and warnings.
-- [ ] Power: RTG, solar, battery, cable; power satisfaction.
-- [ ] Heat: radiator, heat pipe; thermal throttling.
-- [ ] Machine panel: recipe, rate, blocked reason, overclock.
-- [ ] HUD, reticle, alerts, suit (O2/power/cargo).
-- [ ] 15 machines: mining rig, crusher, furnace, assembler, storage, belt, splitter, radiator, solar, battery, container, light, anchor, claim console, hand drill.
-- [ ] 35 recipes: iron/copper/steel chain + one volatile chain.
-- [ ] 6 techs: basic mining, metallurgy, fabrication, power, belts, automation.
-- [ ] 1 story contract: "First Light" (deliver 500 steel plates).
-- [ ] 2-player co-op: player sync, voxel edits, machine state.
-- [ ] Save/load + autosave at boundaries.
-- [ ] Art: machine LODs, asteroid materials, vug kit (1), UI.
-- [ ] Audio: drill, furnace, belt, ambient, radio (Mags).
+### Factory
+- **Furnace**: 10 ore → 10 ingot every 6 s, 10 Hz tick, auto-deposits output to a nearby belt.
+- **Belt Mk I**: 240 u/min, visual items, deposits into machines and chains to other belts.
+- **Storage container**: receives items, shows count.
+- **Ore loop**: drill iron → cargo (200 capacity) → press E near furnace to deposit → smelt → output.
+- **Build mode** (B): DDA-targeted 2×2 hologram, surface-normal orientation, green/red validity, R rotates around the surface normal, foundation plinth on uneven ground.
+  - Footprint placer validated on **168/168 flat** and **444/444 uneven** sampled spots.
+- **In-world machine panel**: look-at shows input/output/recipe/power/heat.
+- **Contextual prompt**: near a furnace, `[E] Deposit N iron ore` or a hint to mine red veins.
 
-**Exit (H1/H2/H4):** 10 first-time players build a working machine in a carved room within 30 min; 70% report "I can feel the mass change"; 20-machine line in <5 min.
+### UI
+- Panelised HUD: stats VBox (top-left), tutorial panel (top-centre), interaction prompt (lower-centre), hint bar (bottom), mass flash, crosshair.
+- Tutorial manager with 7 objective steps tied to the real loop.
+- Audio beep on drilling.
 
-## Milestone 2 — Polish and validate (weeks 13–24)
-
-- [ ] Onboarding beat sheet (30 min) with contextual teaching.
-- [ ] Blueprint Mk I; copy/paste; undo 20.
-- [ ] Factory overview (production/power/heat/logistics).
-- [ ] Map (3D orrery, claim, routes).
-- [ ] Codex (materials, machines, recipes).
-- [ ] Difficulty options and no-fail mode.
-- [ ] Accessibility: colorblind, subtitles, remap, controller, Steam Deck.
-- [ ] Performance: 60 fps min spec; 4-player soak.
-- [ ] External playtest (10+); iterate H3/H6/H7.
-- [ ] Demo build (60–90 min, save-compatible).
-
-**Exit:** vertical slice gate. If H1/H2/H4 pass, proceed to Phase 2 (alpha). If not, pivot.
-
-## Acceptance (H1/H2/H4)
-
-- [ ] **H1:** ≥60% of first-time players build a machine in a carved room within 30 min without help.
-- [ ] **H2:** ≥70% of players report mass change is legible/interesting; ≥50% make a decision because of it.
-- [ ] **H4:** first-time players place a 20-machine line in <5 min with <3 confusion events.
-- [ ] **Performance:** 60 fps on min spec with 1 detailed asteroid + 20 machines + 2,000 belt items.
-- [ ] **Co-op:** 2-player stable for 90 min, voxel edits sync.
-- [ ] **Save:** round-trip preserves edits, machines, factory state.
-- [ ] **No P0 bugs** in the slice.
-
-## What is explicitly out of the vertical slice
-
-- Multiple sectors, 4-player, full content, localization, mod API, ships, stations, orbital mechanics, charters/prestige, factions, story beyond "First Light," photo mode, achievements.
-- Those land in Phase 2 (alpha) and Phase 3 (beta).
-
-## Rust GDExtension status
-
-The Rust toolchain is proven working:
-- `rust/Cargo.toml` + `rust/src/lib.rs` build a `cdylib` via `godot-rust` (`gdext`).
-- `industeroids.gdextension` registers the extension in Godot 4.7.
-- `VoxelMesher` class instantiates and methods work (`hello()`, `add()`).
-- Next: port the voxel mesher (greedy face culling) to Rust for performance.
-
-## How to run (once Godot is available)
-
-1. Install Godot 4.5+ (Windows/Linux) from https://godotengine.org.
-2. Open `project.godot` in this repo.
-3. Press Play; the main scene spawns a 25 m sphere asteroid and the player.
-4. Use WASD + Space (jetpack) + Shift (sprint); LMB drills (stub), F scans (stub), B builds (stub).
-5. Console prints mass/spin readout.
-
-## Owner map (suggested)
-
-| Area | Owner |
+### Verified metrics
+| Metric | Result |
 |---|---|
-| Voxel world | Graphics/voxel engineer |
-| Player/tools | Gameplay engineer A |
-| Factory sim | Gameplay engineer B + tech lead |
-| Build UI | Tech artist + designer |
-| Art/audio | Art team + audio contractor |
-| Playtests | Producer/QA |
+| Voxel mesh rebuild | ~11 ms (10,808 tris) |
+| 5 m drill end-to-end | ~40 ms |
+| 20-machine line | 146 fps headless |
+| GPU render (base scene) | ~0.2 ms |
+| Flat placement validity | 168/168 |
+| Uneven placement validity | 444/444 |
+| Pole-walk forward step | 2° max (was 178°) |
+| Jetpack lift | +10.2 m in 1.5 s |
+| Underside camera | 20.6 m from centre (surface 18 m) |
 
-## Notes
+---
 
-- The scaffold is intentionally minimal: a sphere mesh stands in for the voxel asteroid until the voxel spike lands. Do not polish the sphere; replace it.
-- Keep the vertical slice data in `res://data/vs/` so it can be discarded without touching production data.
-- Re-run `tools/check_docs.py` and `tools/balance_check.py` after any design change.
+## 2. Remaining vertical-slice work
+
+### P0 — required to meet the H1/H2/H4 gate
+- [ ] **Scanner** (passive + active pulse) with composition, confidence, structure overlay.
+- [ ] **Onboarding playtest**: 5–10 external players through the 30-minute beat sheet.
+- [ ] **Mass legibility survey**: H2 question after a 5 m and 10 m charge.
+- [ ] **20-machine placement test**: time a first-time player placing 20 machines.
+- [ ] **Min-spec performance pass** on target hardware (60 fps).
+
+### P1 — core-loop completeness
+- [ ] Carve modes: bore, slice, sphere, precision, fracture.
+- [ ] Hand drill / cutter / thermal lance rates and heat.
+- [ ] Power network: RTG, solar, battery, cable, satisfaction.
+- [ ] Heat network: radiator, heat pipe, throttling.
+- [ ] Structural graph: anchors, stress gauge, local collapse.
+- [ ] Mining rig (automated extraction) + belt feed.
+- [ ] Assembler + 10–20 more recipes (steel, components).
+- [ ] Blueprints (save/stamp 32³), undo/dismantle.
+- [ ] Factory overview panel (production/power/heat/logistics).
+
+### P2 — polish
+- [ ] 2-player co-op (player sync, voxel edits, machine state).
+- [ ] Art pass: machine LODs, asteroid material set (basalt/hematite/ice/regolith/precursor), one vug kit.
+- [ ] Audio pass: drill, furnace, belt, ambience, radio.
+- [ ] Tutorial scripting and contextual teaching.
+- [ ] Save autosave at boundaries + corruption recovery.
+
+---
+
+## 3. How to run
+
+1. Close the Godot editor if a previous build is running (it locks the Rust DLL).
+2. Open `C:\Users\Admin\dev\industeroids\project.godot` in **Godot 4.7**.
+3. Press **Play**.
+
+**Controls:** WASD move · mouse look · Space jetpack out · Ctrl jetpack in · LMB/E drill · RMB/F 5 m · MMB/G 10 m · B build · R rotate · E deposit near furnace · F5/F9 save/load · Esc free mouse.
+
+**First loop:** look for red iron patches → drill → walk to the orange furnace → press E → watch it smelt.
+
+---
+
+## 4. Engineering notes
+
+- **Rust extension**: `rust/src/lib.rs` builds to `rust/bin/industeroids_native_v3.dll`; `industeroids.gdextension` points at it. Rebuild with `cargo build --release --target-dir target2` (the default target path may be locked by a running editor), then copy the DLL.
+- **Voxel convention**: voxel `v` spans `[v, v+1)` at 1 m; the generator tests corner coordinates, so the visual surface sits at radius+1. Cosmetic only.
+- **Player orientation**: basis is parallel-transported; do not reintroduce a fixed reference vector for the player frame.
+- **Machine orientation**: `_surface_basis(normal)` aligns local Y with the placement face; top faces upright, walls rotated, underside inverted.
+- **Validation**: `python3 tools/check_docs.py`, `python3 tools/balance_check.py`, `python3 -m unittest discover -s tests -v`.
+
+---
+
+## 5. Next milestone after the slice
+
+Move to **Alpha** per `docs/spec/10-production.md`: 3 sectors, 50 machines, 120 recipes, 4-player co-op, mod API v1. The slice proves the risky systems (voxel meshing, destruction, mass, placement, ore loop); Alpha is content and network scale.

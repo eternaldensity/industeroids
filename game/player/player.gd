@@ -1,9 +1,8 @@
 extends CharacterBody3D
 
 # Vertical-slice player controller + build mode.
-# LMB: drill 1m (normal) / place machine (build mode).
-# RMB: shaped charge 5m (normal) / cancel (build mode).
-# B: toggle build mode.  R: rotate hologram (build mode).  1/2: select machine.
+# LMB: drill 1m.  RMB: shaped charge 5m.  MMB: shaped charge 10m.
+# B: toggle build mode.  R: rotate hologram.  1: select furnace.
 
 const WALK_SPEED: float = 3.2
 const SPRINT_SPEED: float = 5.5
@@ -102,7 +101,16 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.keycode == KEY_B:
             build_mode = not build_mode
             hologram.visible = build_mode
-            print("Build mode: %s" % ("ON" if build_mode else "OFF"))
+            return
+        if event.keycode == KEY_F5:
+            var sm = get_node_or_null("/root/SaveManager")
+            if sm != null:
+                sm.save_game(asteroid, self)
+            return
+        if event.keycode == KEY_F9:
+            var sm = get_node_or_null("/root/SaveManager")
+            if sm != null:
+                sm.load_game(asteroid, self)
             return
         if build_mode:
             if event.keycode == KEY_R:
@@ -112,7 +120,6 @@ func _unhandled_input(event: InputEvent) -> void:
             if event.keycode == KEY_1:
                 machine_index = 0
                 selected_machine = machine_options[0]
-                print("Selected: %s" % selected_machine)
                 return
     if event is InputEventMouseButton and event.pressed:
         if build_mode:
@@ -127,6 +134,8 @@ func _unhandled_input(event: InputEvent) -> void:
                 _drill(1.0)
             elif event.button_index == MOUSE_BUTTON_RIGHT:
                 _drill(5.0)
+            elif event.button_index == MOUSE_BUTTON_MIDDLE:
+                _drill(10.0)
 
 func _update_hologram() -> void:
     var from := camera.global_position
@@ -141,17 +150,14 @@ func _update_hologram() -> void:
         hologram.visible = false
         return
     hologram.visible = true
-    # snap to 0.5 m grid
     var pos: Vector3 = hit.position
     pos.x = roundf(pos.x / 0.5) * 0.5
     pos.y = roundf(pos.y / 0.5) * 0.5
     pos.z = roundf(pos.z / 0.5) * 0.5
     hologram.global_position = pos
-    # validity: not inside asteroid (distance from center > radius + margin)
     var dist: float = pos.distance_to(asteroid.global_position) if asteroid != null else 999.0
     var radius: float = asteroid.radius_m if asteroid != null and "radius_m" in asteroid else 25.0
     hologram_valid = dist > radius - 1.0
-    # color: green if valid, red if invalid
     var mat: StandardMaterial3D = hologram.material_override as StandardMaterial3D
     if mat != null:
         if hologram_valid:
@@ -169,6 +175,8 @@ func _place_machine() -> void:
     var machine: Node3D = FurnaceScript.new()
     if machine == null:
         return
+    machine.global_position = pos
+    machine.rotation_degrees.y = hologram_rotation
     var parent: Node = get_tree().current_scene
     if parent == null:
         parent = get_tree().root
@@ -223,15 +231,16 @@ func _flash_mass(removed_voxels: int, dt_ms: int) -> void:
     if mass_flash == null:
         return
     var removed_t: float = removed_voxels * 0.5 * 2.5
-    mass_flash.text = "-%.0f t  (%d ms)" % [removed_t, dt_ms]
+    var pct: float = (removed_t / initial_mass) * 100.0 if initial_mass > 0 else 0.0
+    mass_flash.text = "-%.0f t  (%.2f%%)  %d ms" % [removed_t, pct, dt_ms]
     mass_flash.modulate.a = 1.0
-    flash_timer = 1.2
+    flash_timer = 1.5
 
 func _update_flash(delta: float) -> void:
     if flash_timer <= 0.0:
         mass_flash.modulate.a = 0.0
         return
     flash_timer -= delta
-    mass_flash.modulate.a = clampf(flash_timer / 1.2, 0.0, 1.0)
+    mass_flash.modulate.a = clampf(flash_timer / 1.5, 0.0, 1.0)
     if flash_timer <= 0.0:
         mass_flash.text = ""

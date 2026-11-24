@@ -141,18 +141,29 @@ func _generate() -> void:
                 set_voxel(vx, vy, vz, mat)
 
 func _recompute_mass() -> void:
+    var old_inertia := inertia
     var vol := 0.0
     for b in bricks:
         var brick: PackedByteArray = bricks[b]
         for i in brick.size():
             if brick[i] != MAT_AIR:
                 vol += VOXEL_SIZE * VOXEL_SIZE * VOXEL_SIZE
-    mass_t = vol * density_t_per_m3
-    inertia = 0.4 * mass_t * 1000.0 * pow(radius_m * 0.6, 2)
-    removed_mass_t = (4.0/3.0*PI*pow(radius_m,3)*density_t_per_m3) - mass_t
+    var new_mass := vol * density_t_per_m3
+    if new_mass < 1.0:
+        new_mass = 1.0
+    # inertia: approximate as 0.4 * M * (r_g)^2
+    # as mass is removed from outer shell, radius of gyration shrinks
+    var mass_ratio := new_mass / mass_t if mass_t > 0 else 1.0
+    var r_g := radius_m * 0.6 * pow(mass_ratio, 0.3)
+    inertia = 0.4 * new_mass * 1000.0 * r_g * r_g
+    removed_mass_t = (4.0/3.0*PI*pow(radius_m,3)*density_t_per_m3) - new_mass
+    removed_volume_m3 = removed_mass_t * 1000.0 / density_t_per_m3
+    # conserve angular momentum
+    if old_inertia > 0 and inertia > 0:
+        spin_rpm = spin_rpm * old_inertia / inertia
+    mass_t = new_mass
     if mass_t < 1.0:
         mass_t = 1.0
-    removed_volume_m3 = removed_mass_t * 1000.0 / density_t_per_m3
 
 func _rebuild_mesh() -> void:
     if not dirty:

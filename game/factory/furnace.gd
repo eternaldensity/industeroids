@@ -40,7 +40,6 @@ func _ready() -> void:
     input_ore = 60
 
 func _process(delta: float) -> void:
-    print("FURNACE _process delta=", delta, " accum=", _tick_accum)
     _tick_accum += delta
     var tick_dt := 1.0 / TICK_RATE
     while _tick_accum >= tick_dt:

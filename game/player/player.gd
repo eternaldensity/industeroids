@@ -49,6 +49,7 @@ var machine_index: int = 0
 var hologram_rotation: float = 0.0
 var placed_machines: Array[Node3D] = []
 var hologram_valid: bool = false
+var foundation_depth: float = 0.0
 
 var yaw: float = 0.0
 var pitch: float = 0.0
@@ -88,7 +89,7 @@ func _ready() -> void:
 func _create_hologram() -> void:
     hologram = MeshInstance3D.new()
     var box := BoxMesh.new()
-    box.size = Vector3(1, 1, 1)
+    box.size = Vector3(2, 2, 2)
     hologram.mesh = box
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.2, 0.9, 0.3, 0.45)
@@ -242,6 +243,34 @@ func _unhandled_input(event: InputEvent) -> void:
             elif event.button_index == MOUSE_BUTTON_MIDDLE:
                 _drill(10.0)
 
+func _compute_placement(v: Vector3i, n: Vector3) -> Dictionary:
+    if asteroid == null:
+        return {}
+    if n.y > 0.5:
+        # 2x2 footprint: scan each column for its local surface height
+        var x0: int = v.x
+        var z0: int = v.z
+        var min_top: int = 9999
+        var max_top: int = -9999
+        for dx in range(2):
+            for dz in range(2):
+                for y in range(v.y + 4, v.y - 12, -1):
+                    if asteroid.get_voxel(x0 + dx, y, z0 + dz) != MAT_AIR:
+                        min_top = mini(min_top, y)
+                        max_top = maxi(max_top, y)
+                        break
+        if max_top == -9999:
+            return {}
+        var base_y: float = float(max_top + 1)
+        var candidate := Vector3(x0 + 1.0, base_y + 1.0, z0 + 1.0)
+        var ok: bool = asteroid.is_area_clear(candidate, Vector3(0.9, 0.9, 0.9))
+        return {"position": candidate, "valid": ok, "foundation_depth": base_y - float(min_top + 1)}
+    else:
+        var vc := Vector3(v.x + 0.5, v.y + 0.5, v.z + 0.5)
+        var candidate := vc + n * 1.0
+        var ok: bool = asteroid.is_area_clear(candidate, Vector3(0.9, 0.9, 0.9))
+        return {"position": candidate, "valid": ok, "foundation_depth": 0.0}
+
 func _update_hologram() -> void:
     if asteroid == null:
         asteroid = get_tree().get_first_node_in_group("asteroid")
@@ -255,21 +284,13 @@ func _update_hologram() -> void:
         hologram.visible = false
         return
     hologram.visible = true
-    var v: Vector3i = hit["voxel"]
-    var n: Vector3 = hit["normal"]
-    var voxel_center := Vector3(v.x + 0.5, v.y + 0.5, v.z + 0.5)
-    var candidate := Vector3.ZERO
-    var ok := false
-    if n.y > 0.5:
-        # top face: 1 m machine sits centred on the voxel's top face
-        candidate = Vector3(v.x + 0.5, v.y + 1.5, v.z + 0.5)
-        ok = asteroid.is_area_clear(candidate, Vector3(0.45, 0.45, 0.45))
-    else:
-        # side face: mount flush against the wall
-        candidate = voxel_center + n * 1.0
-        ok = asteroid.is_area_clear(candidate, Vector3(0.45, 0.45, 0.45))
-    hologram.global_position = candidate
-    hologram_valid = ok
+    var placement: Dictionary = _compute_placement(hit["voxel"], hit["normal"])
+    if placement.is_empty():
+        hologram.visible = false
+        return
+    hologram.global_position = placement["position"]
+    hologram_valid = placement["valid"]
+    foundation_depth = placement["foundation_depth"]
     var mat: StandardMaterial3D = hologram.material_override as StandardMaterial3D
     if mat != null:
         if hologram_valid:
@@ -293,6 +314,17 @@ func _place_machine() -> void:
     parent.add_child(machine)
     machine.global_position = pos
     machine.rotation_degrees.y = hologram_rotation
+    if foundation_depth > 0.05:
+        var plate := MeshInstance3D.new()
+        var box := BoxMesh.new()
+        box.size = Vector3(2.0, foundation_depth, 2.0)
+        plate.mesh = box
+        plate.position = Vector3(0, -1.0 - foundation_depth * 0.5, 0)
+        var mat := StandardMaterial3D.new()
+        mat.albedo_color = Color(0.35, 0.33, 0.30)
+        mat.roughness = 0.95
+        plate.material_override = mat
+        machine.add_child(plate)
     placed_machines.append(machine)
 
 func _drill(radius: float) -> void:

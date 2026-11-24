@@ -26,7 +26,7 @@ The project fails if it tries to be Factorio, Satisfactory, DRG, and Space Engin
 | Role | Count | Responsibilities |
 |---|---:|---|
 | Creative director | 1 | Vision, pillars, design leadership, external |
-| Technical director / lead engineer | 1 | Architecture, GDExtension, performance, code review |
+| Technical director / lead engineer | 1 | Architecture, GDExtension (Rust/C++), performance, code review |
 | Gameplay engineers | 2 | Player, tools, build, factory, logistics |
 | Graphics/voxel engineer | 1 | Voxel meshing, rendering, LOD, shaders |
 | Tools/backend engineer | 1 | Data pipeline, save, multiplayer, CI, mod API |

@@ -1,6 +1,6 @@
 # Industeroids
 
-Design research and specification for an ambitious **3D first-person asteroid mining, factory-building, and space-logistics game** built with **Godot 4.x**, **Blender**, and **ComfyUI**.
+Design research and specification for an ambitious **3D first-person asteroid mining, factory-building, and space-logistics game** built with **Godot 4.7**, **Blender**, and **ComfyUI** (native code via Rust GDExtension).
 
 > Working thesis: *the asteroid is the factory.* Carve finite, rotating, physically simulated asteroids; anchor machines into the rock; automate refining and fabrication; then decide whether to consume, keep, or abandon each claim while a diegetic charter system turns depleted belts into permanent industrial power.
 

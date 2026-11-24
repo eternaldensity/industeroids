@@ -32,7 +32,7 @@ Research inputs are in `../research/`; derived data is in `../../data/`.
 |---|---|
 | Perspective | First-person 3D |
 | Players | 1–4 co-op |
-| Engine | Godot 4.5+ (Forward+), C++ GDExtension |
+| Engine | Godot 4.7+ (Forward+), Rust GDExtension (godot-rust) |
 | Platform | Windows/Linux, Steam Deck Verified |
 | Price | $29.99 |
 | Campaign | 40–80 h; 8 charters; 6 sectors; 3 endings |

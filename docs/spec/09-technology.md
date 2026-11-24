@@ -18,8 +18,8 @@ Industeroids is a **data-oriented simulation** wrapped in a first-person game. T
 5. **Modding** that is powerful but safe.
 
 The strategy:
-- **Godot 4.5+** for rendering, input, audio, UI, scene management, and gameplay glue.
-- **C++ GDExtension** for voxel meshing, structural graph, factory tick, logistics pathfinding, and orbital math.
+- **Godot 4.7+** for rendering, input, audio, UI, scene management, and gameplay glue.
+- **Rust GDExtension (godot-rust / `gdext` crate) preferred**, with **C++ (`godot-cpp`) as fallback**, for voxel meshing, structural graph, factory tick, logistics pathfinding, and orbital math.
 - **Data-driven content** (JSON/TOML + binary cache) for items, recipes, machines, techs, contracts, biomes, and vugs.
 - **Server-authoritative simulation** for co-op; client prediction only for player movement/tools.
 - **Budgets and benchmarks from day one**; performance is a gate, not a polish task.
@@ -42,7 +42,7 @@ The strategy:
 │  └──────┬───────┘  └──────┬───────┘  └────────────┬─────────────┘  │
 │         │                 │                       │                │
 │  ┌──────▼─────────────────▼───────────────────────▼─────────────┐  │
-│  │ Simulation Core (GDExtension C++)                            │  │
+│  │ Simulation Core (GDExtension: Rust preferred, C++ fallback)                            │  │
 │  │  Voxel world │ Structure │ Mass/inertia │ Factory │ Logistics│  │
 │  │  Orbit       │ Economy   │ Save         │ Replication         │  │
 │  └──────────────────────────┬───────────────────────────────────┘  │
@@ -53,11 +53,25 @@ The strategy:
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
+### 2.0 Why Rust (preferred) over C++
+
+- **`godot-rust` / `gdext`** provides safe, idiomatic Rust bindings to Godot 4.x and compiles to a native GDExtension library that Godot loads like any other.
+- **Benefits:** memory safety, no use-after-free in voxel/factory hot paths, strong concurrency, excellent tooling (cargo, clippy, rustfmt), and a growing ecosystem.
+- **Tradeoffs:** binding maturity vs. `godot-cpp`, longer compile times, and some Godot APIs arrive in Rust slightly later. Keep C++ (`godot-cpp`) as a fallback for any subsystem where the Rust bindings lag.
+- **Decision:** prefer Rust for all new native subsystems; port C++ only if a blocker appears. Record the choice in the decision log (D13).
+
 ### 2.1 Why GDExtension
 - Voxel meshing and factory tick are CPU-bound and benefit from native code.
 - Godot's scene tree is excellent for presentation but too heavy for per-item/per-voxel state.
 - C++ allows data-oriented arrays, custom allocators, and deterministic integer math.
-- GDScript remains the default for UI, quests, and glue; C# is not used (avoid a third language).
+- GDScript remains the default for UI, quests, and glue; C# is not used (avoid a third language). Rust is the preferred native language; C++ is retained as a fallback for any subsystem where the Rust bindings lag.
+
+### 2.3 Native toolchain (Rust preferred)
+
+- **Rust:** stable toolchain + `godot-rust` (`gdext`) crate; `cargo` builds a cdylib loaded by Godot.
+- **Fallback:** `godot-cpp` + SCons/CMake for any subsystem where Rust bindings lag.
+- **CI:** `cargo fmt`, `clippy`, `cargo test`, cross-compile (Windows/Linux), artifact to Godot's `addons/`/`bin/`.
+- **Performance:** compile with `opt-level=3`, LTO for release; profile with `perf`/`flamegraph`.
 
 ### 2.2 Threading model
 - Main thread: input, presentation, UI, audio triggers.

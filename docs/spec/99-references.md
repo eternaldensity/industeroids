@@ -106,7 +106,7 @@
 | D9 | 200–280 recipes | Content budget; depth over breadth | 04, 08 |
 | D10 | 1 u = 50 kg; belts 240–3,600 u/min | Makes manual/automated scale legible | 03, 04, 05 |
 | D11 | No hunger/thirst | Protects factory fantasy; oxygen/power are environmental | 00, 03 |
-| D12 | No forced prestige | Campaign completable without reset; long tail optional | 06 |
+| D13 | Rust GDExtension preferred over C++ | Memory safety, tooling, concurrency; C++ fallback retained | 09 |
 
 ---
 

@@ -67,11 +67,9 @@ func _ready() -> void:
     body.add_child(col)
 
     # Try to load Rust mesher
-    if ClassDB.class_exists("VoxelMesher"):
-        mesher = ClassDB.instantiate("VoxelMesher")
-        print("Rust VoxelMesher loaded")
-    else:
-        print("Rust VoxelMesher not available, using GDScript fallback")
+    # TEMPORARY: use GDScript fallback for correct rendering; Rust greedy has winding issues to fix
+    mesher = null
+    print("Using GDScript voxel mesher (fallback)")
 
     _generate()
     _recompute_mass()

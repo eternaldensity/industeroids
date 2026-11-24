@@ -1,13 +1,15 @@
 extends CharacterBody3D
 
-# Vertical-slice player controller + build mode.
+# Vertical-slice player controller.
+# Mouse look, WASD relative to camera, jetpack with brake, mag-boots.
 # LMB: drill 1m.  RMB: shaped charge 5m.  MMB: shaped charge 10m.
-# B: toggle build mode.  R: rotate hologram.  1: select furnace.
+# B: build mode.  R: rotate hologram.  1: furnace.  F5/F9: save/load.
 
 const WALK_SPEED: float = 3.2
 const SPRINT_SPEED: float = 5.5
-const JETPACK_THRUST: float = 6.0
-const GRAVITY: float = -0.05
+const JETPACK_THRUST: float = 8.0
+const GRAVITY: float = -0.02  # very light microgravity drift
+const MOUSE_SENS: float = 0.002
 
 var cargo_mass_kg: float = 0.0
 var cargo_capacity_kg: float = 5000.0
@@ -36,6 +38,9 @@ var hologram_rotation: float = 0.0
 var placed_machines: Array[Node3D] = []
 var hologram_valid: bool = false
 
+var yaw: float = 0.0
+var pitch: float = 0.0
+
 @onready var camera: Camera3D = $Camera3D
 
 func _ready() -> void:
@@ -45,12 +50,16 @@ func _ready() -> void:
     spin_label = $HUD/SpinLabel
     removed_label = $HUD/RemovedLabel
     mass_flash = $HUD/MassFlash
-    beep_player = $BeepPlayer
+    beep_player = $BeepPlayer if has_node("BeepPlayer") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         mass_bar.max_value = initial_mass
+        var r: float = asteroid.radius_m if "radius_m" in asteroid else 25.0
+        global_position = Vector3(0, 0, r + 2.0)
+        look_at(Vector3.ZERO, Vector3.UP)
     _update_hud()
     _create_hologram()
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _create_hologram() -> void:
     hologram = MeshInstance3D.new()
@@ -65,13 +74,21 @@ func _create_hologram() -> void:
     hologram.visible = false
     add_child(hologram)
 
+func _input(event: InputEvent) -> void:
+    if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+        yaw -= event.relative.x * MOUSE_SENS
+        pitch -= event.relative.y * MOUSE_SENS
+        pitch = clampf(pitch, -1.2, 1.2)
+        rotation.y = yaw
+        camera.rotation.x = pitch
+
 func _physics_process(delta: float) -> void:
     _update_suit(delta)
     _update_flash(delta)
     if build_mode:
         _update_hologram()
     var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-    var basis := camera.global_transform.basis
+    var basis := global_transform.basis
     var wish := (basis.z * input_dir.y + basis.x * input_dir.x)
     if wish.length() > 0.001:
         wish = wish.normalized()
@@ -85,34 +102,38 @@ func _physics_process(delta: float) -> void:
     velocity.x = wish.x * speed
     velocity.z = wish.z * speed
 
+    # jetpack: Space = thrust forward/up, Ctrl = brake/down
     if Input.is_action_pressed("jetpack") and jetpack_fuel > 0.0:
-        velocity.y += JETPACK_THRUST * delta
-        jetpack_fuel -= 10.0 * delta
+        var thrust_dir := camera.global_transform.basis.z * -1.0  # forward
+        if Input.is_action_pressed("sprint"):
+            thrust_dir = Vector3.UP
+        velocity += thrust_dir * JETPACK_THRUST * delta
+        jetpack_fuel -= 5.0 * delta
     else:
-        velocity.y += GRAVITY * delta
+        # light drift toward asteroid (microgravity)
+        var to_center := (Vector3.ZERO - global_position).normalized()
+        velocity += to_center * 0.3 * delta
+        jetpack_fuel = minf(100.0, jetpack_fuel + 2.0 * delta)
 
-    if not Input.is_action_pressed("jetpack"):
-        var hit := _raycast_down()
-        if not hit.is_empty() and hit.position.distance_to(global_position) < 1.5:
-            global_position.y = hit.position.y + 1.8
+    # mag-boots: snap to surface when close
+    var hit := _raycast_down()
+    if not hit.is_empty() and hit.position.distance_to(global_position) < 2.0 and not Input.is_action_pressed("jetpack"):
+        global_position = hit.position + hit.normal * 1.8
+        velocity = Vector3.ZERO
 
     move_and_slide()
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed:
+        if event.keycode == KEY_ESCAPE:
+            if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+                Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+            else:
+                Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+            return
         if event.keycode == KEY_B:
             build_mode = not build_mode
             hologram.visible = build_mode
-            return
-        if event.keycode == KEY_F5:
-            var sm = get_node_or_null("/root/SaveManager")
-            if sm != null:
-                sm.save_game(asteroid, self)
-            return
-        if event.keycode == KEY_F9:
-            var sm = get_node_or_null("/root/SaveManager")
-            if sm != null:
-                sm.load_game(asteroid, self)
             return
         if build_mode:
             if event.keycode == KEY_R:
@@ -123,7 +144,20 @@ func _unhandled_input(event: InputEvent) -> void:
                 machine_index = 0
                 selected_machine = machine_options[0]
                 return
+        if event.keycode == KEY_F5:
+            var sm = get_node_or_null("/root/SaveManager")
+            if sm != null:
+                sm.save_game(asteroid, self)
+            return
+        if event.keycode == KEY_F9:
+            var sm = get_node_or_null("/root/SaveManager")
+            if sm != null:
+                sm.load_game(asteroid, self)
+            return
     if event is InputEventMouseButton and event.pressed:
+        if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+            Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+            return
         if build_mode:
             if event.button_index == MOUSE_BUTTON_LEFT:
                 if hologram_valid:
@@ -177,14 +211,13 @@ func _place_machine() -> void:
     var machine: Node3D = FurnaceScript.new()
     if machine == null:
         return
-    machine.global_position = pos
-    machine.rotation_degrees.y = hologram_rotation
     var parent: Node = get_tree().current_scene
     if parent == null:
         parent = get_tree().root
     parent.add_child(machine)
+    machine.global_position = pos
+    machine.rotation_degrees.y = hologram_rotation
     placed_machines.append(machine)
-    print("Placed furnace #%d at %s (rot %.0f)" % [placed_machines.size(), str(pos), hologram_rotation])
 
 func _drill(radius: float) -> void:
     if asteroid == null:
@@ -237,8 +270,9 @@ func _flash_mass(removed_voxels: int, dt_ms: int) -> void:
     mass_flash.text = "-%.0f t  (%.2f%%)  %d ms" % [removed_t, pct, dt_ms]
     mass_flash.modulate.a = 1.0
     flash_timer = 1.5
-    if beep_player != null:
-        beep_player.play()
+    var bp = get_node_or_null("BeepPlayer")
+    if bp != null:
+        bp.play()
 
 func _update_flash(delta: float) -> void:
     if flash_timer <= 0.0:

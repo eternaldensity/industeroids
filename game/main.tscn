@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1"]
 [ext_resource type="Script" path="res://game/world/voxel_world.gd" id="2"]
+[ext_resource type="Script" path="res://game/factory/furnace.gd" id="3"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_horizon_color = Color(0.55, 0.65, 0.75, 1)
@@ -39,6 +40,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 32)
 script = ExtResource("2")
 radius_m = 25.0
 seed = 12345
+
+[node name="Furnace" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 28)
+script = ExtResource("3")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

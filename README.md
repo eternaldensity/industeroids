@@ -2,29 +2,50 @@
 
 Design research and specification for an ambitious **3D first-person asteroid mining, factory-building, and space-logistics game** built with **Godot 4.x**, **Blender**, and **ComfyUI**.
 
-> Working thesis: *the asteroid is the factory.* Carve finite, rotating, physically simulated asteroids; anchor machines into the rock; automate refining and fabrication; then decide whether to consume, keep, or abandon each claim while an incremental charter system turns depleted belts into permanent industrial power.
+> Working thesis: *the asteroid is the factory.* Carve finite, rotating, physically simulated asteroids; anchor machines into the rock; automate refining and fabrication; then decide whether to consume, keep, or abandon each claim while a diegetic charter system turns depleted belts into permanent industrial power.
+
+## Start here
+
+- **Game specification:** [`docs/spec/README.md`](docs/spec/README.md)
+- **Research plan:** [`docs/research/00-research-plan.md`](docs/research/00-research-plan.md)
+- **Market landscape:** [`docs/research/01-market-landscape.md`](docs/research/01-market-landscape.md)
+- **Teardowns:** [`docs/research/02-teardowns.md`](docs/research/02-teardowns.md)
+- **Design synthesis:** [`docs/research/03-design-synthesis.md`](docs/research/03-design-synthesis.md)
+- **Data benchmarks:** [`docs/research/04-data-benchmarks.md`](docs/research/04-data-benchmarks.md)
 
 ## Repository map
 
 | Path | Contents |
 |---|---|
-| `docs/research/00-research-plan.md` | Research questions, method, stages, commit protocol |
 | `docs/research/` | Market landscape, teardowns, synthesis, data benchmarks |
 | `docs/spec/` | The game specification (chapters 00–10, references) |
 | `tools/wiki/` | Python MediaWiki extraction and analysis tools |
+| `tools/market/` | Steam/SteamSpy market snapshot tool |
+| `tests/` | Wikitext/recipe parser tests |
 | `data/` | Derived, attributed datasets (raw caches gitignored) |
 
 ## Status
 
 - [x] Stage 0 — repository, research plan
-- [ ] Stage 1 — market landscape and comparables
-- [ ] Stage 2 — mechanics teardowns
-- [ ] Stage 3 — wiki tooling and datasets
-- [ ] Stage 4 — design synthesis
-- [ ] Stage 5 — spec: vision and game design
-- [ ] Stage 6 — spec: industry and progression
-- [ ] Stage 7 — spec: experience and content
-- [ ] Stage 8 — spec: technology and production
+- [x] Stage 1 — market landscape and comparables
+- [x] Stage 2 — mechanics teardowns
+- [x] Stage 3 — wiki tooling and datasets
+- [x] Stage 4 — design synthesis
+- [x] Stage 5 — spec: vision and game design
+- [x] Stage 6 — spec: industry and progression
+- [x] Stage 7 — spec: experience and content
+- [x] Stage 8 — spec: technology and production
 - [ ] Stage 9 — review and release
+
+## Quick start for tools
+
+```bash
+python3 tools/wiki/mediawiki.py sites
+python3 tools/wiki/factorio_dataset.py
+python3 tools/wiki/satisfactory_dataset.py
+python3 tools/wiki/dsp_dataset.py
+python3 tools/wiki/benchmark.py
+python3 -m unittest discover -s tests -v
+```
 
 See `docs/research/00-research-plan.md` for the full plan and commit protocol.

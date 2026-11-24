@@ -4,7 +4,7 @@ extends Node3D
 # 0.5 m voxels, 16^3 bricks (8 m), per-voxel face culling in Rust (gdext).
 # Material 0 = air, 1 = basalt, 2 = iron ore, 3 = ice, 4 = regolith.
 
-const VOXEL_SIZE: float = 0.5
+const VOXEL_SIZE: float = 1.0
 const BRICK_SIZE: int = 16
 const MAT_AIR: int = 0
 const MAT_BASALT: int = 1
@@ -40,6 +40,7 @@ var spin_rpm: float = 0.5
 var inertia: float = 0.0
 var removed_mass_t: float = 0.0
 var removed_volume_m3: float = 0.0
+var solid_voxels: int = 0
 
 var bricks: Dictionary = {}
 var dirty: bool = true
@@ -66,9 +67,13 @@ func _ready() -> void:
     col.shape = shape
     body.add_child(col)
 
-    # Use GDScript fallback mesher (Rust greedy has winding/overdraw issues to fix)
-    mesher = null
-    print("Using GDScript voxel mesher (fallback)")
+    # Use Rust mesher (fast greedy meshing, air-only culling)
+    if ClassDB.class_exists("VoxelMesher"):
+        mesher = ClassDB.instantiate("VoxelMesher")
+        print("Using Rust VoxelMesher")
+    else:
+        mesher = null
+        print("Rust VoxelMesher unavailable, using GDScript fallback")
 
     _generate()
     _recompute_mass()
@@ -136,15 +141,12 @@ func _generate() -> void:
                 if rng.randf() < 0.015 and depth > 3.0 and wy < 0:
                     mat = MAT_ICE
                 set_voxel(vx, vy, vz, mat)
+                if mat != MAT_AIR:
+                    solid_voxels += 1
 
 func _recompute_mass() -> void:
     var old_inertia := inertia
-    var vol := 0.0
-    for b in bricks:
-        var brick: PackedByteArray = bricks[b]
-        for i in brick.size():
-            if brick[i] != MAT_AIR:
-                vol += VOXEL_SIZE * VOXEL_SIZE * VOXEL_SIZE
+    var vol := solid_voxels * VOXEL_SIZE * VOXEL_SIZE * VOXEL_SIZE
     var new_mass := vol * density_t_per_m3
     if new_mass < 1.0:
         new_mass = 1.0
@@ -306,6 +308,7 @@ func drill_sphere(world_pos: Vector3, radius_m: float) -> int:
                     continue
                 if get_voxel(vx, vy, vz) != MAT_AIR:
                     set_voxel(vx, vy, vz, MAT_AIR)
+                    solid_voxels -= 1
                     removed += 1
     if removed > 0:
         _recompute_mass()

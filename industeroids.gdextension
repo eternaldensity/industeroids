@@ -5,5 +5,5 @@ compatibility_minimum = "4.7"
 
 [libraries]
 
-windows.x86_64 = "res://rust/target/release/industeroids_native.dll"
+windows.x86_64 = "res://rust/bin/industeroids_native.dll"
 linux.x86_64 = "res://rust/target/release/libindusteroids_native.so"

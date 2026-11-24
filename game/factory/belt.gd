@@ -30,7 +30,7 @@ func _ready() -> void:
     # belt body
     belt_mesh = MeshInstance3D.new()
     var box := BoxMesh.new()
-    box.size = Vector3(length, 0.1, 0.5)
+    box.size = Vector3(0.5, 0.1, length)
     belt_mesh.mesh = box
     belt_mesh.position = (start_pos + end_pos) * 0.5
     belt_mesh.look_at_from_position(belt_mesh.position, end_pos, Vector3.UP)
@@ -54,7 +54,7 @@ func set_endpoints(s: Vector3, e: Vector3) -> void:
     direction = (e - s).normalized()
     length = s.distance_to(e)
     if belt_mesh != null and belt_mesh.mesh is BoxMesh:
-        (belt_mesh.mesh as BoxMesh).size = Vector3(length, 0.1, 0.5)
+        (belt_mesh.mesh as BoxMesh).size = Vector3(0.5, 0.1, length)
         belt_mesh.position = (s + e) * 0.5
         belt_mesh.look_at(e, Vector3.UP)
 

@@ -57,8 +57,10 @@ func _ready() -> void:
         initial_mass = asteroid.get_mass_t()
         mass_bar.max_value = initial_mass
         var r: float = asteroid.radius_m if "radius_m" in asteroid else 25.0
-        global_position = Vector3(0, 0, r + 2.0)
-        look_at(Vector3.ZERO, Vector3.UP)
+        global_position = Vector3(0, r + 2.0, 0)
+        pitch = -0.5  # look down at the surface
+        rotation.y = yaw
+        camera.rotation.x = pitch
     # make HUD labels ignore mouse so clicks reach _unhandled_input
     for child in $HUD.get_children():
         if child is Control:
@@ -94,8 +96,8 @@ func _physics_process(delta: float) -> void:
     if build_mode:
         _update_hologram()
     var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-    var basis := global_transform.basis
-    var wish := (basis.z * input_dir.y + basis.x * input_dir.x)
+    var yaw_basis := Basis(Vector3.UP, yaw)
+    var wish := (yaw_basis.z * input_dir.y + yaw_basis.x * input_dir.x)
     if wish.length() > 0.001:
         wish = wish.normalized()
 
@@ -108,31 +110,21 @@ func _physics_process(delta: float) -> void:
     velocity.x = wish.x * speed
     velocity.z = wish.z * speed
 
-    # jetpack: Space = thrust forward/up, Ctrl = brake/down
-    if Input.is_action_pressed("jetpack") and jetpack_fuel > 0.0:
-        var thrust_dir := camera.global_transform.basis.z * -1.0  # forward
-        if Input.is_action_pressed("sprint"):
-            thrust_dir = Vector3.UP
-        velocity += thrust_dir * JETPACK_THRUST * delta
-        jetpack_fuel -= 5.0 * delta
-    else:
-        # light drift toward asteroid (microgravity)
-        var to_center := (Vector3.ZERO - global_position).normalized()
-        velocity += to_center * 0.3 * delta
-        jetpack_fuel = minf(100.0, jetpack_fuel + 2.0 * delta)
+    # spherical gravity toward asteroid centre when close
+    if asteroid != null:
+        var to_center: Vector3 = asteroid.global_position - global_position
+        var dist := to_center.length()
+        var r: float = asteroid.radius_m if "radius_m" in asteroid else 25.0
+        if dist < r + 15.0:
+            velocity += to_center.normalized() * 9.8 * delta
 
-    # mag-boots: snap to asteroid surface when close
-    if asteroid != null and not Input.is_action_pressed("jetpack"):
-        var to_center: Vector3 = (asteroid.global_position - global_position).normalized()
-        var space := get_world_3d().direct_space_state
-        if space != null:
-            var from: Vector3 = global_position
-            var to_pt: Vector3 = from + to_center * 3.0
-            var q := PhysicsRayQueryParameters3D.create(from, to_pt)
-            var hit := space.intersect_ray(q)
-            if not hit.is_empty() and hit.position.distance_to(global_position) < 2.5:
-                global_position = hit.position + hit.normal * 1.8
-                velocity = Vector3.ZERO
+    # jetpack: Space = thrust forward, Ctrl = brake
+    if Input.is_action_pressed("jetpack") and jetpack_fuel > 0.0:
+        var thrust_dir: Vector3 = -camera.global_transform.basis.z
+        velocity += thrust_dir * JETPACK_THRUST * delta
+        jetpack_fuel -= 8.0 * delta
+    else:
+        jetpack_fuel = minf(100.0, jetpack_fuel + 3.0 * delta)
 
     move_and_slide()
     _update_crosshair()

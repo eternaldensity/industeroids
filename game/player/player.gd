@@ -53,6 +53,7 @@ var foundation_depth: float = 0.0
 var placement_normal: Vector3 = Vector3.UP
 
 var yaw: float = 0.0
+var body_basis: Basis = Basis.IDENTITY
 var pitch: float = 0.0
 
 @onready var camera: Camera3D = $Camera3D
@@ -77,8 +78,10 @@ func _ready() -> void:
         var r: float = asteroid.radius_m if "radius_m" in asteroid else 25.0
         global_position = Vector3(0, r + 2.0, 0)
         pitch = -0.5  # look down at the surface
-        rotation.y = yaw
-        camera.rotation.x = pitch
+        var spawn_up: Vector3 = (global_position - asteroid.global_position).normalized()
+        body_basis = _surface_basis(spawn_up, yaw)
+        global_transform = Transform3D(body_basis, global_position)
+        camera.rotation = Vector3(pitch, 0, 0)
     # make HUD labels ignore mouse so clicks reach _unhandled_input
     for child in $HUD.get_children():
         if child is Control:
@@ -102,7 +105,8 @@ func _create_hologram() -> void:
 
 func _input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-        yaw -= event.relative.x * MOUSE_SENS
+        var up := body_basis.y
+        body_basis = body_basis.rotated(up, -event.relative.x * MOUSE_SENS).orthonormalized()
         pitch -= event.relative.y * MOUSE_SENS
         pitch = clampf(pitch, -1.35, 1.35)
 
@@ -134,8 +138,13 @@ func _physics_process(delta: float) -> void:
         near_asteroid = dist < r + 15.0
     up_direction = up
 
-    # orient the whole body so local +Y is the local gravity up
-    global_transform = Transform3D(_surface_basis(up, yaw), global_position)
+    # parallel-transport the body basis so its Y follows the local gravity up
+    # (incremental rotation avoids the reference-vector singularity at the poles)
+    var old_up := body_basis.y
+    if old_up.dot(up) < 0.999999:
+        var q := Quaternion(old_up, up)
+        body_basis = (Basis(q) * body_basis).orthonormalized()
+    global_transform = Transform3D(body_basis, global_position)
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 

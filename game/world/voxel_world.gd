@@ -1,16 +1,35 @@
 extends Node3D
 
-# Vertical-slice voxel asteroid.
-# 0.5 m voxels, 16^3 bricks (8 m), greedy-ish per-voxel face culling.
+# Vertical-slice voxel asteroid — Rust-accelerated meshing.
+# 0.5 m voxels, 16^3 bricks (8 m), per-voxel face culling in Rust (gdext).
 # Material 0 = air, 1 = basalt, 2 = iron ore, 3 = ice, 4 = regolith.
 
 const VOXEL_SIZE: float = 0.5
-const BRICK_SIZE: int = 16  # voxels per brick edge
+const BRICK_SIZE: int = 16
 const MAT_AIR: int = 0
 const MAT_BASALT: int = 1
 const MAT_IRON: int = 2
 const MAT_ICE: int = 3
 const MAT_REGOLITH: int = 4
+
+const DIRS: Array[Vector3i] = [
+    Vector3i(1,0,0), Vector3i(-1,0,0),
+    Vector3i(0,1,0), Vector3i(0,-1,0),
+    Vector3i(0,0,1), Vector3i(0,0,-1),
+]
+const FACE_NORMALS: Array[Vector3] = [
+    Vector3(1,0,0), Vector3(-1,0,0),
+    Vector3(0,1,0), Vector3(0,-1,0),
+    Vector3(0,0,1), Vector3(0,0,-1),
+]
+const FACE_VERTS: Array = [
+    [Vector3(1,0,0), Vector3(1,0,1), Vector3(1,1,1), Vector3(1,1,0)],
+    [Vector3(0,0,1), Vector3(0,0,0), Vector3(0,1,0), Vector3(0,1,1)],
+    [Vector3(0,1,0), Vector3(1,1,0), Vector3(1,1,1), Vector3(0,1,1)],
+    [Vector3(0,0,1), Vector3(1,0,1), Vector3(1,0,0), Vector3(0,0,0)],
+    [Vector3(1,0,1), Vector3(0,0,1), Vector3(0,1,1), Vector3(1,1,1)],
+    [Vector3(0,0,0), Vector3(1,0,0), Vector3(1,1,0), Vector3(0,1,0)],
+]
 
 @export var radius_m: float = 25.0
 @export var density_t_per_m3: float = 2.5
@@ -22,59 +41,41 @@ var inertia: float = 0.0
 var removed_mass_t: float = 0.0
 var removed_volume_m3: float = 0.0
 
-# bricks: Dictionary[Vector3i brick_coord] -> PackedByteArray (BRICK_SIZE^3)
 var bricks: Dictionary = {}
-var dirty_bricks: Dictionary = {}  # brick_coord -> true
+var dirty: bool = true
 var mesh_instance: MeshInstance3D
 var body: StaticBody3D
 var rng: RandomNumberGenerator
-
-# Face directions: +X, -X, +Y, -Y, +Z, -Z
-const DIRS: Array[Vector3i] = [
-    Vector3i(1,0,0), Vector3i(-1,0,0),
-    Vector3i(0,1,0), Vector3i(0,-1,0),
-    Vector3i(0,0,1), Vector3i(0,0,-1),
-]
-# Vertex offsets for each face (4 corners) in voxel-local space [0,1]
-const FACE_VERTS: Array = [
-    # +X
-    [Vector3(1,0,0), Vector3(1,0,1), Vector3(1,1,1), Vector3(1,1,0)],
-    # -X
-    [Vector3(0,0,1), Vector3(0,0,0), Vector3(0,1,0), Vector3(0,1,1)],
-    # +Y
-    [Vector3(0,1,0), Vector3(1,1,0), Vector3(1,1,1), Vector3(0,1,1)],
-    # -Y
-    [Vector3(0,0,1), Vector3(1,0,1), Vector3(1,0,0), Vector3(0,0,0)],
-    # +Z
-    [Vector3(1,0,1), Vector3(0,0,1), Vector3(0,1,1), Vector3(1,1,1)],
-    # -Z
-    [Vector3(0,0,0), Vector3(1,0,0), Vector3(1,1,0), Vector3(0,1,0)],
-]
-const FACE_NORMALS: Array[Vector3] = [
-    Vector3(1,0,0), Vector3(-1,0,0),
-    Vector3(0,1,0), Vector3(0,-1,0),
-    Vector3(0,0,1), Vector3(0,0,-1),
-]
+var mesher: Object = null
 
 func _ready() -> void:
     rng = RandomNumberGenerator.new()
     rng.seed = seed
     add_to_group("asteroid")
+
     mesh_instance = MeshInstance3D.new()
     mesh_instance.name = "VoxelMesh"
     add_child(mesh_instance)
+
     body = StaticBody3D.new()
     body.name = "VoxelBody"
     add_child(body)
-    # collision sphere for raycasting (placeholder until per-chunk colliders)
     var col := CollisionShape3D.new()
     var shape := SphereShape3D.new()
     shape.radius = radius_m
     col.shape = shape
     body.add_child(col)
+
+    # Try to load Rust mesher
+    if ClassDB.class_exists("VoxelMesher"):
+        mesher = ClassDB.instantiate("VoxelMesher")
+        print("Rust VoxelMesher loaded")
+    else:
+        print("Rust VoxelMesher not available, using GDScript fallback")
+
     _generate()
     _recompute_mass()
-    _rebuild_all_mesh()
+    _rebuild_mesh()
     print("Voxel asteroid ready: radius=%.1f m mass=%.0f t bricks=%d" % [radius_m, mass_t, bricks.size()])
 
 func _voxel_index(lx: int, ly: int, lz: int) -> int:
@@ -89,11 +90,7 @@ func brick_coord(vx: int, vy: int, vz: int) -> Vector3i:
 
 func local_coord(vx: int, vy: int, vz: int) -> Vector3i:
     var b := brick_coord(vx, vy, vz)
-    return Vector3i(
-        vx - b.x * BRICK_SIZE,
-        vy - b.y * BRICK_SIZE,
-        vz - b.z * BRICK_SIZE
-    )
+    return Vector3i(vx - b.x * BRICK_SIZE, vy - b.y * BRICK_SIZE, vz - b.z * BRICK_SIZE)
 
 func get_voxel(vx: int, vy: int, vz: int) -> int:
     var b := brick_coord(vx, vy, vz)
@@ -110,15 +107,16 @@ func set_voxel(vx: int, vy: int, vz: int, mat: int) -> void:
     if not bricks.has(b):
         if mat == MAT_AIR:
             return
-        bricks[b] = PackedByteArray()
-        bricks[b].resize(BRICK_SIZE * BRICK_SIZE * BRICK_SIZE)
-        bricks[b].fill(MAT_AIR)
+        var arr := PackedByteArray()
+        arr.resize(BRICK_SIZE * BRICK_SIZE * BRICK_SIZE)
+        arr.fill(MAT_AIR)
+        bricks[b] = arr
     var brick: PackedByteArray = bricks[b]
     var l := local_coord(vx, vy, vz)
     if l.x < 0 or l.x >= BRICK_SIZE or l.y < 0 or l.y >= BRICK_SIZE or l.z < 0 or l.z >= BRICK_SIZE:
         return
     brick[_voxel_index(l.x, l.y, l.z)] = mat
-    dirty_bricks[b] = true
+    dirty = true
 
 func _generate() -> void:
     var r_vox := int(ceil(radius_m / VOXEL_SIZE))
@@ -132,12 +130,10 @@ func _generate() -> void:
                 var d2 := wx*wx + wy*wy + wz*wz
                 if d2 > r2:
                     continue
-                # material selection
                 var mat := MAT_BASALT
                 var depth := radius_m - sqrt(d2)
                 if depth < 1.5:
                     mat = MAT_REGOLITH
-                # ore veins: simple noise-ish placement
                 if rng.randf() < 0.03 and depth > 2.0:
                     mat = MAT_IRON
                 if rng.randf() < 0.015 and depth > 3.0 and wy < 0:
@@ -158,16 +154,82 @@ func _recompute_mass() -> void:
         mass_t = 1.0
     removed_volume_m3 = removed_mass_t * 1000.0 / density_t_per_m3
 
-func _rebuild_all_mesh() -> void:
-    dirty_bricks.clear()
-    for b in bricks:
-        dirty_bricks[b] = true
-    _rebuild_dirty()
-
-func _rebuild_dirty() -> void:
-    if dirty_bricks.is_empty():
+func _rebuild_mesh() -> void:
+    if not dirty:
         return
-    # Rebuild entire mesh from all non-air bricks (simple; optimize later)
+    dirty = false
+
+    if mesher != null:
+        _rebuild_mesh_rust()
+    else:
+        _rebuild_mesh_gdscript()
+
+func _rebuild_mesh_rust() -> void:
+    # Flatten brick dictionary into a single voxel array with offset.
+    # Compute bounding box from brick coords.
+    var min_b := Vector3i(999999, 999999, 999999)
+    var max_b := Vector3i(-999999, -999999, -999999)
+    for b in bricks:
+        var bc: Vector3i = b
+        min_b.x = mini(min_b.x, bc.x)
+        min_b.y = mini(min_b.y, bc.y)
+        min_b.z = mini(min_b.z, bc.z)
+        max_b.x = maxi(max_b.x, bc.x)
+        max_b.y = maxi(max_b.y, bc.y)
+        max_b.z = maxi(max_b.z, bc.z)
+
+    var sx := (max_b.x - min_b.x + 1) * BRICK_SIZE
+    var sy := (max_b.y - min_b.y + 1) * BRICK_SIZE
+    var sz := (max_b.z - min_b.z + 1) * BRICK_SIZE
+    var offset_x := min_b.x * BRICK_SIZE
+    var offset_y := min_b.y * BRICK_SIZE
+    var offset_z := min_b.z * BRICK_SIZE
+
+    var voxels := PackedByteArray()
+    voxels.resize(sx * sy * sz)
+    voxels.fill(MAT_AIR)
+
+    for b in bricks:
+        var bc: Vector3i = b
+        var brick: PackedByteArray = bricks[b]
+        var bx := (bc.x - min_b.x) * BRICK_SIZE
+        var by := (bc.y - min_b.y) * BRICK_SIZE
+        var bz := (bc.z - min_b.z) * BRICK_SIZE
+        for lz in range(BRICK_SIZE):
+            for ly in range(BRICK_SIZE):
+                for lx in range(BRICK_SIZE):
+                    var mat := brick[_voxel_index(lx, ly, lz)]
+                    if mat != MAT_AIR:
+                        var idx := (bx + lx) + (by + ly) * sx + (bz + lz) * sx * sy
+                        if idx >= 0 and idx < voxels.size():
+                            voxels[idx] = mat
+
+    var t0 := Time.get_ticks_usec()
+    var result: Dictionary = mesher.build_mesh(voxels, sx, sy, sz, VOXEL_SIZE, offset_x * VOXEL_SIZE, offset_y * VOXEL_SIZE, offset_z * VOXEL_SIZE)
+    var dt := (Time.get_ticks_usec() - t0) / 1000.0
+
+    var verts: PackedVector3Array = result["vertices"]
+    var norms: PackedVector3Array = result["normals"]
+    var idxs: PackedInt32Array = result["indices"]
+
+    var arr := ArrayMesh.new()
+    var arrays := []
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX] = verts
+    arrays[Mesh.ARRAY_NORMAL] = norms
+    arrays[Mesh.ARRAY_INDEX] = idxs
+    arr.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.45, 0.38, 0.32)
+    mat.roughness = 0.9
+    arr.surface_set_material(0, mat)
+    mesh_instance.mesh = arr
+
+    print("Rust mesh rebuild: %d verts, %d tris, %.2f ms" % [verts.size(), idxs.size() / 3, dt])
+
+func _rebuild_mesh_gdscript() -> void:
+    # (original GDScript face-culling, kept as fallback)
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     var vertex_count: int = 0
@@ -193,7 +255,6 @@ func _rebuild_dirty() -> void:
                         var nmat: int = get_voxel(nx, ny, nz)
                         if nmat != MAT_AIR and nmat == mat:
                             continue
-                        # add face
                         var nrm: Vector3 = FACE_NORMALS[fi]
                         st.set_normal(nrm)
                         var base_idx: int = vertex_count
@@ -214,14 +275,11 @@ func _rebuild_dirty() -> void:
                         st.add_index(base_idx + 3)
     var arr_mesh := st.commit()
     mesh_instance.mesh = arr_mesh
-    # material
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.45, 0.38, 0.32)
     mat.roughness = 0.9
     mesh_instance.material_override = mat
-    dirty_bricks.clear()
 
-# Drill a sphere of voxels at world position.
 func drill_sphere(world_pos: Vector3, radius_m: float) -> int:
     var r_vox := int(ceil(radius_m / VOXEL_SIZE))
     var cx := int(round(world_pos.x / VOXEL_SIZE))
@@ -242,16 +300,10 @@ func drill_sphere(world_pos: Vector3, radius_m: float) -> int:
                     removed += 1
     if removed > 0:
         _recompute_mass()
-        _rebuild_all_mesh()
-        spin_rpm = _conserved_spin()
-        print("Drilled %d voxels; mass=%.0f t spin=%.3f rpm removed=%.1f t" % [removed, mass_t, spin_rpm, removed_mass_t])
+        _rebuild_mesh()
+        print("Drilled %d voxels; mass=%.0f removed=%.1f" % [removed, mass_t, removed_mass_t])
     return removed
 
-func _conserved_spin() -> float:
-    # placeholder: actual inertia recompute already in _recompute_mass
-    return spin_rpm
-
-# Raycast from a camera to find a world hit point (for drilling).
 func raycast_hit(from: Vector3, to: Vector3) -> Dictionary:
     var space := get_world_3d().direct_space_state
     if space == null:

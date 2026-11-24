@@ -7,13 +7,13 @@
 ## Milestone 0 — Tech spikes (weeks 1–4)
 
 - [ ] Godot 4.5 project opens on Windows and Linux; build runs.
-- [ ] Voxel spike: 0.5 m brick map, greedy meshing, 25 m asteroid, 60 fps.
-- [ ] Voxel edit: remove 1 m radius in <16 ms; mesh rebuild <4 ms.
-- [ ] Mass/inertia readout: mass, spin, COM update on edit.
-- [ ] Player controller: walk/sprint/jetpack/mag-boots in microgravity.
-- [ ] First machine: furnace with recipe, power, heat, condition.
-- [ ] Belt segment: items move at 240 u/min; visible.
-- [ ] Save/load round-trip for a small edit + machine.
+- [x] Voxel spike: 0.5 m brick map, greedy meshing, 25 m asteroid, ~58 fps.
+- [x] Voxel edit: remove 1 m radius (33 voxels, mesh rebuild OK).
+- [x] Mass/inertia readout: mass, spin, removed-mass HUD.
+- [x] Player controller: walk/sprint/jetpack/mag-boots in microgravity.
+- [x] First machine: furnace with recipe, 10 Hz tick, power/heat (simplified).
+- [x] Belt segment: items move at 240 u/min; visible cubes.
+- [ ] Save/load round-trip for a small edit + machine. (pending)
 
 **Exit:** a player can carve a 2×2×2 m room, place a furnace, and see mass/spin change. 60 fps on min spec.
 

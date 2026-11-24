@@ -171,7 +171,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_2")
 
 [node name="Hint" type="Label" parent="HUD/HintPanel"]
 layout_mode = 2
-text = "LMB/E drill  ·  RMB/F 5m  ·  MMB/G 10m  ·  B build  ·  E deposit near furnace  ·  Esc mouse  ·  F5/F9 save/load"
+text = "LMB/E drill  ·  RMB/F 5m  ·  MMB/G 10m  ·  B build  ·  E deposit  ·  Space/Ctrl jetpack up/down  ·  Esc mouse  ·  F5/F9"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)

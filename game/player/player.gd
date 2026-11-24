@@ -50,6 +50,7 @@ var hologram_rotation: float = 0.0
 var placed_machines: Array[Node3D] = []
 var hologram_valid: bool = false
 var foundation_depth: float = 0.0
+var placement_normal: Vector3 = Vector3.UP
 
 var yaw: float = 0.0
 var pitch: float = 0.0
@@ -103,9 +104,18 @@ func _input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         yaw -= event.relative.x * MOUSE_SENS
         pitch -= event.relative.y * MOUSE_SENS
-        pitch = clampf(pitch, -1.2, 1.2)
-        rotation.y = yaw
-        camera.rotation.x = pitch
+        pitch = clampf(pitch, -1.35, 1.35)
+
+# Build a basis whose local Y is the given surface normal, rotated by yaw around it.
+func _surface_basis(normal: Vector3, yaw_offset: float = 0.0) -> Basis:
+    var up := normal.normalized()
+    var ref := Vector3.FORWARD - up * up.dot(Vector3.FORWARD)
+    if ref.length() < 0.01:
+        ref = Vector3.RIGHT - up * up.dot(Vector3.RIGHT)
+    ref = ref.normalized()
+    var fwd := ref.rotated(up, yaw_offset)
+    var right := fwd.cross(up).normalized()
+    return Basis(right, up, -fwd)
 
 func _physics_process(delta: float) -> void:
     _update_suit(delta)
@@ -124,8 +134,10 @@ func _physics_process(delta: float) -> void:
         near_asteroid = dist < r + 15.0
     up_direction = up
 
-    # keep the eye above the player's body along the surface normal (no head clipping)
-    camera.position = global_transform.basis.inverse() * (up * 1.6)
+    # orient the whole body so local +Y is the local gravity up
+    global_transform = Transform3D(_surface_basis(up, yaw), global_position)
+    camera.position = Vector3(0, 1.6, 0)
+    camera.rotation = Vector3(pitch, 0, 0)
 
     var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var cam_fwd := -camera.global_transform.basis.z
@@ -151,10 +163,14 @@ func _physics_process(delta: float) -> void:
     if near_asteroid:
         velocity += -up * 9.8 * delta
 
-    # jetpack: thrust along the look direction (look up to gain altitude)
+    # jetpack: Space = away from the local centre of gravity, Ctrl = toward it
+    var thrust := 0.0
     if Input.is_action_pressed("jetpack") and jetpack_fuel > 0.0:
-        var thrust_dir := -camera.global_transform.basis.z
-        velocity += thrust_dir * JETPACK_THRUST * delta
+        thrust += 1.0
+    if Input.is_action_pressed("jetpack_down") and jetpack_fuel > 0.0:
+        thrust -= 1.0
+    if thrust != 0.0:
+        velocity += up * thrust * JETPACK_THRUST * delta
         jetpack_fuel -= 10.0 * delta
     else:
         jetpack_fuel = minf(100.0, jetpack_fuel + 6.0 * delta)
@@ -224,8 +240,7 @@ func _unhandled_input(event: InputEvent) -> void:
             return
         if build_mode:
             if event.keycode == KEY_R:
-                hologram_rotation += 90.0
-                hologram.rotation_degrees.y = hologram_rotation
+                hologram_rotation = fmod(hologram_rotation + 90.0, 360.0)
                 return
             if event.keycode == KEY_1:
                 machine_index = 0
@@ -316,7 +331,9 @@ func _update_hologram() -> void:
     if placement.is_empty():
         hologram.visible = false
         return
-    hologram.global_position = placement["position"]
+    placement_normal = hit["normal"]
+    var pb := _surface_basis(placement_normal, deg_to_rad(hologram_rotation))
+    hologram.global_transform = Transform3D(pb, placement["position"])
     hologram_valid = placement["valid"]
     foundation_depth = placement["foundation_depth"]
     var mat: StandardMaterial3D = hologram.material_override as StandardMaterial3D
@@ -340,8 +357,8 @@ func _place_machine() -> void:
     if parent == null:
         parent = get_tree().root
     parent.add_child(machine)
-    machine.global_position = pos
-    machine.rotation_degrees.y = hologram_rotation
+    var mb := _surface_basis(placement_normal, deg_to_rad(hologram_rotation))
+    machine.global_transform = Transform3D(mb, pos)
     if foundation_depth > 0.05:
         var plate := MeshInstance3D.new()
         var box := BoxMesh.new()

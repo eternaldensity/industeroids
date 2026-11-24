@@ -1,0 +1,97 @@
+{
+  "source": "https://dyson-sphere-program.fandom.com (Module:Recipe/Data)",
+  "license": "Wiki content CC BY-SA 3.0; DSP is (c) Youthcat Studio",
+  "items": 173,
+  "item_types": {
+    "MATERIAL": 31,
+    "PRODUCTION": 28,
+    "LOGISTICS": 26,
+    "COMPONENT": 25,
+    "PRODUCT": 24,
+    "RESOURCE": 17,
+    "TURRET": 7,
+    "DARK_FOG": 6,
+    "MATRIX": 6,
+    "DEFENSE": 3
+  },
+  "recipes": 160,
+  "explicit_recipes": 14,
+  "recipe_types": {
+    "ASSEMBLE": 124,
+    "SMELT": 14,
+    "CHEMICAL": 9,
+    "RESEARCH": 6,
+    "PARTICLE": 3,
+    "REFINE": 3,
+    "FRACTIONATE": 1
+  },
+  "technologies": 306,
+  "avg_ingredients": 2.73,
+  "median_ingredients": 3.0,
+  "p90_ingredients": 4,
+  "max_ingredients": 6,
+  "max_recipe_depth": 11,
+  "median_recipe_depth": 4.0,
+  "top_used_ingredients": [
+    [
+      "Iron Ingot",
+      25
+    ],
+    [
+      "Processor",
+      25
+    ],
+    [
+      "Circuit Board",
+      25
+    ],
+    [
+      "Steel",
+      22
+    ],
+    [
+      "Super-Magnetic Ring",
+      18
+    ],
+    [
+      "Titanium Alloy",
+      16
+    ],
+    [
+      "Copper Ingot",
+      13
+    ],
+    [
+      "Magnetic Coil",
+      12
+    ],
+    [
+      "Hydrogen",
+      11
+    ],
+    [
+      "Gear",
+      11
+    ],
+    [
+      "Stone Brick",
+      11
+    ],
+    [
+      "Plasma Exciter",
+      11
+    ],
+    [
+      "Quantum Chip",
+      10
+    ],
+    [
+      "Electromagnetic Turbine",
+      9
+    ],
+    [
+      "Graphene",
+      9
+    ]
+  ]
+}

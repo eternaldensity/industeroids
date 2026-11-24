@@ -1,0 +1,4021 @@
+{
+ "meta": {
+  "source": "https://dyson-sphere-program.fandom.com (Module:Recipe/Data)",
+  "license": "Wiki content CC BY-SA 3.0; DSP is (c) Youthcat Studio",
+  "fetched": "2026-11-24"
+ },
+ "recipes": [
+  {
+   "name": "Gear",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Gear",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Magnetic Coil",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Magnet",
+     "amount": 2
+    },
+    {
+     "item": "Copper Ingot",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Magnetic Coil",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Prism",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Glass",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Prism",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Plasma Exciter",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Magnetic Coil",
+     "amount": 4
+    },
+    {
+     "item": "Prism",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Plasma Exciter",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Hydrogen Fuel Rod",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Ingot",
+     "amount": 1
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 10
+    }
+   ],
+   "products": [
+    {
+     "item": "Hydrogen Fuel Rod",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": " - Thruster",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 2
+    },
+    {
+     "item": "Copper Ingot",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Thruster",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Reinforced Thruster",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 5
+    },
+    {
+     "item": "Electromagnetic Turbine",
+     "amount": 5
+    }
+   ],
+   "products": [
+    {
+     "item": "Reinforced Thruster",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Titanium Crystal",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Organic Crystal",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Ingot",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Titanium Crystal",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Casimir Crystal",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Crystal",
+     "amount": 1
+    },
+    {
+     "item": "Graphene",
+     "amount": 2
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 12
+    }
+   ],
+   "products": [
+    {
+     "item": "Casimir Crystal",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Casimir Crystal (Advanced)",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Grating Crystal",
+     "amount": 8
+    },
+    {
+     "item": "Graphene",
+     "amount": 2
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 12
+    }
+   ],
+   "products": [
+    {
+     "item": "Casimir Crystal",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Titanium Glass",
+   "type": "ASSEMBLE",
+   "time_s": 5.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Glass",
+     "amount": 2
+    },
+    {
+     "item": "Titanium Ingot",
+     "amount": 2
+    },
+    {
+     "item": "Water",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Titanium Glass",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Particle Broadband",
+   "type": "ASSEMBLE",
+   "time_s": 8.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Carbon Nanotube",
+     "amount": 2
+    },
+    {
+     "item": "Crystal Silicon",
+     "amount": 2
+    },
+    {
+     "item": "Plastic",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Particle Broadband",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Plane Filter",
+   "type": "ASSEMBLE",
+   "time_s": 12.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Casimir Crystal",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Glass",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Plane Filter",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Deuteron Fuel Rod",
+   "type": "ASSEMBLE",
+   "time_s": 12.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 1
+    },
+    {
+     "item": "Deuterium",
+     "amount": 20
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Deuteron Fuel Rod",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Annihilation Constraint Sphere",
+   "type": "ASSEMBLE",
+   "time_s": 20.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Particle Container",
+     "amount": 1
+    },
+    {
+     "item": "Processor",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Annihilation Constraint Sphere",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Antimatter Fuel Rod",
+   "type": "ASSEMBLE",
+   "time_s": 24.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Antimatter",
+     "amount": 12
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 12
+    },
+    {
+     "item": "Annihilation Constraint Sphere",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Alloy",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Antimatter Fuel Rod",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Circuit Board",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 2
+    },
+    {
+     "item": "Copper Ingot",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Circuit Board",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Processor",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Circuit Board",
+     "amount": 2
+    },
+    {
+     "item": "Microcrystalline Component",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Processor",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Quantum Chip",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Processor",
+     "amount": 2
+    },
+    {
+     "item": "Plane Filter",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Quantum Chip",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Microcrystalline Component",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "High-Purity Silicon",
+     "amount": 2
+    },
+    {
+     "item": "Copper Ingot",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Microcrystalline Component",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Organic Crystal (Original)",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Log",
+     "amount": 20
+    },
+    {
+     "item": "Plant Fuel",
+     "amount": 30
+    },
+    {
+     "item": "Water",
+     "amount": 10
+    }
+   ],
+   "products": [
+    {
+     "item": "Organic Crystal",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Crystal Silicon (Advanced)",
+   "type": "ASSEMBLE",
+   "time_s": 1.5,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Fractal Silicon",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Crystal Silicon",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Photon Combiner",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Prism",
+     "amount": 2
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Photon Combiner",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Photon Combiner (Advanced)",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Grating Crystal",
+     "amount": 1
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Photon Combiner",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Solar Sail",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Graphene",
+     "amount": 1
+    },
+    {
+     "item": "Photon Combiner",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Solar Sail",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Space Warper",
+   "type": "ASSEMBLE",
+   "time_s": 10.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Graviton Lens",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Space Warper",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Space Warper (Advanced)",
+   "type": "ASSEMBLE",
+   "time_s": 10.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Gravity Matrix",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Space Warper",
+     "amount": 8
+    }
+   ]
+  },
+  {
+   "name": "Frame Material",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Carbon Nanotube",
+     "amount": 4
+    },
+    {
+     "item": "Titanium Alloy",
+     "amount": 1
+    },
+    {
+     "item": "High-Purity Silicon",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Frame Material",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Dyson Sphere Component",
+   "type": "ASSEMBLE",
+   "time_s": 8.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Frame Material",
+     "amount": 3
+    },
+    {
+     "item": "Solar Sail",
+     "amount": 3
+    },
+    {
+     "item": "Processor",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Dyson Sphere Component",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Small Carrier Rocket",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Dyson Sphere Component",
+     "amount": 2
+    },
+    {
+     "item": "Deuteron Fuel Rod",
+     "amount": 4
+    },
+    {
+     "item": "Quantum Chip",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Small Carrier Rocket",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Logistics Drone",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 5
+    },
+    {
+     "item": "Processor",
+     "amount": 2
+    },
+    {
+     "item": "Thruster",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Logistics Drone",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Interstellar Logistics Vessel",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 10
+    },
+    {
+     "item": "Processor",
+     "amount": 10
+    },
+    {
+     "item": "Reinforced Thruster",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Interstellar Logistics Vessel",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Electric Motor",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 2
+    },
+    {
+     "item": "Gear",
+     "amount": 1
+    },
+    {
+     "item": "Magnetic Coil",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Electric Motor",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Electromagnetic Turbine",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Electric Motor",
+     "amount": 2
+    },
+    {
+     "item": "Magnetic Coil",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Electromagnetic Turbine",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Particle Container",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Electromagnetic Turbine",
+     "amount": 2
+    },
+    {
+     "item": "Copper Ingot",
+     "amount": 2
+    },
+    {
+     "item": "Graphene",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Particle Container",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Particle Container (Advanced)",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Unipolar Magnet",
+     "amount": 10
+    },
+    {
+     "item": "Copper Ingot",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Particle Container",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Graviton Lens",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Diamond",
+     "amount": 4
+    },
+    {
+     "item": "Strange Matter",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Graviton Lens",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Super-Magnetic Ring",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Electromagnetic Turbine",
+     "amount": 2
+    },
+    {
+     "item": "Magnet",
+     "amount": 3
+    },
+    {
+     "item": "Energetic Graphite",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Engine",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Magnetic Coil",
+     "amount": 1
+    },
+    {
+     "item": "Copper Ingot",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Engine",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Proliferator Mk.I",
+   "type": "ASSEMBLE",
+   "time_s": 0.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Coal",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Proliferator Mk.I",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Proliferator Mk.II",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Proliferator Mk.I",
+     "amount": 2
+    },
+    {
+     "item": "Diamond",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Proliferator Mk.II",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Proliferator Mk.III",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Proliferator Mk.II",
+     "amount": 2
+    },
+    {
+     "item": "Carbon Nanotube",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Proliferator Mk.III",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Foundation",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Stone Brick",
+     "amount": 3
+    },
+    {
+     "item": "Steel",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Foundation",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Logistics Bot",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 2
+    },
+    {
+     "item": "Engine",
+     "amount": 1
+    },
+    {
+     "item": "Processor",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Logistics Bot",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Combustible Unit",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Coal",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Combustible Unit",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Magnum Ammo Box",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Copper Ingot",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Magnum Ammo Box",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Titanium Ammo Box",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Magnum Ammo Box",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Ingot",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Titanium Ammo Box",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Superalloy Ammo Box",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Ammo Box",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Alloy",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Superalloy Ammo Box",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Shell Set",
+   "type": "ASSEMBLE",
+   "time_s": 1.5,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Copper Ingot",
+     "amount": 9
+    },
+    {
+     "item": "Combustible Unit",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Shell Set",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "High-Explosive Shell Set",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Shell Set",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Ingot",
+     "amount": 6
+    },
+    {
+     "item": "Explosive Unit",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "High-Explosive Shell Set",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Crystal Shell Set",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "High-Explosive Shell Set",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Alloy",
+     "amount": 3
+    },
+    {
+     "item": "Crystal Explosive Unit",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Crystal Shell Set",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Plasma Capsule",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Graphene",
+     "amount": 1
+    },
+    {
+     "item": "Magnet",
+     "amount": 2
+    },
+    {
+     "item": "Deuterium",
+     "amount": 10
+    }
+   ],
+   "products": [
+    {
+     "item": "Plasma Capsule",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Antimatter Capsule",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Plasma Capsule",
+     "amount": 1
+    },
+    {
+     "item": "Particle Container",
+     "amount": 1
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 10
+    },
+    {
+     "item": "Antimatter",
+     "amount": 10
+    }
+   ],
+   "products": [
+    {
+     "item": "Antimatter Capsule",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Missile Set",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Copper Ingot",
+     "amount": 6
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 3
+    },
+    {
+     "item": "Combustible Unit",
+     "amount": 2
+    },
+    {
+     "item": "Engine",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Missile Set",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Supersonic Missile Set",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Missile Set",
+     "amount": 2
+    },
+    {
+     "item": "Processor",
+     "amount": 4
+    },
+    {
+     "item": "Explosive Unit",
+     "amount": 4
+    },
+    {
+     "item": "Thruster",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Supersonic Missile Set",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Gravity Missile Set",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Supersonic Missile Set",
+     "amount": 3
+    },
+    {
+     "item": "Crystal Explosive Unit",
+     "amount": 6
+    },
+    {
+     "item": "Strange Matter",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Gravity Missile Set",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "name": "Prototype",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 3
+    },
+    {
+     "item": "Engine",
+     "amount": 1
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 2
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Prototype",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Precision Drone",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Prototype",
+     "amount": 1
+    },
+    {
+     "item": "Electromagnetic Turbine",
+     "amount": 1
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 2
+    },
+    {
+     "item": "Photon Combiner",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Precision Drone",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Attack Drone",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Prototype",
+     "amount": 1
+    },
+    {
+     "item": "Electromagnetic Turbine",
+     "amount": 1
+    },
+    {
+     "item": "Processor",
+     "amount": 1
+    },
+    {
+     "item": "Particle Container",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Attack Drone",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Corvette",
+   "type": "ASSEMBLE",
+   "time_s": 5.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 5
+    },
+    {
+     "item": "Reinforced Thruster",
+     "amount": 1
+    },
+    {
+     "item": "Processor",
+     "amount": 2
+    },
+    {
+     "item": "Particle Container",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Corvette",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Destroyer",
+   "type": "ASSEMBLE",
+   "time_s": 8.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Frame Material",
+     "amount": 20
+    },
+    {
+     "item": "Reinforced Thruster",
+     "amount": 4
+    },
+    {
+     "item": "Processor",
+     "amount": 4
+    },
+    {
+     "item": "Strange Matter",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Destroyer",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Strange Annihilation Fuel Rod",
+   "type": "ASSEMBLE",
+   "time_s": 32.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Antimatter Fuel Rod",
+     "amount": 8
+    },
+    {
+     "item": "Core Element",
+     "amount": 1
+    },
+    {
+     "item": "Strange Matter",
+     "amount": 2
+    },
+    {
+     "item": "Frame Material",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Strange Annihilation Fuel Rod",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Jamming Capsule",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Electromagnetic Turbine",
+     "amount": 1
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 1
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Jamming Capsule",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Suppressing Capsule",
+   "type": "ASSEMBLE",
+   "time_s": 8.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Jamming Capsule",
+     "amount": 2
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Glass",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Suppressing Capsule",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Plastic",
+   "type": "CHEMICAL",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Refined Oil",
+     "amount": 2
+    },
+    {
+     "item": "Energetic Graphite",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Plastic",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Sulfuric Acid",
+   "type": "CHEMICAL",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Refined Oil",
+     "amount": 6
+    },
+    {
+     "item": "Stone",
+     "amount": 8
+    },
+    {
+     "item": "Water",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Sulfuric Acid",
+     "amount": 4
+    }
+   ]
+  },
+  {
+   "name": "Organic Crystal",
+   "type": "CHEMICAL",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Plastic",
+     "amount": 2
+    },
+    {
+     "item": "Refined Oil",
+     "amount": 1
+    },
+    {
+     "item": "Water",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Organic Crystal",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Graphene",
+   "type": "CHEMICAL",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Energetic Graphite",
+     "amount": 3
+    },
+    {
+     "item": "Sulfuric Acid",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Graphene",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Graphene (Advanced)",
+   "type": "CHEMICAL",
+   "time_s": 2.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Fire Ice",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Graphene",
+     "amount": 2
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Carbon Nanotube",
+   "type": "CHEMICAL",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Graphene",
+     "amount": 3
+    },
+    {
+     "item": "Titanium Ingot",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Carbon Nanotube",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Carbon Nanotube (Advanced)",
+   "type": "CHEMICAL",
+   "time_s": 4.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Stalagmite Crystal",
+     "amount": 6
+    }
+   ],
+   "products": [
+    {
+     "item": "Carbon Nanotube",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Explosive Unit",
+   "type": "CHEMICAL",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Combustible Unit",
+     "amount": 2
+    },
+    {
+     "item": "Plastic",
+     "amount": 2
+    },
+    {
+     "item": "Sulfuric Acid",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Explosive Unit",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Crystal Explosive Unit",
+   "type": "CHEMICAL",
+   "time_s": 24.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Explosive Unit",
+     "amount": 8
+    },
+    {
+     "item": "Casimir Crystal",
+     "amount": 1
+    },
+    {
+     "item": "Crystal Silicon",
+     "amount": 8
+    }
+   ],
+   "products": [
+    {
+     "item": "Crystal Explosive Unit",
+     "amount": 8
+    }
+   ]
+  },
+  {
+   "name": "Deuterium Fractionation",
+   "type": "FRACTIONATE",
+   "time_s": 0.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Hydrogen",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Deuterium",
+     "amount": 0
+    },
+    {
+     "item": "#1",
+     "amount": 1120
+    },
+    {
+     "item": "#0",
+     "amount": 99
+    }
+   ]
+  },
+  {
+   "name": "Deuterium",
+   "type": "PARTICLE",
+   "time_s": 2.5,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Hydrogen",
+     "amount": 10
+    }
+   ],
+   "products": [
+    {
+     "item": "Deuterium",
+     "amount": 5
+    }
+   ]
+  },
+  {
+   "name": "Mass-Energy Storage",
+   "type": "PARTICLE",
+   "time_s": 2.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Critical Photon",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Antimatter",
+     "amount": 2
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Strange Matter",
+   "type": "PARTICLE",
+   "time_s": 8.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Particle Container",
+     "amount": 2
+    },
+    {
+     "item": "Iron Ingot",
+     "amount": 2
+    },
+    {
+     "item": "Deuterium",
+     "amount": 10
+    }
+   ],
+   "products": [
+    {
+     "item": "Strange Matter",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Plasma Refining",
+   "type": "REFINE",
+   "time_s": 4.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Crude Oil",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Hydrogen",
+     "amount": 1
+    },
+    {
+     "item": "Refined Oil",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "X-Ray Cracking",
+   "type": "REFINE",
+   "time_s": 4.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Refined Oil",
+     "amount": 1
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Hydrogen",
+     "amount": 3
+    },
+    {
+     "item": "Energetic Graphite",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Reformed Refinement",
+   "type": "REFINE",
+   "time_s": 4.0,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Refined Oil",
+     "amount": 2
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 1
+    },
+    {
+     "item": "Coal",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Refined Oil",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "name": "Electromagnetic Matrix",
+   "type": "RESEARCH",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Magnetic Coil",
+     "amount": 1
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Electromagnetic Matrix",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Energy Matrix",
+   "type": "RESEARCH",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Energetic Graphite",
+     "amount": 2
+    },
+    {
+     "item": "Hydrogen",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Energy Matrix",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Structure Matrix",
+   "type": "RESEARCH",
+   "time_s": 8.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Diamond",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Crystal",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Structure Matrix",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Information Matrix",
+   "type": "RESEARCH",
+   "time_s": 10.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Processor",
+     "amount": 2
+    },
+    {
+     "item": "Particle Broadband",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Information Matrix",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Gravity Matrix",
+   "type": "RESEARCH",
+   "time_s": 24.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Graviton Lens",
+     "amount": 1
+    },
+    {
+     "item": "Quantum Chip",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Gravity Matrix",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Universe Matrix",
+   "type": "RESEARCH",
+   "time_s": 15.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Electromagnetic Matrix",
+     "amount": 1
+    },
+    {
+     "item": "Energy Matrix",
+     "amount": 1
+    },
+    {
+     "item": "Structure Matrix",
+     "amount": 1
+    },
+    {
+     "item": "Information Matrix",
+     "amount": 1
+    },
+    {
+     "item": "Gravity Matrix",
+     "amount": 1
+    },
+    {
+     "item": "Antimatter",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Universe Matrix",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Iron Ingot",
+   "type": "SMELT",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ore",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Iron Ingot",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Magnet",
+   "type": "SMELT",
+   "time_s": 1.5,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ore",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Magnet",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Copper Ingot",
+   "type": "SMELT",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Copper Ore",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Copper Ingot",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Stone Brick",
+   "type": "SMELT",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Stone",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Stone Brick",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Energetic Graphite",
+   "type": "SMELT",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Coal",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Energetic Graphite",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Silicon Ore",
+   "type": "SMELT",
+   "time_s": 10.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Stone",
+     "amount": 10
+    }
+   ],
+   "products": [
+    {
+     "item": "Silicon Ore",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Crystal Silicon",
+   "type": "SMELT",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "High-Purity Silicon",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Crystal Silicon",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Glass",
+   "type": "SMELT",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Stone",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Glass",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "High-Purity Silicon",
+   "type": "SMELT",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Silicon Ore",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "High-Purity Silicon",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Diamond",
+   "type": "SMELT",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Energetic Graphite",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Diamond",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Diamond (Advanced)",
+   "type": "SMELT",
+   "time_s": 1.5,
+   "explicit": true,
+   "inputs": [
+    {
+     "item": "Kimberlite Ore",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Diamond",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Steel",
+   "type": "SMELT",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Steel",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Titanium Ingot",
+   "type": "SMELT",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Ore",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Titanium Ingot",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Titanium Alloy",
+   "type": "SMELT",
+   "time_s": 12.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Ingot",
+     "amount": 4
+    },
+    {
+     "item": "Steel",
+     "amount": 4
+    },
+    {
+     "item": "Sulfuric Acid",
+     "amount": 8
+    }
+   ],
+   "products": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 4
+    }
+   ]
+  },
+  {
+   "name": "Wind Turbine",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 6
+    },
+    {
+     "item": "Gear",
+     "amount": 1
+    },
+    {
+     "item": "Magnetic Coil",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Wind Turbine",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Tesla Tower",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 2
+    },
+    {
+     "item": "Magnetic Coil",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Tesla Tower",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Matrix Lab",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 8
+    },
+    {
+     "item": "Glass",
+     "amount": 4
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 4
+    },
+    {
+     "item": "Magnetic Coil",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Matrix Lab",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Wireless Power Tower",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Tesla Tower",
+     "amount": 1
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Wireless Power Tower",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Oil Extractor",
+   "type": "ASSEMBLE",
+   "time_s": 8.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 12
+    },
+    {
+     "item": "Stone Brick",
+     "amount": 12
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 6
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Oil Extractor",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Oil Refinery",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 10
+    },
+    {
+     "item": "Stone Brick",
+     "amount": 10
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 6
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 6
+    }
+   ],
+   "products": [
+    {
+     "item": "Oil Refinery",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Chemical Plant",
+   "type": "ASSEMBLE",
+   "time_s": 5.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 8
+    },
+    {
+     "item": "Stone Brick",
+     "amount": 8
+    },
+    {
+     "item": "Glass",
+     "amount": 8
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Chemical Plant",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Miniature Particle Collider",
+   "type": "ASSEMBLE",
+   "time_s": 15.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 20
+    },
+    {
+     "item": "Frame Material",
+     "amount": 20
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 25
+    },
+    {
+     "item": "Graphene",
+     "amount": 10
+    },
+    {
+     "item": "Processor",
+     "amount": 8
+    }
+   ],
+   "products": [
+    {
+     "item": "Miniature Particle Collider",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Artificial Star",
+   "type": "ASSEMBLE",
+   "time_s": 30.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 20
+    },
+    {
+     "item": "Frame Material",
+     "amount": 20
+    },
+    {
+     "item": "Annihilation Constraint Sphere",
+     "amount": 10
+    },
+    {
+     "item": "Quantum Chip",
+     "amount": 10
+    }
+   ],
+   "products": [
+    {
+     "item": "Artificial Star",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Assembling Machine Mk.I",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 4
+    },
+    {
+     "item": "Gear",
+     "amount": 8
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Assembling Machine Mk.I",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Assembling Machine Mk.II",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Assembling Machine Mk.I",
+     "amount": 1
+    },
+    {
+     "item": "Graphene",
+     "amount": 8
+    },
+    {
+     "item": "Processor",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Assembling Machine Mk.II",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Assembling Machine Mk.III",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Assembling Machine Mk.II",
+     "amount": 1
+    },
+    {
+     "item": "Particle Broadband",
+     "amount": 8
+    },
+    {
+     "item": "Quantum Chip",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Assembling Machine Mk.III",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Mining Machine",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 4
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 2
+    },
+    {
+     "item": "Magnetic Coil",
+     "amount": 2
+    },
+    {
+     "item": "Gear",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Mining Machine",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Water Pump",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 8
+    },
+    {
+     "item": "Stone Brick",
+     "amount": 4
+    },
+    {
+     "item": "Electric Motor",
+     "amount": 4
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Water Pump",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Arc Smelter",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 4
+    },
+    {
+     "item": "Stone Brick",
+     "amount": 2
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 4
+    },
+    {
+     "item": "Magnetic Coil",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Arc Smelter",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Thermal Power Plant",
+   "type": "ASSEMBLE",
+   "time_s": 5.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 10
+    },
+    {
+     "item": "Stone Brick",
+     "amount": 4
+    },
+    {
+     "item": "Gear",
+     "amount": 4
+    },
+    {
+     "item": "Magnetic Coil",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Thermal Power Plant",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Solar Panel",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Copper Ingot",
+     "amount": 10
+    },
+    {
+     "item": "High-Purity Silicon",
+     "amount": 10
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 5
+    }
+   ],
+   "products": [
+    {
+     "item": "Solar Panel",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "EM-Rail Ejector",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 20
+    },
+    {
+     "item": "Gear",
+     "amount": 20
+    },
+    {
+     "item": "Processor",
+     "amount": 5
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 10
+    }
+   ],
+   "products": [
+    {
+     "item": "EM-Rail Ejector",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Ray Receiver",
+   "type": "ASSEMBLE",
+   "time_s": 8.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 20
+    },
+    {
+     "item": "High-Purity Silicon",
+     "amount": 20
+    },
+    {
+     "item": "Photon Combiner",
+     "amount": 10
+    },
+    {
+     "item": "Processor",
+     "amount": 5
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 20
+    }
+   ],
+   "products": [
+    {
+     "item": "Ray Receiver",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Satellite Substation",
+   "type": "ASSEMBLE",
+   "time_s": 5.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Wireless Power Tower",
+     "amount": 1
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 10
+    },
+    {
+     "item": "Frame Material",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Satellite Substation",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Accumulator",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 6
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 1
+    },
+    {
+     "item": "Crystal Silicon",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Accumulator",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Energy Exchanger",
+   "type": "ASSEMBLE",
+   "time_s": 15.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 40
+    },
+    {
+     "item": "Steel",
+     "amount": 40
+    },
+    {
+     "item": "Processor",
+     "amount": 40
+    },
+    {
+     "item": "Particle Container",
+     "amount": 8
+    }
+   ],
+   "products": [
+    {
+     "item": "Energy Exchanger",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Vertical Launching Silo",
+   "type": "ASSEMBLE",
+   "time_s": 30.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 80
+    },
+    {
+     "item": "Frame Material",
+     "amount": 30
+    },
+    {
+     "item": "Graviton Lens",
+     "amount": 20
+    },
+    {
+     "item": "Quantum Chip",
+     "amount": 10
+    }
+   ],
+   "products": [
+    {
+     "item": "Vertical Launching Silo",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Conveyor Belt MK.I",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 2
+    },
+    {
+     "item": "Gear",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Conveyor Belt MK.I",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "name": "Conveyor Belt MK.II",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Conveyor Belt MK.I",
+     "amount": 3
+    },
+    {
+     "item": "Electromagnetic Turbine",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Conveyor Belt MK.II",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "name": "Conveyor Belt MK.III",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Conveyor Belt MK.II",
+     "amount": 3
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 1
+    },
+    {
+     "item": "Graphene",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Conveyor Belt MK.III",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "name": "Sorter MK.I",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 1
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Sorter MK.I",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Sorter MK.II",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Sorter MK.I",
+     "amount": 2
+    },
+    {
+     "item": "Electric Motor",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Sorter MK.II",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Sorter MK.III",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Sorter MK.II",
+     "amount": 2
+    },
+    {
+     "item": "Electromagnetic Turbine",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Sorter MK.III",
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "name": "Depot MK.I",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 4
+    },
+    {
+     "item": "Stone Brick",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Depot MK.I",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Depot MK.II",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 8
+    },
+    {
+     "item": "Stone Brick",
+     "amount": 8
+    }
+   ],
+   "products": [
+    {
+     "item": "Depot MK.II",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Splitter",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 3
+    },
+    {
+     "item": "Gear",
+     "amount": 2
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Splitter",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Planetary Logistics Station",
+   "type": "ASSEMBLE",
+   "time_s": 20.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 40
+    },
+    {
+     "item": "Titanium Ingot",
+     "amount": 40
+    },
+    {
+     "item": "Processor",
+     "amount": 40
+    },
+    {
+     "item": "Particle Container",
+     "amount": 20
+    }
+   ],
+   "products": [
+    {
+     "item": "Planetary Logistics Station",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Interstellar Logistics Station",
+   "type": "ASSEMBLE",
+   "time_s": 30.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Planetary Logistics Station",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Alloy",
+     "amount": 40
+    },
+    {
+     "item": "Particle Container",
+     "amount": 20
+    }
+   ],
+   "products": [
+    {
+     "item": "Interstellar Logistics Station",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Spray Coater",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 4
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 2
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 2
+    },
+    {
+     "item": "Microcrystalline Component",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Spray Coater",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Fractionator",
+   "type": "ASSEMBLE",
+   "time_s": 3.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 8
+    },
+    {
+     "item": "Stone Brick",
+     "amount": 4
+    },
+    {
+     "item": "Glass",
+     "amount": 4
+    },
+    {
+     "item": "Processor",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Fractionator",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Orbital Collector",
+   "type": "ASSEMBLE",
+   "time_s": 30.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Interstellar Logistics Station",
+     "amount": 1
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 50
+    },
+    {
+     "item": "Reinforced Thruster",
+     "amount": 20
+    },
+    {
+     "item": "Accumulator (Full)",
+     "amount": 20
+    }
+   ],
+   "products": [
+    {
+     "item": "Orbital Collector",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Mini Fusion Power Plant",
+   "type": "ASSEMBLE",
+   "time_s": 10.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 12
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 10
+    },
+    {
+     "item": "Carbon Nanotube",
+     "amount": 8
+    },
+    {
+     "item": "Processor",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Mini Fusion Power Plant",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Storage Tank",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 8
+    },
+    {
+     "item": "Stone Brick",
+     "amount": 4
+    },
+    {
+     "item": "Glass",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Storage Tank",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Plane Smelter",
+   "type": "ASSEMBLE",
+   "time_s": 5.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Arc Smelter",
+     "amount": 1
+    },
+    {
+     "item": "Frame Material",
+     "amount": 5
+    },
+    {
+     "item": "Plane Filter",
+     "amount": 4
+    },
+    {
+     "item": "Unipolar Magnet",
+     "amount": 15
+    }
+   ],
+   "products": [
+    {
+     "item": "Plane Smelter",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Traffic Monitor",
+   "type": "ASSEMBLE",
+   "time_s": 2.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 3
+    },
+    {
+     "item": "Gear",
+     "amount": 2
+    },
+    {
+     "item": "Glass",
+     "amount": 1
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Traffic Monitor",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Geothermal Power Station",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 15
+    },
+    {
+     "item": "Copper Ingot",
+     "amount": 20
+    },
+    {
+     "item": "Photon Combiner",
+     "amount": 4
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Geothermal Power Station",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Advanced Mining Machine",
+   "type": "ASSEMBLE",
+   "time_s": 20.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 20
+    },
+    {
+     "item": "Frame Material",
+     "amount": 10
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 10
+    },
+    {
+     "item": "Quantum Chip",
+     "amount": 4
+    },
+    {
+     "item": "Grating Crystal",
+     "amount": 40
+    }
+   ],
+   "products": [
+    {
+     "item": "Advanced Mining Machine",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Automatic Piler",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 3
+    },
+    {
+     "item": "Gear",
+     "amount": 4
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 1
+    },
+    {
+     "item": "Processor",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Automatic Piler",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Logistics Distributor",
+   "type": "ASSEMBLE",
+   "time_s": 8.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 8
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 4
+    },
+    {
+     "item": "Processor",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Logistics Distributor",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Quantum Chemical Plant",
+   "type": "ASSEMBLE",
+   "time_s": 10.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Chemical Plant",
+     "amount": 1
+    },
+    {
+     "item": "Titanium Glass",
+     "amount": 10
+    },
+    {
+     "item": "Strange Matter",
+     "amount": 3
+    },
+    {
+     "item": "Quantum Chip",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Quantum Chemical Plant",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Gauss Turret",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Iron Ingot",
+     "amount": 8
+    },
+    {
+     "item": "Gear",
+     "amount": 8
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 2
+    },
+    {
+     "item": "Magnetic Coil",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Gauss Turret",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Laser Turret",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 9
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 6
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 6
+    },
+    {
+     "item": "Photon Combiner",
+     "amount": 9
+    }
+   ],
+   "products": [
+    {
+     "item": "Laser Turret",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Implosion Cannon",
+   "type": "ASSEMBLE",
+   "time_s": 5.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 10
+    },
+    {
+     "item": "Electric Motor",
+     "amount": 8
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 10
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 2
+    }
+   ],
+   "products": [
+    {
+     "item": "Implosion Cannon",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Plasma Turret",
+   "type": "ASSEMBLE",
+   "time_s": 10.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Titanium Alloy",
+     "amount": 20
+    },
+    {
+     "item": "Titanium Glass",
+     "amount": 10
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 10
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 5
+    },
+    {
+     "item": "Processor",
+     "amount": 5
+    }
+   ],
+   "products": [
+    {
+     "item": "Plasma Turret",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Missile Turret",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 8
+    },
+    {
+     "item": "Electric Motor",
+     "amount": 6
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 12
+    },
+    {
+     "item": "Engine",
+     "amount": 6
+    }
+   ],
+   "products": [
+    {
+     "item": "Missile Turret",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Jammer Tower",
+   "type": "ASSEMBLE",
+   "time_s": 5.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Copper Ingot",
+     "amount": 12
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 9
+    },
+    {
+     "item": "Diamond",
+     "amount": 6
+    },
+    {
+     "item": "Processor",
+     "amount": 3
+    }
+   ],
+   "products": [
+    {
+     "item": "Jammer Tower",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Signal Tower",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Wireless Power Tower",
+     "amount": 2
+    },
+    {
+     "item": "Steel",
+     "amount": 12
+    },
+    {
+     "item": "Crystal Silicon",
+     "amount": 6
+    }
+   ],
+   "products": [
+    {
+     "item": "Signal Tower",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Planetary Shield Generator",
+   "type": "ASSEMBLE",
+   "time_s": 10.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 20
+    },
+    {
+     "item": "Electromagnetic Turbine",
+     "amount": 20
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 5
+    },
+    {
+     "item": "Particle Container",
+     "amount": 5
+    }
+   ],
+   "products": [
+    {
+     "item": "Planetary Shield Generator",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Battlefield Analysis Base",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 12
+    },
+    {
+     "item": "Circuit Board",
+     "amount": 18
+    },
+    {
+     "item": "Microcrystalline Component",
+     "amount": 6
+    },
+    {
+     "item": "Engine",
+     "amount": 12
+    }
+   ],
+   "products": [
+    {
+     "item": "Battlefield Analysis Base",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Self-Evolution Lab",
+   "type": "ASSEMBLE",
+   "time_s": 4.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Matrix Lab",
+     "amount": 1
+    },
+    {
+     "item": "Silicon-Based Neuron",
+     "amount": 10
+    },
+    {
+     "item": "Dark Fog Matrix",
+     "amount": 20
+    },
+    {
+     "item": "Quantum Chip",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Self-Evolution Lab",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Re-Composing Assembler",
+   "type": "ASSEMBLE",
+   "time_s": 5.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Assembling Machine Mk.III",
+     "amount": 1
+    },
+    {
+     "item": "Matter Recombinator",
+     "amount": 10
+    },
+    {
+     "item": "Energy Shard",
+     "amount": 30
+    },
+    {
+     "item": "Quantum Chip",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Re-Composing Assembler",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Negentropy Smelter",
+   "type": "ASSEMBLE",
+   "time_s": 6.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Plane Smelter",
+     "amount": 1
+    },
+    {
+     "item": "Negentropy Singularity",
+     "amount": 10
+    },
+    {
+     "item": "Energy Shard",
+     "amount": 30
+    },
+    {
+     "item": "Quantum Chip",
+     "amount": 4
+    }
+   ],
+   "products": [
+    {
+     "item": "Negentropy Smelter",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "SR Plasma Turret",
+   "type": "ASSEMBLE",
+   "time_s": 8.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Steel",
+     "amount": 15
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 5
+    },
+    {
+     "item": "Plasma Exciter",
+     "amount": 5
+    },
+    {
+     "item": "Processor",
+     "amount": 5
+    }
+   ],
+   "products": [
+    {
+     "item": "SR Plasma Turret",
+     "amount": 1
+    }
+   ]
+  },
+  {
+   "name": "Pile Sorter",
+   "type": "ASSEMBLE",
+   "time_s": 1.0,
+   "explicit": false,
+   "inputs": [
+    {
+     "item": "Sorter MK.III",
+     "amount": 2
+    },
+    {
+     "item": "Super-Magnetic Ring",
+     "amount": 1
+    },
+    {
+     "item": "Processor",
+     "amount": 1
+    }
+   ],
+   "products": [
+    {
+     "item": "Pile Sorter",
+     "amount": 1
+    }
+   ]
+  }
+ ]
+}

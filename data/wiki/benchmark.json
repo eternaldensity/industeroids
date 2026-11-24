@@ -1,0 +1,66 @@
+{
+  "generated": "2026-11-24",
+  "sources": [
+    "https://wiki.factorio.com (Category:Infobox page)",
+    "https://satisfactory.wiki.gg (Template:DocsItems.json, DocsBuildings.json, DocsRecipes.json)",
+    "https://dyson-sphere-program.fandom.com (Module:Recipe/Data)"
+  ],
+  "factorio": {
+    "infobox_pages": 566,
+    "recipes": 309,
+    "products": 265,
+    "technologies": 224,
+    "physical_prototypes": 297,
+    "item_like_prototypes": 135,
+    "placeable_prototypes": 162,
+    "avg_ingredients": 2.68,
+    "median_ingredients": 3,
+    "p90_ingredients": 4,
+    "max_ingredients": 8,
+    "max_depth": 13,
+    "median_depth": 4
+  },
+  "satisfactory": {
+    "items": 196,
+    "forms": {
+      "solid": 181,
+      "liquid": 10,
+      "gas": 5
+    },
+    "buildings": 485,
+    "recipes_total": 865,
+    "production_recipes": 319,
+    "construction_recipes": 546,
+    "alternate_recipes": 108,
+    "avg_ingredients": 1.75,
+    "median_ingredients": 1,
+    "p90_ingredients": 3,
+    "max_ingredients": 6,
+    "max_depth": 5,
+    "median_depth": 2
+  },
+  "dsp": {
+    "items": 173,
+    "recipes": 160,
+    "explicit_recipes": 14,
+    "technologies": 306,
+    "avg_ingredients": 2.73,
+    "median_ingredients": 3.0,
+    "p90_ingredients": 4,
+    "max_ingredients": 6,
+    "max_depth": 11,
+    "median_depth": 4.0
+  },
+  "recommended_industeroids_envelope": {
+    "items_and_resources": "120\u2013170",
+    "buildings_and_machines": "60\u201390",
+    "recipes": "200\u2013280 (including 20\u201330 alternates)",
+    "technologies": "90\u2013130",
+    "raw_resources": "7\u20139",
+    "median_ingredients": "3",
+    "p90_ingredients": "4\u20135",
+    "max_ingredients": "7",
+    "recipe_depth": "8\u201312",
+    "rationale": "Between DSP's lean 160 recipes and Factorio's 309, below Satisfactory's 865 (546 of which are construction recipes). Dense enough for optimization, small enough for a first release."
+  }
+}

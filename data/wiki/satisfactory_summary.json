@@ -1,0 +1,128 @@
+{
+  "source": "https://satisfactory.wiki.gg (Template:DocsItems.json, DocsBuildings.json, DocsRecipes.json)",
+  "license": "Wiki content CC BY-SA 4.0; Satisfactory is (c) Coffee Stain Studios",
+  "items": 196,
+  "forms": {
+    "solid": 181,
+    "liquid": 10,
+    "gas": 5
+  },
+  "buildings": 485,
+  "recipes_total": 865,
+  "recipes_alternate": 108,
+  "recipes_non_alternate": 757,
+  "recipes_build_gun": 546,
+  "recipes_production": 319,
+  "raw_inputs_not_produced": 19,
+  "avg_ingredients": 1.75,
+  "median_ingredients": 1,
+  "p90_ingredients": 3,
+  "max_ingredients": 6,
+  "max_recipe_depth": 5,
+  "median_recipe_depth": 2,
+  "craftable_products": 720,
+  "top_used_ingredients": [
+    [
+      "Concrete",
+      376
+    ],
+    [
+      "Iron Plate",
+      67
+    ],
+    [
+      "Iron Rod",
+      59
+    ],
+    [
+      "Steel Beam",
+      44
+    ],
+    [
+      "Wire",
+      32
+    ],
+    [
+      "Steel Pipe",
+      32
+    ],
+    [
+      "Reinforced Iron Plate",
+      30
+    ],
+    [
+      "Copper Sheet",
+      30
+    ],
+    [
+      "Cable",
+      28
+    ],
+    [
+      "Encased Industrial Beam",
+      28
+    ],
+    [
+      "Modular Frame",
+      26
+    ],
+    [
+      "Rubber",
+      26
+    ],
+    [
+      "Silica",
+      25
+    ],
+    [
+      "Motor",
+      25
+    ],
+    [
+      "Quickwire",
+      23
+    ],
+    [
+      "Reanimated SAM",
+      23
+    ],
+    [
+      "Water",
+      22
+    ],
+    [
+      "Plastic",
+      22
+    ],
+    [
+      "Rotor",
+      21
+    ],
+    [
+      "Coal",
+      15
+    ]
+  ],
+  "power_buildings": 34,
+  "raw_inputs": [
+    "Bacon Agaric",
+    "Beryl Nut",
+    "Blue Power Slug",
+    "FICSMAS Gift",
+    "Hatcher Remains",
+    "Hog Remains",
+    "Leaves",
+    "Mercer Sphere",
+    "Mycelia",
+    "Paleberry",
+    "Plutonium Waste",
+    "Purple Power Slug",
+    "SAM",
+    "Somersloop",
+    "Spitter Remains",
+    "Stinger Remains",
+    "Uranium Waste",
+    "Wood",
+    "Yellow Power Slug"
+  ]
+}

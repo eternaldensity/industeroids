@@ -1,0 +1,210 @@
+{
+  "source": "https://wiki.factorio.com (Category:Infobox page)",
+  "license": "Wiki text CC BY-SA 3.0; Factorio is (c) Wube Software",
+  "infobox_pages": 566,
+  "prototype_types": {
+    "technology": 224,
+    "item": 72,
+    "": 35,
+    "fluid": 21,
+    "ammo": 13,
+    "assembling-machine": 12,
+    "module": 12,
+    "projectile": 11,
+    "tile": 10,
+    "recipe": 10,
+    "capsule": 8,
+    "inserter": 8,
+    "resource": 8,
+    "armor": 5,
+    "logistic-container": 4,
+    "mining-drill": 4,
+    "electric-pole": 4,
+    "gun": 4,
+    "underground-belt": 4,
+    "splitter": 4,
+    "transport-belt": 4,
+    "ammo-turret": 3,
+    "lightning-attractor": 3,
+    "container": 3,
+    "battery-equipment": 3,
+    "lab": 2,
+    "car": 2,
+    "cargo-bay": 2,
+    "active-defense-equipment": 2,
+    "energy-shield-equipment": 2,
+    "reactor": 2,
+    "electric-turret": 2,
+    "roboport-equipment": 2,
+    "generator-equipment": 2,
+    "furnace": 2,
+    "generator": 2,
+    "arithmetic-combinator": 1,
+    "artillery-wagon": 1,
+    "artillery-turret": 1,
+    "agricultural-tower": 1,
+    "asteroid-collector": 1,
+    "blueprint": 1,
+    "blueprint-book": 1,
+    "belt-immunity-equipment": 1,
+    "constant-combinator": 1,
+    "cargo-wagon": 1,
+    "cargo-landing-pad": 1,
+    "cargo-pod": 1,
+    "deconstruction-item": 1,
+    "decider-combinator": 1,
+    "construction-robot": 1,
+    "display-panel": 1,
+    "movement-bonus-equipment": 1,
+    "gate": 1,
+    "fluid-wagon": 1,
+    "fluid-turret": 1,
+    "boiler": 1,
+    "fusion-reactor": 1,
+    "fusion-generator": 1,
+    "lamp": 1,
+    "heat-pipe": 1,
+    "locomotive": 1,
+    "logistic-robot": 1,
+    "offshore-pump": 1,
+    "night-vision-equipment": 1,
+    "pipe-to-ground": 1,
+    "power-switch": 1,
+    "solar-panel-equipment": 1,
+    "character": 1,
+    "rail-signal": 1,
+    "radar": 1,
+    "rail-chain-signal": 1,
+    "pump": 1,
+    "rail-planner": 1,
+    "programmable-speaker": 1,
+    "rail-ramp": 1,
+    "rail-support": 1,
+    "roboport": 1,
+    "solar-panel": 1,
+    "rocket-silo": 1,
+    "selector-combinator": 1,
+    "storage-tank": 1,
+    "spider-vehicle": 1,
+    "spidertron-remote": 1,
+    "space-platform-starter-pack": 1,
+    "space-platform-hub": 1,
+    "train-stop": 1,
+    "upgrade-item": 1,
+    "thruster": 1,
+    "inventory-bonus-equipment": 1,
+    "wall": 1
+  },
+  "categories": {
+    "Technology": 231,
+    "Intermediate products": 99,
+    "Logistics": 73,
+    "Combat": 59,
+    "Production": 52,
+    "Resources": 20,
+    "Space": 5,
+    "Machinery": 3,
+    "Items": 1
+  },
+  "recipes": 309,
+  "unique_products": 265,
+  "raw_or_recipe_less_products": -3,
+  "avg_ingredients": 2.68,
+  "median_ingredients": 3,
+  "p90_ingredients": 4,
+  "max_ingredients": 8,
+  "max_recipe_depth": 13,
+  "median_recipe_depth": 4,
+  "top_used_ingredients": [
+    [
+      "Steel plate",
+      73
+    ],
+    [
+      "Processing unit",
+      53
+    ],
+    [
+      "Electronic circuit",
+      51
+    ],
+    [
+      "Iron gear wheel",
+      42
+    ],
+    [
+      "Advanced circuit",
+      42
+    ],
+    [
+      "Iron plate",
+      40
+    ],
+    [
+      "Copper plate",
+      17
+    ],
+    [
+      "Copper cable",
+      15
+    ],
+    [
+      "Low density structure",
+      15
+    ],
+    [
+      "Pipe",
+      14
+    ],
+    [
+      "Water",
+      14
+    ],
+    [
+      "Explosives",
+      12
+    ],
+    [
+      "Tungsten plate",
+      12
+    ],
+    [
+      "Scrap",
+      12
+    ],
+    [
+      "Electric engine unit",
+      11
+    ],
+    [
+      "Superconductor",
+      11
+    ],
+    [
+      "Engine unit",
+      9
+    ],
+    [
+      "Refined concrete",
+      9
+    ],
+    [
+      "Concrete",
+      9
+    ],
+    [
+      "Iron stick",
+      9
+    ]
+  ],
+  "cycle_nodes": [
+    "Coal",
+    "Fluoroketone (cold)",
+    "Pentapod egg",
+    "Raw fish",
+    "Sulfuric acid",
+    "Uranium-235",
+    "Uranium-238"
+  ],
+  "space_age_recipes": 17
+}

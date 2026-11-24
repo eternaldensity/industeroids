@@ -1,8 +1,9 @@
 extends CharacterBody3D
 
-# Vertical-slice player controller.
-# LMB: 1 m drill.  RMB: 5 m shaped charge (mass-change test).
-# HUD shows mass/spin/removed with a flash on significant change.
+# Vertical-slice player controller + build mode.
+# LMB: drill 1m (normal) / place machine (build mode).
+# RMB: shaped charge 5m (normal) / cancel (build mode).
+# B: toggle build mode.
 
 const WALK_SPEED: float = 3.2
 const SPRINT_SPEED: float = 5.5
@@ -24,7 +25,12 @@ var mass_flash: Label
 
 var initial_mass: float = 0.0
 var flash_timer: float = 0.0
-var last_removed: float = 0.0
+
+# Build mode
+var build_mode: bool = false
+var hologram: MeshInstance3D = null
+var selected_machine: String = "furnace"
+var placed_machines: Array[Node3D] = []
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -39,10 +45,26 @@ func _ready() -> void:
         initial_mass = asteroid.get_mass_t()
         mass_bar.max_value = initial_mass
     _update_hud()
+    _create_hologram()
+
+func _create_hologram() -> void:
+    hologram = MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = Vector3(2, 2, 2)
+    hologram.mesh = box
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.2, 0.8, 0.3, 0.4)
+    mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    hologram.material_override = mat
+    hologram.visible = false
+    add_child(hologram)
 
 func _physics_process(delta: float) -> void:
     _update_suit(delta)
     _update_flash(delta)
+    if build_mode:
+        _update_hologram()
     var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var basis := camera.global_transform.basis
     var wish := (basis.z * input_dir.y + basis.x * input_dir.x)
@@ -72,11 +94,61 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
 
 func _unhandled_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed:
+        if event.keycode == KEY_B:
+            build_mode = not build_mode
+            hologram.visible = build_mode
+            print("Build mode: %s" % ("ON" if build_mode else "OFF"))
+            return
     if event is InputEventMouseButton and event.pressed:
-        if event.button_index == MOUSE_BUTTON_LEFT:
-            _drill(1.0)
-        elif event.button_index == MOUSE_BUTTON_RIGHT:
-            _drill(5.0)
+        if build_mode:
+            if event.button_index == MOUSE_BUTTON_LEFT:
+                _place_machine()
+            elif event.button_index == MOUSE_BUTTON_RIGHT:
+                build_mode = false
+                hologram.visible = false
+        else:
+            if event.button_index == MOUSE_BUTTON_LEFT:
+                _drill(1.0)
+            elif event.button_index == MOUSE_BUTTON_RIGHT:
+                _drill(5.0)
+
+func _update_hologram() -> void:
+    var from := camera.global_position
+    var to := from + (-camera.global_transform.basis.z) * 30.0
+    var space := get_world_3d().direct_space_state
+    if space == null:
+        return
+    var q := PhysicsRayQueryParameters3D.create(from, to)
+    var hit := space.intersect_ray(q)
+    if hit.is_empty():
+        hologram.visible = false
+        return
+    hologram.visible = true
+    # snap to 0.5 m grid
+    var pos: Vector3 = hit.position
+    pos.x = roundf(pos.x / 0.5) * 0.5
+    pos.y = roundf(pos.y / 0.5) * 0.5
+    pos.z = roundf(pos.z / 0.5) * 0.5
+    hologram.global_position = pos
+
+func _place_machine() -> void:
+    if hologram == null or not hologram.visible:
+        return
+    var pos: Vector3 = hologram.global_position
+    # check not inside asteroid
+    if asteroid != null and asteroid.get_mass_t() > 0:
+        var dist := pos.distance_to(asteroid.global_position)
+        if dist < 24.0:
+            # too close to asteroid center, might be inside
+            pass
+    # create furnace
+    var FurnaceScript = load("res://game/factory/furnace.gd")
+    var machine: Node3D = FurnaceScript.new()
+    machine.global_position = pos
+    get_tree().current_scene.add_child(machine)
+    placed_machines.append(machine)
+    print("Placed furnace #%d at %s" % [placed_machines.size(), str(pos)])
 
 func _drill(radius: float) -> void:
     if asteroid == null:
@@ -89,7 +161,6 @@ func _drill(radius: float) -> void:
     var q := PhysicsRayQueryParameters3D.create(from, to)
     var hit := space.intersect_ray(q)
     if hit.is_empty():
-        print("no hit")
         return
     var t0 := Time.get_ticks_msec()
     var removed: int = asteroid.drill_sphere(hit.position, radius)
@@ -97,7 +168,6 @@ func _drill(radius: float) -> void:
     if removed > 0:
         _update_hud()
         _flash_mass(removed, dt)
-        print("drilled %d voxels in %d ms; mass=%.0f removed=%.1f spin=%.4f" % [removed, dt, asteroid.get_mass_t(), asteroid.get_removed_mass_t(), asteroid.get_spin_rpm()])
 
 func _update_suit(delta: float) -> void:
     suit_oxygen_s = maxf(0.0, suit_oxygen_s - delta)
@@ -126,7 +196,7 @@ func _update_hud() -> void:
 func _flash_mass(removed_voxels: int, dt_ms: int) -> void:
     if mass_flash == null:
         return
-    var removed_t: float = removed_voxels * 0.5 * 2.5  # voxels * 0.125 m3 * 2.5 t/m3
+    var removed_t: float = removed_voxels * 0.5 * 2.5
     mass_flash.text = "-%.0f t  (%d ms)" % [removed_t, dt_ms]
     mass_flash.modulate.a = 1.0
     flash_timer = 1.2

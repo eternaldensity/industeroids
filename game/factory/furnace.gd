@@ -20,6 +20,7 @@ var mesh_instance: MeshInstance3D
 var label: Label3D
 
 func _ready() -> void:
+    add_to_group("furnace")
     mesh_instance = MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = Vector3(2, 2, 2)

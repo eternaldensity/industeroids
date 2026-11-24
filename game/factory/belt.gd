@@ -19,12 +19,17 @@ var belt_mesh: MeshInstance3D
 var label: Label3D
 
 func _ready() -> void:
+    start_pos = Vector3(0, 0, -2)
+    end_pos = Vector3(0, 0, 2)
+    direction = (end_pos - start_pos).normalized()
+    length = start_pos.distance_to(end_pos)
     # belt body
     belt_mesh = MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = Vector3(length, 0.1, 0.5)
     belt_mesh.mesh = box
     belt_mesh.position = (start_pos + end_pos) * 0.5
+    belt_mesh.look_at_from_position(belt_mesh.position, end_pos, Vector3.UP)
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.3, 0.3, 0.35)
     mat.roughness = 0.8
@@ -71,6 +76,21 @@ func _process(delta: float) -> void:
         var mesh: MeshInstance3D = items[idx].mesh
         mesh.queue_free()
         items.remove_at(idx)
+        # deposit into nearest furnace
+        _deposit_into_furnace()
+
+func _deposit_into_furnace() -> void:
+    # find nearest furnace within 3m of belt end
+    var furnaces := get_tree().get_nodes_in_group("furnace")
+    var best: Node = null
+    var best_dist: float = 3.0
+    for f in furnaces:
+        var d: float = f.global_position.distance_to(end_pos)
+        if d < best_dist:
+            best_dist = d
+            best = f
+    if best != null and best.has_method("add_input"):
+        best.add_input(1)
 
 func _spawn_item() -> void:
     var mesh := MeshInstance3D.new()

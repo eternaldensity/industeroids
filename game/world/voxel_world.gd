@@ -361,24 +361,30 @@ func raycast_voxel(from: Vector3, to: Vector3) -> Dictionary:
         ((v.y + (1 if step.y > 0 else 0)) - vf.y) / dir.y if abs(dir.y) > 0.0001 else INF,
         ((v.z + (1 if step.z > 0 else 0)) - vf.z) / dir.z if abs(dir.z) > 0.0001 else INF
     )
+    var last_axis: int = -1
     for i in range(256):
         if get_voxel(v.x, v.y, v.z) != MAT_AIR:
             var n := Vector3i.ZERO
-            if t_max.x < t_max.y and t_max.x < t_max.z:
+            if last_axis == 0:
                 n = Vector3i(-step.x, 0, 0)
-            elif t_max.y < t_max.z:
+            elif last_axis == 1:
                 n = Vector3i(0, -step.y, 0)
-            else:
+            elif last_axis == 2:
                 n = Vector3i(0, 0, -step.z)
+            else:
+                n = Vector3i(-signi(int(round(dir.x))), -signi(int(round(dir.y))), -signi(int(round(dir.z))))
             var center := (Vector3(v) + Vector3(0.5, 0.5, 0.5)) * VOXEL_SIZE
             return {"voxel": v, "position": center, "normal": Vector3(n)}
         if t_max.x < t_max.y and t_max.x < t_max.z:
+            last_axis = 0
             v.x += step.x
             t_max.x += t_delta.x
         elif t_max.y < t_max.z:
+            last_axis = 1
             v.y += step.y
             t_max.y += t_delta.y
         else:
+            last_axis = 2
             v.z += step.z
             t_max.z += t_delta.z
     return {}

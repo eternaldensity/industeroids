@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1"]
-[ext_resource type="Script" path="res://game/world/asteroid.gd" id="2"]
+[ext_resource type="Script" path="res://game/world/voxel_world.gd" id="2"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_horizon_color = Color(0.55, 0.65, 0.75, 1)

@@ -1,0 +1,2989 @@
+{
+  "generated_at": "2026-11-24T07:40:58+00:00",
+  "source": "Steam Store API (public, undocumented)",
+  "titles": [
+    {
+      "appid": 427520,
+      "name": "Factorio",
+      "cluster": "factory",
+      "release_date": "Aug 14, 2020",
+      "coming_soon": false,
+      "price_usd": "$35.00",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 90,
+      "genres": [
+        "Casual",
+        "Indie",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "LAN Co-op",
+        "Cross-Platform Multiplayer",
+        "Steam Achievements",
+        "Adjustable Text Size",
+        "Camera Comfort",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Playable without Timed Input",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "DualSense Controller Support",
+        "Save Anytime",
+        "Subtitle Options",
+        "Partial Controller Support",
+        "Steam Cloud",
+        "Includes level editor",
+        "Remote Play on Tablet",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Wube Software LTD."
+      ],
+      "publishers": [
+        "Wube Software LTD."
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "5,000,000 .. 10,000,000",
+      "steamspy_positive": 189350,
+      "steamspy_negative": 4749,
+      "steamspy_userscore": 97,
+      "steamspy_ccu": 18148,
+      "steamspy_median_forever_min": 2845,
+      "steamspy_average_forever_min": 11038,
+      "steamspy_tags": [
+        "Automation",
+        "Base-Building",
+        "Resource Management",
+        "Sandbox",
+        "Crafting",
+        "Strategy",
+        "Multiplayer",
+        "Survival",
+        "Management",
+        "Open World",
+        "Building",
+        "Co-op"
+      ],
+      "short_description": "Factorio is a game about building and creating automated factories to produce items of increasing complexity, within an infinite 2D world. Use your imagination to design your factory, combine simple elements into ingenious structures, and finally protect it from the creatures who don't really like you.",
+      "source_url": "https://store.steampowered.com/app/427520/",
+      "fetched_at": "2026-11-24T07:40:00+00:00"
+    },
+    {
+      "appid": 526870,
+      "name": "Satisfactory",
+      "cluster": "factory",
+      "release_date": "Sep 10, 2024",
+      "coming_soon": false,
+      "price_usd": "$39.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 91,
+      "genres": [
+        "Adventure",
+        "Indie",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "Cross-Platform Multiplayer",
+        "Steam Achievements",
+        "Adjustable Text Size",
+        "Camera Comfort",
+        "Color Alternatives",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Playable without Timed Input",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "DualSense Controller Support",
+        "Save Anytime",
+        "Stereo Sound",
+        "Surround Sound",
+        "Partial Controller Support",
+        "Steam Cloud",
+        "Remote Play on Tablet",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Coffee Stain Studios"
+      ],
+      "publishers": [
+        "Coffee Stain Publishing"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "10,000,000 .. 20,000,000",
+      "steamspy_positive": 231655,
+      "steamspy_negative": 6311,
+      "steamspy_userscore": 97,
+      "steamspy_ccu": 18227,
+      "steamspy_median_forever_min": 2629,
+      "steamspy_average_forever_min": 5786,
+      "steamspy_tags": [
+        "Base-Building",
+        "Automation",
+        "Open World",
+        "Crafting",
+        "Multiplayer",
+        "Co-op",
+        "Building",
+        "Resource Management",
+        "Sandbox",
+        "Exploration",
+        "Open World Survival Craft",
+        "Adventure"
+      ],
+      "short_description": "Satisfactory is a first-person open-world factory building game with a dash of exploration and combat. Play alone or with friends, explore an alien planet, create multi-story factories, and enter conveyor belt heaven!",
+      "source_url": "https://store.steampowered.com/app/526870/",
+      "fetched_at": "2026-11-24T07:40:01+00:00"
+    },
+    {
+      "appid": 1366540,
+      "name": "Dyson Sphere Program",
+      "cluster": "factory",
+      "release_date": "Jan 20, 2021",
+      "coming_soon": false,
+      "price_usd": "$19.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Indie",
+        "Simulation",
+        "Strategy",
+        "Early Access"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Youthcat Studio"
+      ],
+      "publishers": [
+        "Gamirror Games"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "2,000,000 .. 5,000,000",
+      "steamspy_positive": 81807,
+      "steamspy_negative": 2185,
+      "steamspy_userscore": 97,
+      "steamspy_ccu": 3837,
+      "steamspy_median_forever_min": 748,
+      "steamspy_average_forever_min": 4519,
+      "steamspy_tags": [
+        "Automation",
+        "Space",
+        "Base-Building",
+        "Building",
+        "Resource Management",
+        "Open World",
+        "Simulation",
+        "Sci-fi",
+        "Management",
+        "Sandbox",
+        "City Builder",
+        "Strategy"
+      ],
+      "short_description": "Build the most efficient intergalactic factory in space simulation strategy game Dyson Sphere Program! Harness the power of stars, collect resources, plan and design production lines and develop your interstellar factory from a small space workshop to a galaxy-wide industrial empire.",
+      "source_url": "https://store.steampowered.com/app/1366540/",
+      "fetched_at": "2026-11-24T07:40:02+00:00"
+    },
+    {
+      "appid": 1318690,
+      "name": "shapez",
+      "cluster": "factory",
+      "release_date": "Jun 7, 2020",
+      "coming_soon": false,
+      "price_usd": "$9.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Casual",
+        "Indie",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Adjustable Text Size",
+        "Camera Comfort",
+        "Color Alternatives",
+        "Custom Volume Controls",
+        "Keyboard Only Option",
+        "Mouse Only Option",
+        "Playable without Timed Input",
+        "Save Anytime",
+        "Subtitle Options",
+        "Steam Cloud",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Tobias Springer"
+      ],
+      "publishers": [
+        "tobspr Games",
+        "Doyoyo Games"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "500,000 .. 1,000,000",
+      "steamspy_positive": 13877,
+      "steamspy_negative": 559,
+      "steamspy_userscore": 96,
+      "steamspy_ccu": 294,
+      "steamspy_median_forever_min": 295,
+      "steamspy_average_forever_min": 770,
+      "steamspy_tags": [
+        "Automation",
+        "Base-Building",
+        "Resource Management",
+        "Sandbox",
+        "Crafting",
+        "Strategy",
+        "Singleplayer",
+        "Management",
+        "Building",
+        "Open World",
+        "2D",
+        "Puzzle"
+      ],
+      "short_description": "shapez is an easy-going, minimalistic factory building game about the automation of shapes through extraction and satisfying production lines. Adapt to increasingly complex shapes and grow your factory across an infinitely expanding map. Your only limitation is your creativity!",
+      "source_url": "https://store.steampowered.com/app/1318690/",
+      "fetched_at": "2026-11-24T07:40:03+00:00"
+    },
+    {
+      "appid": 2162800,
+      "name": "shapez 2 - Factory",
+      "cluster": "factory",
+      "release_date": "Apr 23, 2026",
+      "coming_soon": false,
+      "price_usd": "$29.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 80,
+      "genres": [
+        "Casual",
+        "Indie",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Steam Workshop",
+        "Adjustable Text Size",
+        "Camera Comfort",
+        "Color Alternatives",
+        "#category_contrast_controls",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "#category_playable_at_your_own_pace",
+        "Playable without Timed Input",
+        "Save Anytime",
+        "Stereo Sound",
+        "Subtitle Options",
+        "Steam Cloud",
+        "Family Sharing"
+      ],
+      "developers": [
+        "tobspr Games"
+      ],
+      "publishers": [
+        "tobspr Games",
+        "Gamirror Games"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "500,000 .. 1,000,000",
+      "steamspy_positive": 13718,
+      "steamspy_negative": 443,
+      "steamspy_userscore": 96,
+      "steamspy_ccu": 785,
+      "steamspy_median_forever_min": 638,
+      "steamspy_average_forever_min": 1424,
+      "steamspy_tags": [
+        "Automation",
+        "Management",
+        "Building",
+        "Strategy",
+        "Futuristic",
+        "Simulation",
+        "Puzzle",
+        "Sandbox",
+        "Crafting",
+        "Base-Building",
+        "Transportation",
+        "Logic"
+      ],
+      "short_description": "Dive into a factory-building game with the focus on just that \u2013 building huge space factories! Design sprawling multi-level factories and satisfying production lines without limits. Tackle progressively challenging automation goals at your own pace, without the threat of enemies.",
+      "source_url": "https://store.steampowered.com/app/2162800/",
+      "fetched_at": "2026-11-24T07:40:04+00:00"
+    },
+    {
+      "appid": 983870,
+      "name": "FOUNDRY",
+      "cluster": "factory",
+      "release_date": "May 2, 2024",
+      "coming_soon": false,
+      "price_usd": "$20.99",
+      "initial_price_usd": "$29.99",
+      "discount_pct": 30,
+      "metacritic": null,
+      "genres": [
+        "Indie",
+        "Simulation",
+        "Strategy",
+        "Early Access"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "LAN Co-op",
+        "DualShock Controller Support",
+        "Partial Controller Support",
+        "Steam Cloud",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Channel 3 Entertainment"
+      ],
+      "publishers": [
+        "Paradox Interactive"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "200,000 .. 500,000",
+      "steamspy_positive": 2197,
+      "steamspy_negative": 586,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 172,
+      "steamspy_median_forever_min": 752,
+      "steamspy_average_forever_min": 900,
+      "steamspy_tags": [
+        "Early Access",
+        "Automation",
+        "Base-Building",
+        "Sandbox",
+        "Resource Management",
+        "Crafting",
+        "Building",
+        "Open World",
+        "Robots",
+        "Voxel",
+        "Co-op",
+        "Procedural Generation"
+      ],
+      "short_description": "Build a sophisticated robot factory optimized to perfection in an infinite voxel world. Mine and harvest resources, automate your production lines and manage complex systems while researching your way to become the galaxy\u2019s leading robotics megacorp.",
+      "source_url": "https://store.steampowered.com/app/983870/",
+      "fetched_at": "2026-11-24T07:40:05+00:00"
+    },
+    {
+      "appid": 1457320,
+      "name": "Techtonica",
+      "cluster": "factory",
+      "release_date": "Nov 7, 2024",
+      "coming_soon": false,
+      "price_usd": "$7.49",
+      "initial_price_usd": "$29.99",
+      "discount_pct": 75,
+      "metacritic": null,
+      "genres": [
+        "Indie",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Cloud",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Fire Hose Games"
+      ],
+      "publishers": [
+        "Fire Hose Games"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "100,000 .. 200,000",
+      "steamspy_positive": 1902,
+      "steamspy_negative": 930,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 31,
+      "steamspy_median_forever_min": 1791,
+      "steamspy_average_forever_min": 1791,
+      "steamspy_tags": [
+        "Automation",
+        "Simulation",
+        "Building",
+        "Base-Building",
+        "Strategy",
+        "Resource Management",
+        "Sandbox",
+        "City Builder",
+        "Crafting",
+        "Management",
+        "Exploration",
+        "Multiplayer"
+      ],
+      "short_description": "Techtonica is a first-person factory automation game with a gripping mystery about mining your way out from the depths of an alien planet. Explore bioluminescent caves, mold destructible terrain, construct a massive subterranean factory. Dig your way toward answers &amp; discover the secrets of Calyx.",
+      "source_url": "https://store.steampowered.com/app/1457320/",
+      "fetched_at": "2026-11-24T07:40:06+00:00"
+    },
+    {
+      "appid": 1594320,
+      "name": "Captain of Industry",
+      "cluster": "factory",
+      "release_date": "May 31, 2022",
+      "coming_soon": false,
+      "price_usd": "$34.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Indie",
+        "Simulation",
+        "Strategy",
+        "Early Access"
+      ],
+      "categories": [
+        "Single-player",
+        "Adjustable Text Size",
+        "Camera Comfort",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Mouse Only Option",
+        "#category_playable_at_your_own_pace",
+        "Playable without Timed Input",
+        "Save Anytime",
+        "Stereo Sound",
+        "Steam Cloud",
+        "Includes level editor",
+        "Family Sharing"
+      ],
+      "developers": [
+        "MaFi Games"
+      ],
+      "publishers": [
+        "MaFi Games"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "200,000 .. 500,000",
+      "steamspy_positive": 6737,
+      "steamspy_negative": 417,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 3103,
+      "steamspy_median_forever_min": 2624,
+      "steamspy_average_forever_min": 7509,
+      "steamspy_tags": [
+        "Base-Building",
+        "Automation",
+        "Resource Management",
+        "Management",
+        "Simulation",
+        "Economy",
+        "Mining",
+        "City Builder",
+        "Survival",
+        "Colony Sim",
+        "Strategy",
+        "Realistic"
+      ],
+      "short_description": "Build an industrial empire on a remote island. Mine resources, reshape terrain with excavators, grow food, construct factories, lay train tracks, and trade with the outside world. Research 100+ technologies to advance from basic metal smelting all the way to nuclear power and space flight.",
+      "source_url": "https://store.steampowered.com/app/1594320/",
+      "fetched_at": "2026-11-24T07:40:07+00:00"
+    },
+    {
+      "appid": 1127400,
+      "name": "Mindustry",
+      "cluster": "factory",
+      "release_date": "Sep 26, 2019",
+      "coming_soon": false,
+      "price_usd": "$9.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "PvP",
+        "Online PvP",
+        "Co-op",
+        "Online Co-op",
+        "Cross-Platform Multiplayer",
+        "Steam Achievements",
+        "Steam Workshop",
+        "Steam Cloud",
+        "Stats",
+        "Includes level editor",
+        "Family Sharing"
+      ],
+      "developers": [
+        "AnukenDev"
+      ],
+      "publishers": [
+        "AnukenDev"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "1,000,000 .. 2,000,000",
+      "steamspy_positive": 24166,
+      "steamspy_negative": 1059,
+      "steamspy_userscore": 95,
+      "steamspy_ccu": 987,
+      "steamspy_median_forever_min": 315,
+      "steamspy_average_forever_min": 1239,
+      "steamspy_tags": [
+        "Automation",
+        "Base-Building",
+        "Tower Defense",
+        "Resource Management",
+        "RTS",
+        "Strategy",
+        "Building",
+        "Sandbox",
+        "Multiplayer",
+        "Co-op",
+        "2D",
+        "Online Co-Op"
+      ],
+      "short_description": "An open-ended factory management game with RTS and tower defense elements.",
+      "source_url": "https://store.steampowered.com/app/1127400/",
+      "fetched_at": "2026-11-24T07:40:09+00:00"
+    },
+    {
+      "appid": 300570,
+      "name": "Infinifactory",
+      "cluster": "factory",
+      "release_date": "Jun 30, 2015",
+      "coming_soon": false,
+      "price_usd": "$24.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Indie",
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Steam Trading Cards",
+        "Captions available",
+        "Steam Workshop",
+        "Steam Cloud",
+        "Steam Leaderboards",
+        "Includes level editor",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Zachtronics"
+      ],
+      "publishers": [
+        "Zachtronics"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "200,000 .. 500,000",
+      "steamspy_positive": 1712,
+      "steamspy_negative": 81,
+      "steamspy_userscore": 95,
+      "steamspy_ccu": 8,
+      "steamspy_median_forever_min": 447,
+      "steamspy_average_forever_min": 501,
+      "steamspy_tags": [
+        "Puzzle",
+        "Building",
+        "Automation",
+        "Indie",
+        "Programming",
+        "Sandbox",
+        "Simulation",
+        "Singleplayer",
+        "Difficult",
+        "First-Person",
+        "Sci-fi",
+        "Logic"
+      ],
+      "short_description": "Infinifactory is a sandbox puzzle game by Zachtronics, the creators of SpaceChem and Infiniminer. Build factories that assemble products for your alien overlords, and try not to die in the process.",
+      "source_url": "https://store.steampowered.com/app/300570/",
+      "fetched_at": "2026-11-24T07:40:10+00:00"
+    },
+    {
+      "appid": 387990,
+      "name": "Scrap Mechanic",
+      "cluster": "factory",
+      "release_date": "Jul 24, 2026",
+      "coming_soon": false,
+      "price_usd": "$28.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Indie",
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "Steam Workshop",
+        "Steam Cloud",
+        "Includes level editor",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Axolot Games"
+      ],
+      "publishers": [
+        "Axolot Games"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "5,000,000 .. 10,000,000",
+      "steamspy_positive": 101270,
+      "steamspy_negative": 8771,
+      "steamspy_userscore": 92,
+      "steamspy_ccu": 2109,
+      "steamspy_median_forever_min": 821,
+      "steamspy_average_forever_min": 3693,
+      "steamspy_tags": [
+        "Building",
+        "Sandbox",
+        "Survival",
+        "Multiplayer",
+        "Open World",
+        "Physics",
+        "Crafting",
+        "Base-Building",
+        "Co-op",
+        "Adventure",
+        "First-Person",
+        "Singleplayer"
+      ],
+      "short_description": "Enter the creative paradise of Scrap Mechanic! Build fantastic machines, go on adventures with your friends and defend against waves of evil Farmbots in this imaginative multiplayer survival sandbox. With Scrap Mechanic\u2019s powerful creation tools you can engineer your own adventures!",
+      "source_url": "https://store.steampowered.com/app/387990/",
+      "fetched_at": "2026-11-24T07:40:11+00:00"
+    },
+    {
+      "appid": 457140,
+      "name": "Oxygen Not Included",
+      "cluster": "management",
+      "release_date": "Jul 30, 2019",
+      "coming_soon": false,
+      "price_usd": "$7.49",
+      "initial_price_usd": "$24.99",
+      "discount_pct": 70,
+      "metacritic": 85,
+      "genres": [
+        "Indie",
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Trading Cards",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Klei Entertainment"
+      ],
+      "publishers": [
+        "Klei Entertainment"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "5,000,000 .. 10,000,000",
+      "steamspy_positive": 132215,
+      "steamspy_negative": 4400,
+      "steamspy_userscore": 96,
+      "steamspy_ccu": 14538,
+      "steamspy_median_forever_min": 784,
+      "steamspy_average_forever_min": 5846,
+      "steamspy_tags": [
+        "Colony Sim",
+        "Base-Building",
+        "Survival",
+        "Resource Management",
+        "Building",
+        "Singleplayer",
+        "Management",
+        "2D",
+        "Sandbox",
+        "Simulation",
+        "Strategy",
+        "Space"
+      ],
+      "short_description": "Oxygen Not Included is a space-colony simulation game. Deep inside an alien space rock your industrious crew will need to master science, overcome strange new lifeforms, and harness incredible space tech to survive, and possibly, thrive.",
+      "source_url": "https://store.steampowered.com/app/457140/",
+      "fetched_at": "2026-11-24T07:40:13+00:00"
+    },
+    {
+      "appid": 544550,
+      "name": "Stationeers",
+      "cluster": "management",
+      "release_date": "Dec 12, 2017",
+      "coming_soon": false,
+      "price_usd": "$34.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Indie",
+        "Simulation",
+        "Early Access"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "LAN Co-op",
+        "Steam Achievements",
+        "Steam Workshop",
+        "Partial Controller Support",
+        "Steam Cloud",
+        "Stats",
+        "Family Sharing"
+      ],
+      "developers": [
+        "RocketWerkz"
+      ],
+      "publishers": [
+        "RocketWerkz"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "200,000 .. 500,000",
+      "steamspy_positive": 7661,
+      "steamspy_negative": 1028,
+      "steamspy_userscore": 88,
+      "steamspy_ccu": 324,
+      "steamspy_median_forever_min": 868,
+      "steamspy_average_forever_min": 7194,
+      "steamspy_tags": [
+        "Early Access",
+        "Base-Building",
+        "Automation",
+        "Survival",
+        "Physics",
+        "Logic",
+        "Colony Sim",
+        "Sandbox",
+        "Building",
+        "Crafting",
+        "Resource Management",
+        "Space"
+      ],
+      "short_description": "Stationeers puts you in control of the construction and management of a space station to run by yourself or online with your friends. Complex atmospheric, electrical, manufacturing, agriculture, and gravitational systems require your thought and management at all times!",
+      "source_url": "https://store.steampowered.com/app/544550/",
+      "fetched_at": "2026-11-24T07:40:14+00:00"
+    },
+    {
+      "appid": 294100,
+      "name": "RimWorld",
+      "cluster": "management",
+      "release_date": "Oct 17, 2018",
+      "coming_soon": false,
+      "price_usd": "$34.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 87,
+      "genres": [
+        "Indie",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Workshop",
+        "Adjustable Text Size",
+        "Camera Comfort",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Mouse Only Option",
+        "Playable without Timed Input",
+        "Save Anytime",
+        "Partial Controller Support",
+        "Steam Cloud",
+        "Remote Play on Tablet",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Ludeon Studios"
+      ],
+      "publishers": [
+        "Ludeon Studios"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "2,000,000 .. 5,000,000",
+      "steamspy_positive": 207548,
+      "steamspy_negative": 4536,
+      "steamspy_userscore": 97,
+      "steamspy_ccu": 28831,
+      "steamspy_median_forever_min": 4510,
+      "steamspy_average_forever_min": 17972,
+      "steamspy_tags": [
+        "Colony Sim",
+        "Base-Building",
+        "Survival",
+        "Strategy",
+        "Sandbox",
+        "Management",
+        "Singleplayer",
+        "Moddable",
+        "Simulation",
+        "Sci-fi",
+        "Story Rich",
+        "Replay Value"
+      ],
+      "short_description": "A sci-fi colony sim driven by an intelligent AI storyteller. Generates stories by simulating psychology, ecology, gunplay, melee combat, climate, biomes, diplomacy, interpersonal relationships, art, medicine, trade, and more.",
+      "source_url": "https://store.steampowered.com/app/294100/",
+      "fetched_at": "2026-11-24T07:40:15+00:00"
+    },
+    {
+      "appid": 846030,
+      "name": "\u0394V: Rings of Saturn",
+      "cluster": "mining",
+      "release_date": "Jul 21, 2023",
+      "coming_soon": false,
+      "price_usd": "$9.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Indie",
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "Adjustable Text Size",
+        "Camera Comfort",
+        "Color Alternatives",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Playable without Timed Input",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "Steam Cloud",
+        "Steam Leaderboards",
+        "Remote Play on TV",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Kodera Software"
+      ],
+      "publishers": [
+        "Kodera Software",
+        "Kurki.games"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "100,000 .. 200,000",
+      "steamspy_positive": 2759,
+      "steamspy_negative": 195,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 32,
+      "steamspy_median_forever_min": 255,
+      "steamspy_average_forever_min": 601,
+      "steamspy_tags": [
+        "Space",
+        "Sci-fi",
+        "Physics",
+        "Singleplayer",
+        "Exploration",
+        "Top-Down",
+        "Vehicular Combat",
+        "Space Sim",
+        "Immersive Sim",
+        "Science",
+        "Open World",
+        "Procedural Generation"
+      ],
+      "short_description": "A physics-based mining sim, set in the thickest debris field in Sol. Every action has a reaction, lasers are invisible without a medium, and your thrust is a potent weapon. Find trade, adapt your equipment to your playstyle, hire a crew to help. Unravel the mysteries of the rings, or just get rich.",
+      "source_url": "https://store.steampowered.com/app/846030/",
+      "fetched_at": "2026-11-24T07:40:16+00:00"
+    },
+    {
+      "appid": 1161580,
+      "name": "Hardspace: Shipbreaker",
+      "cluster": "mining",
+      "release_date": "May 24, 2022",
+      "coming_soon": false,
+      "price_usd": "$34.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 83,
+      "genres": [
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "DualShock Controller Support",
+        "Steam Cloud",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Blackbird Interactive"
+      ],
+      "publishers": [
+        "Blackbird Interactive"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "1,000,000 .. 2,000,000",
+      "steamspy_positive": 17536,
+      "steamspy_negative": 2053,
+      "steamspy_userscore": 89,
+      "steamspy_ccu": 156,
+      "steamspy_median_forever_min": 769,
+      "steamspy_average_forever_min": 1510,
+      "steamspy_tags": [
+        "Space",
+        "Sci-fi",
+        "Simulation",
+        "Physics",
+        "Singleplayer",
+        "Destruction",
+        "Sandbox",
+        "Puzzle",
+        "First-Person",
+        "Space Sim",
+        "Strategy",
+        "Futuristic"
+      ],
+      "short_description": "Equipped with cutting-edge salvaging tech, carve &amp; slice spaceships to recover valuable materials. Upgrade your gear to take on more lucrative contracts and pay your billion credits debt to LYNX Corp!",
+      "source_url": "https://store.steampowered.com/app/1161580/",
+      "fetched_at": "2026-11-24T07:40:17+00:00"
+    },
+    {
+      "appid": 359320,
+      "name": "Elite Dangerous",
+      "cluster": "mining",
+      "release_date": "Apr 2, 2015",
+      "coming_soon": false,
+      "price_usd": "$19.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 80,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Massively Multiplayer",
+        "RPG",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "MMO",
+        "Co-op",
+        "VR Supported",
+        "VR Support",
+        "In-App Purchases",
+        "Partial Controller Support",
+        "Remote Play on Tablet",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Frontier Developments"
+      ],
+      "publishers": [
+        "Frontier Developments"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "2,000,000 .. 5,000,000",
+      "steamspy_positive": 63503,
+      "steamspy_negative": 19487,
+      "steamspy_userscore": 76,
+      "steamspy_ccu": 4573,
+      "steamspy_median_forever_min": 1205,
+      "steamspy_average_forever_min": 7048,
+      "steamspy_tags": [
+        "Space Sim",
+        "Space",
+        "Open World",
+        "Exploration",
+        "Sci-fi",
+        "Simulation",
+        "Massively Multiplayer",
+        "Multiplayer",
+        "VR",
+        "First-Person",
+        "Action",
+        "Sandbox"
+      ],
+      "short_description": "Take control of your own starship and blaze your trail in an ever-changing galaxy. Master the arts of combat, mining and trade or venture out into the unknown across a 1:1 scale universe.",
+      "source_url": "https://store.steampowered.com/app/359320/",
+      "fetched_at": "2026-11-24T07:40:18+00:00"
+    },
+    {
+      "appid": 8500,
+      "name": "EVE Online",
+      "cluster": "mining",
+      "release_date": "Dec 15, 2010",
+      "coming_soon": false,
+      "price_usd": null,
+      "initial_price_usd": null,
+      "discount_pct": null,
+      "metacritic": 88,
+      "genres": [
+        "Action",
+        "Massively Multiplayer",
+        "RPG",
+        "Strategy",
+        "Free To Play"
+      ],
+      "categories": [
+        "Multi-player",
+        "MMO",
+        "PvP",
+        "Online PvP",
+        "Co-op",
+        "Online Co-op",
+        "Steam Trading Cards",
+        "Adjustable Text Size",
+        "Color Alternatives",
+        "Custom Volume Controls",
+        "Stereo Sound",
+        "Surround Sound",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Fenris Creations"
+      ],
+      "publishers": [
+        "Fenris Creations"
+      ],
+      "platforms": [
+        "windows",
+        "mac"
+      ],
+      "steamspy_owners": "2,000,000 .. 5,000,000",
+      "steamspy_positive": 29273,
+      "steamspy_negative": 10652,
+      "steamspy_userscore": 73,
+      "steamspy_ccu": 5117,
+      "steamspy_median_forever_min": 168,
+      "steamspy_average_forever_min": 7857,
+      "steamspy_tags": [
+        "Space Sim",
+        "Exploration",
+        "Open World",
+        "Adventure",
+        "Difficult",
+        "Space",
+        "Simulation",
+        "Trading",
+        "Massively Multiplayer",
+        "Sandbox",
+        "Co-op",
+        "PvE"
+      ],
+      "short_description": "Over 20 years of legendary space battles! Explore a massive living universe of danger and opportunity in a challenging and highly rewarding space adventure. Fight, trade, build, and connect with a universe driven and shaped directly by players.",
+      "source_url": "https://store.steampowered.com/app/8500/",
+      "fetched_at": "2026-11-24T07:40:19+00:00"
+    },
+    {
+      "appid": 275850,
+      "name": "No Man's Sky",
+      "cluster": "mining",
+      "release_date": "Aug 12, 2016",
+      "coming_soon": false,
+      "price_usd": "$59.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 61,
+      "genres": [
+        "Action",
+        "Adventure"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "PvP",
+        "Online PvP",
+        "Co-op",
+        "Online Co-op",
+        "Cross-Platform Multiplayer",
+        "Steam Achievements",
+        "Full controller support",
+        "Tracked Controller Support",
+        "VR Supported",
+        "Steam Trading Cards",
+        "Adjustable Text Size",
+        "Camera Comfort",
+        "Chat Speech-to-text",
+        "Color Alternatives",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Playable without Timed Input",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "DualSense Controller Support",
+        "Save Anytime",
+        "Steam Input API Support",
+        "Stereo Sound",
+        "Subtitle Options",
+        "Surround Sound",
+        "Steam Cloud",
+        "Remote Play on Tablet",
+        "Remote Play on TV",
+        "HDR available",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Hello Games"
+      ],
+      "publishers": [
+        "Hello Games"
+      ],
+      "platforms": [
+        "windows",
+        "mac"
+      ],
+      "steamspy_owners": "5,000,000 .. 10,000,000",
+      "steamspy_positive": 269426,
+      "steamspy_negative": 50924,
+      "steamspy_userscore": 84,
+      "steamspy_ccu": 9397,
+      "steamspy_median_forever_min": 1062,
+      "steamspy_average_forever_min": 3180,
+      "steamspy_tags": [
+        "Open World",
+        "Space",
+        "Open World Survival Craft",
+        "Exploration",
+        "Sci-fi",
+        "Survival",
+        "Multiplayer",
+        "Procedural Generation",
+        "Adventure",
+        "Sandbox",
+        "First-Person",
+        "Singleplayer"
+      ],
+      "short_description": "No Man's Sky is a game about exploration and survival in an infinite procedurally generated universe.",
+      "source_url": "https://store.steampowered.com/app/275850/",
+      "fetched_at": "2026-11-24T07:40:20+00:00"
+    },
+    {
+      "appid": 548430,
+      "name": "Deep Rock Galactic",
+      "cluster": "mining",
+      "release_date": "May 13, 2020",
+      "coming_soon": false,
+      "price_usd": "$29.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 85,
+      "genres": [
+        "Action"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "Captions available",
+        "Camera Comfort",
+        "Color Alternatives",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Playable without Timed Input",
+        "Stereo Sound",
+        "Subtitle Options",
+        "Steam Cloud",
+        "Remote Play on Tablet",
+        "Remote Play on TV",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Ghost Ship Games"
+      ],
+      "publishers": [
+        "Coffee Stain Publishing"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "10,000,000 .. 20,000,000",
+      "steamspy_positive": 296559,
+      "steamspy_negative": 8257,
+      "steamspy_userscore": 97,
+      "steamspy_ccu": 8284,
+      "steamspy_median_forever_min": 863,
+      "steamspy_average_forever_min": 3140,
+      "steamspy_tags": [
+        "Dwarves",
+        "Co-op",
+        "PvE",
+        "FPS",
+        "Procedural Generation",
+        "Class-Based",
+        "Shooter",
+        "Exploration",
+        "First-Person",
+        "Loot",
+        "Sci-fi",
+        "Action"
+      ],
+      "short_description": "Deep Rock Galactic is a 1-4 player co-op FPS featuring dwarven space miners, procedurally-generated destructible environments, and endless hordes of alien monsters. Explore cave systems, mine for minerals, and work together to survive!",
+      "source_url": "https://store.steampowered.com/app/548430/",
+      "fetched_at": "2026-11-24T07:40:21+00:00"
+    },
+    {
+      "appid": 252410,
+      "name": "SteamWorld Dig",
+      "cluster": "mining",
+      "release_date": "Dec 5, 2013",
+      "coming_soon": false,
+      "price_usd": "$9.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 76,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Indie"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "Steam Cloud",
+        "Remote Play on TV",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Image & Form Games"
+      ],
+      "publishers": [
+        "Image & Form Games"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "500,000 .. 1,000,000",
+      "steamspy_positive": 6184,
+      "steamspy_negative": 350,
+      "steamspy_userscore": 94,
+      "steamspy_ccu": 20,
+      "steamspy_median_forever_min": 98,
+      "steamspy_average_forever_min": 229,
+      "steamspy_tags": [
+        "Platformer",
+        "Mining",
+        "Metroidvania",
+        "Steampunk",
+        "Indie",
+        "Adventure",
+        "Western",
+        "2D",
+        "Robots",
+        "Action",
+        "Singleplayer",
+        "Exploration"
+      ],
+      "short_description": "SteamWorld Dig is an action-adventure puzzler with strong Metroidvanian influences set in the SteamWorld Universe. You\u2019ll need to dig deep into the earth, gather resources to upgrade your tools and abilities, take on enemies, solve challenging puzzles and uncover the secrets to save a dying town.",
+      "source_url": "https://store.steampowered.com/app/252410/",
+      "fetched_at": "2026-11-24T07:40:22+00:00"
+    },
+    {
+      "appid": 571310,
+      "name": "SteamWorld Dig 2",
+      "cluster": "mining",
+      "release_date": "Sep 22, 2017",
+      "coming_soon": false,
+      "price_usd": "$19.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 85,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Indie"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "Steam Cloud",
+        "Remote Play on TV",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Image & Form Games"
+      ],
+      "publishers": [
+        "Image & Form Games"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "200,000 .. 500,000",
+      "steamspy_positive": 5509,
+      "steamspy_negative": 253,
+      "steamspy_userscore": 95,
+      "steamspy_ccu": 16,
+      "steamspy_median_forever_min": 234,
+      "steamspy_average_forever_min": 356,
+      "steamspy_tags": [
+        "Adventure",
+        "Metroidvania",
+        "Indie",
+        "Action",
+        "Platformer",
+        "Mining",
+        "2D",
+        "Steampunk",
+        "Female Protagonist",
+        "Singleplayer",
+        "Exploration",
+        "Great Soundtrack"
+      ],
+      "short_description": "SteamWorld Dig is back! Dig deep, gain riches and unearth the terrors of the underworld in this platform mining adventure influenced by classic Metroidvania style games.",
+      "source_url": "https://store.steampowered.com/app/571310/",
+      "fetched_at": "2026-11-24T07:40:23+00:00"
+    },
+    {
+      "appid": 1637320,
+      "name": "Dome Keeper",
+      "cluster": "mining",
+      "release_date": "Sep 27, 2022",
+      "coming_soon": false,
+      "price_usd": "$4.49",
+      "initial_price_usd": "$17.99",
+      "discount_pct": 75,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Indie",
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "PvP",
+        "Online PvP",
+        "LAN PvP",
+        "Shared/Split Screen PvP",
+        "Co-op",
+        "Online Co-op",
+        "LAN Co-op",
+        "Shared/Split Screen Co-op",
+        "Shared/Split Screen",
+        "Cross-Platform Multiplayer",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "Steam Workshop",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "Steam Cloud",
+        "Steam Leaderboards",
+        "Remote Play Together",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Bippinbits"
+      ],
+      "publishers": [
+        "Raw Fury"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "2,000,000 .. 5,000,000",
+      "steamspy_positive": 17937,
+      "steamspy_negative": 1460,
+      "steamspy_userscore": 92,
+      "steamspy_ccu": 511,
+      "steamspy_median_forever_min": 349,
+      "steamspy_average_forever_min": 795,
+      "steamspy_tags": [
+        "Singleplayer",
+        "Post-apocalyptic",
+        "Rogue-like",
+        "Action",
+        "Sci-fi",
+        "Combat",
+        "Resource Management",
+        "Tower Defense",
+        "Pixel Graphics",
+        "Atmospheric",
+        "Procedural Generation",
+        "Space"
+      ],
+      "short_description": "Defend against waves of alien monsters in this unique roguelike action miner. Dig for resources, collect useful gadgets, and upgrade equipment to increase odds of survival \u2013 just hurry back before your dome is destroyed!",
+      "source_url": "https://store.steampowered.com/app/1637320/",
+      "fetched_at": "2026-11-24T07:40:24+00:00"
+    },
+    {
+      "appid": 2187290,
+      "name": "Wall World",
+      "cluster": "mining",
+      "release_date": "Apr 5, 2023",
+      "coming_soon": false,
+      "price_usd": "$6.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Indie",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Steam Trading Cards",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "DualSense Controller Support",
+        "Partial Controller Support",
+        "Steam Cloud",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Alawar"
+      ],
+      "publishers": [
+        "Alawar"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "500,000 .. 1,000,000",
+      "steamspy_positive": 9127,
+      "steamspy_negative": 874,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 112,
+      "steamspy_median_forever_min": 231,
+      "steamspy_average_forever_min": 499,
+      "steamspy_tags": [
+        "Rogue-lite",
+        "Mining",
+        "Pixel Graphics",
+        "Tower Defense",
+        "Rogue-like",
+        "Strategy",
+        "Difficult",
+        "Exploration",
+        "Procedural Generation",
+        "Mechs",
+        "Singleplayer",
+        "Management"
+      ],
+      "short_description": "Explore the mysterious Wall World on your giant robospider: mine for valuable resources, upgrade your equipment to fight off hordes of monsters, and discover exotic biomes in-between attacks. Will you be able to survive and learn the secrets of the Wall World?",
+      "source_url": "https://store.steampowered.com/app/2187290/",
+      "fetched_at": "2026-11-24T07:40:26+00:00"
+    },
+    {
+      "appid": 1106840,
+      "name": "Hydroneer",
+      "cluster": "mining",
+      "release_date": "May 8, 2020",
+      "coming_soon": false,
+      "price_usd": "$14.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Adventure",
+        "Casual",
+        "Indie",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Shared/Split Screen Co-op",
+        "Shared/Split Screen",
+        "Steam Achievements",
+        "Steam Trading Cards",
+        "Steam Workshop",
+        "Partial Controller Support",
+        "Steam Cloud",
+        "Remote Play Together",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Foulball Hangover"
+      ],
+      "publishers": [
+        "Foulball Hangover"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "1,000,000 .. 2,000,000",
+      "steamspy_positive": 23460,
+      "steamspy_negative": 3934,
+      "steamspy_userscore": 85,
+      "steamspy_ccu": 316,
+      "steamspy_median_forever_min": 630,
+      "steamspy_average_forever_min": 1273,
+      "steamspy_tags": [
+        "Base-Building",
+        "Automation",
+        "Mining",
+        "Sandbox",
+        "Co-op",
+        "Multiplayer",
+        "Open World",
+        "Building",
+        "Funny",
+        "Simulation",
+        "Resource Management",
+        "Casual"
+      ],
+      "short_description": "Hydroneer is a mining and base building sandbox. Dig for gold and other resources to turn a profit and enhance your mining operation. Build a base of operations, forge weapons, go fishing, and dig deep!",
+      "source_url": "https://store.steampowered.com/app/1106840/",
+      "fetched_at": "2026-11-24T07:40:27+00:00"
+    },
+    {
+      "appid": 451340,
+      "name": "Gold Mining Simulator",
+      "cluster": "mining",
+      "release_date": "Oct 13, 2017",
+      "coming_soon": false,
+      "price_usd": "$2.79",
+      "initial_price_usd": "$19.99",
+      "discount_pct": 86,
+      "metacritic": null,
+      "genres": [
+        "Indie",
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "Steam Workshop",
+        "Camera Comfort",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Playable without Timed Input",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "Save Anytime",
+        "Stereo Sound",
+        "Steam Cloud",
+        "Steam Leaderboards",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Code Horizon"
+      ],
+      "publishers": [
+        "Code Horizon",
+        "PlayWay S.A."
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "500,000 .. 1,000,000",
+      "steamspy_positive": 10988,
+      "steamspy_negative": 4242,
+      "steamspy_userscore": 72,
+      "steamspy_ccu": 255,
+      "steamspy_median_forever_min": 1121,
+      "steamspy_average_forever_min": 1731,
+      "steamspy_tags": [
+        "Simulation",
+        "Mining",
+        "Singleplayer",
+        "Realistic",
+        "Open World",
+        "Indie",
+        "Driving",
+        "Sandbox",
+        "Economy",
+        "Building",
+        "First-Person",
+        "Exploration"
+      ],
+      "short_description": "Become a gold miner. Work hard, dig deep, explore the world, and you\u2019ll become the wealthiest person in Alaska. Use a variety of specialist machines to find as much gold as you can.",
+      "source_url": "https://store.steampowered.com/app/451340/",
+      "fetched_at": "2026-11-24T07:40:28+00:00"
+    },
+    {
+      "appid": 738520,
+      "name": "Breathedge",
+      "cluster": "space",
+      "release_date": "Feb 25, 2021",
+      "coming_soon": false,
+      "price_usd": "$24.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 71,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Indie",
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "Steam Cloud",
+        "Remote Play on Tablet",
+        "Family Sharing"
+      ],
+      "developers": [
+        "RedRuins Softworks"
+      ],
+      "publishers": [
+        "HypeTrain Digital",
+        "RedRuins Softworks"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "500,000 .. 1,000,000",
+      "steamspy_positive": 12338,
+      "steamspy_negative": 2617,
+      "steamspy_userscore": 82,
+      "steamspy_ccu": 199,
+      "steamspy_median_forever_min": 117,
+      "steamspy_average_forever_min": 417,
+      "steamspy_tags": [
+        "Open World Survival Craft",
+        "Space",
+        "Singleplayer",
+        "Survival",
+        "Sandbox",
+        "Indie",
+        "Base-Building",
+        "Sci-fi",
+        "First-Person",
+        "Atmospheric",
+        "Adventure",
+        "Crafting"
+      ],
+      "short_description": "Survive in outer space! Together with your immortal chicken, discover the truth behind your sudden spaceship crash. Craft tools, pilot vehicles, and even control space stations to survive and explore the wreckage.",
+      "source_url": "https://store.steampowered.com/app/738520/",
+      "fetched_at": "2026-11-24T07:40:30+00:00"
+    },
+    {
+      "appid": 402710,
+      "name": "Osiris: New Dawn",
+      "cluster": "space",
+      "release_date": "Jan 18, 2023",
+      "coming_soon": false,
+      "price_usd": null,
+      "initial_price_usd": null,
+      "discount_pct": null,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Indie",
+        "RPG"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "PvP",
+        "Online PvP",
+        "Co-op",
+        "Online Co-op",
+        "Partial Controller Support",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Fenix Fire Entertainment"
+      ],
+      "publishers": [
+        "Fenix Fire Entertainment"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "500,000 .. 1,000,000",
+      "steamspy_positive": 8064,
+      "steamspy_negative": 6961,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 8,
+      "steamspy_median_forever_min": 796,
+      "steamspy_average_forever_min": 1054,
+      "steamspy_tags": [
+        "Open World Survival Craft",
+        "Horror",
+        "Survival",
+        "Space",
+        "Open World",
+        "Multiplayer",
+        "Sci-fi",
+        "Building",
+        "Adventure",
+        "Crafting",
+        "Sandbox",
+        "Exploration"
+      ],
+      "short_description": "Osiris: New Dawn is an unforgiving near future space survival game with a cinematic feel and elements of horror. Play as a Mission Specialist in single or multiplayer to build your planetary base, pilotable vehicles, and controllable drones as you explore a dangerous solar system far from Earth.",
+      "source_url": "https://store.steampowered.com/app/402710/",
+      "fetched_at": "2026-11-24T07:40:31+00:00"
+    },
+    {
+      "appid": 588210,
+      "name": "HELLION",
+      "cluster": "space",
+      "release_date": "Oct 21, 2019",
+      "coming_soon": false,
+      "price_usd": null,
+      "initial_price_usd": null,
+      "discount_pct": null,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Indie",
+        "Massively Multiplayer",
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "PvP",
+        "Online PvP",
+        "Co-op",
+        "Online Co-op",
+        "Steam Achievements",
+        "Steam Trading Cards",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Zero Gravity"
+      ],
+      "publishers": [
+        "Zero Gravity"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "200,000 .. 500,000",
+      "steamspy_positive": 2297,
+      "steamspy_negative": 1851,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 4,
+      "steamspy_median_forever_min": 22,
+      "steamspy_average_forever_min": 59,
+      "steamspy_tags": [
+        "Simulation",
+        "Multiplayer",
+        "Space",
+        "Survival",
+        "Open World",
+        "Sci-fi",
+        "Massively Multiplayer",
+        "Realistic",
+        "Action",
+        "Space Sim",
+        "Indie",
+        "Early Access"
+      ],
+      "short_description": "After a century in cryosleep you find yourself stranded amidst the ruins of mankind\u2019s first interstellar colony. Explore derelict ships and stations and harvest raw resources in search of air, fuel and other equipment. Or loot and pillage what you need from other survivors. The choice is yours!",
+      "source_url": "https://store.steampowered.com/app/588210/",
+      "fetched_at": "2026-11-24T07:40:32+00:00"
+    },
+    {
+      "appid": 244850,
+      "name": "Space Engineers",
+      "cluster": "space",
+      "release_date": "Feb 28, 2019",
+      "coming_soon": false,
+      "price_usd": "$19.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Indie",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "PvP",
+        "Online PvP",
+        "Co-op",
+        "Cross-Platform Multiplayer",
+        "Steam Achievements",
+        "Steam Workshop",
+        "Partial Controller Support",
+        "Steam Cloud",
+        "Includes level editor",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Keen Software House"
+      ],
+      "publishers": [
+        "Keen Software House"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "2,000,000 .. 5,000,000",
+      "steamspy_positive": 90413,
+      "steamspy_negative": 10470,
+      "steamspy_userscore": 89,
+      "steamspy_ccu": 5401,
+      "steamspy_median_forever_min": 755,
+      "steamspy_average_forever_min": 4376,
+      "steamspy_tags": [
+        "Sandbox",
+        "Building",
+        "Space",
+        "Survival",
+        "Simulation",
+        "Physics",
+        "Open World",
+        "Multiplayer",
+        "Base-Building",
+        "Singleplayer",
+        "Co-op",
+        "Moddable"
+      ],
+      "short_description": "Space Engineers is a sandbox engineering game where you design and build ships, stations, and planetary bases in a fully destructible environment. Explore planets and space, mine resources, survive hazards, and engage in combat alone or with friends in Creative or Survival modes.",
+      "source_url": "https://store.steampowered.com/app/244850/",
+      "fetched_at": "2026-11-24T07:40:34+00:00"
+    },
+    {
+      "appid": 361420,
+      "name": "ASTRONEER",
+      "cluster": "space",
+      "release_date": "Feb 5, 2019",
+      "coming_soon": false,
+      "price_usd": "$29.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Adventure",
+        "Indie"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "Steam Achievements",
+        "Full controller support",
+        "DualShock Controller Support",
+        "Steam Cloud",
+        "Remote Play on Tablet",
+        "Remote Play on TV",
+        "Family Sharing"
+      ],
+      "developers": [
+        "System Era Softworks"
+      ],
+      "publishers": [
+        "System Era Softworks"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "2,000,000 .. 5,000,000",
+      "steamspy_positive": 109831,
+      "steamspy_negative": 9570,
+      "steamspy_userscore": 91,
+      "steamspy_ccu": 1205,
+      "steamspy_median_forever_min": 1070,
+      "steamspy_average_forever_min": 2193,
+      "steamspy_tags": [
+        "Multiplayer",
+        "Open World Survival Craft",
+        "Open World",
+        "Space",
+        "Survival",
+        "Exploration",
+        "Base-Building",
+        "Co-op",
+        "Sandbox",
+        "Adventure",
+        "Building",
+        "Crafting"
+      ],
+      "short_description": "Interact with strange new worlds in a unique and tactile way, molding the environment itself as if it were clay in your hands. Build your base, master resource management, automate your production lines, and more as you unravel the mysteries of the universe, alone or with friends.",
+      "source_url": "https://store.steampowered.com/app/361420/",
+      "fetched_at": "2026-11-24T07:40:35+00:00"
+    },
+    {
+      "appid": 383120,
+      "name": "Empyrion - Galactic Survival",
+      "cluster": "space",
+      "release_date": "Aug 5, 2020",
+      "coming_soon": false,
+      "price_usd": "$5.99",
+      "initial_price_usd": "$19.99",
+      "discount_pct": 70,
+      "metacritic": null,
+      "genres": [
+        "Adventure",
+        "Indie",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "PvP",
+        "Online PvP",
+        "Co-op",
+        "Online Co-op",
+        "LAN Co-op",
+        "Steam Workshop",
+        "Partial Controller Support",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Eleon Game Studios"
+      ],
+      "publishers": [
+        "Eleon Game Studios"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "1,000,000 .. 2,000,000",
+      "steamspy_positive": 23056,
+      "steamspy_negative": 6209,
+      "steamspy_userscore": 78,
+      "steamspy_ccu": 986,
+      "steamspy_median_forever_min": 797,
+      "steamspy_average_forever_min": 3749,
+      "steamspy_tags": [
+        "Simulation",
+        "Co-op",
+        "Space",
+        "Open World Survival Craft",
+        "Survival",
+        "Building",
+        "Open World",
+        "Exploration",
+        "Space Sim",
+        "Sandbox",
+        "Voxel",
+        "Physics"
+      ],
+      "short_description": "Build and explore in a true space sandbox survival adventure. Construct mighty capital vessels, sprawling planetary settlements, and vast space stations in your galactic journey to discover the mysteries of Empyrion!",
+      "source_url": "https://store.steampowered.com/app/383120/",
+      "fetched_at": "2026-11-24T07:40:36+00:00"
+    },
+    {
+      "appid": 445220,
+      "name": "Avorion",
+      "cluster": "space",
+      "release_date": "Mar 9, 2020",
+      "coming_soon": false,
+      "price_usd": "$24.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Indie",
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "PvP",
+        "Online PvP",
+        "LAN PvP",
+        "Co-op",
+        "Online Co-op",
+        "LAN Co-op",
+        "Cross-Platform Multiplayer",
+        "Steam Achievements",
+        "Steam Trading Cards",
+        "Steam Workshop",
+        "Valve Anti-Cheat enabled",
+        "Stats",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Boxelware"
+      ],
+      "publishers": [
+        "Boxelware"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "500,000 .. 1,000,000",
+      "steamspy_positive": 11795,
+      "steamspy_negative": 1327,
+      "steamspy_userscore": 89,
+      "steamspy_ccu": 673,
+      "steamspy_median_forever_min": 521,
+      "steamspy_average_forever_min": 2902,
+      "steamspy_tags": [
+        "Sandbox",
+        "Exploration",
+        "Space Sim",
+        "Building",
+        "Space",
+        "Open World",
+        "Flight",
+        "Choose Your Own Adventure",
+        "PvE",
+        "3D",
+        "Third Person",
+        "Sci-fi"
+      ],
+      "short_description": "A procedural co-op space sandbox where players can build their own space ships out of dynamically scalable blocks. Fight epic space battles, explore, mine, trade, wage wars and build your own empire to save your galaxy from being torn apart by an unknown enemy.",
+      "source_url": "https://store.steampowered.com/app/445220/",
+      "fetched_at": "2026-11-24T07:40:38+00:00"
+    },
+    {
+      "appid": 979110,
+      "name": "Space Haven",
+      "cluster": "space",
+      "release_date": "May 13, 2026",
+      "coming_soon": false,
+      "price_usd": "$24.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 85,
+      "genres": [
+        "Indie",
+        "RPG",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Workshop",
+        "DualShock Controller Support",
+        "Partial Controller Support",
+        "Steam Cloud",
+        "Remote Play on Tablet",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Bugbyte Ltd."
+      ],
+      "publishers": [
+        "Bugbyte Ltd."
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "200,000 .. 500,000",
+      "steamspy_positive": 7778,
+      "steamspy_negative": 1231,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 355,
+      "steamspy_median_forever_min": 417,
+      "steamspy_average_forever_min": 867,
+      "steamspy_tags": [
+        "Base-Building",
+        "Space",
+        "Colony Sim",
+        "Simulation",
+        "Strategy",
+        "Survival",
+        "Sci-fi",
+        "Sandbox",
+        "City Builder",
+        "Management",
+        "Resource Management",
+        "Building"
+      ],
+      "short_description": "Embark on a space voyage with your ragtag crew of civilians in search of a new home. Build spaceships tile by tile, create optimal gas conditions, manage the needs and moods of their crew, encounter other space-faring groups, and explore the universe in this spaceship colony simulation.",
+      "source_url": "https://store.steampowered.com/app/979110/",
+      "fetched_at": "2026-11-24T07:40:39+00:00"
+    },
+    {
+      "appid": 1380910,
+      "name": "Stardeus",
+      "cluster": "space",
+      "release_date": "Oct 12, 2022",
+      "coming_soon": false,
+      "price_usd": "$29.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Indie",
+        "RPG",
+        "Simulation",
+        "Strategy",
+        "Early Access"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Workshop",
+        "Adjustable Text Size",
+        "Camera Comfort",
+        "Color Alternatives",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Mouse Only Option",
+        "#category_playable_at_your_own_pace",
+        "Playable without Timed Input",
+        "Save Anytime",
+        "Steam Cloud",
+        "Includes level editor",
+        "Remote Play on TV",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Kodo Linija"
+      ],
+      "publishers": [
+        "Paradox Arc"
+      ],
+      "platforms": [
+        "windows",
+        "mac",
+        "linux"
+      ],
+      "steamspy_owners": "100,000 .. 200,000",
+      "steamspy_positive": 1179,
+      "steamspy_negative": 164,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 146,
+      "steamspy_median_forever_min": 366,
+      "steamspy_average_forever_min": 366,
+      "steamspy_tags": [
+        "Early Access",
+        "Exploration",
+        "Colony Sim",
+        "Base-Building",
+        "Survival",
+        "Strategy",
+        "Space",
+        "Sci-fi",
+        "Resource Management",
+        "Crafting",
+        "Singleplayer",
+        "Open World"
+      ],
+      "short_description": "Stardeus is a deep colony sim set on a broken starship manned by drones and hibernating human survivors. As the AI, have your drones repair your ship, save your crew and travel the stars in this beautiful simulation.",
+      "source_url": "https://store.steampowered.com/app/1380910/",
+      "fetched_at": "2026-11-24T07:40:40+00:00"
+    },
+    {
+      "appid": 799600,
+      "name": "Cosmoteer: Starship Architect & Commander",
+      "cluster": "space",
+      "release_date": "Oct 24, 2022",
+      "coming_soon": false,
+      "price_usd": "$19.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Simulation",
+        "Strategy",
+        "Early Access"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "PvP",
+        "Online PvP",
+        "LAN PvP",
+        "Co-op",
+        "Online Co-op",
+        "LAN Co-op",
+        "Steam Workshop",
+        "Camera Comfort",
+        "Color Alternatives",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Playable without Timed Input",
+        "Save Anytime",
+        "Steam Cloud",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Walternate Realities"
+      ],
+      "publishers": [
+        "Walternate Realities"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "500,000 .. 1,000,000",
+      "steamspy_positive": 11445,
+      "steamspy_negative": 721,
+      "steamspy_userscore": 94,
+      "steamspy_ccu": 370,
+      "steamspy_median_forever_min": 1243,
+      "steamspy_average_forever_min": 4321,
+      "steamspy_tags": [
+        "Sci-fi",
+        "Singleplayer",
+        "Building",
+        "Space",
+        "2D",
+        "Indie",
+        "Strategy",
+        "Space Sim",
+        "Exploration",
+        "Multiplayer",
+        "Difficult",
+        "Survival"
+      ],
+      "short_description": "Design and simulate the starships of your dreams! Command your ship or fleet in epic battles and manage your crew while exploring a dangerous galaxy. Play alone or with friends, test your ships in online PvP, and let your imagination reach for the stars!",
+      "source_url": "https://store.steampowered.com/app/799600/",
+      "fetched_at": "2026-11-24T07:40:41+00:00"
+    },
+    {
+      "appid": 1614550,
+      "name": "Astro Colony",
+      "cluster": "hybrid",
+      "release_date": "Jun 2, 2026",
+      "coming_soon": false,
+      "price_usd": "$19.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Casual",
+        "Indie",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "Steam Achievements",
+        "Steam Workshop",
+        "Adjustable Text Size",
+        "Camera Comfort",
+        "Color Alternatives",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Playable without Timed Input",
+        "Save Anytime",
+        "Stereo Sound",
+        "Surround Sound",
+        "Partial Controller Support",
+        "Steam Cloud",
+        "Includes Source SDK",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Terad Games"
+      ],
+      "publishers": [
+        "Terad Games"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "50,000 .. 100,000",
+      "steamspy_positive": 1855,
+      "steamspy_negative": 401,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 110,
+      "steamspy_median_forever_min": 808,
+      "steamspy_average_forever_min": 852,
+      "steamspy_tags": [
+        "Base-Building",
+        "Automation",
+        "Early Access",
+        "Space",
+        "Resource Management",
+        "Simulation",
+        "Strategy",
+        "Multiplayer",
+        "Colony Sim",
+        "Building",
+        "Indie",
+        "Adventure"
+      ],
+      "short_description": "Astro Colony throws you into an endless Universe of exploration, automation and survival! Build interconnected colonies, alone or with friends, and turn planets into thriving industrial hubs! Design conveyor systems and take care of your Astronauts as you expand your intergalactic empire!",
+      "source_url": "https://store.steampowered.com/app/1614550/",
+      "fetched_at": "2026-11-24T07:40:43+00:00"
+    },
+    {
+      "appid": 1284190,
+      "name": "The Planet Crafter",
+      "cluster": "hybrid",
+      "release_date": "Apr 10, 2024",
+      "coming_soon": false,
+      "price_usd": "$23.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Adventure"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "Steam Achievements",
+        "Full controller support",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "DualSense Controller Support",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Miju Games"
+      ],
+      "publishers": [
+        "Miju Games"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "1,000,000 .. 2,000,000",
+      "steamspy_positive": 67501,
+      "steamspy_negative": 2782,
+      "steamspy_userscore": 96,
+      "steamspy_ccu": 3421,
+      "steamspy_median_forever_min": 1304,
+      "steamspy_average_forever_min": 2446,
+      "steamspy_tags": [
+        "Base-Building",
+        "Open World Survival Craft",
+        "Survival",
+        "Online Co-Op",
+        "Co-op",
+        "Building",
+        "Space",
+        "Crafting",
+        "Open World",
+        "Exploration",
+        "Automation",
+        "Sandbox"
+      ],
+      "short_description": "A space survival open world terraforming crafting game, designed for 1 to 10 players. Alter the ecosystem of an inhospitable planet to render it habitable for humanity. Survive, gather resources, and build your base. Then, generate oxygen, warmth, and pressure to create a brand new biosphere.",
+      "source_url": "https://store.steampowered.com/app/1284190/",
+      "fetched_at": "2026-11-24T07:40:44+00:00"
+    },
+    {
+      "appid": 264710,
+      "name": "Subnautica",
+      "cluster": "hybrid",
+      "release_date": "Jan 23, 2018",
+      "coming_soon": false,
+      "price_usd": "$29.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 87,
+      "genres": [
+        "Adventure",
+        "Indie"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Full controller support",
+        "VR Supported",
+        "Steam Trading Cards",
+        "VR Support",
+        "DualShock Controller Support",
+        "Steam Cloud",
+        "Remote Play on TV",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Unknown Worlds Entertainment"
+      ],
+      "publishers": [
+        "Unknown Worlds Entertainment"
+      ],
+      "platforms": [
+        "windows",
+        "mac"
+      ],
+      "steamspy_owners": "5,000,000 .. 10,000,000",
+      "steamspy_positive": 334953,
+      "steamspy_negative": 9796,
+      "steamspy_userscore": 97,
+      "steamspy_ccu": 2836,
+      "steamspy_median_forever_min": 976,
+      "steamspy_average_forever_min": 2091,
+      "steamspy_tags": [
+        "Open World Survival Craft",
+        "Survival",
+        "Horror",
+        "Underwater",
+        "Open World",
+        "Exploration",
+        "Crafting",
+        "Singleplayer",
+        "Base-Building",
+        "Adventure",
+        "First-Person",
+        "Multiplayer"
+      ],
+      "short_description": "Descend into the depths of an alien underwater world filled with wonder and peril. Craft equipment, pilot submarines and out-smart wildlife to explore lush coral reefs, volcanoes, cave systems, and more - all while trying to survive.",
+      "source_url": "https://store.steampowered.com/app/264710/",
+      "fetched_at": "2026-11-24T07:40:45+00:00"
+    },
+    {
+      "appid": 1716740,
+      "name": "Starfield",
+      "cluster": "hybrid",
+      "release_date": "Sep 5, 2023",
+      "coming_soon": false,
+      "price_usd": "$24.99",
+      "initial_price_usd": "$49.99",
+      "discount_pct": 50,
+      "metacritic": null,
+      "genres": [
+        "RPG"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "Color Alternatives",
+        "#category_contrast_controls",
+        "Playable without Timed Input",
+        "Stereo Sound",
+        "Surround Sound",
+        "Steam Cloud",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Bethesda Game Studios"
+      ],
+      "publishers": [
+        "Bethesda Softworks"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "2,000,000 .. 5,000,000",
+      "steamspy_positive": 68092,
+      "steamspy_negative": 47613,
+      "steamspy_userscore": 58,
+      "steamspy_ccu": 3323,
+      "steamspy_median_forever_min": 2350,
+      "steamspy_average_forever_min": 5089,
+      "steamspy_tags": [
+        "Space",
+        "Open World",
+        "Singleplayer",
+        "RPG",
+        "Sci-fi",
+        "Exploration",
+        "Character Customization",
+        "First-Person",
+        "Story Rich",
+        "Action-Adventure",
+        "Third Person",
+        "Adventure"
+      ],
+      "short_description": "Starfield is the first new universe in 25 years from Bethesda Game Studios, the award-winning creators of The Elder Scrolls V: Skyrim and Fallout 4.",
+      "source_url": "https://store.steampowered.com/app/1716740/",
+      "fetched_at": "2026-11-24T07:40:46+00:00"
+    },
+    {
+      "appid": 2321470,
+      "name": "Deep Rock Galactic: Survivor",
+      "cluster": "incremental",
+      "release_date": "Sep 17, 2025",
+      "coming_soon": false,
+      "price_usd": "$6.49",
+      "initial_price_usd": "$12.99",
+      "discount_pct": 50,
+      "metacritic": null,
+      "genres": [
+        "Action"
+      ],
+      "categories": [
+        "Single-player",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "Camera Comfort",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Playable without Timed Input",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "Stereo Sound",
+        "Steam Cloud",
+        "Remote Play on TV",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Funday Games"
+      ],
+      "publishers": [
+        "Ghost Ship Publishing"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "1,000,000 .. 2,000,000",
+      "steamspy_positive": 40266,
+      "steamspy_negative": 6499,
+      "steamspy_userscore": 86,
+      "steamspy_ccu": 2319,
+      "steamspy_median_forever_min": 675,
+      "steamspy_average_forever_min": 1875,
+      "steamspy_tags": [
+        "Dwarves",
+        "Action Roguelike",
+        "Bullet Heaven",
+        "Rogue-lite",
+        "Bullet Hell",
+        "Top-Down Shooter",
+        "PvE",
+        "Top-Down",
+        "Arena Shooter",
+        "Procedural Generation",
+        "Action",
+        "Arcade"
+      ],
+      "short_description": "DEEP ROCK GALACTIC: SURVIVOR is a single player survivor-like auto-shooter. Take on hordes of lethal aliens, mine riches, and unlock powerful upgrades to survive, as you wield the full arsenal of Deep Rock Galactic. It's one dwarf against all of Planet Hoxxes!",
+      "source_url": "https://store.steampowered.com/app/2321470/",
+      "fetched_at": "2026-11-24T07:40:47+00:00"
+    },
+    {
+      "appid": 780310,
+      "name": "The Riftbreaker",
+      "cluster": "hybrid",
+      "release_date": "Oct 14, 2021",
+      "coming_soon": false,
+      "price_usd": "$29.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": 83,
+      "genres": [
+        "Action",
+        "Adventure",
+        "Indie",
+        "RPG",
+        "Simulation",
+        "Strategy"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "LAN Co-op",
+        "Steam Achievements",
+        "Full controller support",
+        "Steam Trading Cards",
+        "Steam Workshop",
+        "Camera Comfort",
+        "Custom Volume Controls",
+        "Adjustable Difficulty",
+        "Playable without Timed Input",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "DualSense Controller Support",
+        "Save Anytime",
+        "Stereo Sound",
+        "Surround Sound",
+        "Steam Cloud",
+        "Includes level editor",
+        "Remote Play on TV",
+        "Family Sharing"
+      ],
+      "developers": [
+        "EXOR Studios"
+      ],
+      "publishers": [
+        "EXOR Studios",
+        "Surefire.Games"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "1,000,000 .. 2,000,000",
+      "steamspy_positive": 20297,
+      "steamspy_negative": 2089,
+      "steamspy_userscore": 90,
+      "steamspy_ccu": 1089,
+      "steamspy_median_forever_min": 382,
+      "steamspy_average_forever_min": 928,
+      "steamspy_tags": [
+        "Base-Building",
+        "Online Co-Op",
+        "Multiplayer",
+        "Tower Defense",
+        "Survival",
+        "Action RPG",
+        "Hack and Slash",
+        "Exploration",
+        "Sandbox",
+        "Building",
+        "Crafting",
+        "Singleplayer"
+      ],
+      "short_description": "The Riftbreaker is a solo or Co-op base-building, survival game with Action-RPG elements for up to 4 players. Hack &amp; slash countless hordes of enemies. Build up your base, craft powerful weapons and research new inventions to survive.",
+      "source_url": "https://store.steampowered.com/app/780310/",
+      "fetched_at": "2026-11-24T07:40:48+00:00"
+    },
+    {
+      "appid": 1603180,
+      "name": "Mining Mechs",
+      "cluster": "incremental",
+      "release_date": "Oct 27, 2023",
+      "coming_soon": false,
+      "price_usd": "$2.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Adventure",
+        "Casual",
+        "Indie"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "Steam Achievements",
+        "Full controller support",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "DualSense Controller Support",
+        "Steam Cloud",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Delayed Victory"
+      ],
+      "publishers": [
+        "Delayed Victory"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "200,000 .. 500,000",
+      "steamspy_positive": 1659,
+      "steamspy_negative": 175,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 59,
+      "steamspy_median_forever_min": 85,
+      "steamspy_average_forever_min": 208,
+      "steamspy_tags": [
+        "Co-op",
+        "Online Co-Op",
+        "Multiplayer",
+        "Mining",
+        "Singleplayer",
+        "Underground",
+        "Adventure",
+        "Casual",
+        "Robots",
+        "Exploration",
+        "Indie",
+        "Colorful"
+      ],
+      "short_description": "Unleash your inner miner as you commandeer a high-tech Mining Mech! Mine for valuable resources and upgrade your mech for even bigger hauls as you explore the underground. Fun to play alone or with up to 7 friends in online co-op multiplayer!",
+      "source_url": "https://store.steampowered.com/app/1603180/",
+      "fetched_at": "2026-11-24T07:40:51+00:00"
+    },
+    {
+      "appid": 2830150,
+      "name": "Super Mining Mechs",
+      "cluster": "incremental",
+      "release_date": "Oct 25, 2024",
+      "coming_soon": false,
+      "price_usd": "$4.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Adventure",
+        "Casual",
+        "Indie"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Online Co-op",
+        "Steam Achievements",
+        "Full controller support",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "DualSense Controller Support",
+        "Steam Cloud",
+        "Stats",
+        "Steam Leaderboards",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Delayed Victory"
+      ],
+      "publishers": [
+        "Delayed Victory"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "50,000 .. 100,000",
+      "steamspy_positive": 527,
+      "steamspy_negative": 58,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 7,
+      "steamspy_median_forever_min": 517,
+      "steamspy_average_forever_min": 517,
+      "steamspy_tags": [
+        "Online Co-Op",
+        "Side Scroller",
+        "Collectathon",
+        "Sandbox",
+        "Character Customization",
+        "Mechs",
+        "2D",
+        "Relaxing",
+        "Steampunk",
+        "Underground",
+        "Open World",
+        "Casual"
+      ],
+      "short_description": "Build your own Super Mining Mech and explore the underground in search of new natural resources. Customize your mech with unlockable parts to dig deeper than ever - by yourself or with up to 7 friends in online co-op multiplayer! So, what are you waiting for? There\u2019s mining to be done!",
+      "source_url": "https://store.steampowered.com/app/2830150/",
+      "fetched_at": "2026-11-24T07:40:54+00:00"
+    },
+    {
+      "appid": 1975520,
+      "name": "Astronomics",
+      "cluster": "hybrid",
+      "release_date": "Feb 10, 2025",
+      "coming_soon": false,
+      "price_usd": "$19.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Action",
+        "Simulation",
+        "Strategy",
+        "Early Access"
+      ],
+      "categories": [
+        "Single-player",
+        "Family Sharing"
+      ],
+      "developers": [
+        "Numizmatic"
+      ],
+      "publishers": [
+        "Numizmatic",
+        "Exothermic"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "20,000 .. 50,000",
+      "steamspy_positive": 377,
+      "steamspy_negative": 40,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 10,
+      "steamspy_median_forever_min": 520,
+      "steamspy_average_forever_min": 520,
+      "steamspy_tags": [
+        "Early Access",
+        "Space",
+        "Strategy",
+        "Procedural Generation",
+        "Exploration",
+        "Tower Defense",
+        "Action",
+        "Top-Down",
+        "Physics",
+        "Management",
+        "Colorful",
+        "Time Management"
+      ],
+      "short_description": "Welcome to the asteroid belt. The work is dangerous, the asteroids are temporary, and Earth is prohibitively expensive. Build automated mining operations, complete contracts, and earn your way back home.",
+      "source_url": "https://store.steampowered.com/app/1975520/",
+      "fetched_at": "2026-11-24T07:40:56+00:00"
+    },
+    {
+      "appid": 2751340,
+      "name": "Astro Miner",
+      "cluster": "incremental",
+      "release_date": "May 20, 2024",
+      "coming_soon": false,
+      "price_usd": "$4.99",
+      "initial_price_usd": "",
+      "discount_pct": 0,
+      "metacritic": null,
+      "genres": [
+        "Adventure",
+        "Casual",
+        "Simulation"
+      ],
+      "categories": [
+        "Single-player",
+        "Multi-player",
+        "Co-op",
+        "Shared/Split Screen Co-op",
+        "Shared/Split Screen",
+        "Steam Achievements",
+        "Full controller support",
+        "Gamepad Recommended",
+        "DualShock Controller Support",
+        "DualShock Controller Support",
+        "DualSense Controller Support",
+        "DualSense Controller Support",
+        "Steam Input API Support",
+        "Steam Cloud",
+        "Family Sharing"
+      ],
+      "developers": [
+        "CrazyLabs"
+      ],
+      "publishers": [
+        "QubicGames",
+        "Gamersky Games"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "steamspy_owners": "0 .. 20,000",
+      "steamspy_positive": 30,
+      "steamspy_negative": 8,
+      "steamspy_userscore": 0,
+      "steamspy_ccu": 0,
+      "steamspy_median_forever_min": 0,
+      "steamspy_average_forever_min": 0,
+      "steamspy_tags": [
+        "Casual",
+        "Simulation",
+        "Adventure",
+        "Mining",
+        "Space",
+        "Exploration",
+        "Relaxing",
+        "Family Friendly",
+        "Colorful",
+        "Aliens",
+        "Local Co-Op",
+        "Singleplayer"
+      ],
+      "short_description": "Embark on a Colorful Journey Through the Galaxy! Explore new planets and mine various minerals using your vacuum gun!",
+      "source_url": "https://store.steampowered.com/app/2751340/",
+      "fetched_at": "2026-11-24T07:40:58+00:00"
+    }
+  ]
+}

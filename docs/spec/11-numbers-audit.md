@@ -65,6 +65,13 @@
 | Buildable costs | Furnace `40` · Rig `70` · Belt `10` · Storage `20` · Generator `80` · Fabricator `90 cr` | `player.gd` | Keys `1–6` in Build Mode (`B`); `X` dismantle refunds **50%** |
 | Terminal prices | Iron Ingot `5 cr/u` · Steel `12 cr/u` · Steel Beam `30 cr/u` · Raw ore/rock `0 cr` | `materials.gd`, `player.gd` | Per-row quantity `SpinBox` + `Sell` + `All` |
 | Charter contract | Deliver `6` steel beams → **`+400 cr`** reward | `player.gd`, `tutorial.gd` | Accepts partial or full deliveries; surplus beams kept |
+| Crusher | `60 cr`; `15 kW`; `2.0 s`; `10 iron ore → 8 concentrate` | `crusher.gd`, `recipes.json` | Power-gated proximity; data-driven processor |
+| Arc Furnace | `150 cr`; `4.0 s`; `10 concentrate + 5 ice → 12 steel` | `arc_furnace.gd`, `recipes.json` | Fast fluxed-steel tier |
+| Assembler | `120 cr`; `40 kW`; `3.0 s`; `4 steel + 2 ingot → 1 frame` | `assembler.gd`, `recipes.json` | Component commodity for Cold Forge |
+| Sinter Press | `50 cr`; `20 kW`; `2.0 s`; `4 basalt + 4 regolith → 2 bricks` | `sinter_press.gd`, `recipes.json` | Waste-rock sink |
+| Furnace concentrate | `10 conc + 5 ice → 10 steel`; `10 conc → 14 ingot` | `furnace.gd` | Concentrate prioritised over raw ore |
+| New material prices | concentrate `3`; frame `80`; brick `2 cr/u` | `materials.gd` | Frame is highest-value component |
+| Cold Forge contract | `4 frames + 6 beams → +900 cr` | `player.gd` | Unlocks after 6-beam charter |
 
 ---
 

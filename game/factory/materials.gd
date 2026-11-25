@@ -12,6 +12,9 @@ const REGOLITH: int = 4
 const INGOT: int = 5
 const STEEL: int = 6
 const BEAM: int = 7
+const CONCENTRATE: int = 8
+const FRAME: int = 9
+const BRICK: int = 10
 
 const NAMES := {
     AIR: "air",
@@ -22,6 +25,9 @@ const NAMES := {
     INGOT: "iron ingot",
     STEEL: "steel",
     BEAM: "steel beam",
+    CONCENTRATE: "iron concentrate",
+    FRAME: "machine frame",
+    BRICK: "regolith brick",
 }
 
 const COLORS := {
@@ -32,6 +38,9 @@ const COLORS := {
     INGOT: Color(0.82, 0.82, 0.88),
     STEEL: Color(0.62, 0.68, 0.76),
     BEAM: Color(0.45, 0.52, 0.62),
+    CONCENTRATE: Color(0.56, 0.34, 0.22),
+    FRAME: Color(0.38, 0.50, 0.66),
+    BRICK: Color(0.62, 0.50, 0.38),
 }
 
 const DESCRIPTIONS := {
@@ -42,6 +51,9 @@ const DESCRIPTIONS := {
     INGOT: "Smelted iron. Sells for 5 cr each.",
     STEEL: "Refined steel. Feed four into a fabricator to make two beams. Sells for 12 cr.",
     BEAM: "Charter cargo. Deliver six at the terminal. Sells for 30 cr.",
+    CONCENTRATE: "Crushed iron ore. Ten smelt into fourteen ingots in a furnace, or twelve steel in an arc furnace.",
+    FRAME: "A fabricated machine frame. Used by advanced construction and the Cold Forge contract. Sells for 80 cr.",
+    BRICK: "Sintered waste rock. Low-value construction stock and ballast. Sells for 2 cr.",
 }
 
 # Terminal sell price per unit. Ore is deliberately not sellable raw: the
@@ -50,6 +62,9 @@ const SELL_PRICE := {
     INGOT: 5,
     STEEL: 12,
     BEAM: 30,
+    CONCENTRATE: 3,
+    FRAME: 80,
+    BRICK: 2,
 }
 
 static func name_of(mat: int) -> String:

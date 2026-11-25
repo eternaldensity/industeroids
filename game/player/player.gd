@@ -3,7 +3,7 @@ extends CharacterBody3D
 # Vertical-slice player controller.
 # Mouse look, WASD relative to camera, jetpack with brake, mag-boots.
 # Hold LMB: drill.  Hold Q: scan.  G: place charge.  H: detonate.
-# B: build mode.  R: rotate hologram.  1-6: select machine.  F5/F9: save/load.
+# B: build mode.  R: rotate hologram.  1-9/0: select machine.  F5/F9: save/load.
 
 const Materials = preload("res://game/factory/materials.gd")
 
@@ -20,18 +20,30 @@ const MAT_REGOLITH: int = 4
 const MAT_INGOT: int = 5
 const MAT_STEEL: int = 6
 const MAT_BEAM: int = 7
+const MAT_CONCENTRATE: int = 8
+const MAT_FRAME: int = 9
+const MAT_BRICK: int = 10
 const CARGO_CAP: int = 200
-const INVENTORY_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_IRON, MAT_ICE, MAT_BASALT, MAT_REGOLITH]
-const SELLABLE_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM]
+const INVENTORY_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_FRAME, MAT_CONCENTRATE, MAT_BRICK, MAT_IRON, MAT_ICE, MAT_BASALT, MAT_REGOLITH]
+const SELLABLE_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_CONCENTRATE, MAT_FRAME, MAT_BRICK]
 const CONTRACT_TARGET: int = 6
 const CONTRACT_REWARD: int = 400
+const FORGE_FRAME_TARGET: int = 4
+const FORGE_BEAM_TARGET: int = 6
+const FORGE_REWARD: int = 900
 const VOXEL_VOLUME: float = 1.0
 const CHARGE_BLAST: float = 4.0
 const CHARGE_COST: int = 10
 const DRILL_UPGRADE_COST: int = 50
 
-const MACHINE_ORDER: Array[String] = ["furnace", "mining_rig", "belt", "storage", "generator", "fabricator"]
-const MACHINE_COSTS := {"furnace": 40, "mining_rig": 70, "belt": 10, "storage": 20, "generator": 80, "fabricator": 90}
+const MACHINE_ORDER: Array[String] = [
+    "furnace", "mining_rig", "belt", "storage", "generator",
+    "fabricator", "crusher", "arc_furnace", "assembler", "sinter_press",
+]
+const MACHINE_COSTS := {
+    "furnace": 40, "mining_rig": 70, "belt": 10, "storage": 20, "generator": 80,
+    "fabricator": 90, "crusher": 60, "arc_furnace": 150, "assembler": 120, "sinter_press": 50,
+}
 const MACHINE_SCENES := {
     "furnace": "res://game/factory/furnace.gd",
     "mining_rig": "res://game/factory/mining_rig.gd",
@@ -39,6 +51,10 @@ const MACHINE_SCENES := {
     "storage": "res://game/factory/storage.gd",
     "generator": "res://game/factory/generator.gd",
     "fabricator": "res://game/factory/fabricator.gd",
+    "crusher": "res://game/factory/crusher.gd",
+    "arc_furnace": "res://game/factory/arc_furnace.gd",
+    "assembler": "res://game/factory/assembler.gd",
+    "sinter_press": "res://game/factory/sinter_press.gd",
 }
 const MACHINE_SIZES := {
     "furnace": Vector3(2, 2, 2),
@@ -47,6 +63,10 @@ const MACHINE_SIZES := {
     "storage": Vector3(1, 1, 1),
     "generator": Vector3(2, 2, 2),
     "fabricator": Vector3(2, 1.6, 2),
+    "crusher": Vector3(2, 1.8, 2),
+    "arc_furnace": Vector3(2, 2, 2),
+    "assembler": Vector3(2, 1.8, 2),
+    "sinter_press": Vector3(2, 1.6, 2),
 }
 
 # Drill / progression state
@@ -63,6 +83,7 @@ var placed_charges: Array[Node3D] = []
 var terminal_ui: PanelContainer
 var terminal_info: Label
 var terminal_contract_button: Button
+var terminal_forge_button: Button
 var inventory_ui: PanelContainer
 var inventory_open: bool = false
 var inv_capacity_bar: ProgressBar
@@ -77,8 +98,10 @@ var inv_jettison_stack: Button
 var inv_vent_rock: Button
 var terminal_sell_rows: Dictionary = {}
 var contract_label: Label
+var forge_label: Label
 var contract_delivered: int = 0
 var contract_complete: bool = false
+var forge_complete: bool = false
 var ores_deposited: int = 0
 var terminal_open: bool = false
 var scan_strength: float = 0.0
@@ -148,6 +171,7 @@ func _ready() -> void:
     drill_bar = $HUD/DrillBar if has_node("HUD/DrillBar") else null
     scan_label = $HUD/StatsPanel/VBox/ScanLabel if has_node("HUD/StatsPanel/VBox/ScanLabel") else null
     contract_label = $HUD/StatsPanel/VBox/ContractLabel if has_node("HUD/StatsPanel/VBox/ContractLabel") else null
+    forge_label = $HUD/StatsPanel/VBox/ForgeLabel if has_node("HUD/StatsPanel/VBox/ForgeLabel") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         initial_spin = asteroid.get_spin_rpm()
@@ -360,7 +384,7 @@ func _update_interact_prompt() -> void:
         var cost: int = MACHINE_COSTS.get(selected_machine, 0)
         var affordable := credits >= cost
         var suffix := "" if affordable else "  ·  need %d more cr" % (cost - credits)
-        interact_label.text = "BUILD %s (%d cr)  ·  1-6 select  ·  LMB place  ·  R rotate  ·  %d cr%s" % [
+        interact_label.text = "BUILD %s (%d cr)  ·  1-9/0 select  ·  LMB place  ·  R rotate  ·  %d cr%s" % [
             selected_machine.to_upper(), cost, credits, suffix]
         interact_label.modulate = Color(0.6, 0.95, 0.7) if affordable else Color(1.0, 0.6, 0.45)
         interact_panel.visible = true
@@ -440,13 +464,16 @@ func _unhandled_input(event: InputEvent) -> void:
             if event.keycode == KEY_R:
                 hologram_rotation = fmod(hologram_rotation + 90.0, 360.0)
                 return
-            if event.keycode >= KEY_1 and event.keycode <= KEY_6:
-                var idx: int = event.keycode - KEY_1
-                if idx < MACHINE_ORDER.size():
-                    machine_index = idx
-                    selected_machine = MACHINE_ORDER[idx]
-                    _update_hologram_size()
-                    return
+            var idx := -1
+            if event.keycode >= KEY_1 and event.keycode <= KEY_9:
+                idx = event.keycode - KEY_1
+            elif event.keycode == KEY_0:
+                idx = 9
+            if idx >= 0 and idx < MACHINE_ORDER.size():
+                machine_index = idx
+                selected_machine = MACHINE_ORDER[idx]
+                _update_hologram_size()
+                return
         if event.keycode == KEY_F5:
             var sm = get_node_or_null("/root/SaveManager")
             if sm != null:
@@ -751,9 +778,9 @@ func _create_terminal_ui() -> void:
     terminal_ui.anchor_right = 0.5
     terminal_ui.anchor_bottom = 0.5
     terminal_ui.offset_left = -300.0
-    terminal_ui.offset_top = -250.0
+    terminal_ui.offset_top = -310.0
     terminal_ui.offset_right = 300.0
-    terminal_ui.offset_bottom = 250.0
+    terminal_ui.offset_bottom = 310.0
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.03, 0.05, 0.08, 0.985)
     style.border_width_left = 2
@@ -798,6 +825,10 @@ func _create_terminal_ui() -> void:
     terminal_contract_button.text = "Deliver charter contract"
     terminal_contract_button.pressed.connect(_on_deliver_contract)
     vb.add_child(terminal_contract_button)
+    terminal_forge_button = Button.new()
+    terminal_forge_button.text = "Cold Forge contract"
+    terminal_forge_button.pressed.connect(_on_deliver_forge_contract)
+    vb.add_child(terminal_forge_button)
     var buy := Button.new()
     buy.text = "Buy demolition charge  (%d cr)" % CHARGE_COST
     buy.pressed.connect(_on_buy_charge)
@@ -949,9 +980,9 @@ func _create_inventory_ui() -> void:
     inventory_ui.anchor_right = 0.5
     inventory_ui.anchor_bottom = 0.5
     inventory_ui.offset_left = -320.0
-    inventory_ui.offset_top = -280.0
+    inventory_ui.offset_top = -325.0
     inventory_ui.offset_right = 320.0
-    inventory_ui.offset_bottom = 280.0
+    inventory_ui.offset_bottom = 325.0
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.025, 0.04, 0.06, 0.97)
     style.border_width_left = 2
@@ -1250,6 +1281,49 @@ func _refresh_terminal() -> void:
             terminal_contract_button.text = "Deliver beams to charter  (%d/%d, +%d cr)" % [
                 contract_delivered + mini(beams, CONTRACT_TARGET - contract_delivered), CONTRACT_TARGET, CONTRACT_REWARD]
             terminal_contract_button.disabled = beams <= 0
+    if terminal_forge_button != null:
+        if not contract_complete:
+            terminal_forge_button.text = "Cold Forge contract  (locked — finish charter)"
+            terminal_forge_button.disabled = true
+        elif forge_complete:
+            terminal_forge_button.text = "Cold Forge complete  (+%d cr paid)" % FORGE_REWARD
+            terminal_forge_button.disabled = true
+        else:
+            var frames: int = int(cargo.get(MAT_FRAME, 0))
+            var beams: int = int(cargo.get(MAT_BEAM, 0))
+            terminal_forge_button.text = "Cold Forge: %d/%d frames · %d/%d beams  (+%d cr)" % [
+                mini(frames, FORGE_FRAME_TARGET), FORGE_FRAME_TARGET,
+                mini(beams, FORGE_BEAM_TARGET), FORGE_BEAM_TARGET, FORGE_REWARD]
+            terminal_forge_button.disabled = frames < FORGE_FRAME_TARGET or beams < FORGE_BEAM_TARGET
+
+func _on_deliver_forge_contract() -> void:
+    if not contract_complete:
+        _flash("Finish the charter contract first")
+        return
+    if forge_complete:
+        _flash("Cold Forge already complete")
+        return
+    var frames: int = int(cargo.get(MAT_FRAME, 0))
+    var beams: int = int(cargo.get(MAT_BEAM, 0))
+    if frames < FORGE_FRAME_TARGET or beams < FORGE_BEAM_TARGET:
+        _flash("Need %d machine frames + %d steel beams" % [FORGE_FRAME_TARGET, FORGE_BEAM_TARGET])
+        return
+    cargo[MAT_FRAME] = frames - FORGE_FRAME_TARGET
+    if cargo[MAT_FRAME] <= 0:
+        cargo.erase(MAT_FRAME)
+    cargo[MAT_BEAM] = beams - FORGE_BEAM_TARGET
+    if cargo[MAT_BEAM] <= 0:
+        cargo.erase(MAT_BEAM)
+    cargo_units -= FORGE_FRAME_TARGET + FORGE_BEAM_TARGET
+    forge_complete = true
+    credits += FORGE_REWARD
+    credits_earned += FORGE_REWARD
+    if beep_player != null:
+        beep_player.play()
+    _update_cargo_label()
+    _update_progression_hud()
+    _refresh_terminal()
+    _flash("COLD FORGE COMPLETE  +%d cr" % FORGE_REWARD)
 
 func _sell_units(mat: int, amount: int) -> void:
     var have: int = int(cargo.get(mat, 0))
@@ -1360,6 +1434,20 @@ func _update_progression_hud() -> void:
         else:
             contract_label.text = "Charter: deliver %d/%d steel beams" % [contract_delivered, CONTRACT_TARGET]
             contract_label.modulate = Color(0.95, 0.85, 0.45)
+    if forge_label != null:
+        if not contract_complete:
+            forge_label.text = "Cold Forge: locked (finish charter)"
+            forge_label.modulate = Color(0.55, 0.65, 0.75)
+        elif forge_complete:
+            forge_label.text = "Cold Forge: COMPLETE  ·  +%d cr" % FORGE_REWARD
+            forge_label.modulate = Color(0.5, 1.0, 0.6)
+        else:
+            var frames: int = int(cargo.get(MAT_FRAME, 0))
+            var beams: int = int(cargo.get(MAT_BEAM, 0))
+            forge_label.text = "Cold Forge: %d/%d frames · %d/%d beams" % [
+                mini(frames, FORGE_FRAME_TARGET), FORGE_FRAME_TARGET,
+                mini(beams, FORGE_BEAM_TARGET), FORGE_BEAM_TARGET]
+            forge_label.modulate = Color(0.55, 0.8, 0.95)
 
 func _update_drill_bar() -> void:
     if drill_bar == null:
@@ -1442,6 +1530,7 @@ func _update_cargo_label() -> void:
     var suffix := "  FULL" if cargo_units >= CARGO_CAP else ""
     cargo_label.text = "Cargo: %d/%d u  ·  %d cr  ·  [I] inventory%s" % [
         cargo_units, CARGO_CAP, _cargo_value(), suffix]
+    _update_progression_hud()
 
 func _flash(text: String) -> void:
     if mass_flash != null:

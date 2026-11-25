@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 
 Game="*res://game/autoload/game.gd"
 Data="*res://game/autoload/data.gd"
+ContentDB="*res://game/autoload/content_db.gd"
 SaveManager="*res://game/autoload/save_manager.gd"
 Tutorial="*res://game/autoload/tutorial.gd"
 

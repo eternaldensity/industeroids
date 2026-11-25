@@ -13,6 +13,10 @@ const MACHINE_SCENES := {
     "storage": "res://game/factory/storage.gd",
     "generator": "res://game/factory/generator.gd",
     "belt": "res://game/factory/belt.gd",
+    "crusher": "res://game/factory/crusher.gd",
+    "arc_furnace": "res://game/factory/arc_furnace.gd",
+    "assembler": "res://game/factory/assembler.gd",
+    "sinter_press": "res://game/factory/sinter_press.gd",
 }
 
 func save_game(asteroid: Node, player: Node) -> void:
@@ -62,6 +66,7 @@ func save_game(asteroid: Node, player: Node) -> void:
         data["contract_delivered"] = player.contract_delivered
         data["contract_complete"] = player.contract_complete
         data["ores_deposited"] = player.ores_deposited
+        data["forge_complete"] = player.forge_complete
     var tutorial := get_node_or_null("/root/Tutorial")
     if tutorial != null:
         data["tutorial_step"] = tutorial.current_step
@@ -145,6 +150,7 @@ func load_game(asteroid: Node, player: Node) -> bool:
             player.drill_range = float(data.get("drill_range", 3.5))
         player.contract_delivered = int(data.get("contract_delivered", 0))
         player.contract_complete = bool(data.get("contract_complete", false))
+        player.forge_complete = bool(data.get("forge_complete", false))
         player.ores_deposited = int(data.get("ores_deposited", 0))
         player._update_progression_hud()
     var tutorial := get_node_or_null("/root/Tutorial")

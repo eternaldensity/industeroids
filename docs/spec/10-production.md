@@ -84,6 +84,8 @@ The project fails if it tries to be Factorio, Satisfactory, DRG, and Space Engin
   - 7-material Suit Cargo Manifest (`I`) with dynamic capacity bar, live credit valuation, slot selection, and `Jettison 1` / `Jettison stack` / `Vent all rock` for basalt and regolith.
   - 6 buildable machines (`1` Furnace 40 cr · `2` Mining Rig 70 cr · `3` Belt 10 cr · `4` Storage 20 cr · `5` Generator 80 cr · `6` Fabricator 90 cr) with surface-normal orientation, automatic foundation plinth extrusion (168/168 flat, 444/444 uneven valid), three-state hologram (Green/Amber/Red), directional belt flow arrow, de-overlapped look-at diagnostic panel, and `X` dismantle (50% refund).
   - End-to-end automated production & win loop: `Mining Rig → Belt → Furnace (10 iron + 5 ice → 8 steel) → Belt → Fabricator (4 steel → 2 steel beams) → Assay Terminal (T)` with itemised SpinBox partial/full selling and the **6-Steel-Beam Charter Contract (`+400 cr`)**, plus 8-step state-driven onboarding and Save v2 (`F5`/`F9`).
+#### M9–M10: Alpha Phase 1 — Cold Forge (completed)
+- **Completed & verified:** data-driven recipe pipeline (`ContentDB` + `recipes.json` + `content_check.py`), 4 shared-runtime processors (Crusher, Arc Furnace, Assembler, Sinter Press), 3 new materials (concentrate, frame, brick), furnace concentrate recipes, 10-machine build list (`1–9/0`), 10-slot Suit Cargo Manifest, 6-row itemised Assay Terminal, and the follow-up **Cold Forge contract** (4 frames + 6 beams → `900 cr`). See `docs/alpha.md`.
 - **Remaining before Alpha gate:** 2-player co-op sync spike, external 5–10 player onboarding playtest, and first Blender/ComfyUI art/audio pass.
 
 **Exit criteria:** H1 (carve/build satisfying), H2 (mass legible), H4 (20-machine build <5 min) pass; 60 fps; 2-player co-op stable; "I want to keep playing" ≥70%.
@@ -241,6 +243,7 @@ ComfyUI is an **acceleration tool for concept, texture seeding, and marketing**,
 | `tools/data_validator.py` | Recipe/item/tech/contract references, cycles, localization keys |
 | `tools/balance.py` | Simulate production chains, costs, progression; export CSV/markdown |
 | `tools/localization.py` | Missing keys, pseudo-localization, text expansion |
+| `tools/content_check.py` | Recipe JSON schema/reference validation (Alpha processors) |
 | `tools/build.py` | Export presets, package, CI artifact, changelog |
 | `tools/seed_fuzzer.py` | Generate/validate 100 asteroid seeds; hash golden seeds |
 

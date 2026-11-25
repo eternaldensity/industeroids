@@ -125,6 +125,7 @@ Extraction machines require a **vein anchor**: placed on an ore-bearing rock fac
 | Centrifuge | 3 | 60 kW | 40 kW | 400 u/min | 3×3×4 m | 12 t | Density separation |
 | Leach unit | 4 | 90 kW | 50 kW | 200 u/min | 3×3×5 m | 15 t | Chemical extraction |
 | Sorter | 2 | 10 kW | 5 kW | 600 u/min | 2×2×2 m | 3 t | Filter/sort |
+| Sinter press | 1 | 20 kW | 20 kW | 120 u/min | 2×2×2 m | 5 t | Waste rock → bricks |
 
 ### 4.3 Smelting and refining
 | Machine | Tier | Power | Heat | Rate | Footprint | Mass | Function |
@@ -232,6 +233,22 @@ On a Class-D starter claim (`Claimfall`), the player begins with a compact, zero
 **Why two smelting tiers?**
 - **Era 0–1 (Direct-Flux):** Letting the starter furnace smelt raw iron directly into ingots—or combine iron + volatile ice into steel without opening a recipe picker—gets the player from their first drilled rock to an automated `Rig → Belt → Furnace → Belt → Fabricator` beam line in under 25 minutes.
 - **Era 2+ (Comminution & Carbon-Alloy Scale-Up):** Direct smelting consumes raw ore at a 10:8 ratio with volatile loss. As claims scale to 20,000+ u in Charter 2 (`Cold Forge`), the player unlocks the **Crusher**, **Carbon Reductant**, and **Arc Furnace** (§5.2 below) to achieve 300–500 u/min bulk throughput and byproduct recovery.
+
+### 5.1.2 Alpha Phase 1 — Cold Forge comminution & components (implemented)
+The first Alpha content tier adds a compact, power-gated intermediate industry directly on the starter shelf:
+
+| Machine | Build cost | Power | Cycle | Inputs | Outputs | Role |
+|---|---:|---:|---:|---|---|---|
+| **Crusher** | 60 cr | 15 kW | 2.0 s | 10 iron ore | 8 iron concentrate | First comminution step; loses 20% mass but raises downstream yield |
+| **Arc Furnace** | 150 cr | 150 kW | 4.0 s | 10 concentrate + 5 ice | 12 steel | Fast fluxed-steel path (180 steel/min) |
+| **Assembler** | 120 cr | 40 kW | 3.0 s | 4 steel + 2 ingot | 1 machine frame | First component commodity; feeds Cold Forge contract |
+| **Sinter Press** | 50 cr | 20 kW | 2.0 s | 4 basalt + 4 regolith | 2 regolith bricks | Turns waste rock into low-value construction/ballast stock |
+
+- **Furnace upgrade:** accepts concentrate in addition to ore. `10 concentrate + 5 ice → 10 steel`, or `10 concentrate → 14 ingot` (vs `10 iron → 10 ingot`). Concentrate is prioritised when buffered.
+- **New materials:** iron concentrate (`3 cr/u`), machine frame (`80 cr/u`), regolith brick (`2 cr/u`).
+- **Cold Forge contract:** after the 6-beam charter, deliver `4 machine frames + 6 steel beams` for `+900 cr`.
+- **Implementation:** the four processors share `processor.gd` and load recipes from `res://data/content/recipes.json` through the `ContentDB` autoload; `tools/content_check.py` validates the data independently.
+- **Why it matters:** this is the first rung where ore loss, multi-input recipes, component fabrication, build-key expansion (`1–9/0`), and a second contract all coexist—proving the data-driven Alpha content pipeline.
 
 ### 5.2 Reference chain: iron to structural alloy (Era 2+ industrial scale)
 | Step | Recipe | Machine | Rate | Inputs/min | Outputs/min |

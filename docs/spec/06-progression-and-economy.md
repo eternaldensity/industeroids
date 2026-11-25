@@ -181,6 +181,7 @@ Doctrines are **horizontal/sidegrade** upgrades, not raw power creep. They chang
 Completing a charter contract or filing a claim legacy choice must feel like **christening a ship**, not clicking an "OK" button:
 - **Tranche turn-in feedback:** At the Assay Terminal (`T`), delivering steel beams (partial or full `6/6` tranches) advances the live HUD objective (`Charter: deliver 2/6 steel beams` → `Charter: COMPLETE · +400 cr paid` in emerald green), fires an acoustic confirmation chime, and preserves any surplus beams in suit cargo for spot sale.
 - **Diegetic stamp & radio callout:** When the final contract unit lands, the terminal screen flashes the BAA seal, credits roll into the account (`+400 cr` on the vertical-slice starter contract; `20k–50M cr` across the 8 campaign charters), and Mags comes over the radio to remark on how much mass you carved out of the rock.
+- **Cold Forge follow-up:** Once the charter completes, the terminal offers the **Cold Forge contract** (`4 machine frames + 6 steel beams → 900 cr`). It deliberately requires building the Crusher → Arc Furnace → Assembler tier, turning the charter payout into a reason to industrialize rather than simply sell beams.
 - **No forced ejection:** Completing the charter immediately unlocks open-ended expansion on the current rock as well as the next charter license—players can stay to hollow out every last vein or file their legacy choice whenever they choose.
 
 ---
@@ -238,6 +239,10 @@ On a Class-D starter shelf (`Claimfall` vertical slice), the economy is tightly 
 | **Steel** (`mat 6`) | `12 cr / u` (`96 cr` per `10 iron + 5 ice` batch) | High-margin mid-step; feedstock for Fabricator |
 | **Steel Beam** (`mat 7`) | `30 cr / u` (`60 cr` per 4-steel Fabricator cycle) | Highest spot price + required for Charter Contract |
 | **Charter Contract** (`6 steel beams`) | **`+400 cr` reward** | Primary slice win condition (`66.7 cr/beam` effective payout) |
+| **Cold Forge Contract** (`4 machine frames + 6 steel beams`) | **`+900 cr` reward** | Alpha Phase 1 follow-up: requires Crusher → Arc Furnace → Assembler tier |
+| **Iron Concentrate** (`mat 8`) | `3 cr / u` | Crusher output; smelts to 14 ingot per 10, or 10 steel with ice |
+| **Machine Frame** (`mat 9`) | `80 cr / u` | Assembler output (`4 steel + 2 ingot`); Cold Forge cargo |
+| **Regolith Brick** (`mat 10`) | `2 cr / u` | Sinter Press output (`4 basalt + 4 regolith`); waste-rock sink |
 | **Demolition Charge** (`G` place / `H` detonate) | `10 cr` | 4 m blast sphere (~263 t removed); pays for itself 5–15× over if placed on an iron/ice vein |
 | **Drill Upgrade** (Mk I → Mk II → Mk III) | `50 cr` per tier | Doubles drill power (`1.0 → 2.0 → 4.0`) and extends reach (`3.5 → 5.0 → 6.5 m`) |
 | **Buildable Machines** (`1–6` in Build Mode) | Belt `10 cr` · Storage `20 cr` · Furnace `40 cr` · Mining Rig `70 cr` · Generator `80 cr` · Fabricator `90 cr` | Directly purchased from credits on placement; `X` dismantle refunds **50%** (`+5` to `+45 cr`) |

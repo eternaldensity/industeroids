@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "recipes": {
+    "crush_iron": {
+      "name": "Iron Crushing",
+      "time_s": 2.0,
+      "inputs": { "iron_ore": 10 },
+      "outputs": { "iron_concentrate": 8 },
+      "power_kw": 15,
+      "machine": "crusher"
+    },
+    "arc_steel": {
+      "name": "Fluxed Arc Steel",
+      "time_s": 4.0,
+      "inputs": { "iron_concentrate": 10, "ice": 5 },
+      "outputs": { "steel": 12 },
+      "power_kw": 150,
+      "machine": "arc_furnace"
+    },
+    "assemble_frame": {
+      "name": "Machine Frame",
+      "time_s": 3.0,
+      "inputs": { "steel": 4, "iron_ingot": 2 },
+      "outputs": { "machine_frame": 1 },
+      "power_kw": 40,
+      "machine": "assembler"
+    },
+    "sinter_brick": {
+      "name": "Sintered Regolith Brick",
+      "time_s": 2.0,
+      "inputs": { "basalt": 4, "regolith": 4 },
+      "outputs": { "regolith_brick": 2 },
+      "power_kw": 20,
+      "machine": "sinter_press"
+    }
+  }
+}

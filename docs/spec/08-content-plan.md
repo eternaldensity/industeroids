@@ -53,6 +53,20 @@ Before scaling to the full 150-item / 75-machine launch matrix, the playable ver
 | **Recipes (3 core)** | Direct Iron (`10 iron → 10 ingot`, 6 s), Ice-Flux Steel (`10 iron + 5 ice → 8 steel`, 6 s), Structural Beam (`4 steel → 2 beams`, 4 s) | `furnace.gd`, `fabricator.gd` | Era 0–1 direct-flux metallurgy that bridges into Era 2 comminution (`Crusher` + `Arc Furnace`) |
 | **Onboarding & Charter** | 8-step state-driven tutorial + 6-Steel-Beam Charter Contract (`+400 cr` reward) | `tutorial.gd`, `player.gd` | Proves end-to-end claim loop from first scan to automated beam delivery |
 
+### 2.2 Alpha Phase 1 content kernel (Cold Forge, implemented)
+The first post-slice tier adds 4 processors, 3 materials, and a second contract while keeping the vertical-slice data model intact:
+
+| Category | Added in Alpha Phase 1 | Data / Code | Role |
+|---|---|---|---|
+| Materials | `8` Iron Concentrate (`3 cr`), `9` Machine Frame (`80 cr`), `10` Regolith Brick (`2 cr`) | `materials.gd` | Intermediate, component, and waste-rock product |
+| Machines | **Crusher** (60 cr, 15 kW, 2 s), **Arc Furnace** (150 cr, 4 s), **Assembler** (120 cr, 40 kW, 3 s), **Sinter Press** (50 cr, 20 kW, 2 s) | `crusher.gd`, `arc_furnace.gd`, `assembler.gd`, `sinter_press.gd` + shared `processor.gd` | Comminution, fast steel, component fabrication, waste-rock sink |
+| Recipes | `crush_iron`, `arc_steel`, `assemble_frame`, `sinter_brick` | `data/content/recipes.json` via `ContentDB` | First fully data-driven recipe set |
+| Furnace tier | Concentrate recipes: `10 conc + 5 ice → 10 steel`, `10 conc → 14 ingot` | `furnace.gd` | Rewards building a crusher |
+| Contract | **Cold Forge**: 4 frames + 6 beams → `900 cr` | `player.gd` | Follow-up goal after the 6-beam charter |
+| Validation | Recipe schema/reference checker | `tools/content_check.py` | Guards the Alpha content pipeline |
+
+The 10-machine build list (`1–9/0`), 10-slot Suit Cargo Manifest, and 6-row terminal are now the canonical Alpha UI envelope; later content adds rows/machines within the same data contract rather than bespoke code.
+
 ---
 
 ## 3. Items

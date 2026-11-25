@@ -13,7 +13,8 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Design synthesis:** [`docs/research/03-design-synthesis.md`](docs/research/03-design-synthesis.md)
 - **Data benchmarks:** [`docs/research/04-data-benchmarks.md`](docs/research/04-data-benchmarks.md)
 - **Numbers audit:** [`docs/spec/11-numbers-audit.md`](docs/spec/11-numbers-audit.md)
-- **Vertical slice (complete & verified):** [`docs/vertical_slice.md`](docs/vertical_slice.md) — playable Godot 4.7.2 + Rust (`gdext`) build
+- **Vertical slice (complete & verified):** [`docs/vertical_slice.md`](docs/vertical_slice.md) — frozen slice baseline
+- **Alpha Phase 1 (current):** [`docs/alpha.md`](docs/alpha.md) — Cold Forge content tier, data-driven processors, new contracts
 
 ## Repository map
 
@@ -41,6 +42,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 8 — spec: technology and production
 - [x] Stage 9 — review and release
 - [x] Stage 10 — playable Godot + Rust vertical slice & v0.2 spec alignment
+- [x] Stage 11 — Alpha Phase 1: Cold Forge industry tier (Crusher / Arc Furnace / Assembler / Sinter Press)
 
 ## Quick start for tools
 
@@ -52,6 +54,7 @@ python3 tools/wiki/dsp_dataset.py
 python3 tools/wiki/benchmark.py
 python3 tools/check_docs.py
 python3 tools/balance_check.py
+python3 tools/content_check.py
 python3 -m unittest discover -s tests -v
 ```
 

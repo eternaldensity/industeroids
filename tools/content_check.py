@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Validate the data-driven recipe content used by Alpha processors.
+
+Checks:
+  * JSON parses and has a recipes object.
+  * Every recipe has a name, positive time, power, machine, inputs, outputs.
+  * All material keys are known to the runtime ContentDB mapping.
+  * Quantities are positive integers.
+  * Recipe ids and machine ids are unique/known.
+
+Run: python3 tools/content_check.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RECIPE_PATH = ROOT / "data" / "content" / "recipes.json"
+
+KNOWN_MATERIALS = {
+    "basalt", "regolith", "iron_ore", "ice",
+    "iron_ingot", "steel", "steel_beam",
+    "iron_concentrate", "machine_frame", "regolith_brick",
+}
+KNOWN_MACHINES = {"crusher", "arc_furnace", "assembler", "sinter_press"}
+
+
+def main() -> int:
+    errors: list[str] = []
+    if not RECIPE_PATH.exists():
+        print(f"ERROR missing {RECIPE_PATH.relative_to(ROOT)}")
+        return 1
+    try:
+        data = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(f"ERROR recipes.json: {exc}")
+        return 1
+    recipes = data.get("recipes")
+    if not isinstance(recipes, dict):
+        print("ERROR recipes.json must contain a recipes object")
+        return 1
+
+    seen = set()
+    for recipe_id, raw in recipes.items():
+        if recipe_id in seen:
+            errors.append(f"duplicate recipe id: {recipe_id}")
+        seen.add(recipe_id)
+        if not isinstance(raw, dict):
+            errors.append(f"{recipe_id}: recipe must be an object")
+            continue
+        if not str(raw.get("name", "")).strip():
+            errors.append(f"{recipe_id}: missing name")
+        if float(raw.get("time_s", 0)) <= 0:
+            errors.append(f"{recipe_id}: time_s must be > 0")
+        if float(raw.get("power_kw", 0)) <= 0:
+            errors.append(f"{recipe_id}: power_kw must be > 0")
+        machine = str(raw.get("machine", ""))
+        if machine not in KNOWN_MACHINES:
+            errors.append(f"{recipe_id}: unknown machine '{machine}'")
+        for side in ("inputs", "outputs"):
+            items = raw.get(side)
+            if not isinstance(items, dict) or not items:
+                errors.append(f"{recipe_id}: {side} must be a non-empty object")
+                continue
+            for material, qty in items.items():
+                if material not in KNOWN_MATERIALS:
+                    errors.append(f"{recipe_id}: unknown {side} material '{material}'")
+                if not isinstance(qty, int) or qty <= 0:
+                    errors.append(f"{recipe_id}: {side} quantity for {material} must be a positive integer")
+
+    if errors:
+        for err in errors:
+            print(f"ERROR {err}")
+        print(f"\nFAILED with {len(errors)} content error(s)")
+        return 1
+    print(f"checked {len(recipes)} recipes")
+    print("OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

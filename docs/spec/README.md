@@ -1,8 +1,8 @@
 # Industeroids — Game Specification
 
-**Version:** 0.2.0 (post-vertical-slice alignment & juice pass)
+**Version:** 0.2.1 (post-vertical-slice alignment; Alpha Phase 1 content)
 **Date:** 2026-11-25
-**Status:** Vertical slice complete and verified (`docs/vertical_slice.md`); spec aligned with proven gameplay loop and expanded sensory/systemic detail.
+**Status:** Vertical slice complete; Alpha Phase 1 (Cold Forge) implemented and verified. See `docs/vertical_slice.md` and `docs/alpha.md`.
 
 > **The rock is the factory. The factory has mass.**
 
@@ -47,7 +47,8 @@ Research inputs are in `../research/`; derived data is in `../../data/`.
 | Player cargo | 100–200 u capacity; 7-material Suit Cargo Manifest (`I`) with rock jettison |
 | Items | 120–170 (target 150) |
 | Machines | 60–90 (target 75) |
-| Recipes | 200–280 (target 245) |
+| Recipes | 200–280 (target 245); playable Alpha tier: 7 |
+| Playable Alpha Phase 1 | 10 machines, 10 materials, 4 data processors, 2 contracts |
 | Technologies | 90–130 (target 110) |
 | Raw resources | 15 (8 families) |
 | Backbone intermediates | 5 |

@@ -1,0 +1,113 @@
+extends Node
+
+# Data-driven recipe database for Alpha processors.
+# Recipes are authored in res://data/content/recipes.json with string material
+# keys and converted to integer material ids at load time.
+
+const Materials = preload("res://game/factory/materials.gd")
+
+const RECIPE_PATH := "res://data/content/recipes.json"
+
+const MATERIAL_KEYS := {
+    "basalt": Materials.BASALT,
+    "regolith": Materials.REGOLITH,
+    "iron_ore": Materials.IRON,
+    "ice": Materials.ICE,
+    "iron_ingot": Materials.INGOT,
+    "steel": Materials.STEEL,
+    "steel_beam": Materials.BEAM,
+    "iron_concentrate": Materials.CONCENTRATE,
+    "machine_frame": Materials.FRAME,
+    "regolith_brick": Materials.BRICK,
+}
+
+var recipes: Dictionary = {}
+var errors: Array[String] = []
+
+func _ready() -> void:
+    load_recipes()
+
+func load_recipes() -> void:
+    recipes.clear()
+    errors.clear()
+    if not FileAccess.file_exists(RECIPE_PATH):
+        errors.append("missing recipe file: %s" % RECIPE_PATH)
+        return
+    var file := FileAccess.open(RECIPE_PATH, FileAccess.READ)
+    if file == null:
+        errors.append("cannot open recipe file: %s" % RECIPE_PATH)
+        return
+    var json := JSON.new()
+    var err := json.parse(file.get_as_text())
+    file.close()
+    if err != OK:
+        errors.append("recipe JSON parse error: %s" % json.get_error_message())
+        return
+    var root: Variant = json.data
+    if not (root is Dictionary) or not root.has("recipes"):
+        errors.append("recipe root must contain a recipes object")
+        return
+    for id in root["recipes"]:
+        var raw: Dictionary = root["recipes"][id]
+        var recipe := _build_recipe(str(id), raw)
+        if not recipe.is_empty():
+            recipes[str(id)] = recipe
+    for e in errors:
+        push_error("ContentDB: " + e)
+    if errors.is_empty():
+        print("ContentDB: loaded %d recipes" % recipes.size())
+
+func _build_recipe(id: String, raw: Dictionary) -> Dictionary:
+    var out := {
+        "id": id,
+        "name": str(raw.get("name", id.capitalize())),
+        "time_s": float(raw.get("time_s", 1.0)),
+        "power_kw": float(raw.get("power_kw", 0.0)),
+        "machine": str(raw.get("machine", "")),
+        "inputs": {},
+        "outputs": {},
+    }
+    if out["time_s"] <= 0.0:
+        errors.append("recipe %s has non-positive time_s" % id)
+        return {}
+    out["inputs"] = _convert_items(id, raw.get("inputs", {}), "input")
+    out["outputs"] = _convert_items(id, raw.get("outputs", {}), "output")
+    if out["inputs"].is_empty():
+        errors.append("recipe %s has no valid inputs" % id)
+        return {}
+    if out["outputs"].is_empty():
+        errors.append("recipe %s has no valid outputs" % id)
+        return {}
+    return out
+
+func _convert_items(id: String, raw: Variant, kind: String) -> Dictionary:
+    var out := {}
+    if not (raw is Dictionary):
+        errors.append("recipe %s %s list is not an object" % [id, kind])
+        return out
+    for key in raw:
+        var k := str(key)
+        if not MATERIAL_KEYS.has(k):
+            errors.append("recipe %s has unknown %s material '%s'" % [id, kind, k])
+            continue
+        var qty := int(raw[key])
+        if qty <= 0:
+            errors.append("recipe %s has non-positive %s quantity for %s" % [id, kind, k])
+            continue
+        out[MATERIAL_KEYS[k]] = qty
+    return out
+
+func get_recipe(id: String) -> Dictionary:
+    return recipes.get(id, {})
+
+func recipe_summary(id: String) -> String:
+    var r := get_recipe(id)
+    if r.is_empty():
+        return "unknown recipe"
+    return "%s -> %s" % [_fmt_items(r["inputs"]), _fmt_items(r["outputs"])]
+
+func _fmt_items(items: Dictionary) -> String:
+    var parts := PackedStringArray()
+    for mat in items:
+        parts.append("%d %s" % [items[mat], Materials.name_of(mat)])
+    return " + ".join(parts)

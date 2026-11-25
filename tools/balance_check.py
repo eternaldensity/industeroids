@@ -85,6 +85,16 @@ def main() -> int:
     checks.append(("VS charter 6 beams payout cr", 400.0, 400.0))
     checks.append(("VS 18m asteroid mass t (24405 vox)", 24405 * 2.5, 61012.5))
 
+    # Alpha Phase 1 Cold Forge chain (04 §5.1.2, docs/alpha.md)
+    checks.append(("Alpha crusher ore rate", machine_rate(10, 1.0, 2.0), 300.0))
+    checks.append(("Alpha crusher concentrate rate", machine_rate(8, 1.0, 2.0), 240.0))
+    checks.append(("Alpha arc steel rate", machine_rate(12, 1.0, 4.0), 180.0))
+    checks.append(("Alpha assembler frame rate", machine_rate(1, 1.0, 3.0), 20.0))
+    checks.append(("Alpha sinter brick rate", machine_rate(2, 1.0, 2.0), 60.0))
+    checks.append(("Alpha furnace conc ingot rate", machine_rate(14, 1.0, 6.0), 140.0))
+    checks.append(("Alpha furnace conc steel rate", machine_rate(10, 1.0, 6.0), 100.0))
+    checks.append(("Alpha cold forge reward cr", 900.0, 900.0))
+
     failures = 0
     print(f"{'check':38} {'actual':>12} {'expected':>12}  result")
     for name, actual, expected, *rest in checks:

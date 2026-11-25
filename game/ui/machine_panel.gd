@@ -70,7 +70,9 @@ func _show_panel(machine: Node) -> void:
         up = player.global_transform.basis.y
     panel.global_position = machine.global_position + up * 1.6
     var kind := str(machine.get("machine_type")) if machine.get("machine_type") != null else "machine"
-    var lines := PackedStringArray([kind.capitalize()])
+    var shown = machine.get("display_name")
+    var title := str(shown) if shown != null else kind.capitalize()
+    var lines := PackedStringArray([title])
     if machine.has_method("get_input_items"):
         lines.append("In: " + _fmt(machine.get_input_items()))
     if machine.has_method("get_output_items"):
@@ -79,10 +81,15 @@ func _show_panel(machine: Node) -> void:
         lines.append("Stored: %d" % machine.get_output())
     if "powered" in machine:
         lines.append("Power: %s" % ("OK" if machine.powered else "NO POWER"))
+    if "power_kw" in machine:
+        lines.append("Draw: %.0f kW" % float(machine.power_kw))
     if kind == "generator":
         lines.append("%.0f kW · 16 m radius" % machine.get_power())
-    if kind == "furnace":
-        lines.append("10 iron + 5 ice -> 8 steel")
+    if machine.has_method("get_recipe_summary"):
+        lines.append(machine.get_recipe_summary())
+    elif kind == "furnace":
+        lines.append("10 ore -> 10 ingot  ·  +5 ice -> 8 steel")
+        lines.append("10 conc -> 14 ingot  ·  +5 ice -> 10 steel")
     elif kind == "fabricator":
         lines.append("4 steel -> 2 beams")
     panel.text = "\n".join(lines)

@@ -1,8 +1,9 @@
 extends Node3D
 
-# Furnace: 10 iron ore + 5 ice -> 8 steel, or 10 iron ore -> 10 ingots.
+# Furnace: direct ore or crushed concentrate, with optional ice flux.
+#   10 iron + 5 ice -> 8 steel      |  10 iron -> 10 ingot
+#   10 concentrate + 5 ice -> 10 steel | 10 concentrate -> 14 ingot
 # 6 s per cycle, 10 Hz tick, needs a generator within 16 m.
-# Item interface: accepts(mat), add_input(mat, n), pull_one(), get_output().
 
 const Materials = preload("res://game/factory/materials.gd")
 const MachinePower = preload("res://game/factory/machine_power.gd")
@@ -10,9 +11,12 @@ const MachinePower = preload("res://game/factory/machine_power.gd")
 const RECIPE_TIME: float = 6.0
 const TICK_RATE: float = 10.0
 const INPUT_IRON: int = 10
+const INPUT_CONCENTRATE: int = 10
 const INPUT_ICE: int = 5
 const OUT_INGOT: int = 10
 const OUT_STEEL: int = 8
+const OUT_INGOT_CONC: int = 14
+const OUT_STEEL_CONC: int = 10
 const POWER_RADIUS: float = 16.0
 
 var machine_type: String = "furnace"
@@ -61,10 +65,10 @@ func _ready() -> void:
     _update_label()
 
 func accepted_materials() -> Array:
-    return [Materials.IRON, Materials.ICE]
+    return [Materials.IRON, Materials.CONCENTRATE, Materials.ICE]
 
 func accepts(mat: int) -> bool:
-    return mat == Materials.IRON or mat == Materials.ICE
+    return mat == Materials.IRON or mat == Materials.CONCENTRATE or mat == Materials.ICE
 
 func add_input(mat: int, amount: int = 1) -> bool:
     if not accepts(mat) or amount <= 0:
@@ -115,7 +119,10 @@ func _process(delta: float) -> void:
 
 func _tick(tick_dt: float) -> void:
     var iron: int = input_items.get(Materials.IRON, 0)
-    if iron < INPUT_IRON:
+    var conc: int = input_items.get(Materials.CONCENTRATE, 0)
+    var has_conc := conc >= INPUT_CONCENTRATE
+    var has_iron := iron >= INPUT_IRON
+    if not has_conc and not has_iron:
         processing = false
         progress = 0.0
         return
@@ -126,27 +133,38 @@ func _tick(tick_dt: float) -> void:
     if progress < 1.0:
         return
     progress = 0.0
-    input_items[Materials.IRON] = iron - INPUT_IRON
     var ice: int = input_items.get(Materials.ICE, 0)
-    if ice >= INPUT_ICE:
-        input_items[Materials.ICE] = ice - INPUT_ICE
-        output_items[Materials.STEEL] = output_items.get(Materials.STEEL, 0) + OUT_STEEL
+    var fluxed := ice >= INPUT_ICE
+    if has_conc:
+        input_items[Materials.CONCENTRATE] = conc - INPUT_CONCENTRATE
+        if fluxed:
+            input_items[Materials.ICE] = ice - INPUT_ICE
+            output_items[Materials.STEEL] = output_items.get(Materials.STEEL, 0) + OUT_STEEL_CONC
+        else:
+            output_items[Materials.INGOT] = output_items.get(Materials.INGOT, 0) + OUT_INGOT_CONC
     else:
-        output_items[Materials.INGOT] = output_items.get(Materials.INGOT, 0) + OUT_INGOT
-    if input_items.get(Materials.IRON, 0) < INPUT_IRON:
+        input_items[Materials.IRON] = iron - INPUT_IRON
+        if fluxed:
+            input_items[Materials.ICE] = ice - INPUT_ICE
+            output_items[Materials.STEEL] = output_items.get(Materials.STEEL, 0) + OUT_STEEL
+        else:
+            output_items[Materials.INGOT] = output_items.get(Materials.INGOT, 0) + OUT_INGOT
+    if input_items.get(Materials.CONCENTRATE, 0) < INPUT_CONCENTRATE \
+            and input_items.get(Materials.IRON, 0) < INPUT_IRON:
         processing = false
 
 func _update_label() -> void:
     if label == null:
         return
     var iron: int = input_items.get(Materials.IRON, 0)
+    var conc: int = input_items.get(Materials.CONCENTRATE, 0)
     var ice: int = input_items.get(Materials.ICE, 0)
     var ingot: int = output_items.get(Materials.INGOT, 0)
     var steel: int = output_items.get(Materials.STEEL, 0)
     var state := "%.0f%%" % (progress * 100.0) if processing else "idle"
     if not powered:
         state = "NO POWER"
-    label.text = "Furnace [%s]\nin %d iron %d ice  ·  out %d ingot %d steel" % [state, iron, ice, ingot, steel]
+    label.text = "Furnace [%s]\nin %d iron %d conc %d ice  ·  out %d ingot %d steel" % [state, iron, conc, ice, ingot, steel]
 
 # ---- save/load -----------------------------------------------------------
 func serialize() -> Dictionary:

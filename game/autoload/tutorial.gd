@@ -16,6 +16,7 @@ var steps: Array[Dictionary] = [
     {"text": "6. Build automation: B, then 2 = mining rig, 3 = belt. The starter generator powers them.", "done": false},
     {"text": "7. Build a fabricator (B, then 6). It turns 4 steel into 2 beams.", "done": false},
     {"text": "8. Deliver 6 steel beams at the terminal (T) to complete the charter.", "done": false},
+    {"text": "9. Cold Forge: build a Crusher, Arc Furnace, and Assembler. Deliver 4 frames + 6 beams at the terminal.", "done": false},
 ]
 
 var current_step: int = 0
@@ -77,6 +78,9 @@ func _check_step() -> void:
         7:
             if player.contract_complete:
                 _advance()
+        8:
+            if player.forge_complete:
+                _advance()
 
 func _has_steel() -> bool:
     for f in get_tree().get_nodes_in_group("furnace"):
@@ -94,4 +98,4 @@ func _update_label() -> void:
     if current_step < steps.size():
         label.text = steps[current_step]["text"]
     else:
-        label.text = "CHARTER COMPLETE. Expand the factory, upgrade the drill, chase richer ore."
+        label.text = "COLD FORGE COMPLETE. The belt is yours — expand, automate, and chase richer rock."

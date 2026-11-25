@@ -195,6 +195,13 @@ The strategy:
 - Batch statistics; LOD logistics.
 - Cap active drones/ships per sector; queue the rest.
 
+### 6.5 Data-driven processors (Alpha Phase 1)
+- `data/content/recipes.json` authors recipe id, name, time, power, machine, inputs, and outputs using stable string material keys.
+- `ContentDB` autoload (`game/autoload/content_db.gd`) parses/validates the file at boot, maps string keys to runtime integer material IDs, and exposes `get_recipe(id)` / `recipe_summary(id)`.
+- `processor.gd` is a shared runtime for data-driven machines: multi-input/multi-output buffers, power proximity gating, 10 Hz tick, visual/emissive progress telemetry, `accepts`/`add_input`/`pull_one`, and `serialize`/`restore`.
+- `crusher.gd`, `arc_furnace.gd`, `assembler.gd`, and `sinter_press.gd` are thin configuration subclasses (machine id, recipe id, power, color, footprint), not duplicated simulation code.
+- `tools/content_check.py` independently validates the JSON (known materials/machines, positive quantities/times, input/output shape) and runs alongside `check_docs.py` and `balance_check.py`.
+
 ---
 
 ## 7. Logistics and pathfinding

@@ -44,6 +44,8 @@ func _material_color(m: int) -> Color:
         3: return Color(0.55, 0.8, 0.95)   # ice
         1: return Color(0.45, 0.38, 0.32)  # basalt
         4: return Color(0.55, 0.5, 0.45)   # regolith
+        11: return Color(0.22, 0.70, 0.48)  # copper ore
+        12: return Color(0.82, 0.82, 0.56)  # silicon ore
         _: return Color(0.6, 0.6, 0.6)
 
 func _process(delta: float) -> void:

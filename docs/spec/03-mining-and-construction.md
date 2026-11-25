@@ -318,7 +318,8 @@ This example is the **vertical slice acceptance test**.
 | Place Demolition Charge | G | Plants blinking charge beacon on surface within 8 m |
 | Detonate Charges | H | Remote-detonates all planted charges (4 m blast sphere) |
 | Build Mode Toggle | B | Opens surface-normal hologram placer |
-| Select Machine (Build Mode) | 1–6 | 1 Furnace · 2 Mining Rig · 3 Belt · 4 Storage · 5 Generator · 6 Fabricator |
+| Select Machine (Build Mode) | 1–9 and 0 | Per page; **Tab** cycles pages (13 machines) |
+| Build Page | Tab | Page 1 core machines; page 2 electronics (Wire/Circuit/Control) |
 | Rotate Hologram | R | Rotates around local surface normal |
 | Dismantle Aimed Machine | X | Deconstructs machine within 9 m for 50% credit refund |
 | Quick Save / Quick Load | F5 / F9 | Versioned JSON/binary save (voxels, machines, belts, cargo, charter) |

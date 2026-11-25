@@ -250,6 +250,12 @@ On a Class-D starter shelf (`Claimfall` vertical slice), the economy is tightly 
 | **Iron Concentrate** (`mat 8`) | `3 cr / u` | Crusher output; smelts to 14 ingot per 10, or 10 steel with ice |
 | **Machine Frame** (`mat 9`) | `80 cr / u` | Assembler output (`4 steel + 2 ingot`); Cold Forge cargo |
 | **Regolith Brick** (`mat 10`) | `2 cr / u` | Sinter Press output (`4 basalt + 4 regolith`); waste-rock sink |
+| **Copper Ingot** (`mat 13`) | `8 cr / u` | Furnace output from copper ore; wire feedstock |
+| **Silicon Wafer** (`mat 14`) | `10 cr / u` | Furnace output from silicon ore; circuit feedstock |
+| **Copper Wire** (`mat 15`) | `6 cr / u` | Wire Mill output |
+| **Circuit** (`mat 16`) | `25 cr / u` | Circuit Assembler output |
+| **Control Unit** (`mat 17`) | `120 cr / u` | Control Assembler output |
+| **Electronics Contract** | **`+1200 cr`** | 2 control units + 6 circuits after Cold Forge |
 | **Demolition Charge** (`G` place / `H` detonate) | `10 cr` | 4 m blast sphere (~263 t removed); pays for itself 5–15× over if placed on an iron/ice vein |
 | **Drill Upgrade** (Mk I → Mk II → Mk III) | `50 cr` per tier | Doubles drill power (`1.0 → 2.0 → 4.0`) and extends reach (`3.5 → 5.0 → 6.5 m`) |
 | **Buildable Machines** (`1–6` in Build Mode) | Belt `10 cr` · Storage `20 cr` · Furnace `40 cr` · Mining Rig `70 cr` · Generator `80 cr` · Fabricator `90 cr` | Directly purchased from credits on placement; `X` dismantle refunds **50%** (`+5` to `+45 cr`) |

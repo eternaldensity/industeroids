@@ -17,7 +17,8 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Alpha Phase 1:** [`docs/alpha.md`](docs/alpha.md) — Cold Forge content tier, data-driven processors, new contracts
 - **Alpha Phase 2:** [`docs/alpha_a2.md`](docs/alpha_a2.md) — persistent claims, claim board (`M`), travel, save v3
 - **Alpha Phase 3:** [`docs/alpha_a3.md`](docs/alpha_a3.md) — host/join co-op (`C`), shared world edits/machines, remote players
-- **Alpha Phase 4 (current):** [`docs/alpha_a4.md`](docs/alpha_a4.md) — machine art kit, procedural audio, VFX, welcome/onboarding polish
+- **Alpha Phase 4:** [`docs/alpha_a4.md`](docs/alpha_a4.md) — machine art kit, procedural audio, VFX, welcome/onboarding polish
+- **Alpha Phase 5 (current):** [`docs/alpha_a5.md`](docs/alpha_a5.md) — copper/silicon electronics chain, new claims, build pagination, electronics contract
 
 ## Repository map
 
@@ -51,6 +52,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 14 — Alpha Phase 3.2: shared pickups/charges, host detonation, belt visual replication
 - [x] Stage 15 — Alpha Phase 4: machine art kit, procedural audio/VFX, welcome onboarding
 - [x] Stage 16 — Alpha Phase 3.3: shared crew bank/contracts, client visuals, co-op validation
+- [x] Stage 17 — Alpha Phase 5: copper/silicon electronics chain, new claim profiles, build pages, electronics contract
 
 ## Quick start for tools
 

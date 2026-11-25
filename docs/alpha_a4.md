@@ -80,4 +80,4 @@ All VFX are lightweight primitive meshes/tweens, not heavy particle systems, and
 - Client machine visual animation was completed in A3.3 via `VisualAnimator`.
 - Photo mode and final UI art pass.
 
-**Next:** A5 — content scale (copper/silicon/electronics chain, more contracts, blueprints) or A3.3 co-op depth.
+**Next:** Alpha Phase 5 completed; see [`alpha_a5.md`](alpha_a5.md).

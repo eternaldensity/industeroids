@@ -19,6 +19,13 @@ const MATERIAL_KEYS := {
     "iron_concentrate": Materials.CONCENTRATE,
     "machine_frame": Materials.FRAME,
     "regolith_brick": Materials.BRICK,
+    "copper_ore": Materials.COPPER_ORE,
+    "silicon_ore": Materials.SILICON_ORE,
+    "copper_ingot": Materials.COPPER_INGOT,
+    "silicon_wafer": Materials.WAFER,
+    "copper_wire": Materials.WIRE,
+    "circuit": Materials.CIRCUIT,
+    "control_unit": Materials.CONTROL_UNIT,
 }
 
 var recipes: Dictionary = {}

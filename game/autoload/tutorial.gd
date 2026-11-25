@@ -8,7 +8,7 @@ extends Node
 const Materials = preload("res://game/factory/materials.gd")
 
 var steps: Array[Dictionary] = [
-    {"text": "1. Hold Q to scan. Red patches are iron, blue are ice.", "done": false},
+    {"text": "1. Hold Q to scan. Red iron, blue ice, green copper, gold silicon.", "done": false},
     {"text": "2. Hold LMB to drill. Hardness sets the time; the bar under the crosshair fills.", "done": false},
     {"text": "3. Walk over drops to collect them. Press I to inspect cargo and vent unwanted rock.", "done": false},
     {"text": "4. Take ore to the furnace and press E. Ice + iron smelts into steel.", "done": false},
@@ -17,6 +17,7 @@ var steps: Array[Dictionary] = [
     {"text": "7. Build a fabricator (B, then 6). It turns 4 steel into 2 beams.", "done": false},
     {"text": "8. Deliver 6 steel beams at the terminal (T) to complete the charter.", "done": false},
     {"text": "9. Cold Forge: build a Crusher, Arc Furnace, and Assembler. Deliver 4 frames + 6 beams at the terminal.", "done": false},
+    {"text": "10. Electronics: build Wire Mill, Circuit Assembler, and Control Assembler. Deliver 2 control units + 6 circuits.", "done": false},
 ]
 
 var current_step: int = 0
@@ -81,6 +82,9 @@ func _check_step() -> void:
         8:
             if player.forge_complete:
                 _advance()
+        9:
+            if player.electronics_complete:
+                _advance()
 
 func _has_steel() -> bool:
     for f in get_tree().get_nodes_in_group("furnace"):
@@ -98,4 +102,4 @@ func _update_label() -> void:
     if current_step < steps.size():
         label.text = "STEP %d/%d  ·  %s" % [current_step + 1, steps.size(), steps[current_step]["text"]]
     else:
-        label.text = "COLD FORGE COMPLETE. The belt is yours — expand, automate, and chase richer rock."
+        label.text = "ALL CONTRACTS COMPLETE. The belt is yours — expand, automate, and chase richer rock."

@@ -109,5 +109,4 @@ Same as Alpha A2, plus **C** for the co-op panel. Build mode and X-dismantle wor
 
 - **A3.3:** completed (crew bank/contracts, client visuals, basic validation).
 - **A4:** completed; see [`alpha_a4.md`](alpha_a4.md).
-- **A5:** content scale. See the roadmap in `docs/spec/08-content-plan.md`.
-- **A5:** copper/silicon/electronics content scale.
+- **A5:** completed; see [`alpha_a5.md`](alpha_a5.md).

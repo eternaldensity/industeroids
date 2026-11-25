@@ -1,8 +1,9 @@
 extends Node3D
 
-# Furnace: direct ore or crushed concentrate, with optional ice flux.
+# Furnace: direct ore/concentrate with optional ice flux.
 #   10 iron + 5 ice -> 8 steel      |  10 iron -> 10 ingot
 #   10 concentrate + 5 ice -> 10 steel | 10 concentrate -> 14 ingot
+#   10 copper ore -> 10 copper ingot | 10 silicon ore -> 8 silicon wafer
 # 6 s per cycle, 10 Hz tick, needs a generator within 16 m.
 
 const Materials = preload("res://game/factory/materials.gd")
@@ -18,6 +19,10 @@ const OUT_INGOT: int = 10
 const OUT_STEEL: int = 8
 const OUT_INGOT_CONC: int = 14
 const OUT_STEEL_CONC: int = 10
+const INPUT_COPPER: int = 10
+const OUT_COPPER: int = 10
+const INPUT_SILICON: int = 10
+const OUT_WAFER: int = 8
 const POWER_RADIUS: float = 16.0
 
 var machine_type: String = "furnace"
@@ -73,10 +78,11 @@ func _ready() -> void:
     _update_label()
 
 func accepted_materials() -> Array:
-    return [Materials.IRON, Materials.CONCENTRATE, Materials.ICE]
+    return [Materials.IRON, Materials.CONCENTRATE, Materials.ICE, Materials.COPPER_ORE, Materials.SILICON_ORE]
 
 func accepts(mat: int) -> bool:
-    return mat == Materials.IRON or mat == Materials.CONCENTRATE or mat == Materials.ICE
+    return mat == Materials.IRON or mat == Materials.CONCENTRATE or mat == Materials.ICE \
+        or mat == Materials.COPPER_ORE or mat == Materials.SILICON_ORE
 
 func add_input(mat: int, amount: int = 1) -> bool:
     if not accepts(mat) or amount <= 0:
@@ -128,9 +134,13 @@ func _process(delta: float) -> void:
 func _tick(tick_dt: float) -> void:
     var iron: int = input_items.get(Materials.IRON, 0)
     var conc: int = input_items.get(Materials.CONCENTRATE, 0)
+    var copper: int = input_items.get(Materials.COPPER_ORE, 0)
+    var silicon: int = input_items.get(Materials.SILICON_ORE, 0)
     var has_conc := conc >= INPUT_CONCENTRATE
     var has_iron := iron >= INPUT_IRON
-    if not has_conc and not has_iron:
+    var has_copper := copper >= INPUT_COPPER
+    var has_silicon := silicon >= INPUT_SILICON
+    if not has_conc and not has_iron and not has_copper and not has_silicon:
         processing = false
         progress = 0.0
         return
@@ -143,7 +153,13 @@ func _tick(tick_dt: float) -> void:
     progress = 0.0
     var ice: int = input_items.get(Materials.ICE, 0)
     var fluxed := ice >= INPUT_ICE
-    if has_conc:
+    if has_copper:
+        input_items[Materials.COPPER_ORE] = copper - INPUT_COPPER
+        output_items[Materials.COPPER_INGOT] = output_items.get(Materials.COPPER_INGOT, 0) + OUT_COPPER
+    elif has_silicon:
+        input_items[Materials.SILICON_ORE] = silicon - INPUT_SILICON
+        output_items[Materials.WAFER] = output_items.get(Materials.WAFER, 0) + OUT_WAFER
+    elif has_conc:
         input_items[Materials.CONCENTRATE] = conc - INPUT_CONCENTRATE
         if fluxed:
             input_items[Materials.ICE] = ice - INPUT_ICE
@@ -158,7 +174,9 @@ func _tick(tick_dt: float) -> void:
         else:
             output_items[Materials.INGOT] = output_items.get(Materials.INGOT, 0) + OUT_INGOT
     if input_items.get(Materials.CONCENTRATE, 0) < INPUT_CONCENTRATE \
-            and input_items.get(Materials.IRON, 0) < INPUT_IRON:
+            and input_items.get(Materials.IRON, 0) < INPUT_IRON \
+            and input_items.get(Materials.COPPER_ORE, 0) < INPUT_COPPER \
+            and input_items.get(Materials.SILICON_ORE, 0) < INPUT_SILICON:
         processing = false
 
 func _update_label() -> void:
@@ -167,12 +185,16 @@ func _update_label() -> void:
     var iron: int = input_items.get(Materials.IRON, 0)
     var conc: int = input_items.get(Materials.CONCENTRATE, 0)
     var ice: int = input_items.get(Materials.ICE, 0)
+    var copper: int = input_items.get(Materials.COPPER_ORE, 0)
+    var silicon: int = input_items.get(Materials.SILICON_ORE, 0)
     var ingot: int = output_items.get(Materials.INGOT, 0)
     var steel: int = output_items.get(Materials.STEEL, 0)
+    var cingot: int = output_items.get(Materials.COPPER_INGOT, 0)
+    var wafer: int = output_items.get(Materials.WAFER, 0)
     var state := "%.0f%%" % (progress * 100.0) if processing else "idle"
     if not powered:
         state = "NO POWER"
-    label.text = "Furnace [%s]\nin %d iron %d conc %d ice  ·  out %d ingot %d steel" % [state, iron, conc, ice, ingot, steel]
+    label.text = "Furnace [%s]\nin %d Fe %d Cu %d Si %d ice  ·  out %d ingot %d steel %d Cu %d wafer" % [state, iron, copper, silicon, ice, ingot, steel, cingot, wafer]
 
 # ---- save/load -----------------------------------------------------------
 func serialize() -> Dictionary:

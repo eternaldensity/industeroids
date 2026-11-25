@@ -95,6 +95,14 @@ def main() -> int:
     checks.append(("Alpha furnace conc steel rate", machine_rate(10, 1.0, 6.0), 100.0))
     checks.append(("Alpha cold forge reward cr", 900.0, 900.0))
 
+    # Alpha Phase 5 electronics chain (04 §5.1.3, docs/alpha_a5.md)
+    checks.append(("A5 copper ingot rate", machine_rate(10, 1.0, 6.0), 100.0))
+    checks.append(("A5 wafer rate", machine_rate(8, 1.0, 6.0), 80.0))
+    checks.append(("A5 wire rate", machine_rate(10, 1.0, 2.0), 300.0))
+    checks.append(("A5 circuit rate", machine_rate(4, 1.0, 3.0), 80.0))
+    checks.append(("A5 control unit rate", machine_rate(1, 1.0, 4.0), 15.0))
+    checks.append(("A5 electronics reward cr", 1200.0, 1200.0))
+
     failures = 0
     print(f"{'check':38} {'actual':>12} {'expected':>12}  result")
     for name, actual, expected, *rest in checks:

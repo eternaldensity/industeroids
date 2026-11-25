@@ -65,6 +65,16 @@ The first post-slice tier adds 4 processors, 3 materials, and a second contract 
 | Contract | **Cold Forge**: 4 frames + 6 beams → `900 cr` | `player.gd` | Follow-up goal after the 6-beam charter |
 | Validation | Recipe schema/reference checker | `tools/content_check.py` | Guards the Alpha content pipeline |
 
+### 2.3 Alpha Phase 5 electronics kernel
+| Category | Added | Notes |
+|---|---|---|
+| Materials | Copper ore/ingot, silicon ore/wafer, wire, circuit, control unit | Copper in Rustline; silicon in Glass Belt |
+| Machines | Wire Mill, Circuit Assembler, Control Assembler | Page 2 of Build Mode (Tab) |
+| Recipes | `wire_copper`, `print_circuit`, `assemble_control`; furnace copper/silicon smelts | Data-driven via ContentDB |
+| Contract | Electronics: 2 control units + 6 circuits → 1200 cr | After Cold Forge |
+| Claims | Copper/silicon thresholds + compositions | Persist in claim snapshots |
+| UI | 17-slot manifest, 11-row terminal, 13-machine build pages | Expanded Alpha envelope |
+
 The 10-machine build list (`1–9/0`), 10-slot Suit Cargo Manifest, and 6-row terminal are now the canonical Alpha UI envelope; later content adds rows/machines within the same data contract rather than bespoke code.
 
 ---

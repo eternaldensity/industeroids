@@ -38,6 +38,8 @@ const FACE_VERTS: Array = [
 @export var seed: int = 12345
 @export var iron_threshold: float = 1.0
 @export var ice_threshold: float = 1.5
+@export var copper_threshold: float = 1.6
+@export var silicon_threshold: float = 1.9
 @export var regolith_depth: float = 1.5
 @export var claim_name: String = "Claim"
 
@@ -169,6 +171,12 @@ func _generate() -> void:
                 var ice_vein := sin(vx * 0.28 + 3.0) + sin(vy * 0.28 + 0.7) + sin(vz * 0.28 + 4.2)
                 if ice_vein > ice_threshold and depth > 1.0:
                     mat = MAT_ICE
+                var copper_vein := sin(vx * 0.31 + 1.1) + sin(vy * 0.31 + 2.7) + sin(vz * 0.31 + 0.3)
+                if copper_vein > copper_threshold and depth > 0.8:
+                    mat = 11
+                var silicon_vein := sin(vx * 0.26 + 4.0) + sin(vy * 0.26 + 1.9) + sin(vz * 0.26 + 3.3)
+                if silicon_vein > silicon_threshold and depth > 0.7:
+                    mat = 12
                 set_voxel(vx, vy, vz, mat)
     _generating = false
 

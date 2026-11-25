@@ -250,6 +250,20 @@ The first Alpha content tier adds a compact, power-gated intermediate industry d
 - **Implementation:** the four processors share `processor.gd` and load recipes from `res://data/content/recipes.json` through the `ContentDB` autoload; `tools/content_check.py` validates the data independently.
 - **Why it matters:** this is the first rung where ore loss, multi-input recipes, component fabrication, build-key expansion (`1–9/0`), and a second contract all coexist—proving the data-driven Alpha content pipeline.
 
+### 5.1.3 Alpha Phase 5 — copper/silicon electronics chain (implemented)
+| Stage | Machine | Recipe | Rate |
+|---|---|---|---:|
+| Copper smelt | Furnace | 10 copper ore → 10 copper ingot (6 s) | 100/min |
+| Silicon smelt | Furnace | 10 silicon ore → 8 wafer (6 s) | 80/min |
+| Wire | Wire Mill (70 cr, 40 kW) | 10 copper ingot → 10 wire (2 s) | 300/min |
+| Circuit | Circuit Assembler (110 cr, 80 kW) | 8 wire + 4 wafer → 4 circuits (3 s) | 80/min |
+| Control | Control Assembler (160 cr, 120 kW) | 4 circuits + 2 steel → 1 unit (4 s) | 15/min |
+
+- Copper is concentrated in Rustline; silicon in the Glass Belt.
+- Mining rigs output all four ore types; furnace priority is copper → silicon → concentrate → iron.
+- **Electronics contract:** 2 control units + 6 circuits → `+1200 cr` after Cold Forge.
+- Build mode now pages: 13 machines, Tab cycles page, 1–9/0 selects within page.
+
 ### 5.2 Reference chain: iron to structural alloy (Era 2+ industrial scale)
 | Step | Recipe | Machine | Rate | Inputs/min | Outputs/min |
 |---|---|---|---:|---|---|

@@ -90,7 +90,7 @@ func _mine_one() -> void:
     if removed <= 0:
         return
     for mat in asteroid.last_removed_materials:
-        if mat == Materials.IRON or mat == Materials.ICE:  # only ore/ice is worth output
+        if Materials.is_ore(mat):  # only ore/ice/copper/silicon is worth output
             output[mat] = output.get(mat, 0) + asteroid.last_removed_materials[mat]
 
 func get_output() -> int:

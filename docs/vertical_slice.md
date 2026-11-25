@@ -167,7 +167,7 @@
 
 ## 5. Engineering notes
 
-- **Rust extension**: `rust/src/lib.rs` builds to `rust/bin/industeroids_native_v3.dll`; `industeroids.gdextension` points at it. Rebuild with `cargo build --release --target-dir target2` (the default target path may be locked by a running editor), then copy the DLL.
+- **Rust extension**: `rust/src/lib.rs` builds to `rust/bin/industeroids_native_v4.dll`; `industeroids.gdextension` points at it. Rebuild with `cargo build --release --target-dir target2` (the default target path may be locked by a running editor), then copy the DLL.
 - **Voxel convention**: voxel `v` spans `[v, v+1)` at 1 m; the generator tests corner coordinates, so the visual surface sits at radius+1. Cosmetic only.
 - **Player orientation**: basis is parallel-transported; do not reintroduce a fixed reference vector for the player frame.
 - **Machine orientation**: `_surface_basis(normal)` aligns local Y with the placement face; top faces upright, walls rotated, underside inverted.

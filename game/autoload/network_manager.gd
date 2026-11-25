@@ -182,7 +182,8 @@ func _hello() -> void:
     rpc_id(sender, "_crew_state", host_player.credits if host_player != null else 0,
         host_player.contract_delivered if host_player != null else 0,
         host_player.contract_complete if host_player != null else false,
-        host_player.forge_complete if host_player != null else false)
+        host_player.forge_complete if host_player != null else false,
+        host_player.electronics_complete if host_player != null else false)
     for other in multiplayer.get_peers():
         if other != sender:
             rpc_id(other, "_peer_joined", sender)
@@ -387,18 +388,18 @@ func _sync_crew_state() -> void:
     if p == null:
         return
     if is_host():
-        var sig := [p.credits, p.contract_delivered, p.contract_complete, p.forge_complete]
+        var sig := [p.credits, p.contract_delivered, p.contract_complete, p.forge_complete, p.electronics_complete]
         if sig != _last_crew_sig:
             _last_crew_sig = sig.duplicate()
             if not multiplayer.get_peers().is_empty():
-                rpc("_crew_state", p.credits, p.contract_delivered, p.contract_complete, p.forge_complete)
+                rpc("_crew_state", p.credits, p.contract_delivered, p.contract_complete, p.forge_complete, p.electronics_complete)
     elif is_client() and _crew_synced:
         if p.credits != _last_credits:
             _last_credits = p.credits
             rpc_id(1, "_client_credits", p.credits)
 
 @rpc("authority", "reliable")
-func _crew_state(credits: int, delivered: int, complete: bool, forge: bool) -> void:
+func _crew_state(credits: int, delivered: int, complete: bool, forge: bool, electronics: bool) -> void:
     var p := local_player()
     if p == null:
         return
@@ -408,6 +409,7 @@ func _crew_state(credits: int, delivered: int, complete: bool, forge: bool) -> v
     p.contract_delivered = delivered
     p.contract_complete = complete
     p.forge_complete = forge
+    p.electronics_complete = electronics
     p._update_progression_hud()
     if p.terminal_open:
         p._refresh_terminal()
@@ -460,6 +462,25 @@ func request_charter_delivery(amount: int) -> void:
 func request_forge_delivery(frames: int, beams: int) -> void:
     if is_client():
         rpc_id(1, "_request_forge_delivery", frames, beams)
+
+@rpc("any_peer", "reliable")
+func _request_electronics_delivery(units: int, circuits: int) -> void:
+    if not is_host():
+        return
+    var p := local_player()
+    if p == null or not p.forge_complete or p.electronics_complete:
+        return
+    if units < p.ELECTRONICS_CONTROL_TARGET or circuits < p.ELECTRONICS_CIRCUIT_TARGET:
+        return
+    p.electronics_complete = true
+    p.credits += p.ELECTRONICS_REWARD
+    p._update_progression_hud()
+    p._flash("Crew electronics contract complete  +%d cr" % p.ELECTRONICS_REWARD)
+    _sync_crew_state()
+
+func request_electronics_delivery(units: int, circuits: int) -> void:
+    if is_client():
+        rpc_id(1, "_request_electronics_delivery", units, circuits)
 
 @rpc("authority", "reliable")
 func _crew_notice(text: String) -> void:

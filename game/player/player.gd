@@ -24,26 +24,39 @@ const MAT_BEAM: int = 7
 const MAT_CONCENTRATE: int = 8
 const MAT_FRAME: int = 9
 const MAT_BRICK: int = 10
+const MAT_COPPER_ORE: int = 11
+const MAT_SILICON_ORE: int = 12
+const MAT_COPPER_INGOT: int = 13
+const MAT_WAFER: int = 14
+const MAT_WIRE: int = 15
+const MAT_CIRCUIT: int = 16
+const MAT_CONTROL_UNIT: int = 17
 const CARGO_CAP: int = 200
-const INVENTORY_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_FRAME, MAT_CONCENTRATE, MAT_BRICK, MAT_IRON, MAT_ICE, MAT_BASALT, MAT_REGOLITH]
-const SELLABLE_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_CONCENTRATE, MAT_FRAME, MAT_BRICK]
+const INVENTORY_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_FRAME, MAT_CONCENTRATE, MAT_BRICK, MAT_COPPER_INGOT, MAT_WAFER, MAT_WIRE, MAT_CIRCUIT, MAT_CONTROL_UNIT, MAT_IRON, MAT_ICE, MAT_COPPER_ORE, MAT_SILICON_ORE, MAT_BASALT, MAT_REGOLITH]
+const SELLABLE_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_CONCENTRATE, MAT_FRAME, MAT_BRICK, MAT_COPPER_INGOT, MAT_WAFER, MAT_WIRE, MAT_CIRCUIT, MAT_CONTROL_UNIT]
 const CONTRACT_TARGET: int = 6
 const CONTRACT_REWARD: int = 400
 const FORGE_FRAME_TARGET: int = 4
 const FORGE_BEAM_TARGET: int = 6
 const FORGE_REWARD: int = 900
+const ELECTRONICS_CONTROL_TARGET: int = 2
+const ELECTRONICS_CIRCUIT_TARGET: int = 6
+const ELECTRONICS_REWARD: int = 1200
 const VOXEL_VOLUME: float = 1.0
 const CHARGE_BLAST: float = 4.0
 const CHARGE_COST: int = 10
 const DRILL_UPGRADE_COST: int = 50
 
+const BUILD_PAGE_SIZE: int = 10
 const MACHINE_ORDER: Array[String] = [
     "furnace", "mining_rig", "belt", "storage", "generator",
     "fabricator", "crusher", "arc_furnace", "assembler", "sinter_press",
+    "wire_mill", "circuit_assembler", "control_assembler",
 ]
 const MACHINE_COSTS := {
     "furnace": 40, "mining_rig": 70, "belt": 10, "storage": 20, "generator": 80,
     "fabricator": 90, "crusher": 60, "arc_furnace": 150, "assembler": 120, "sinter_press": 50,
+    "wire_mill": 70, "circuit_assembler": 110, "control_assembler": 160,
 }
 const MACHINE_SCENES := {
     "furnace": "res://game/factory/furnace.gd",
@@ -56,6 +69,9 @@ const MACHINE_SCENES := {
     "arc_furnace": "res://game/factory/arc_furnace.gd",
     "assembler": "res://game/factory/assembler.gd",
     "sinter_press": "res://game/factory/sinter_press.gd",
+    "wire_mill": "res://game/factory/wire_mill.gd",
+    "circuit_assembler": "res://game/factory/circuit_assembler.gd",
+    "control_assembler": "res://game/factory/control_assembler.gd",
 }
 const MACHINE_SIZES := {
     "furnace": Vector3(2, 2, 2),
@@ -68,6 +84,9 @@ const MACHINE_SIZES := {
     "arc_furnace": Vector3(2, 2, 2),
     "assembler": Vector3(2, 1.8, 2),
     "sinter_press": Vector3(2, 1.6, 2),
+    "wire_mill": Vector3(2, 1.8, 2),
+    "circuit_assembler": Vector3(2, 1.8, 2),
+    "control_assembler": Vector3(2, 2, 2),
 }
 
 # Drill / progression state
@@ -113,9 +132,12 @@ var welcome_panel: PanelContainer
 var welcome_open: bool = true
 var contract_label: Label
 var forge_label: Label
+var electronics_label: Label
+var terminal_electronics_button: Button
 var contract_delivered: int = 0
 var contract_complete: bool = false
 var forge_complete: bool = false
+var electronics_complete: bool = false
 var ores_deposited: int = 0
 var terminal_open: bool = false
 var scan_strength: float = 0.0
@@ -161,6 +183,7 @@ var hologram_valid: bool = false
 var foundation_depth: float = 0.0
 var placement_normal: Vector3 = Vector3.UP
 var hologram_visible_size: Vector3 = Vector3(2, 2, 2)
+var build_page: int = 0
 
 var yaw: float = 0.0
 var body_basis: Basis = Basis.IDENTITY
@@ -188,6 +211,7 @@ func _ready() -> void:
     scan_label = $HUD/StatsPanel/VBox/ScanLabel if has_node("HUD/StatsPanel/VBox/ScanLabel") else null
     contract_label = $HUD/StatsPanel/VBox/ContractLabel if has_node("HUD/StatsPanel/VBox/ContractLabel") else null
     forge_label = $HUD/StatsPanel/VBox/ForgeLabel if has_node("HUD/StatsPanel/VBox/ForgeLabel") else null
+    electronics_label = $HUD/StatsPanel/VBox/ElectronicsLabel if has_node("HUD/StatsPanel/VBox/ElectronicsLabel") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         initial_spin = asteroid.get_spin_rpm()
@@ -450,8 +474,9 @@ func _update_interact_prompt() -> void:
         var cost: int = MACHINE_COSTS.get(selected_machine, 0)
         var affordable := credits >= cost
         var suffix := "" if affordable else "  ·  need %d more cr" % (cost - credits)
-        interact_label.text = "BUILD %s (%d cr)  ·  1-9/0 select  ·  LMB place  ·  R rotate  ·  %d cr%s" % [
-            selected_machine.to_upper(), cost, credits, suffix]
+        var pages := int(ceil(float(MACHINE_ORDER.size()) / BUILD_PAGE_SIZE))
+        interact_label.text = "BUILD %s (%d cr)  ·  TAB page %d/%d  ·  1-9/0 select  ·  LMB place  ·  R rotate  ·  %d cr%s" % [
+            selected_machine.to_upper(), cost, build_page + 1, pages, credits, suffix]
         interact_label.modulate = Color(0.6, 0.95, 0.7) if affordable else Color(1.0, 0.6, 0.45)
         interact_panel.visible = true
         return
@@ -544,11 +569,19 @@ func _unhandled_input(event: InputEvent) -> void:
             if event.keycode == KEY_R:
                 hologram_rotation = fmod(hologram_rotation + 90.0, 360.0)
                 return
-            var idx := -1
+            if event.keycode == KEY_TAB:
+                var pages := int(ceil(float(MACHINE_ORDER.size()) / BUILD_PAGE_SIZE))
+                build_page = (build_page + 1) % pages
+                machine_index = build_page * BUILD_PAGE_SIZE
+                selected_machine = MACHINE_ORDER[machine_index]
+                _update_hologram_size()
+                return
+            var slot := -1
             if event.keycode >= KEY_1 and event.keycode <= KEY_9:
-                idx = event.keycode - KEY_1
+                slot = event.keycode - KEY_1
             elif event.keycode == KEY_0:
-                idx = 9
+                slot = 9
+            var idx := build_page * BUILD_PAGE_SIZE + slot if slot >= 0 else -1
             if idx >= 0 and idx < MACHINE_ORDER.size():
                 machine_index = idx
                 selected_machine = MACHINE_ORDER[idx]
@@ -1094,7 +1127,9 @@ func _refresh_claim_board() -> void:
         if info["visited"] or info["current"]:
             var iron := float(comp.get(2, comp.get("2", 0.0)))
             var ice := float(comp.get(3, comp.get("3", 0.0)))
-            status += "  ·  iron %.1f%%  ice %.1f%%  ·  %.0f t" % [iron, ice, info["mass_t"]]
+            var copper := float(comp.get(11, comp.get("11", 0.0)))
+            var silicon := float(comp.get(12, comp.get("12", 0.0)))
+            status += "  ·  Fe %.1f%%  Ice %.1f%%  Cu %.1f%%  Si %.1f%%  ·  %.0f t" % [iron, ice, copper, silicon, info["mass_t"]]
         if not info["unlocked"]:
             status += "  ·  LICENSE LOCKED"
         var status_label: Label = row["status"]
@@ -1346,9 +1381,9 @@ func _create_terminal_ui() -> void:
     terminal_ui.anchor_right = 0.5
     terminal_ui.anchor_bottom = 0.5
     terminal_ui.offset_left = -300.0
-    terminal_ui.offset_top = -310.0
+    terminal_ui.offset_top = -400.0
     terminal_ui.offset_right = 300.0
-    terminal_ui.offset_bottom = 310.0
+    terminal_ui.offset_bottom = 400.0
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.03, 0.05, 0.08, 0.985)
     style.border_width_left = 2
@@ -1397,6 +1432,10 @@ func _create_terminal_ui() -> void:
     terminal_forge_button.text = "Cold Forge contract"
     terminal_forge_button.pressed.connect(_on_deliver_forge_contract)
     vb.add_child(terminal_forge_button)
+    terminal_electronics_button = Button.new()
+    terminal_electronics_button.text = "Electronics contract"
+    terminal_electronics_button.pressed.connect(_on_deliver_electronics_contract)
+    vb.add_child(terminal_electronics_button)
     var buy := Button.new()
     buy.text = "Buy demolition charge  (%d cr)" % CHARGE_COST
     buy.pressed.connect(_on_buy_charge)
@@ -1548,9 +1587,9 @@ func _create_inventory_ui() -> void:
     inventory_ui.anchor_right = 0.5
     inventory_ui.anchor_bottom = 0.5
     inventory_ui.offset_left = -320.0
-    inventory_ui.offset_top = -325.0
+    inventory_ui.offset_top = -430.0
     inventory_ui.offset_right = 320.0
-    inventory_ui.offset_bottom = 325.0
+    inventory_ui.offset_bottom = 430.0
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.025, 0.04, 0.06, 0.97)
     style.border_width_left = 2
@@ -1871,6 +1910,20 @@ func _refresh_terminal() -> void:
                 mini(frames, FORGE_FRAME_TARGET), FORGE_FRAME_TARGET,
                 mini(beams, FORGE_BEAM_TARGET), FORGE_BEAM_TARGET, FORGE_REWARD]
             terminal_forge_button.disabled = frames < FORGE_FRAME_TARGET or beams < FORGE_BEAM_TARGET
+    if terminal_electronics_button != null:
+        if not forge_complete:
+            terminal_electronics_button.text = "Electronics contract  (locked — finish Cold Forge)"
+            terminal_electronics_button.disabled = true
+        elif electronics_complete:
+            terminal_electronics_button.text = "Electronics complete  (+%d cr paid)" % ELECTRONICS_REWARD
+            terminal_electronics_button.disabled = true
+        else:
+            var units: int = int(cargo.get(MAT_CONTROL_UNIT, 0))
+            var circuits: int = int(cargo.get(MAT_CIRCUIT, 0))
+            terminal_electronics_button.text = "Electronics: %d/%d control units · %d/%d circuits  (+%d cr)" % [
+                mini(units, ELECTRONICS_CONTROL_TARGET), ELECTRONICS_CONTROL_TARGET,
+                mini(circuits, ELECTRONICS_CIRCUIT_TARGET), ELECTRONICS_CIRCUIT_TARGET, ELECTRONICS_REWARD]
+            terminal_electronics_button.disabled = units < ELECTRONICS_CONTROL_TARGET or circuits < ELECTRONICS_CIRCUIT_TARGET
 
 func _on_deliver_forge_contract() -> void:
     if not contract_complete:
@@ -1913,6 +1966,48 @@ func _on_deliver_forge_contract() -> void:
     _update_progression_hud()
     _refresh_terminal()
     _flash("COLD FORGE COMPLETE  +%d cr" % FORGE_REWARD)
+
+func _on_deliver_electronics_contract() -> void:
+    if not forge_complete:
+        _flash("Finish the Cold Forge contract first")
+        return
+    if electronics_complete:
+        _flash("Electronics contract already complete")
+        return
+    var units: int = int(cargo.get(MAT_CONTROL_UNIT, 0))
+    var circuits: int = int(cargo.get(MAT_CIRCUIT, 0))
+    if units < ELECTRONICS_CONTROL_TARGET or circuits < ELECTRONICS_CIRCUIT_TARGET:
+        _flash("Need %d control units + %d circuits" % [ELECTRONICS_CONTROL_TARGET, ELECTRONICS_CIRCUIT_TARGET])
+        return
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_electronics_delivery(ELECTRONICS_CONTROL_TARGET, ELECTRONICS_CIRCUIT_TARGET)
+        cargo[MAT_CONTROL_UNIT] = units - ELECTRONICS_CONTROL_TARGET
+        if cargo[MAT_CONTROL_UNIT] <= 0:
+            cargo.erase(MAT_CONTROL_UNIT)
+        cargo[MAT_CIRCUIT] = circuits - ELECTRONICS_CIRCUIT_TARGET
+        if cargo[MAT_CIRCUIT] <= 0:
+            cargo.erase(MAT_CIRCUIT)
+        cargo_units -= ELECTRONICS_CONTROL_TARGET + ELECTRONICS_CIRCUIT_TARGET
+        _update_cargo_label()
+        _flash("Delivered electronics to crew contract")
+        return
+    cargo[MAT_CONTROL_UNIT] = units - ELECTRONICS_CONTROL_TARGET
+    if cargo[MAT_CONTROL_UNIT] <= 0:
+        cargo.erase(MAT_CONTROL_UNIT)
+    cargo[MAT_CIRCUIT] = circuits - ELECTRONICS_CIRCUIT_TARGET
+    if cargo[MAT_CIRCUIT] <= 0:
+        cargo.erase(MAT_CIRCUIT)
+    cargo_units -= ELECTRONICS_CONTROL_TARGET + ELECTRONICS_CIRCUIT_TARGET
+    electronics_complete = true
+    credits += ELECTRONICS_REWARD
+    credits_earned += ELECTRONICS_REWARD
+    if audio != null:
+        audio.play_success()
+    _update_cargo_label()
+    _update_progression_hud()
+    _refresh_terminal()
+    _flash("ELECTRONICS CONTRACT COMPLETE  +%d cr" % ELECTRONICS_REWARD)
 
 func _sell_units(mat: int, amount: int) -> void:
     var have: int = int(cargo.get(mat, 0))
@@ -2027,10 +2122,11 @@ func _update_scan_hud() -> void:
     var comp: Dictionary = asteroid.get_composition()
     var iron: float = comp.get(2, 0.0)
     var ice: float = comp.get(3, 0.0)
-    var basalt: float = comp.get(1, 0.0)
-    var regolith: float = comp.get(4, 0.0)
-    scan_label.text = "Scan%s  iron %.1f%%  ice %.1f%%  basalt %.1f%%  regolith %.1f%%" % [
-        " ●" if scan_strength > 0.2 else " ○", iron, ice, basalt, regolith]
+    var copper: float = comp.get(11, 0.0)
+    var silicon: float = comp.get(12, 0.0)
+    var rock: float = comp.get(1, 0.0) + comp.get(4, 0.0)
+    scan_label.text = "Scan%s  Fe %.1f%% · Ice %.1f%% · Cu %.1f%% · Si %.1f%% · Rock %.1f%%" % [
+        " ●" if scan_strength > 0.2 else " ○", iron, ice, copper, silicon, rock]
 
 func _update_progression_hud() -> void:
     if charges_label != null:
@@ -2058,6 +2154,20 @@ func _update_progression_hud() -> void:
                 mini(frames, FORGE_FRAME_TARGET), FORGE_FRAME_TARGET,
                 mini(beams, FORGE_BEAM_TARGET), FORGE_BEAM_TARGET]
             forge_label.modulate = Color(0.55, 0.8, 0.95)
+    if electronics_label != null:
+        if not forge_complete:
+            electronics_label.text = "Electronics: locked (finish Cold Forge)"
+            electronics_label.modulate = Color(0.55, 0.65, 0.75)
+        elif electronics_complete:
+            electronics_label.text = "Electronics: COMPLETE  ·  +%d cr" % ELECTRONICS_REWARD
+            electronics_label.modulate = Color(0.5, 1.0, 0.6)
+        else:
+            var units: int = int(cargo.get(MAT_CONTROL_UNIT, 0))
+            var circuits: int = int(cargo.get(MAT_CIRCUIT, 0))
+            electronics_label.text = "Electronics: %d/%d units · %d/%d circuits" % [
+                mini(units, ELECTRONICS_CONTROL_TARGET), ELECTRONICS_CONTROL_TARGET,
+                mini(circuits, ELECTRONICS_CIRCUIT_TARGET), ELECTRONICS_CIRCUIT_TARGET]
+            electronics_label.modulate = Color(0.7, 0.65, 1.0)
 
 func _update_drill_bar() -> void:
     if drill_bar == null:

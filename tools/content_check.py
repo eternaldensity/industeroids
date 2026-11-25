@@ -23,8 +23,10 @@ KNOWN_MATERIALS = {
     "basalt", "regolith", "iron_ore", "ice",
     "iron_ingot", "steel", "steel_beam",
     "iron_concentrate", "machine_frame", "regolith_brick",
+    "copper_ore", "silicon_ore", "copper_ingot", "silicon_wafer",
+    "copper_wire", "circuit", "control_unit",
 }
-KNOWN_MACHINES = {"crusher", "arc_furnace", "assembler", "sinter_press"}
+KNOWN_MACHINES = {"crusher", "arc_furnace", "assembler", "sinter_press", "wire_mill", "circuit_assembler", "control_assembler"}
 
 
 def main() -> int:

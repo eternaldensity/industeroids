@@ -4,34 +4,91 @@
     "crush_iron": {
       "name": "Iron Crushing",
       "time_s": 2.0,
-      "inputs": { "iron_ore": 10 },
-      "outputs": { "iron_concentrate": 8 },
+      "inputs": {
+        "iron_ore": 10
+      },
+      "outputs": {
+        "iron_concentrate": 8
+      },
       "power_kw": 15,
       "machine": "crusher"
     },
     "arc_steel": {
       "name": "Fluxed Arc Steel",
       "time_s": 4.0,
-      "inputs": { "iron_concentrate": 10, "ice": 5 },
-      "outputs": { "steel": 12 },
+      "inputs": {
+        "iron_concentrate": 10,
+        "ice": 5
+      },
+      "outputs": {
+        "steel": 12
+      },
       "power_kw": 150,
       "machine": "arc_furnace"
     },
     "assemble_frame": {
       "name": "Machine Frame",
       "time_s": 3.0,
-      "inputs": { "steel": 4, "iron_ingot": 2 },
-      "outputs": { "machine_frame": 1 },
+      "inputs": {
+        "steel": 4,
+        "iron_ingot": 2
+      },
+      "outputs": {
+        "machine_frame": 1
+      },
       "power_kw": 40,
       "machine": "assembler"
     },
     "sinter_brick": {
       "name": "Sintered Regolith Brick",
       "time_s": 2.0,
-      "inputs": { "basalt": 4, "regolith": 4 },
-      "outputs": { "regolith_brick": 2 },
+      "inputs": {
+        "basalt": 4,
+        "regolith": 4
+      },
+      "outputs": {
+        "regolith_brick": 2
+      },
       "power_kw": 20,
       "machine": "sinter_press"
+    },
+    "wire_copper": {
+      "name": "Copper Wire",
+      "time_s": 2.0,
+      "inputs": {
+        "copper_ingot": 10
+      },
+      "outputs": {
+        "copper_wire": 10
+      },
+      "power_kw": 40,
+      "machine": "wire_mill"
+    },
+    "print_circuit": {
+      "name": "Printed Circuit",
+      "time_s": 3.0,
+      "inputs": {
+        "copper_wire": 8,
+        "silicon_wafer": 4
+      },
+      "outputs": {
+        "circuit": 4
+      },
+      "power_kw": 80,
+      "machine": "circuit_assembler"
+    },
+    "assemble_control": {
+      "name": "Control Unit",
+      "time_s": 4.0,
+      "inputs": {
+        "circuit": 4,
+        "steel": 2
+      },
+      "outputs": {
+        "control_unit": 1
+      },
+      "power_kw": 120,
+      "machine": "control_assembler"
     }
   }
 }

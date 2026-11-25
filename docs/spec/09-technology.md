@@ -68,7 +68,7 @@ The strategy:
 
 ### 2.3 Native toolchain (Rust preferred — proven in vertical slice)
 
-- **Rust:** stable toolchain + `godot-rust` (`gdext` 0.5.6, API 4.6 / runtime 4.7.2); `cargo` builds a `cdylib` (`rust/src/lib.rs` → `rust/bin/industeroids_native_v3.dll`) loaded via `industeroids.gdextension`.
+- **Rust:** stable toolchain + `godot-rust` (`gdext` 0.5.6, API 4.6 / runtime 4.7.2); `cargo` builds a `cdylib` (`rust/src/lib.rs` → `rust/bin/industeroids_native_v4.dll`) loaded via `industeroids.gdextension`.
 - **Windows DLL locking workflow:** when the Godot editor is open on Windows, it locks the loaded `.dll`. Builds use `cargo build --release --target-dir target2` and copy to a versioned binary path in `rust/bin/` if hot-reloading while the editor is active.
 - **Fallback:** `godot-cpp` + SCons/CMake (plus a GDScript `SurfaceTool` fallback mesher in `voxel_world.gd`) so the project can still boot even without a compiled native binary.
 - **CI:** `cargo fmt`, `clippy`, `cargo test`, cross-compile (Windows/Linux), artifact to Godot's `rust/bin/`.
@@ -408,6 +408,7 @@ save_<id>/
 - Save/load and claim travel are disabled during sessions to avoid divergent claim state.
 - A3.2 adds host-authoritative shared pickups (spawn/collect RPCs) and charge beacons (host placement/detonation), plus 4 Hz belt item-position replication for client visuals.
 - A3.3 adds host-owned crew bank/contract state sync, host-validated machine cost/range for client builds, client visual animation (`VisualAnimator`), and 16 m/512-edit validation for client voxel batches.
+- Alpha Phase 5 adds copper/silicon ore thresholds/compositions and Rust vertex colors (`industeroids_native_v4.dll`), three data-driven electronics processors, and build-page selection.
 - Remaining: terminal purchase authority, rate limiting/permissions/rollback, dedicated server, interest management, host migration.
 
 ### 12.2 Replication

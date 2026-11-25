@@ -89,6 +89,9 @@
 | Contract sync | 5 Hz / on change | `network_manager.gd` | Shared charter/forge state |
 | Client edit validation | ≤16 m, ≤512 edits/batch | `network_manager.gd` | Basic host-side range/size check |
 | Client build validation | ≤14 m; shared-bank cost | `network_manager.gd` | Host checks cost/range |
+| Electronics chain | Furnace Cu/Si; Wire 300/min; Circuits 80/min; Control 15/min | `furnace.gd`, `processor.gd`, `recipes.json` | 7 data recipes |
+| Electronics contract | 2 control units + 6 circuits → 1200 cr | `player.gd` | After Cold Forge |
+| Claim compositions | Cinder 13/8/7.5/6.7; Rustline 20/3.6/28/3.6; Glass 4/14/3.6/25 | `claims.gd`, `voxel_world.gd` | Fe/Ice/Cu/Si % |
 
 ---
 

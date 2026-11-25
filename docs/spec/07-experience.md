@@ -39,6 +39,7 @@
 | Suit Cargo Manifest (inspect / jettison rock) | I (or Tab) |
 | Build Mode Toggle | B |
 | Select Machine (in Build Mode) | 1–9 and 0 |
+| Build Page | Tab |
 | Claim Board / Travel | M |
 | Co-op Session Panel | C |
 | Rotate Hologram | R |
@@ -120,7 +121,7 @@
 ## 4. Key screens and flows
 
 ### 4.1 Build mode (`B`)
-- **Entry:** `B`; keys `1–9` and `0` select machine (`1` Furnace 40 cr · `2` Mining Rig 70 cr · `3` Belt 10 cr · `4` Storage 20 cr · `5` Generator 80 cr · `6` Fabricator 90 cr · `7` Crusher 60 cr · `8` Arc Furnace 150 cr · `9` Assembler 120 cr · `0` Sinter Press 50 cr); radial categories in Alpha/Beta.
+- **Entry:** `B`; **Tab** cycles build pages; keys `1–9`/`0` select within the page. Page 1: furnace, rig, belt, storage, generator, fabricator, crusher, arc furnace, assembler, sinter press. Page 2: Wire Mill 70 cr, Circuit Assembler 110 cr, Control Assembler 160 cr. Radial categories later.
 - **Hologram:** dynamically resizes to the selected machine's exact bounding box (`2×2×2`, `1×1×1`, `0.6×0.2×4.0` belt, `2×1.6×2` fabricator), aligns its local `+Y` to the targeted voxel face normal (`_surface_basis`), and renders a forward cone arrow (`Arrow`) when placing belts.
 - **Automatic foundation plinths:** On sloped or stepped voxel terrain, placement scans all columns in the machine's footprint and extrudes a concrete foundation plinth down to `min_top + 1` so machines never float.
 - **Controls:** rotate (`R`), place (`LMB`), cancel (`RMB`/`B`), dismantle aimed machine for 50% refund (`X`), nudge (arrows), zoop (drag), undo (`Ctrl+Z`).
@@ -163,8 +164,8 @@
 ### 4.6 Suit Cargo Manifest (`I` — proven in vertical slice)
 - **Header & capacity bar:** `SUIT CARGO`, live unit counter (`69 / 200 u` or `200 / 200 u  FULL`), close button (`✕`), and a styled `ProgressBar` whose fill shifts from cyan (`<80%`) to amber (`≥80%`) to crimson (`100% FULL`).
 - **Manifest valuation:** live summary line (`Manifest value: 222 cr   ·   7 item types`).
-- **10-Material Visual Slot Grid (3 columns, 4 rows):**
-  - Covers every material that can enter suit cargo: **Iron Ingot (`5 cr/u`)**, **Steel (`12 cr/u`)**, **Steel Beam (`30 cr/u`)**, **Machine Frame (`80 cr/u`)**, **Iron Concentrate (`3 cr/u`)**, **Regolith Brick (`2 cr/u`)**, **Iron Ore (`raw material`)**, **Ice (`raw material`)**, **Basalt (`inert · jettison`)**, and **Regolith (`inert · jettison`)**.
+- **17-Material Visual Slot Grid (3 columns, 6 rows):**
+  - Covers every material that can enter suit cargo, including iron/steel/beam/frame/concentrate/brick, copper ingot, wafer, wire, circuit, control unit, iron/ice/copper/silicon ore, basalt, and regolith.
   - Each slot card (`190 × 92 px`) displays a mineral color chip (`38 × 38 px`), material name, bold unit count (`18 u`), value/role tag, and rich hover tooltip (`Materials.description_of(mat)`). Empty slots (`0 u`) dim to `55%` opacity.
 - **Slot Selection & Waste-Rock Jettison Controls:**
   - Clicking any slot highlights its border (`2 px` high-alpha mineral tint) and updates the action bar (`Selected: 9 basalt`).
@@ -182,10 +183,11 @@
 ### 4.8 Assay Terminal (`T`) & Contracts
 - **Centered modal (`BELT ASSAY TERMINAL`):**
   - Header summary: `Credits: 60   ·   Charges: 2   ·   Drill Mk 1 (3.5 m)` and `Charter: 0/6 beams delivered`.
-  - **Itemised `SELL CARGO` table (6 rows):** Dedicated row for each processed commodity (**Iron Ingot `5 cr/u`**, **Steel `12 cr/u`**, **Steel Beam `30 cr/u`**, **Iron Concentrate `3 cr/u`**, **Machine Frame `80 cr/u`**, **Regolith Brick `2 cr/u`**) with live unit count, unit price, a quantity **SpinBox (`1..stock`)**, **Sell** button (sells exact SpinBox quantity), and **All** button (sells all units of that single commodity without touching other stock). Rows with `0 u` dim and disable automatically.
+  - **Itemised `SELL CARGO` table (11 rows):** Dedicated row for each processed commodity (**Iron Ingot `5 cr/u`**, **Steel `12 cr/u`**, **Steel Beam `30 cr/u`**, **Iron Concentrate `3 cr/u`**, **Machine Frame `80 cr/u`**, **Regolith Brick `2 cr/u`**, **Copper Ingot `8`**, **Wafer `10`**, **Wire `6`**, **Circuit `25`**, **Control Unit `120`**) with live unit count, unit price, a quantity **SpinBox (`1..stock`)**, **Sell** button (sells exact SpinBox quantity), and **All** button (sells all units of that single commodity without touching other stock). Rows with `0 u` dim and disable automatically.
   - **Raw material notice:** Explicitly informs the player that raw ore and rock have no buyer and points to the Suit Cargo Manifest (`I`) to jettison rock.
   - **Charter Contract button:** `Deliver beams to charter (3/6, +400 cr)` — accepts partial or full beam deliveries from suit cargo, pays out `+400 cr` on reaching `6/6`, and locks to `Charter complete (+400 cr paid)`.
   - **Cold Forge Contract button:** unlocks after the charter; `Cold Forge: 2/4 frames · 4/6 beams (+900 cr)`, enabled only when both cargo requirements are met, then locks to `Cold Forge complete (+900 cr paid)`.
+  - **Electronics Contract button:** unlocks after Cold Forge; `Electronics: 2/2 control units · 6/6 circuits (+1200 cr)`, then locks to complete.
   - **Equipment buttons:** `Buy demolition charge (10 cr)` and `Upgrade drill (50 cr)`.
 - **Campaign Contract Board & Codex (`J` / `K`):** board with faction filters, active tracking, tutorial replay, and searchable codex.
 

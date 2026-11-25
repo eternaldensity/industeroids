@@ -1937,7 +1937,7 @@ func _on_deliver_forge_contract() -> void:
         return
     var net := _network()
     if net != null and net.is_client():
-        net.request_forge_delivery(FORGE_FRAME_TARGET, FORGE_BEAM_TARGET)
+        net.request_forge_delivery(FORGE_FRAME_TARGET, FORGE_BEAM_TARGET, frames, beams, cargo.duplicate(), cargo_units)
         cargo[MAT_FRAME] = frames - FORGE_FRAME_TARGET
         if cargo[MAT_FRAME] <= 0:
             cargo.erase(MAT_FRAME)
@@ -1979,7 +1979,7 @@ func _on_deliver_electronics_contract() -> void:
         return
     var net := _network()
     if net != null and net.is_client():
-        net.request_electronics_delivery(ELECTRONICS_CONTROL_TARGET, ELECTRONICS_CIRCUIT_TARGET)
+        net.request_electronics_delivery(ELECTRONICS_CONTROL_TARGET, ELECTRONICS_CIRCUIT_TARGET, units, circuits, cargo.duplicate(), cargo_units)
         cargo[MAT_CONTROL_UNIT] = units - ELECTRONICS_CONTROL_TARGET
         if cargo[MAT_CONTROL_UNIT] <= 0:
             cargo.erase(MAT_CONTROL_UNIT)
@@ -2015,7 +2015,7 @@ func _sell_units(mat: int, amount: int) -> void:
     amount = clampi(amount, 1, have)
     var net := _network()
     if net != null and net.is_client():
-        net.request_sell(mat, amount)
+        net.request_sell(mat, amount, have, cargo.duplicate(), cargo_units)
         cargo[mat] = have - amount
         if cargo[mat] <= 0:
             cargo.erase(mat)
@@ -2053,7 +2053,7 @@ func _on_deliver_contract() -> void:
             return
         var cneed: int = CONTRACT_TARGET - contract_delivered
         var ctake: int = mini(cbeams, cneed)
-        net.request_charter_delivery(ctake)
+        net.request_charter_delivery(ctake, cbeams, cargo.duplicate(), cargo_units)
         cargo[MAT_BEAM] = cbeams - ctake
         if cargo[MAT_BEAM] <= 0:
             cargo.erase(MAT_BEAM)
@@ -2267,7 +2267,7 @@ func _try_deposit_client(near: Node, net: Node) -> bool:
             if near.accepts(mat) and int(cargo.get(mat, 0)) > 0:
                 deposits[mat] = int(cargo[mat])
     if not deposits.is_empty():
-        net.request_machine_deposit(net_id, deposits)
+        net.request_machine_deposit(net_id, deposits, cargo.duplicate(), cargo_units)
         var moved := 0
         for mat in deposits:
             moved += int(deposits[mat])

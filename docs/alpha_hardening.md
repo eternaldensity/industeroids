@@ -72,6 +72,7 @@ Host-side checks added:
 | Crew charge placement | client request decremented crew charges to 1 and placed a charge on both peers |
 | Shared build cost | earlier crusher test deducted 60 cr on host/client |
 | Atomic save | second save created backup; corrupted main loaded backup successfully |
+| Host-authoritative cargo | peer cargo snapshots, sell/deposit validation, collect correction, host-side updates |
 | Dedicated CLI | headless `--host=7803` started host |
 | Existing regression | content 7 recipes, balance 44/44, docs 27 files, unit tests 8/8 |
 

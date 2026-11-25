@@ -35,6 +35,8 @@ const COLORS := {
 }
 
 const DESCRIPTIONS := {
+    BASALT: "Inert rock. Worthless to the charter; jettison it to free cargo space.",
+    REGOLITH: "Loose surface rock. Worthless to the charter; jettison it to free cargo space.",
     IRON: "Raw ore. Ten iron plus five ice smelts into eight steel; iron alone makes ingots.",
     ICE: "Volatile ice. Used as furnace flux to turn iron into steel.",
     INGOT: "Smelted iron. Sells for 5 cr each.",

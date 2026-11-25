@@ -15,11 +15,14 @@ const MOUSE_SENS: float = 0.002
 const MAT_AIR: int = 0
 const MAT_IRON: int = 2
 const MAT_ICE: int = 3
+const MAT_BASALT: int = 1
+const MAT_REGOLITH: int = 4
 const MAT_INGOT: int = 5
 const MAT_STEEL: int = 6
 const MAT_BEAM: int = 7
 const CARGO_CAP: int = 200
-const INVENTORY_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_IRON, MAT_ICE]
+const INVENTORY_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_IRON, MAT_ICE, MAT_BASALT, MAT_REGOLITH]
+const SELLABLE_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM]
 const CONTRACT_TARGET: int = 6
 const CONTRACT_REWARD: int = 400
 const VOXEL_VOLUME: float = 1.0
@@ -67,6 +70,12 @@ var inv_capacity_label: Label
 var inv_value_label: Label
 var inv_slots: Dictionary = {}
 var inv_fill_style: StyleBoxFlat
+var inv_selected_mat: int = -1
+var inv_selection_label: Label
+var inv_jettison_one: Button
+var inv_jettison_stack: Button
+var inv_vent_rock: Button
+var terminal_sell_rows: Dictionary = {}
 var contract_label: Label
 var contract_delivered: int = 0
 var contract_complete: bool = false
@@ -344,7 +353,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open:
+    if inventory_open or terminal_open:
         interact_panel.visible = false
         return
     if build_mode:
@@ -388,7 +397,7 @@ func _update_interact_prompt() -> void:
 func _update_crosshair() -> void:
     if crosshair == null or asteroid == null:
         return
-    if inventory_open:
+    if inventory_open or terminal_open:
         crosshair.visible = false
         return
     crosshair.visible = true
@@ -411,10 +420,14 @@ func _unhandled_input(event: InputEvent) -> void:
             if event.keycode == KEY_ESCAPE:
                 _close_inventory()
             return
-        if event.keycode == KEY_ESCAPE:
-            if terminal_open:
+        if terminal_open:
+            if event.keycode == KEY_T:
+                _try_terminal()
+            elif event.keycode == KEY_ESCAPE:
                 _close_terminal()
-            elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+            return
+        if event.keycode == KEY_ESCAPE:
+            if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
                 Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
             else:
                 Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -733,11 +746,20 @@ func _create_terminal_ui() -> void:
     canvas.layer = 10
     add_child(canvas)
     terminal_ui = PanelContainer.new()
-    terminal_ui.position = Vector2(520, 220)
-    terminal_ui.custom_minimum_size = Vector2(480, 400)
+    terminal_ui.anchor_left = 0.5
+    terminal_ui.anchor_top = 0.5
+    terminal_ui.anchor_right = 0.5
+    terminal_ui.anchor_bottom = 0.5
+    terminal_ui.offset_left = -300.0
+    terminal_ui.offset_top = -250.0
+    terminal_ui.offset_right = 300.0
+    terminal_ui.offset_bottom = 250.0
     var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.03, 0.05, 0.08, 0.96)
+    style.bg_color = Color(0.03, 0.05, 0.08, 0.985)
     style.border_width_left = 2
+    style.border_width_top = 2
+    style.border_width_right = 2
+    style.border_width_bottom = 2
     style.border_color = Color(0.2, 0.9, 0.7, 0.9)
     style.corner_radius_top_left = 8
     style.corner_radius_top_right = 8
@@ -758,12 +780,20 @@ func _create_terminal_ui() -> void:
     title.add_theme_color_override("font_color", Color(0.3, 0.95, 0.75))
     vb.add_child(title)
     terminal_info = Label.new()
-    terminal_info.add_theme_font_size_override("font_size", 15)
+    terminal_info.add_theme_font_size_override("font_size", 14)
     vb.add_child(terminal_info)
-    var sell := Button.new()
-    sell.text = "Sell ingots / steel / beams"
-    sell.pressed.connect(_on_sell_processed)
-    vb.add_child(sell)
+    var sell_header := Label.new()
+    sell_header.text = "SELL CARGO"
+    sell_header.add_theme_font_size_override("font_size", 12)
+    sell_header.add_theme_color_override("font_color", Color(0.5, 0.7, 0.8))
+    vb.add_child(sell_header)
+    for mat in SELLABLE_MATS:
+        vb.add_child(_make_terminal_sell_row(mat))
+    var buy_note := Label.new()
+    buy_note.text = "Raw ore and rock have no buyer. Use the suit manifest (I) to jettison rock."
+    buy_note.add_theme_font_size_override("font_size", 11)
+    buy_note.add_theme_color_override("font_color", Color(0.5, 0.6, 0.68))
+    vb.add_child(buy_note)
     terminal_contract_button = Button.new()
     terminal_contract_button.text = "Deliver charter contract"
     terminal_contract_button.pressed.connect(_on_deliver_contract)
@@ -781,6 +811,54 @@ func _create_terminal_ui() -> void:
     close.pressed.connect(_close_terminal)
     vb.add_child(close)
     terminal_ui.visible = false
+
+func _make_terminal_sell_row(mat: int) -> HBoxContainer:
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 6)
+    var name_label := Label.new()
+    name_label.text = Materials.name_of(mat).capitalize()
+    name_label.custom_minimum_size = Vector2(132, 0)
+    name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    name_label.add_theme_font_size_override("font_size", 14)
+    row.add_child(name_label)
+    var units_label := Label.new()
+    units_label.custom_minimum_size = Vector2(52, 0)
+    units_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    units_label.add_theme_font_size_override("font_size", 14)
+    row.add_child(units_label)
+    var price_label := Label.new()
+    price_label.text = "%d cr/u" % Materials.sell_price(mat)
+    price_label.custom_minimum_size = Vector2(62, 0)
+    price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    price_label.add_theme_font_size_override("font_size", 12)
+    price_label.add_theme_color_override("font_color", Color(0.85, 0.75, 0.4))
+    row.add_child(price_label)
+    var spin := SpinBox.new()
+    spin.min_value = 1
+    spin.max_value = 1
+    spin.step = 1
+    spin.value = 1
+    spin.custom_minimum_size = Vector2(78, 26)
+    spin.tooltip_text = "Quantity to sell"
+    row.add_child(spin)
+    var sell := Button.new()
+    sell.text = "Sell"
+    sell.custom_minimum_size = Vector2(58, 26)
+    sell.pressed.connect(_on_sell_material.bind(mat, spin))
+    row.add_child(sell)
+    var all := Button.new()
+    all.text = "All"
+    all.custom_minimum_size = Vector2(44, 26)
+    all.pressed.connect(_on_sell_all.bind(mat, spin))
+    row.add_child(all)
+    terminal_sell_rows[mat] = {
+        "row": row,
+        "units": units_label,
+        "spin": spin,
+        "sell": sell,
+        "all": all,
+    }
+    return row
 
 func _make_inventory_slot(mat: int) -> PanelContainer:
     var slot := PanelContainer.new()
@@ -839,12 +917,21 @@ func _make_inventory_slot(mat: int) -> PanelContainer:
 
     var value_label := Label.new()
     var price: int = Materials.sell_price(mat)
-    value_label.text = ("%d cr / u" % price) if price > 0 else "raw material"
+    if mat == MAT_BASALT or mat == MAT_REGOLITH:
+        value_label.text = "inert · jettison"
+    elif price > 0:
+        value_label.text = "%d cr / u" % price
+    else:
+        value_label.text = "raw material"
     value_label.add_theme_font_size_override("font_size", 11)
     value_label.add_theme_color_override("font_color", Color(0.55, 0.64, 0.72))
     col.add_child(value_label)
 
-    inv_slots[mat] = {"slot": slot, "count": count_label}
+    for child in [hb, chip, col, name_label, count_label, value_label]:
+        child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    slot.mouse_filter = Control.MOUSE_FILTER_STOP
+    slot.gui_input.connect(_on_inv_slot_input.bind(mat))
+    inv_slots[mat] = {"slot": slot, "count": count_label, "style": slot_style}
     return slot
 
 func _create_inventory_ui() -> void:
@@ -862,9 +949,9 @@ func _create_inventory_ui() -> void:
     inventory_ui.anchor_right = 0.5
     inventory_ui.anchor_bottom = 0.5
     inventory_ui.offset_left = -320.0
-    inventory_ui.offset_top = -220.0
+    inventory_ui.offset_top = -280.0
     inventory_ui.offset_right = 320.0
-    inventory_ui.offset_bottom = 220.0
+    inventory_ui.offset_bottom = 280.0
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.025, 0.04, 0.06, 0.97)
     style.border_width_left = 2
@@ -948,8 +1035,35 @@ func _create_inventory_ui() -> void:
     for mat in INVENTORY_MATS:
         grid.add_child(_make_inventory_slot(mat))
 
+    var action_row := HBoxContainer.new()
+    action_row.add_theme_constant_override("separation", 6)
+    inv_selection_label = Label.new()
+    inv_selection_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    inv_selection_label.add_theme_font_size_override("font_size", 12)
+    inv_selection_label.add_theme_color_override("font_color", Color(0.78, 0.84, 0.9))
+    action_row.add_child(inv_selection_label)
+    inv_jettison_one = Button.new()
+    inv_jettison_one.text = "Jettison 1"
+    inv_jettison_one.tooltip_text = "Permanently vent one unit of the selected cargo"
+    inv_jettison_one.custom_minimum_size = Vector2(94, 28)
+    inv_jettison_one.pressed.connect(_on_jettison_one)
+    action_row.add_child(inv_jettison_one)
+    inv_jettison_stack = Button.new()
+    inv_jettison_stack.text = "Jettison stack"
+    inv_jettison_stack.tooltip_text = "Permanently vent the selected stack"
+    inv_jettison_stack.custom_minimum_size = Vector2(118, 28)
+    inv_jettison_stack.pressed.connect(_on_jettison_stack)
+    action_row.add_child(inv_jettison_stack)
+    inv_vent_rock = Button.new()
+    inv_vent_rock.text = "Vent all rock"
+    inv_vent_rock.tooltip_text = "Dump all basalt and regolith to free cargo space"
+    inv_vent_rock.custom_minimum_size = Vector2(108, 28)
+    inv_vent_rock.pressed.connect(_on_vent_rock)
+    action_row.add_child(inv_vent_rock)
+    vb.add_child(action_row)
+
     var foot := Label.new()
-    foot.text = "I / Esc  close   ·   E at a machine  deposit / collect"
+    foot.text = "Click a slot to select  ·  I / Esc close  ·  E at a machine deposits / collects"
     foot.add_theme_font_size_override("font_size", 12)
     foot.add_theme_color_override("font_color", Color(0.52, 0.62, 0.7))
     vb.add_child(foot)
@@ -986,6 +1100,78 @@ func _refresh_inventory() -> void:
         inv_fill_style.bg_color = Color(0.95, 0.7, 0.25)
     else:
         inv_fill_style.bg_color = Color(0.25, 0.75, 0.95)
+    _update_inv_selection_style()
+    _update_inv_actions()
+
+func _on_inv_slot_input(event: InputEvent, mat: int) -> void:
+    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+        inv_selected_mat = mat
+        _update_inv_selection_style()
+        _update_inv_actions()
+
+func _update_inv_selection_style() -> void:
+    for mat in inv_slots:
+        var slot: Dictionary = inv_slots[mat]
+        var style: StyleBoxFlat = slot.get("style")
+        if style == null:
+            continue
+        var selected := int(mat) == inv_selected_mat
+        var width := 2 if selected else 1
+        style.border_width_left = width
+        style.border_width_top = width
+        style.border_width_right = width
+        style.border_width_bottom = width
+        var tint := Materials.color_of(int(mat))
+        style.border_color = Color(tint.r, tint.g, tint.b, 0.95 if selected else 0.35)
+
+func _update_inv_actions() -> void:
+    if inv_selection_label == null:
+        return
+    var n: int = int(cargo.get(inv_selected_mat, 0)) if inv_selected_mat >= 0 else 0
+    if inv_selected_mat < 0:
+        inv_selection_label.text = "Select a cargo slot to jettison units."
+    elif n <= 0:
+        inv_selection_label.text = "Selected: %s (empty)" % Materials.name_of(inv_selected_mat)
+    else:
+        inv_selection_label.text = "Selected: %d %s" % [n, Materials.name_of(inv_selected_mat)]
+    inv_jettison_one.disabled = n <= 0
+    inv_jettison_stack.disabled = n <= 0
+    inv_vent_rock.disabled = int(cargo.get(MAT_BASALT, 0)) + int(cargo.get(MAT_REGOLITH, 0)) <= 0
+
+func _jettison_selected(amount: int) -> void:
+    if inv_selected_mat < 0:
+        return
+    var have: int = int(cargo.get(inv_selected_mat, 0))
+    if have <= 0:
+        _flash("Nothing to jettison")
+        return
+    amount = clampi(amount, 1, have)
+    cargo[inv_selected_mat] = have - amount
+    if cargo[inv_selected_mat] <= 0:
+        cargo.erase(inv_selected_mat)
+    cargo_units -= amount
+    _update_cargo_label()
+    _flash("Jettisoned %d %s" % [amount, Materials.name_of(inv_selected_mat)])
+
+func _on_jettison_one() -> void:
+    _jettison_selected(1)
+
+func _on_jettison_stack() -> void:
+    _jettison_selected(int(cargo.get(inv_selected_mat, 0)))
+
+func _on_vent_rock() -> void:
+    var removed := 0
+    for mat in [MAT_BASALT, MAT_REGOLITH]:
+        var n: int = int(cargo.get(mat, 0))
+        if n > 0:
+            cargo.erase(mat)
+            cargo_units -= n
+            removed += n
+    if removed <= 0:
+        _flash("No rock to vent")
+        return
+    _update_cargo_label()
+    _flash("Vented %d units of rock" % removed)
 
 func _toggle_inventory() -> void:
     if inventory_open:
@@ -1035,42 +1221,59 @@ func _try_terminal() -> void:
 func _refresh_terminal() -> void:
     if terminal_info == null:
         return
-    var ingots: int = cargo.get(MAT_INGOT, 0)
-    var steel: int = cargo.get(MAT_STEEL, 0)
-    var beams: int = cargo.get(MAT_BEAM, 0)
     var charter := "COMPLETE  (+%d cr)" % CONTRACT_REWARD if contract_complete else "%d/%d beams delivered" % [contract_delivered, CONTRACT_TARGET]
-    terminal_info.text = "Credits: %d    Charges: %d\nCargo: %d ingot  ·  %d steel  ·  %d beam\nCharter: %s\nDrill Mk %d  ·  range %.1f m  ·  power %.1f" % [
-        credits, charges, ingots, steel, beams, charter, drill_level, drill_range, drill_power]
+    terminal_info.text = "Credits: %d   ·   Charges: %d   ·   Drill Mk %d (%.1f m)\nCharter: %s" % [
+        credits, charges, drill_level, drill_range, charter]
+    for mat in SELLABLE_MATS:
+        var n: int = int(cargo.get(mat, 0))
+        var row: Dictionary = terminal_sell_rows.get(mat, {})
+        if row.is_empty():
+            continue
+        var units: Label = row["units"]
+        units.text = "%d u" % n
+        var spin: SpinBox = row["spin"]
+        spin.max_value = maxi(n, 1)
+        spin.get_line_edit().editable = n > 0
+        spin.value = clampf(spin.value, 1, maxi(n, 1)) if n > 0 else 1
+        var sell: Button = row["sell"]
+        var all: Button = row["all"]
+        sell.disabled = n <= 0
+        all.disabled = n <= 0
+        var row_control: HBoxContainer = row["row"]
+        row_control.modulate = Color(1, 1, 1, 1) if n > 0 else Color(0.62, 0.67, 0.72, 0.55)
     if terminal_contract_button != null:
         if contract_complete:
             terminal_contract_button.text = "Charter complete  (+%d cr paid)" % CONTRACT_REWARD
             terminal_contract_button.disabled = true
         else:
+            var beams: int = int(cargo.get(MAT_BEAM, 0))
             terminal_contract_button.text = "Deliver beams to charter  (%d/%d, +%d cr)" % [
                 contract_delivered + mini(beams, CONTRACT_TARGET - contract_delivered), CONTRACT_TARGET, CONTRACT_REWARD]
             terminal_contract_button.disabled = beams <= 0
 
-func _on_sell_processed() -> void:
-    var total := 0
-    var lines := PackedStringArray()
-    for mat in [MAT_INGOT, MAT_STEEL, MAT_BEAM]:
-        var n: int = cargo.get(mat, 0)
-        if n <= 0:
-            continue
-        var price: int = Materials.sell_price(mat)
-        total += n * price
-        cargo_units -= n
-        cargo.erase(mat)
-        lines.append("%d %s (+%d)" % [n, Materials.name_of(mat), n * price])
-    if total <= 0:
-        _flash("No processed cargo to sell")
+func _sell_units(mat: int, amount: int) -> void:
+    var have: int = int(cargo.get(mat, 0))
+    if have <= 0:
+        _flash("No %s to sell" % Materials.name_of(mat))
         return
-    credits += total
-    credits_earned += total
+    amount = clampi(amount, 1, have)
+    var value: int = amount * Materials.sell_price(mat)
+    cargo[mat] = have - amount
+    if cargo[mat] <= 0:
+        cargo.erase(mat)
+    cargo_units -= amount
+    credits += value
+    credits_earned += value
     _update_cargo_label()
     _update_progression_hud()
     _refresh_terminal()
-    _flash("Sold %s" % ", ".join(lines))
+    _flash("Sold %d %s  (+%d cr)" % [amount, Materials.name_of(mat), value])
+
+func _on_sell_material(mat: int, spin: SpinBox) -> void:
+    _sell_units(mat, int(round(spin.value)))
+
+func _on_sell_all(mat: int, _spin: SpinBox) -> void:
+    _sell_units(mat, int(cargo.get(mat, 0)))
 
 func _on_deliver_contract() -> void:
     if contract_complete:

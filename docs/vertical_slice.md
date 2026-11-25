@@ -43,6 +43,8 @@
 
 ### Economy, progression and the charter
 - **Terminal prices:** iron ingot 5 cr, steel 12 cr, steel beam 30 cr. Raw ore is not sellable — the charter pays for processed goods.
+- **Itemised selling:** each processed material has its own row with a quantity field, **Sell**, and **All**, so you can sell one unit, a partial stack, or one material type without touching the rest.
+- **Rock handling:** basalt and regolith picked up while drilling are real cargo. They appear in the suit manifest and can be jettisoned one at a time, by stack, or all at once with **Vent all rock**.
 - **Charges:** start with 2; buy for 10 cr; **G** places on a surface within 8 m; **H** detonates all placed charges (4 m blast).
 - **Drill upgrades:** Mk I–III, power 1.0 → 2.0 → 4.0, range 3.5 → 5.0 → 6.5 m (50 cr each).
 - **Charter contract:** deliver 6 steel beams at the terminal for **400 cr**. Progress is shown in the HUD (`Charter: deliver 2/6`) and on the terminal panel.
@@ -88,7 +90,7 @@
 - **Contextual prompt**: `[E] Deposit 5 iron + 2 ice into Furnace`, `[E] Collect 8 from Fabricator`, or `[T] Trade / upgrade` near the terminal.
 
 ### UI and onboarding
-- **Suit cargo inventory** (**I**): centered manifest with a capacity bar, live per-material slots (colour chip, name, unit count, sell price), manifest value in credits, item-type count, and a FULL warning. Empty slots dim; tooltips describe each material. Close with I, Esc, or the ✕ button. Opening it releases the mouse, stops the player, closes build/terminal UI, and blocks drilling/movement while visible.
+- **Suit cargo inventory** (**I**): centered manifest with a capacity bar, seven live material slots (iron ingot, steel, beam, iron ore, ice, basalt, regolith), manifest value in credits, item-type count, and a FULL warning. Slots show a colour chip, name, unit count, and either a sell price or `inert · jettison`; tooltips describe each material. Click a slot to select it, then **Jettison 1**, **Jettison stack**, or **Vent all rock**. Empty slots dim. Close with I, Esc, or the ✕ button. Opening it releases the mouse, stops the player, closes build/terminal UI, and blocks drilling/movement while visible.
 - The side HUD now keeps only a compact cargo summary (`46/200 u · 222 cr · [I] inventory`) instead of listing every item.
 - Panelised HUD: stats VBox (top-left), tutorial panel (top-centre), interaction prompt (lower-centre), hint bar (bottom), drill bar, mass flash, crosshair.
 - Tutorial manager with **8 objective steps tied to real state**: scan, drill, collect, deposit, sell, automate, refine steel, deliver the charter.
@@ -107,7 +109,8 @@
 | Belt throughput | 240 u/min, material id preserved |
 | Full chain | rig → belt → furnace → belt → fabricator produced 8 beams |
 | Contract | 6 beams → 400 cr, HUD + terminal updated |
-| Inventory UI | 5 material slots, live counts/value, capacity + FULL states verified |
+| Inventory UI | 7 material slots, selection + jettison, live counts/value, capacity + FULL states verified |
+| Terminal selling | partial quantity, per-material Sell/All, other stock untouched |
 | Save/load | machines, belts, inventories, cargo, contract restored |
 | Build placement | all six types spend the right credits and place validly |
 | Flat placement validity | 168/168 |

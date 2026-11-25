@@ -10,7 +10,7 @@ const Materials = preload("res://game/factory/materials.gd")
 var steps: Array[Dictionary] = [
     {"text": "1. Hold Q to scan. Red patches are iron, blue are ice.", "done": false},
     {"text": "2. Hold LMB to drill. Hardness sets the time; the bar under the crosshair fills.", "done": false},
-    {"text": "3. Walk over the dropped chunks to vacuum them into cargo. Press I to inspect it.", "done": false},
+    {"text": "3. Walk over drops to collect them. Press I to inspect cargo and vent unwanted rock.", "done": false},
     {"text": "4. Take ore to the furnace and press E. Ice + iron smelts into steel.", "done": false},
     {"text": "5. Press E again at the furnace to collect ingots, then T at the terminal to sell.", "done": false},
     {"text": "6. Build automation: B, then 2 = mining rig, 3 = belt. The starter generator powers them.", "done": false},

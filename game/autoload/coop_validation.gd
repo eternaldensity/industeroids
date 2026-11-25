@@ -4,7 +4,6 @@ extends RefCounted
 class_name CoopValidation
 
 var peer_rate: Dictionary = {}  # peer_id -> { action: last_ticks_msec }
-var last_request_ms: Dictionary = {}  # peer_id -> last accepted request time
 
 func rate_ok(peer: int, key: String, interval_ms: int) -> bool:
     var now := Time.get_ticks_msec()
@@ -14,7 +13,6 @@ func rate_ok(peer: int, key: String, interval_ms: int) -> bool:
         return false
     rates[key] = now
     peer_rate[peer] = rates
-    last_request_ms[peer] = now
     return true
 
 func clamp_cargo(cargo: Dictionary, cap: int) -> Dictionary:
@@ -81,6 +79,3 @@ func clear_peer(peer_cargo: Dictionary, peer_cargo_units: Dictionary,
     peer_cargo.erase(peer)
     peer_cargo_units.erase(peer)
     peer_rate.erase(peer)
-
-func last_request(peer: int) -> int:
-    return int(last_request_ms.get(peer, 0))

@@ -49,7 +49,6 @@ var _transform_timer: float = 0.0
 var _edit_timer: float = 0.0
 var _state_timer: float = 0.0
 var _crew_timer: float = 0.0
-var _cargo_timer: float = 0.0
 var _reconnect_ip: String = ""
 var _reconnect_port: int = DEFAULT_PORT
 var _reconnect_attempts: int = 0
@@ -373,12 +372,6 @@ func _process(delta: float) -> void:
                 _connect_deadline_ms = 0
                 _on_connection_failed()
             return
-        _cargo_timer += delta
-        if _cargo_timer >= 0.5:
-            _cargo_timer = 0.0
-            var cp := local_player()
-            if cp != null:
-                rpc_id(1, "_client_cargo", cp.cargo, cp.cargo_units)
     _transform_timer += delta
     if _transform_timer >= 0.05:
         _transform_timer = 0.0
@@ -634,21 +627,6 @@ func _crew_state(credits: int, delivered: int, complete: bool, forge: bool, elec
     p._update_progression_hud()
     if p.terminal_open:
         p._refresh_terminal()
-
-@rpc("any_peer", "reliable")
-func _client_cargo(cargo: Dictionary, units: int) -> void:
-    if not is_host():
-        return
-    var sender := multiplayer.get_remote_sender_id()
-    var now := Time.get_ticks_msec()
-    if now - validation.last_request(sender) < 1000:
-        return  # host state authoritative shortly after an action
-    var clean := validation.clamp_cargo(cargo, _cargo_cap())
-    peer_cargo[sender] = clean
-    var total := 0
-    for mat in clean:
-        total += int(clean[mat])
-    peer_cargo_units[sender] = mini(total, _cargo_cap())
 
 @rpc("any_peer", "reliable")
 func _request_sell(mat: int, amount: int, cargo_before: Dictionary, units_before: int) -> void:

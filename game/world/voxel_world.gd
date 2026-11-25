@@ -34,6 +34,10 @@ const FACE_VERTS: Array = [
 @export var radius_m: float = 25.0
 @export var density_t_per_m3: float = 2.5
 @export var seed: int = 12345
+@export var iron_threshold: float = 1.0
+@export var ice_threshold: float = 1.5
+@export var regolith_depth: float = 1.5
+@export var claim_name: String = "Claim"
 
 var mass_t: float = 0.0
 var spin_rpm: float = 0.5
@@ -44,6 +48,8 @@ var solid_voxels: int = 0
 var last_removed_materials: Dictionary = {}
 var material_counts: Dictionary = {}
 var asteroid_material: ShaderMaterial = null
+var edit_log: Dictionary = {}
+var _generating: bool = false
 
 var bricks: Dictionary = {}
 var dirty: bool = true
@@ -110,6 +116,8 @@ func set_voxel(vx: int, vy: int, vz: int, mat: int) -> void:
     var old := get_voxel(vx, vy, vz)
     if old == mat:
         return
+    if not _generating:
+        edit_log[Vector3i(vx, vy, vz)] = mat
     if old != MAT_AIR:
         material_counts[old] = maxi(0, material_counts.get(old, 0) - 1)
         solid_voxels -= 1
@@ -132,6 +140,8 @@ func set_voxel(vx: int, vy: int, vz: int, mat: int) -> void:
     dirty = true
 
 func _generate() -> void:
+    _generating = true
+    edit_log.clear()
     var r_vox := int(ceil(radius_m / VOXEL_SIZE))
     var r2 := radius_m * radius_m
     for vx in range(-r_vox, r_vox + 1):
@@ -145,16 +155,33 @@ func _generate() -> void:
                     continue
                 var mat := MAT_BASALT
                 var depth := radius_m - sqrt(d2)
-                if depth < 1.5:
+                if depth < regolith_depth:
                     mat = MAT_REGOLITH
                 # coherent ore veins (wavy planes) rather than random speckles
                 var vein := sin(vx * 0.35) + sin(vy * 0.35 + 1.3) + sin(vz * 0.35 + 2.1)
-                if vein > 1.0 and depth > 0.5:
+                if vein > iron_threshold and depth > 0.5:
                     mat = MAT_IRON
                 var ice_vein := sin(vx * 0.28 + 3.0) + sin(vy * 0.28 + 0.7) + sin(vz * 0.28 + 4.2)
-                if ice_vein > 1.5 and depth > 1.0:
+                if ice_vein > ice_threshold and depth > 1.0:
                     mat = MAT_ICE
                 set_voxel(vx, vy, vz, mat)
+    _generating = false
+
+func apply_edits(edits: Array) -> void:
+    for e in edits:
+        if e.size() >= 4:
+            set_voxel(int(e[0]), int(e[1]), int(e[2]), int(e[3]))
+    _recompute_mass()
+    _rebuild_mesh()
+
+func get_edit_entries() -> Array:
+    var out := []
+    for v in edit_log:
+        out.append([v.x, v.y, v.z, int(edit_log[v])])
+    return out
+
+func get_pristine_mass_t() -> float:
+    return (4.0 / 3.0) * PI * pow(radius_m, 3) * density_t_per_m3
 
 func _recompute_mass() -> void:
     var old_inertia := inertia

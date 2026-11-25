@@ -1,6 +1,6 @@
 # Vertical Slice — Status & Backlog
 
-> **Post-slice update:** Alpha Phase 1 (Cold Forge comminution/component tier) is implemented on top of this baseline. See [`alpha.md`](alpha.md). The numbers below describe the frozen vertical-slice baseline.
+> **Post-slice update:** Alpha Phase 1 (Cold Forge comminution/component tier) is implemented on top of this baseline. See [`alpha.md`](alpha.md) and [`alpha_a2.md`](alpha_a2.md). The numbers below describe the frozen vertical-slice baseline.
 
 **Status:** Feature-complete single-player slice — playable start-to-finish with a charter win condition
 **Goal:** Prove H1 (carve + build), H2 (mass legibility), H4 (place a production line) with a real, running build.

@@ -322,7 +322,7 @@ This example is the **vertical slice acceptance test**.
 | Rotate Hologram | R | Rotates around local surface normal |
 | Dismantle Aimed Machine | X | Deconstructs machine within 9 m for 50% credit refund |
 | Quick Save / Quick Load | F5 / F9 | Versioned JSON/binary save (voxels, machines, belts, cargo, charter) |
-| Belt Map / Contracts / Codex | M / J / K | Campaign navigation and reference screens |
+| Claim Board / Contracts / Codex | M / J / K | Claim travel and reference screens |
 | Ping (co-op) / Push-to-talk | Middle mouse / V | Multiplayer coordination |
 | Close UI / Pause / Free Mouse | Esc | Closes open inventory or terminal first; otherwise toggles mouse capture |
 

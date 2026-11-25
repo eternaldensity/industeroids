@@ -14,7 +14,8 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Data benchmarks:** [`docs/research/04-data-benchmarks.md`](docs/research/04-data-benchmarks.md)
 - **Numbers audit:** [`docs/spec/11-numbers-audit.md`](docs/spec/11-numbers-audit.md)
 - **Vertical slice (complete & verified):** [`docs/vertical_slice.md`](docs/vertical_slice.md) — frozen slice baseline
-- **Alpha Phase 1 (current):** [`docs/alpha.md`](docs/alpha.md) — Cold Forge content tier, data-driven processors, new contracts
+- **Alpha Phase 1:** [`docs/alpha.md`](docs/alpha.md) — Cold Forge content tier, data-driven processors, new contracts
+- **Alpha Phase 2 (current):** [`docs/alpha_a2.md`](docs/alpha_a2.md) — persistent claims, claim board (`M`), travel, save v3
 
 ## Repository map
 
@@ -43,6 +44,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 9 — review and release
 - [x] Stage 10 — playable Godot + Rust vertical slice & v0.2 spec alignment
 - [x] Stage 11 — Alpha Phase 1: Cold Forge industry tier (Crusher / Arc Furnace / Assembler / Sinter Press)
+- [x] Stage 12 — Alpha Phase 2: persistent claims, claim board and travel, voxel edit-log save fix
 
 ## Quick start for tools
 

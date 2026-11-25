@@ -39,11 +39,12 @@
 | Suit Cargo Manifest (inspect / jettison rock) | I (or Tab) |
 | Build Mode Toggle | B |
 | Select Machine (in Build Mode) | 1–9 and 0 |
+| Claim Board / Travel | M |
 | Rotate Hologram | R |
 | Dismantle Aimed Machine (50% refund) | X |
 | Nudge / Flashlight | Arrow keys / L |
 | Quick Save / Quick Load | F5 / F9 |
-| Map / Contracts / Codex | M / J / K |
+| Contracts / Codex | J / K |
 | Ping / Push-to-talk | Middle mouse / V |
 | Close UI / Pause / Free Mouse | Esc |
 
@@ -170,7 +171,14 @@
   - **Jettison stack:** permanently vents the entire selected stack.
   - **Vent all rock:** one-click purge that dumps all **Basalt** and **Regolith** simultaneously (`Vented 23 units of rock`), immediately freeing suit capacity after a demolition blast.
 
-### 4.7 Assay Terminal (`T`) & Contracts
+### 4.7 Claim Board (`M` — Alpha Phase 2)
+- Centered modal listing every claim: name, sector, resource tag, description, visited/current status, live iron/ice composition, mass, and license state.
+- Locked claim → **Unlock N cr**; unlocked → **Travel**; current → disabled `CURRENT`.
+- Opening releases the mouse, stops the player, closes build/inventory/terminal UI, and blocks world actions.
+- Travel instantly swaps the live asteroid, machines, terminal, and player return point; claim state persists per claim.
+- `M` / `Esc` close.
+
+### 4.8 Assay Terminal (`T`) & Contracts
 - **Centered modal (`BELT ASSAY TERMINAL`):**
   - Header summary: `Credits: 60   ·   Charges: 2   ·   Drill Mk 1 (3.5 m)` and `Charter: 0/6 beams delivered`.
   - **Itemised `SELL CARGO` table (6 rows):** Dedicated row for each processed commodity (**Iron Ingot `5 cr/u`**, **Steel `12 cr/u`**, **Steel Beam `30 cr/u`**, **Iron Concentrate `3 cr/u`**, **Machine Frame `80 cr/u`**, **Regolith Brick `2 cr/u`**) with live unit count, unit price, a quantity **SpinBox (`1..stock`)**, **Sell** button (sells exact SpinBox quantity), and **All** button (sells all units of that single commodity without touching other stock). Rows with `0 u` dim and disable automatically.

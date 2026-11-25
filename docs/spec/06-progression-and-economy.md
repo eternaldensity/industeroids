@@ -102,6 +102,13 @@ Example nodes:
 | Vesperite Metallurgy | 7 | 500,000 | Exotic lattice, ring segments |
 | Nyx Interface | 7 | 1,000,000 | Foundry Ring control |
 
+### 2.3.1 Claim travel & unlock economics (Alpha Phase 2)
+- The **Claim Board (`M`)** lists all known claims with composition, mass, status, and license cost.
+- **Unlock fees:** Cinder Shelf free; Rustline Vein `150 cr`; Glass Cryo Pocket `250 cr`. Fees are one-time campaign unlocks, not per-trip costs.
+- **Travel is instant** in Alpha Phase 2 (orbit/travel time remains the long-term model). Each claim keeps its own voxel edits, machines, terminal, and player return point.
+- **New claim beacon:** first arrival places a furnace, starter generator, and Assay Terminal on a flat shelf, so a new claim is playable without hauling the whole starter base.
+- **Progression intent:** unlock fees are priced against the charter (`400 cr`) and Cold Forge (`900 cr`) payouts, making the first new claim a deliberate post-industrial purchase rather than a menu freebie.
+
 ### 2.3 Licenses
 | License | Claims | Max asteroid | Sector access | Cost | Rep |
 |---|---|---:|---|---:|---:|

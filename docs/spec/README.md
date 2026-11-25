@@ -1,8 +1,8 @@
 # Industeroids — Game Specification
 
-**Version:** 0.2.1 (post-vertical-slice alignment; Alpha Phase 1 content)
+**Version:** 0.2.2 (Alpha Phase 1 content + Alpha Phase 2 persistent claims)
 **Date:** 2026-11-25
-**Status:** Vertical slice complete; Alpha Phase 1 (Cold Forge) implemented and verified. See `docs/vertical_slice.md` and `docs/alpha.md`.
+**Status:** Vertical slice complete; Alpha Phase 1 (Cold Forge) and Alpha Phase 2 (persistent claims/travel) implemented and verified. See `docs/vertical_slice.md`, `docs/alpha.md`, and `docs/alpha_a2.md`.
 
 > **The rock is the factory. The factory has mass.**
 
@@ -49,6 +49,7 @@ Research inputs are in `../research/`; derived data is in `../../data/`.
 | Machines | 60–90 (target 75) |
 | Recipes | 200–280 (target 245); playable Alpha tier: 7 |
 | Playable Alpha Phase 1 | 10 machines, 10 materials, 4 data processors, 2 contracts |
+| Playable Alpha Phase 2 | 3 persistent claim profiles, Claim Board (`M`), per-claim save state |
 | Technologies | 90–130 (target 110) |
 | Raw resources | 15 (8 families) |
 | Backbone intermediates | 5 |

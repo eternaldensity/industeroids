@@ -128,6 +128,15 @@ Each material has:
 | Radiation | 0–1 | Suit/health hazard |
 | Value | 1–1000 cr/u | Economy |
 
+### 3.4.1 Playable Alpha Phase 2 claims (implemented)
+| Claim | Sector | Radius | Density | Iron threshold | Ice threshold | Regolith | Composition | Unlock |
+|---|---|---:|---:|---:|---:|---:|---|---:|
+| Cinder Shelf 7 | Cinder Shoal | 18 m | 2.5 | 1.00 | 1.50 | 1.5 m | ~16% Fe · ~10% ice | free |
+| Rustline Vein | Rustline | 22 m | 3.2 | 0.45 | 2.05 | 0.9 m | ~33% Fe · ~4% ice | 150 cr |
+| Glass Cryo Pocket | Glass Belt | 20 m | 1.8 | 1.75 | 0.65 | 2.2 m | ~6% Fe · ~27% ice | 250 cr |
+
+The generator uses the same coherent wave-vein fields with per-claim thresholds, so each claim has a distinct resource identity and mass profile while sharing one deterministic generator. Claims persist independently through `ClaimManager`.
+
 ### 3.4 Ore deposition
 - **Coherent wave-plane veins (proven in vertical slice):** Rather than high-frequency random noise (which scatters isolated single-voxel speckles that are frustrating to mine and ugly when meshed), veins are generated from **intersections of low-frequency 3D phase-shifted wave fields** (e.g., `sin(0.35 x) + sin(0.35 y + φ₁) + sin(0.35 z + φ₂) > threshold`, gated by depth below the regolith skin). This creates continuous, snaking mineral seams that breach the regolith as readable surface outcrops and plunge into the crust so a player or mining rig can follow a rich seam inward.
 - **Veins:** 3D ribbons along wave/fracture planes; thickness 0.5–8 m; grade 0.5–8%.

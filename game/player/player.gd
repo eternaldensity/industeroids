@@ -97,6 +97,10 @@ var inv_jettison_one: Button
 var inv_jettison_stack: Button
 var inv_vent_rock: Button
 var terminal_sell_rows: Dictionary = {}
+var claim_board_ui: PanelContainer
+var claim_open: bool = false
+var claim_rows: Dictionary = {}
+var claim_credits_label: Label
 var contract_label: Label
 var forge_label: Label
 var contract_delivered: int = 0
@@ -194,6 +198,7 @@ func _ready() -> void:
     _create_hologram()
     _create_terminal_ui()
     _create_inventory_ui()
+    _create_claim_board_ui()
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _machine_size(name: String) -> Vector3:
@@ -251,6 +256,38 @@ func _input(event: InputEvent) -> void:
         pitch -= event.relative.y * MOUSE_SENS
         pitch = clampf(pitch, -1.35, 1.35)
 
+# Rebind the player to a newly loaded claim asteroid.
+func bind_asteroid(ast: Node, pristine_mass: float = -1.0) -> void:
+    asteroid = ast
+    var tut := get_node_or_null("/root/Tutorial")
+    if tut != null:
+        tut.asteroid = ast
+    placed_machines.clear()
+    placed_charges.clear()
+    initial_mass = pristine_mass if pristine_mass > 0.0 else asteroid.get_mass_t()
+    initial_spin = 0.5
+    if mass_bar != null:
+        mass_bar.max_value = maxf(initial_mass, 1.0)
+    scan_strength = 0.0
+    drill_progress = 0.0
+    drill_target = Vector3i(9999, 9999, 9999)
+    _update_hud()
+    _update_progression_hud()
+    _update_scan_hud()
+    _update_drill_bar()
+
+# Place the player on a claim surface with radial-up orientation.
+func spawn_on_claim(pos: Vector3, up: Vector3) -> void:
+    velocity = Vector3.ZERO
+    global_position = pos
+    yaw = 0.0
+    body_basis = _surface_basis(up.normalized(), yaw)
+    pitch = -0.5
+    global_transform = Transform3D(body_basis, global_position)
+    if camera != null:
+        camera.position = Vector3(0, 1.6, 0)
+        camera.rotation = Vector3(pitch, 0, 0)
+
 # Build a basis whose local Y is the given surface normal, rotated by yaw around it.
 func _surface_basis(normal: Vector3, yaw_offset: float = 0.0) -> Basis:
     var up := normal.normalized()
@@ -289,7 +326,7 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var ui_open := inventory_open or terminal_open
+    var ui_open := inventory_open or terminal_open or claim_open
     var input_dir := Vector2.ZERO
     if not ui_open:
         input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -377,7 +414,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open:
+    if inventory_open or terminal_open or claim_open:
         interact_panel.visible = false
         return
     if build_mode:
@@ -421,7 +458,7 @@ func _update_interact_prompt() -> void:
 func _update_crosshair() -> void:
     if crosshair == null or asteroid == null:
         return
-    if inventory_open or terminal_open:
+    if inventory_open or terminal_open or claim_open:
         crosshair.visible = false
         return
     crosshair.visible = true
@@ -437,6 +474,13 @@ func _update_crosshair() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed:
+        if event.keycode == KEY_M:
+            _toggle_claim_board()
+            return
+        if claim_open:
+            if event.keycode == KEY_ESCAPE:
+                _close_claim_board()
+            return
         if event.keycode == KEY_I:
             _toggle_inventory()
             return
@@ -505,7 +549,7 @@ func _unhandled_input(event: InputEvent) -> void:
             _dismantle_machine()
             return
     if event is InputEventMouseButton and event.pressed:
-        if inventory_open or terminal_open:
+        if inventory_open or terminal_open or claim_open:
             return
         # Always capture mouse on first click
         if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -648,7 +692,7 @@ func _place_machine() -> void:
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or inventory_open or terminal_open or asteroid == null:
+    if build_mode or inventory_open or terminal_open or claim_open or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
         return
@@ -767,6 +811,235 @@ func _scatter_drops(pos: Vector3, materials: Dictionary) -> void:
         var per: int = int(ceil(float(count) / pickups))
         for i in range(pickups):
             _spawn_pickup(pos + Vector3(randf_range(-2, 2), randf_range(-1, 2), randf_range(-2, 2)), mat, per)
+
+func _claim_manager() -> Node:
+    return get_node_or_null("/root/ClaimManager")
+
+func _create_claim_board_ui() -> void:
+    var cm := _claim_manager()
+    if cm == null:
+        return
+    var canvas := CanvasLayer.new()
+    canvas.layer = 13
+    add_child(canvas)
+    var root := Control.new()
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    canvas.add_child(root)
+
+    claim_board_ui = PanelContainer.new()
+    claim_board_ui.anchor_left = 0.5
+    claim_board_ui.anchor_top = 0.5
+    claim_board_ui.anchor_right = 0.5
+    claim_board_ui.anchor_bottom = 0.5
+    claim_board_ui.offset_left = -400.0
+    claim_board_ui.offset_top = -270.0
+    claim_board_ui.offset_right = 400.0
+    claim_board_ui.offset_bottom = 270.0
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.025, 0.04, 0.06, 0.985)
+    style.border_width_left = 2
+    style.border_width_top = 2
+    style.border_width_right = 2
+    style.border_width_bottom = 2
+    style.border_color = Color(0.85, 0.65, 0.25, 0.9)
+    style.corner_radius_top_left = 10
+    style.corner_radius_top_right = 10
+    style.corner_radius_bottom_left = 10
+    style.corner_radius_bottom_right = 10
+    style.content_margin_left = 20
+    style.content_margin_top = 16
+    style.content_margin_right = 20
+    style.content_margin_bottom = 16
+    claim_board_ui.add_theme_stylebox_override("panel", style)
+    root.add_child(claim_board_ui)
+
+    var vb := VBoxContainer.new()
+    vb.add_theme_constant_override("separation", 10)
+    claim_board_ui.add_child(vb)
+
+    var head := HBoxContainer.new()
+    vb.add_child(head)
+    var title := Label.new()
+    title.text = "BELT CLAIM BOARD"
+    title.add_theme_font_size_override("font_size", 22)
+    title.add_theme_color_override("font_color", Color(0.95, 0.78, 0.35))
+    head.add_child(title)
+    var spacer := Control.new()
+    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    head.add_child(spacer)
+    claim_credits_label = Label.new()
+    claim_credits_label.add_theme_font_size_override("font_size", 16)
+    claim_credits_label.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
+    head.add_child(claim_credits_label)
+
+    var subtitle := Label.new()
+    subtitle.text = "Persistent claims: voxel edits, machines, and your return point survive travel."
+    subtitle.add_theme_font_size_override("font_size", 12)
+    subtitle.add_theme_color_override("font_color", Color(0.55, 0.65, 0.75))
+    vb.add_child(subtitle)
+
+    for id in cm.get_order():
+        var row := PanelContainer.new()
+        var row_style := StyleBoxFlat.new()
+        row_style.bg_color = Color(0.05, 0.075, 0.105, 0.92)
+        row_style.border_width_left = 1
+        row_style.border_width_top = 1
+        row_style.border_width_right = 1
+        row_style.border_width_bottom = 1
+        row_style.border_color = Color(0.35, 0.45, 0.55, 0.5)
+        row_style.corner_radius_top_left = 6
+        row_style.corner_radius_top_right = 6
+        row_style.corner_radius_bottom_left = 6
+        row_style.corner_radius_bottom_right = 6
+        row_style.content_margin_left = 12
+        row_style.content_margin_top = 8
+        row_style.content_margin_right = 12
+        row_style.content_margin_bottom = 8
+        row.add_theme_stylebox_override("panel", row_style)
+        var hb := HBoxContainer.new()
+        hb.add_theme_constant_override("separation", 12)
+        row.add_child(hb)
+        var info := VBoxContainer.new()
+        info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        info.add_theme_constant_override("separation", 2)
+        hb.add_child(info)
+        var name_label := Label.new()
+        name_label.add_theme_font_size_override("font_size", 17)
+        name_label.add_theme_color_override("font_color", Color(0.85, 0.92, 1.0))
+        info.add_child(name_label)
+        var tag_label := Label.new()
+        tag_label.add_theme_font_size_override("font_size", 12)
+        tag_label.add_theme_color_override("font_color", Color(0.6, 0.75, 0.85))
+        info.add_child(tag_label)
+        var desc_label := Label.new()
+        desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        desc_label.add_theme_font_size_override("font_size", 12)
+        desc_label.add_theme_color_override("font_color", Color(0.55, 0.62, 0.7))
+        info.add_child(desc_label)
+        var status_label := Label.new()
+        status_label.add_theme_font_size_override("font_size", 12)
+        status_label.add_theme_color_override("font_color", Color(0.9, 0.78, 0.45))
+        info.add_child(status_label)
+        var action := Button.new()
+        action.custom_minimum_size = Vector2(150, 36)
+        action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+        action.pressed.connect(_on_claim_action.bind(id))
+        hb.add_child(action)
+        vb.add_child(row)
+        claim_rows[id] = {
+            "name": name_label,
+            "tag": tag_label,
+            "desc": desc_label,
+            "status": status_label,
+            "action": action,
+            "row": row,
+        }
+
+    var foot := Label.new()
+    foot.text = "M / Esc close  ·  Unlock a license, then travel. Each claim keeps its own rock, machines, and return point."
+    foot.add_theme_font_size_override("font_size", 12)
+    foot.add_theme_color_override("font_color", Color(0.5, 0.6, 0.68))
+    vb.add_child(foot)
+    claim_board_ui.visible = false
+    _refresh_claim_board()
+
+func _refresh_claim_board() -> void:
+    if claim_board_ui == null:
+        return
+    var cm := _claim_manager()
+    if cm == null:
+        return
+    claim_credits_label.text = "Credits: %d" % credits
+    for id in cm.get_order():
+        var row: Dictionary = claim_rows.get(id, {})
+        if row.is_empty():
+            continue
+        var info: Dictionary = cm.get_claim_info(id)
+        var def: Dictionary = info["def"]
+        var name_label: Label = row["name"]
+        name_label.text = str(def.get("name", id))
+        var tag_label: Label = row["tag"]
+        tag_label.text = "%s  ·  %s" % [def.get("sector", "?"), def.get("tag", "")]
+        var desc_label: Label = row["desc"]
+        desc_label.text = str(def.get("description", ""))
+        var status := ""
+        if info["current"]:
+            status = "CURRENT CLAIM"
+        elif info["visited"]:
+            status = "VISITED  ·  return point saved"
+        else:
+            status = "UNVISITED"
+        var comp: Dictionary = info["composition"]
+        if info["visited"] or info["current"]:
+            var iron := float(comp.get(2, comp.get("2", 0.0)))
+            var ice := float(comp.get(3, comp.get("3", 0.0)))
+            status += "  ·  iron %.1f%%  ice %.1f%%  ·  %.0f t" % [iron, ice, info["mass_t"]]
+        if not info["unlocked"]:
+            status += "  ·  LICENSE LOCKED"
+        var status_label: Label = row["status"]
+        status_label.text = status
+        var action: Button = row["action"]
+        if info["current"]:
+            action.text = "CURRENT"
+            action.disabled = true
+        elif not info["unlocked"]:
+            action.text = "Unlock %d cr" % int(def.get("unlock_cost", 0))
+            action.disabled = false
+        else:
+            action.text = "Travel"
+            action.disabled = false
+        var row_panel: PanelContainer = row["row"]
+        row_panel.modulate = Color(1, 1, 1, 1) if info["unlocked"] or info["current"] else Color(0.7, 0.72, 0.75, 0.75)
+
+func _toggle_claim_board() -> void:
+    if claim_open:
+        _close_claim_board()
+    else:
+        _open_claim_board()
+
+func _open_claim_board() -> void:
+    if terminal_open:
+        _close_terminal()
+    if inventory_open:
+        _close_inventory()
+    if build_mode:
+        build_mode = false
+        if hologram != null:
+            hologram.visible = false
+    claim_open = true
+    velocity = Vector3.ZERO
+    claim_board_ui.visible = true
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    _refresh_claim_board()
+
+func _close_claim_board() -> void:
+    claim_open = false
+    if claim_board_ui != null:
+        claim_board_ui.visible = false
+    if not terminal_open and not inventory_open:
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _on_claim_action(id: String) -> void:
+    var cm := _claim_manager()
+    if cm == null or cm.busy:
+        return
+    var info: Dictionary = cm.get_claim_info(id)
+    if info["current"]:
+        return
+    if not info["unlocked"]:
+        var def: Dictionary = info["def"]
+        var cost := int(def.get("unlock_cost", 0))
+        if cm.unlock_claim(id, self):
+            _flash("Claim license acquired: %s" % def.get("name", id))
+            _refresh_claim_board()
+        else:
+            _flash("Need %d cr for %s" % [cost, def.get("name", id)])
+        return
+    if cm.travel_to(id, self):
+        _close_claim_board()
+    else:
+        _flash("Cannot travel to %s" % id)
 
 func _create_terminal_ui() -> void:
     var canvas := CanvasLayer.new()
@@ -1211,6 +1484,8 @@ func _toggle_inventory() -> void:
         _open_inventory()
 
 func _open_inventory() -> void:
+    if claim_open:
+        _close_claim_board()
     if terminal_open:
         _close_terminal()
     if build_mode:
@@ -1234,6 +1509,8 @@ func _try_terminal() -> void:
     if terminal_open:
         _close_terminal()
         return
+    if claim_open:
+        _close_claim_board()
     if inventory_open:
         _close_inventory()
     if build_mode:

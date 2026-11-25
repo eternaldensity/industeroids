@@ -113,6 +113,7 @@
 | D17 | Processed-only Assay Terminal with itemised SpinBox selling & starter ice-flux steel | Refusing raw ore/rock forces the factory loop; `10 iron + 5 ice → 8 steel → 4 beams` gives a zero-menu 2-stage chain; per-material SpinBox + Sell/All avoids all-or-nothing dumps | 04, 05, 06, 07 |
 | D18 | De-overlapped 3D machine telemetry | Always-on ambient nameplates automatically hide and yield to the look-at diagnostic card when aimed at, preventing 3D text collision | 04, 07 |
 | D19 | Data-driven processor runtime for Alpha content | Shared `processor.gd` + `ContentDB` recipes scales to 50+ machines without bespoke simulation code; JSON validation guards references | 04, 08, 09 |
+| D20 | Persistent live-claim swapping for Alpha claims | ClaimManager keeps one asteroid live, snapshots edits/machines/terminal/return point on travel; per-claim edit log preserves carved holes; save v3 stores all visited claims | 02, 06, 07, 09 |
 
 ---
 
@@ -139,6 +140,7 @@
 | 0.1.1 | 2026-11-24 | Review pass: corrected furnace/arc-furnace ratios, power/heat totals, anchor load, shaped-charge radius, muncher stats, pump rates, machine count, and orbital pacing; added numbers audit and docs checker |
 | 0.2.0 | 2026-11-25 | Post-Vertical-Slice alignment & juice pass: aligned all chapters (00–11, 99) with the completed Godot 4.7.2 + Rust (`gdext`) vertical slice (parallel-transported radial local gravity, surface-normal building with auto-extruded plinths, sub-surface scanner shader & O(1) composition HUD, hardness-timed drilling Mk I–III, remote demolition charges, physical drops & 7-slot Suit Cargo Manifest with rock jettison, direct ice-flux steel & fabricator beam chain, pull-based material-filtering belts, de-overlapped 3D machine telemetry, itemised SpinBox Assay Terminal, 6-beam Charter Contract, state-driven onboarding, Save v2); added Sensory North Star and Tactile VFX/Audio Juice Matrix |
 | 0.2.1 | 2026-11-25 | Alpha Phase 1 (Cold Forge) content: data-driven `ContentDB`/`recipes.json`, 4 shared-runtime processors (Crusher, Arc Furnace, Assembler, Sinter Press), concentrate/frame/brick materials, furnace concentrate recipes, 10-machine build list (`1–9/0`), 10-slot Suit Cargo Manifest, 6-row Assay Terminal, and the Cold Forge contract (4 frames + 6 beams → 900 cr); added `tools/content_check.py` |
+| 0.2.2 | 2026-11-25 | Alpha Phase 2 (persistent claims): `ClaimManager`, 3 claim profiles (balanced/iron-rich/ice-rich), Claim Board (`M`), unlock/travel, per-claim voxel edit log and carved-hole persistence, machine/belt/terminal/return-point snapshots, save v3 with v2 migration, and first-visit landing beacons |
 
 ---
 

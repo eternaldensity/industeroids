@@ -103,7 +103,7 @@ WASD move · mouse look · Space/Ctrl jetpack · hold LMB drill · Q scan · E m
 
 ## 5. Next Alpha phases
 
-- **A2 — Claims & sectors:** multiple persistent claim asteroids, claim board/travel, per-claim save state, new ore profiles.
+- **A2 — Claims & sectors:** completed; see [`alpha_a2.md`](alpha_a2.md).
 - **A3 — Co-op:** 2–4 player host-authoritative voxel edits, machine state, and cargo sync.
 - **A4 — Art/audio:** machine kits, drill/furnace/belt audio, onboarding polish.
 - **A5 — Content scale:** crusher/arc-furnace/assembler variants, copper/silicon/electronics chain, more contracts and blueprints.

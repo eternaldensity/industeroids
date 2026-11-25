@@ -1,0 +1,323 @@
+extends Node
+
+# Alpha Phase 2: persistent multi-claim manager.
+# Keeps one asteroid live at a time, snapshots edits/machines/terminal/player
+# position on travel, and restores them when the player returns.
+
+const Claims = preload("res://game/world/claims.gd")
+const VoxelWorld = preload("res://game/world/voxel_world.gd")
+const MachineRegistry = preload("res://game/factory/machine_registry.gd")
+const TerminalScript = preload("res://game/factory/terminal.gd")
+const FurnaceScript = preload("res://game/factory/furnace.gd")
+const GeneratorScript = preload("res://game/factory/generator.gd")
+const Materials = preload("res://game/factory/materials.gd")
+
+var current_id: String = "cinder_shelf"
+var states: Dictionary = {}
+var unlocked: Dictionary = {"cinder_shelf": true}
+var busy: bool = false
+
+func get_order() -> Array:
+    return Claims.ORDER
+
+func get_def(id: String) -> Dictionary:
+    return Claims.get_def(id)
+
+func is_unlocked(id: String) -> bool:
+    return bool(unlocked.get(id, false))
+
+func get_current_name() -> String:
+    return str(Claims.get_def(current_id).get("name", current_id))
+
+func get_claim_info(id: String) -> Dictionary:
+    var def := Claims.get_def(id)
+    var state: Dictionary = states.get(id, {})
+    var comp: Dictionary = state.get("composition", {})
+    var mass := float(state.get("mass_t", 0.0))
+    if id == current_id:
+        var ast := get_tree().get_first_node_in_group("asteroid")
+        if ast != null:
+            comp = ast.get_composition()
+            mass = ast.get_mass_t()
+    return {
+        "id": id,
+        "def": def,
+        "unlocked": is_unlocked(id),
+        "current": id == current_id,
+        "visited": bool(state.get("visited", false)),
+        "composition": comp,
+        "mass_t": mass,
+    }
+
+func unlock_claim(id: String, player: Node) -> bool:
+    if is_unlocked(id):
+        return true
+    var def := Claims.get_def(id)
+    var cost := int(def.get("unlock_cost", 0))
+    if player == null or player.credits < cost:
+        return false
+    player.credits -= cost
+    player._update_progression_hud()
+    unlocked[id] = true
+    return true
+
+func travel_to(id: String, player: Node) -> bool:
+    if busy or id == current_id or not is_unlocked(id):
+        return false
+    busy = true
+    snapshot_current(player)
+    _despawn_current(player)
+    current_id = id
+    _spawn_claim(id, player)
+    busy = false
+    if player != null:
+        player._flash("Arrived at %s" % str(Claims.get_def(id).get("name", id)))
+    return true
+
+func snapshot_current(player: Node) -> void:
+    var ast := get_tree().get_first_node_in_group("asteroid")
+    if ast == null:
+        return
+    var state: Dictionary = states.get(current_id, {})
+    state["visited"] = true
+    state["seed"] = int(ast.seed)
+    state["radius"] = float(ast.radius_m)
+    state["density"] = float(ast.density_t_per_m3)
+    state["iron_threshold"] = float(ast.iron_threshold)
+    state["ice_threshold"] = float(ast.ice_threshold)
+    state["regolith_depth"] = float(ast.regolith_depth)
+    state["edits"] = ast.get_edit_entries()
+    state["machines"] = _collect_machines()
+    state["composition"] = ast.get_composition()
+    state["mass_t"] = ast.get_mass_t()
+    var terminal := get_tree().get_first_node_in_group("terminal")
+    if terminal != null:
+        state["terminal_xform"] = _xform_to_array(terminal.global_transform)
+    if player != null:
+        state["player_pos"] = [player.global_position.x, player.global_position.y, player.global_position.z]
+    states[current_id] = state
+
+func _collect_machines() -> Array:
+    var out := []
+    for group in ["machine", "belt"]:
+        for m in get_tree().get_nodes_in_group(group):
+            var rec := {
+                "type": str(m.get("machine_type")) if m.get("machine_type") != null else group,
+                "xform": _xform_to_array(m.global_transform),
+            }
+            if m.has_method("serialize"):
+                rec["state"] = m.serialize()
+            out.append(rec)
+    return out
+
+func _despawn_current(player: Node) -> void:
+    for group in ["machine", "belt", "terminal", "pickup", "charge"]:
+        for n in get_tree().get_nodes_in_group(group):
+            var parent := n.get_parent()
+            if parent != null:
+                parent.remove_child(n)
+            n.queue_free()
+    for ast in get_tree().get_nodes_in_group("asteroid"):
+        var parent := ast.get_parent()
+        if parent != null:
+            parent.remove_child(ast)
+        ast.queue_free()
+    if player != null:
+        player.placed_machines.clear()
+        player.placed_charges.clear()
+    var game := get_node_or_null("/root/Game")
+    if game != null:
+        game.current_asteroid = null
+
+func _spawn_claim(id: String, player: Node) -> void:
+    var def := Claims.get_def(id)
+    var state: Dictionary = states.get(id, {})
+    var parent := get_tree().current_scene
+    if parent == null:
+        parent = get_tree().root
+
+    var ast: Node3D = VoxelWorld.new()
+    ast.name = "Asteroid"
+    ast.seed = int(state.get("seed", def.get("seed", 12345)))
+    ast.radius_m = float(state.get("radius", def.get("radius", 18.0)))
+    ast.density_t_per_m3 = float(state.get("density", def.get("density", 2.5)))
+    ast.iron_threshold = float(state.get("iron_threshold", def.get("iron_threshold", 1.0)))
+    ast.ice_threshold = float(state.get("ice_threshold", def.get("ice_threshold", 1.5)))
+    ast.regolith_depth = float(state.get("regolith_depth", def.get("regolith_depth", 1.5)))
+    ast.claim_name = str(def.get("name", id))
+    parent.add_child(ast)
+
+    var edits: Array = state.get("edits", [])
+    if not edits.is_empty():
+        ast.apply_edits(edits)
+
+    var spawn_pos := Vector3.ZERO
+    if not bool(state.get("visited", false)):
+        state["visited"] = true
+        state["seed"] = ast.seed
+        state["radius"] = ast.radius_m
+        state["density"] = ast.density_t_per_m3
+        state["iron_threshold"] = ast.iron_threshold
+        state["ice_threshold"] = ast.ice_threshold
+        state["regolith_depth"] = ast.regolith_depth
+        states[id] = state
+        spawn_pos = _build_landing_beacon(ast, parent, state)
+    else:
+        _restore_machines(state, parent)
+        var tx: Array = state.get("terminal_xform", [])
+        if tx.size() == 12:
+            _spawn_terminal(parent, tx)
+        else:
+            var term_pos := _find_spawn(ast)
+            _spawn_terminal(parent, _xform_to_array(Transform3D(Basis.IDENTITY, term_pos + Vector3(2.0, -0.6, 0.0))))
+        spawn_pos = _vec3(state.get("player_pos", []))
+        if spawn_pos == Vector3.ZERO:
+            spawn_pos = _find_spawn(ast)
+
+    if player != null:
+        player.bind_asteroid(ast, ast.get_pristine_mass_t())
+        var up: Vector3 = (spawn_pos - ast.global_position).normalized()
+        if up.length() < 0.1:
+            up = Vector3.UP
+        player.spawn_on_claim(spawn_pos, up)
+    state["player_pos"] = [spawn_pos.x, spawn_pos.y, spawn_pos.z]
+    state["composition"] = ast.get_composition()
+    state["mass_t"] = ast.get_mass_t()
+    states[id] = state
+    var game := get_node_or_null("/root/Game")
+    if game != null:
+        game.current_asteroid = ast
+    print("ClaimManager: entered %s (%s) mass=%.0f t machines=%d" % [
+        def.get("name", id), id, ast.get_mass_t(), get_tree().get_nodes_in_group("machine").size()])
+
+func _restore_machines(state: Dictionary, parent: Node) -> void:
+    var machines: Array = state.get("machines", [])
+    for md in machines:
+        var mtype := str(md.get("type", "furnace"))
+        var path := str(MachineRegistry.SCENES.get(mtype, MachineRegistry.SCENES["furnace"]))
+        var Script = load(path)
+        if Script == null:
+            continue
+        var machine: Node3D = Script.new()
+        parent.add_child(machine)
+        var xf: Array = md.get("xform", [])
+        if xf.size() == 12:
+            machine.global_transform = _array_to_xform(xf)
+        if machine.has_method("restore"):
+            machine.restore(md.get("state", {}))
+
+func _build_landing_beacon(ast: Node, parent: Node, state: Dictionary) -> Vector3:
+    var shelf := _find_shelf(ast)
+    var chosen: Vector2i = shelf["chosen"]
+    var top: int = shelf["top"]
+
+    var furnace = FurnaceScript.new()
+    parent.add_child(furnace)
+    furnace.global_position = Vector3(chosen.x + 1.0, top + 2.0, chosen.y + 1.0)
+
+    var generator = GeneratorScript.new()
+    generator.is_starter = true
+    parent.add_child(generator)
+    var g_top := _top_at(ast, chosen.x - 3, chosen.y + 1)
+    if g_top == -9999:
+        g_top = top
+    generator.global_position = Vector3(chosen.x - 2.5, g_top + 2.0, chosen.y + 1.5)
+
+    var terminal = TerminalScript.new()
+    parent.add_child(terminal)
+    var t_top := _top_at(ast, chosen.x + 4, chosen.y)
+    if t_top == -9999:
+        t_top = top
+    terminal.global_position = Vector3(chosen.x + 4.5, t_top + 1.9, chosen.y + 0.5)
+    state["terminal_xform"] = _xform_to_array(terminal.global_transform)
+    return Vector3(chosen.x + 0.5, top + 2.5, chosen.y + 0.5)
+
+func _spawn_terminal(parent: Node, xform: Array) -> void:
+    var terminal = TerminalScript.new()
+    parent.add_child(terminal)
+    terminal.global_transform = _array_to_xform(xform)
+
+func _find_spawn(ast: Node) -> Vector3:
+    var shelf := _find_shelf(ast)
+    var chosen: Vector2i = shelf["chosen"]
+    var top: int = shelf["top"]
+    return Vector3(chosen.x + 0.5, top + 2.5, chosen.y + 0.5)
+
+func _find_shelf(ast: Node) -> Dictionary:
+    var spots := [
+        Vector2i(4, 2), Vector2i(-4, 2), Vector2i(2, 4), Vector2i(-2, -4),
+        Vector2i(4, -2), Vector2i(-4, -2), Vector2i(2, -4), Vector2i(-2, 4),
+        Vector2i(5, 5), Vector2i(-5, 5), Vector2i(5, -5), Vector2i(-5, -5),
+    ]
+    var chosen := Vector2i(9999, 9999)
+    for s in spots:
+        if _is_flat(ast, s.x, s.y):
+            chosen = s
+            break
+    if chosen.x == 9999:
+        chosen = Vector2i(0, 0)
+    var top := _top_at(ast, chosen.x, chosen.y)
+    if top == -9999:
+        top = int(ast.radius_m)
+    return {"chosen": chosen, "top": top}
+
+func _top_at(ast: Node, x: int, z: int) -> int:
+    var start := int(ast.radius_m) + 6
+    for y in range(start, 0, -1):
+        if ast.get_voxel(x, y, z) != 0:
+            return y
+    return -9999
+
+func _is_flat(ast: Node, x: int, z: int) -> bool:
+    var t := _top_at(ast, x, z)
+    if t == -9999:
+        return false
+    return _top_at(ast, x + 1, z) == t and _top_at(ast, x, z + 1) == t and _top_at(ast, x + 1, z + 1) == t
+
+func get_save_state(player: Node) -> Dictionary:
+    snapshot_current(player)
+    return {
+        "current_claim": current_id,
+        "unlocked_claims": unlocked.duplicate(true),
+        "claims": states.duplicate(true),
+    }
+
+func load_save_state(data: Dictionary, player: Node) -> void:
+    var raw: Dictionary = data.get("claims", {})
+    states = {}
+    for id in raw:
+        var st: Dictionary = raw[id]
+        st["composition"] = _int_keys(st.get("composition", {}))
+        states[str(id)] = st
+    unlocked = {}
+    var raw_unlocked: Dictionary = data.get("unlocked_claims", {})
+    for id in raw_unlocked:
+        unlocked[str(id)] = bool(raw_unlocked[id])
+    unlocked["cinder_shelf"] = true
+    current_id = str(data.get("current_claim", "cinder_shelf"))
+    _despawn_current(player)
+    _spawn_claim(current_id, player)
+
+func _int_keys(d: Dictionary) -> Dictionary:
+    var out := {}
+    for k in d:
+        out[int(k)] = d[k]
+    return out
+
+func _vec3(a: Array) -> Vector3:
+    if a.size() >= 3:
+        return Vector3(float(a[0]), float(a[1]), float(a[2]))
+    return Vector3.ZERO
+
+func _xform_to_array(xf: Transform3D) -> Array:
+    var b := xf.basis
+    var o := xf.origin
+    return [b.x.x, b.x.y, b.x.z, b.y.x, b.y.y, b.y.z, b.z.x, b.z.y, b.z.z, o.x, o.y, o.z]
+
+func _array_to_xform(a: Array) -> Transform3D:
+    var b := Basis(
+        Vector3(a[0], a[1], a[2]),
+        Vector3(a[3], a[4], a[5]),
+        Vector3(a[6], a[7], a[8])
+    )
+    return Transform3D(b, Vector3(a[9], a[10], a[11]))

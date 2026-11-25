@@ -72,6 +72,9 @@
 | Furnace concentrate | `10 conc + 5 ice → 10 steel`; `10 conc → 14 ingot` | `furnace.gd` | Concentrate prioritised over raw ore |
 | New material prices | concentrate `3`; frame `80`; brick `2 cr/u` | `materials.gd` | Frame is highest-value component |
 | Cold Forge contract | `4 frames + 6 beams → +900 cr` | `player.gd` | Unlocks after 6-beam charter |
+| Persistent claims | Cinder 18 m/61k t; Rustline 22 m/142k t; Glass 20 m/60k t | `claims.gd`, `claim_manager.gd` | 3 live claim profiles with distinct ore thresholds |
+| Claim unlock fees | Cinder free; Rustline `150 cr`; Glass `250 cr` | `claims.gd` | One-time campaign unlock |
+| Claim save | v3: per-claim edits, machines, terminal, player return point | `claim_manager.gd`, `save_manager.gd` | V2 saves migrate to starter claim |
 
 ---
 

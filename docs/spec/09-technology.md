@@ -356,6 +356,12 @@ The vertical slice implements a complete, verified **Save v2 (`user://vs_save.js
 - **Machines & belts:** Serializes every node in the `machine` and `belt` groups with its canonical `type` (`furnace`, `fabricator`, `mining_rig`, `storage`, `generator`, `belt`), full 12-float `Transform3D` (`_xform_to_array` preserving surface-normal orientation and rotation), and per-machine `serialize()` inventory/recipe state (`input_items`, `output_items`, `progress`, `processing`). On load, existing machines are detached (`remove_child` + `queue_free`) and reconstructed from `MACHINE_SCENES` with integer-keyed dictionaries normalized via `_int_keys()`.
 - **Player & progression:** Persists `player_pos`, integer-keyed `cargo`, `cargo_units`, `credits`, cumulative `credits_earned`, `charges`, `drill_level`, `drill_power`, `drill_range`, `contract_delivered`, `contract_complete`, `ores_deposited`, and `tutorial_step`.
 
+### 11.0.1 Alpha Phase 2 save v3 & edit log
+- `VoxelWorld.edit_log` records every post-generation voxel change (including `MAT_AIR` for carved holes); generation suppresses logging.
+- `ClaimManager` snapshots per claim: `edit_log` entries, machine/belt transforms and serialized inventories, terminal transform, player return position, composition, mass, seed/radius/density/profile.
+- Save v3 stores `claims`, `unlocked_claims`, `current_claim`, nested player progression, and tutorial step. V2 saves migrate into the starter claim.
+- This fixes a v2 gap where drilled holes could reappear after load (only non-air voxels were stored).
+
 ### 11.1 Alpha/1.0 chunked binary format
 ```
 save_<id>/

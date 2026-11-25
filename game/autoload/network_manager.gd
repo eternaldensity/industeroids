@@ -33,6 +33,8 @@ var next_charge_id: int = 1
 
 var bound_asteroid: Node = null
 var pending_edits: Array = []
+var _pending_edit_batches: Array = []
+var _next_edit_batch_id: int = 1
 var _transform_timer: float = 0.0
 var _edit_timer: float = 0.0
 var _state_timer: float = 0.0
@@ -138,6 +140,7 @@ func disconnect_network() -> void:
     pickup_map.clear()
     charge_map.clear()
     pending_edits.clear()
+    _pending_edit_batches.clear()
     mode = "offline"
     _crew_synced = false
     _last_credits = -999999
@@ -229,6 +232,7 @@ func _welcome(ids: Array, snapshot: Dictionary, host_pos: Vector3, host_basis: B
         remotes[1].set_remote_transform(host_pos, host_basis)
     on_claim_loaded(get_tree().get_first_node_in_group("asteroid"))
     pending_edits.clear()
+    _pending_edit_batches.clear()
     _refresh_players_signal()
 
 @rpc("authority", "reliable")
@@ -368,45 +372,98 @@ func bind_asteroid(ast: Node) -> void:
     if bound_asteroid != null and not bound_asteroid.voxel_changed.is_connected(_on_voxel_changed):
         bound_asteroid.voxel_changed.connect(_on_voxel_changed)
 
-func _on_voxel_changed(vx: int, vy: int, vz: int, mat: int) -> void:
+func _on_voxel_changed(vx: int, vy: int, vz: int, mat: int, old_mat: int) -> void:
     if not is_online():
         return
-    pending_edits.append([vx, vy, vz, mat])
+    pending_edits.append([vx, vy, vz, mat, old_mat])
 
 func _flush_edits() -> void:
     if pending_edits.is_empty():
         return
-    var batch := pending_edits.duplicate()
+    var send_edits := []
+    var old_values := []
+    for e in pending_edits:
+        send_edits.append([int(e[0]), int(e[1]), int(e[2]), int(e[3])])
+        old_values.append(int(e[4]))
+    var batch := {
+        "id": _next_edit_batch_id,
+        "edits": send_edits.duplicate(),
+        "old": old_values,
+        "time": Time.get_ticks_msec(),
+    }
+    _next_edit_batch_id += 1
+    _pending_edit_batches.append(batch)
     pending_edits.clear()
     if is_host():
         if not multiplayer.get_peers().is_empty():
-            rpc("_remote_edits", batch)
+            rpc("_remote_edits", batch["edits"])
     else:
         var p := local_player()
         var pos: Vector3 = p.global_position if p != null else Vector3.ZERO
-        rpc_id(1, "_client_edits", batch, pos)
+        rpc_id(1, "_client_edits", batch["edits"], pos, batch["id"])
 
 @rpc("any_peer", "reliable")
-func _client_edits(edits: Array, client_pos: Vector3) -> void:
+func _client_edits(edits: Array, client_pos: Vector3, batch_id: int) -> void:
     if not is_host() or edits.size() > 512:
         return
     var sender := multiplayer.get_remote_sender_id()
     if not _rate_ok(sender, "edits", 20):
         return
     var valid := []
+    var rejected := []
     for e in edits:
         if e.size() < 4:
+            rejected.append(e)
+            continue
+        if int(e[3]) != 0:
+            rejected.append(e)
             continue
         var v := Vector3(float(e[0]) + 0.5, float(e[1]) + 0.5, float(e[2]) + 0.5)
         if v.distance_to(client_pos) <= 16.0:
             valid.append(e)
-    if valid.is_empty():
+        else:
+            rejected.append(e)
+    if not valid.is_empty():
+        if bound_asteroid != null and is_instance_valid(bound_asteroid):
+            bound_asteroid.apply_network_edits(valid)
+        for other in multiplayer.get_peers():
+            if other != sender:
+                rpc_id(other, "_remote_edits", valid)
+    rpc_id(sender, "_edit_ack", batch_id, valid, rejected)
+
+@rpc("authority", "reliable")
+func _edit_ack(batch_id: int, accepted: Array, rejected: Array) -> void:
+    for i in range(_pending_edit_batches.size() - 1, -1, -1):
+        var batch: Dictionary = _pending_edit_batches[i]
+        if int(batch["id"]) != batch_id:
+            continue
+        if not rejected.is_empty():
+            var old_map := {}
+            var edits: Array = batch["edits"]
+            var old_values: Array = batch["old"]
+            for j in range(edits.size()):
+                var e: Array = edits[j]
+                old_map["%d,%d,%d" % [e[0], e[1], e[2]]] = int(old_values[j])
+            var rejected_old := []
+            for e in rejected:
+                rejected_old.append(int(old_map.get("%d,%d,%d" % [e[0], e[1], e[2]], 0)))
+            if bound_asteroid != null and is_instance_valid(bound_asteroid):
+                bound_asteroid.revert_network_edits(rejected, rejected_old)
+            var p := local_player()
+            if p != null:
+                p._flash("Host rejected %d edit(s)" % rejected.size())
+        _pending_edit_batches.remove_at(i)
         return
-    if bound_asteroid != null and is_instance_valid(bound_asteroid):
-        bound_asteroid.apply_network_edits(valid)
-    for other in multiplayer.get_peers():
-        if other != sender:
-            rpc_id(other, "_remote_edits", valid)
+    # ack timeout fallback
+    for i in range(_pending_edit_batches.size() - 1, -1, -1):
+        var batch: Dictionary = _pending_edit_batches[i]
+        if Time.get_ticks_msec() - int(batch["time"]) > 500:
+            if bound_asteroid != null and is_instance_valid(bound_asteroid):
+                bound_asteroid.revert_network_edits(batch["edits"], batch["old"])
+            _pending_edit_batches.remove_at(i)
+            var p := local_player()
+            if p != null:
+                p._flash("Edit request timed out")
 
 @rpc("authority", "reliable")
 func _remote_edits(edits: Array) -> void:
@@ -972,22 +1029,28 @@ func _machine_states(states: Array) -> void:
 func _broadcast_machine_states() -> void:
     if not is_host() or multiplayer.get_peers().is_empty():
         return
-    var states := []
-    for id in machine_map:
-        var m = machine_map[id]
-        if not is_instance_valid(m):
-            continue
-        if m.has_method("get_sync_items"):
-            states.append({"id": id, "belt_items": m.get_sync_items()})
-            continue
-        if not m.has_method("serialize"):
-            continue
-        var rec := {"id": id, "state": m.serialize()}
-        if "powered" in m:
-            rec["powered"] = m.powered
-        states.append(rec)
-    if not states.is_empty():
-        rpc("_machine_states", states)
+    for peer in multiplayer.get_peers():
+        var target_pos := Vector3.ZERO
+        if remotes.has(peer) and is_instance_valid(remotes[peer]):
+            target_pos = remotes[peer].target_pos
+        var states := []
+        for id in machine_map:
+            var m = machine_map[id]
+            if not is_instance_valid(m):
+                continue
+            if target_pos != Vector3.ZERO and m.global_position.distance_to(target_pos) > 120.0:
+                continue
+            if m.has_method("get_sync_items"):
+                states.append({"id": id, "belt_items": m.get_sync_items()})
+                continue
+            if not m.has_method("serialize"):
+                continue
+            var rec := {"id": id, "state": m.serialize()}
+            if "powered" in m:
+                rec["powered"] = m.powered
+            states.append(rec)
+        if not states.is_empty():
+            rpc_id(peer, "_machine_states", states)
 
 # ---- client machine interaction requests ---------------------------------
 func request_machine_deposit(net_id: int, deposits: Dictionary) -> void:

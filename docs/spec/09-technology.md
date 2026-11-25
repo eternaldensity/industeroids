@@ -410,7 +410,7 @@ save_<id>/
 - A3.3 adds host-owned crew bank/contract state sync, host-validated machine cost/range for client builds, client visual animation (`VisualAnimator`), and 16 m/512-edit validation for client voxel batches.
 - Alpha Phase 5 adds copper/silicon ore thresholds/compositions and Rust vertex colors (`industeroids_native_v4.dll`), three data-driven electronics processors, and build-page selection.
 - Hardening adds host-authoritative crew buys/upgrades/charges/sells, range/rate limits for edits/builds/interactions, atomic save+backup recovery, and `--host`/`--join` CLI bootstrapping.
-- Remaining: host-authoritative cargo, rollback/conflict reconciliation, interest management, host migration, 4-client soak.
+- Remaining: host-authoritative cargo, interest management, host migration, 4-client soak.
 
 ### 12.2 Replication
 | Data | Rate | Method |

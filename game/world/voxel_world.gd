@@ -42,6 +42,8 @@ var removed_mass_t: float = 0.0
 var removed_volume_m3: float = 0.0
 var solid_voxels: int = 0
 var last_removed_materials: Dictionary = {}
+var material_counts: Dictionary = {}
+var asteroid_material: ShaderMaterial = null
 
 var bricks: Dictionary = {}
 var dirty: bool = true
@@ -105,6 +107,15 @@ func get_voxel(vx: int, vy: int, vz: int) -> int:
     return brick[_voxel_index(l.x, l.y, l.z)]
 
 func set_voxel(vx: int, vy: int, vz: int, mat: int) -> void:
+    var old := get_voxel(vx, vy, vz)
+    if old == mat:
+        return
+    if old != MAT_AIR:
+        material_counts[old] = maxi(0, material_counts.get(old, 0) - 1)
+        solid_voxels -= 1
+    if mat != MAT_AIR:
+        material_counts[mat] = material_counts.get(mat, 0) + 1
+        solid_voxels += 1
     var b := brick_coord(vx, vy, vz)
     if not bricks.has(b):
         if mat == MAT_AIR:
@@ -144,8 +155,6 @@ func _generate() -> void:
                 if ice_vein > 1.5 and depth > 1.0:
                     mat = MAT_ICE
                 set_voxel(vx, vy, vz, mat)
-                if mat != MAT_AIR:
-                    solid_voxels += 1
 
 func _recompute_mass() -> void:
     var old_inertia := inertia
@@ -236,12 +245,10 @@ func _rebuild_mesh_rust() -> void:
         arrays[Mesh.ARRAY_COLOR] = cols
     arr.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(1, 1, 1)
-    mat.roughness = 0.9
-    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-    mat.vertex_color_use_as_albedo = true
-    arr.surface_set_material(0, mat)
+    if asteroid_material == null:
+        asteroid_material = ShaderMaterial.new()
+        asteroid_material.shader = load("res://game/world/asteroid.gdshader")
+    arr.surface_set_material(0, asteroid_material)
     mesh_instance.mesh = arr
 
     _update_collision(verts, idxs)
@@ -308,11 +315,10 @@ func _rebuild_mesh_gdscript() -> void:
         var arrays := arr_mesh.surface_get_arrays(0)
         _update_collision(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_INDEX])
     print("GDScript mesh: %d surfaces, %d verts" % [arr_mesh.get_surface_count(), arr_mesh.surface_get_array_len(0) if arr_mesh.get_surface_count() > 0 else 0])
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.45, 0.38, 0.32)
-    mat.roughness = 0.9
-    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-    mesh_instance.material_override = mat
+    if asteroid_material == null:
+        asteroid_material = ShaderMaterial.new()
+        asteroid_material.shader = load("res://game/world/asteroid.gdshader")
+    mesh_instance.material_override = asteroid_material
 
 func drill_sphere(world_pos: Vector3, radius_m: float) -> int:
     var r_vox := int(ceil(radius_m / VOXEL_SIZE))
@@ -334,7 +340,6 @@ func drill_sphere(world_pos: Vector3, radius_m: float) -> int:
                 if m != MAT_AIR:
                     last_removed_materials[m] = last_removed_materials.get(m, 0) + 1
                     set_voxel(vx, vy, vz, MAT_AIR)
-                    solid_voxels -= 1
                     removed += 1
     if removed > 0:
         _recompute_mass()
@@ -388,6 +393,23 @@ func raycast_voxel(from: Vector3, to: Vector3) -> Dictionary:
             v.z += step.z
             t_max.z += t_delta.z
     return {}
+
+func get_composition() -> Dictionary:
+    var total := 0
+    for m in material_counts:
+        total += material_counts[m]
+    var out := {}
+    if total > 0:
+        for m in material_counts:
+            out[m] = 100.0 * material_counts[m] / total
+    return out
+
+func set_scan(strength: float, origin: Vector3, radius: float) -> void:
+    if asteroid_material == null:
+        return
+    asteroid_material.set_shader_parameter("scan_strength", strength)
+    asteroid_material.set_shader_parameter("scan_origin", origin)
+    asteroid_material.set_shader_parameter("scan_radius", radius)
 
 func hardness_of(mat: int) -> float:
     match mat:

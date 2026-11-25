@@ -4,7 +4,7 @@ extends Node
 # Shows step-by-step objectives on screen. Advances when the player completes each step.
 
 var steps: Array[Dictionary] = [
-    {"text": "1. Find a red iron-ore vein on the surface.", "done": false},
+    {"text": "1. Hold Q to scan. Red patches are iron, blue are ice.", "done": false},
     {"text": "2. Hold LMB to drill. It takes time — the bar under the crosshair fills.", "done": false},
     {"text": "3. Walk over the dropped ore chunks to vacuum them into cargo.", "done": false},
     {"text": "4. Take ore to the furnace and press E to deposit. It smelts in 6 s.", "done": false},

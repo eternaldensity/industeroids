@@ -33,6 +33,8 @@ var placed_charges: Array[Node3D] = []
 var terminal_ui: PanelContainer
 var terminal_info: Label
 var terminal_open: bool = false
+var scan_strength: float = 0.0
+var scan_label: Label
 
 var cargo_mass_kg: float = 0.0
 var cargo: Dictionary = {}  # material id -> units
@@ -95,6 +97,7 @@ func _ready() -> void:
     charges_label = $HUD/StatsPanel/VBox/ChargesLabel if has_node("HUD/StatsPanel/VBox/ChargesLabel") else null
     credits_label = $HUD/StatsPanel/VBox/CreditsLabel if has_node("HUD/StatsPanel/VBox/CreditsLabel") else null
     drill_bar = $HUD/DrillBar if has_node("HUD/DrillBar") else null
+    scan_label = $HUD/StatsPanel/VBox/ScanLabel if has_node("HUD/StatsPanel/VBox/ScanLabel") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         initial_spin = asteroid.get_spin_rpm()
@@ -112,6 +115,7 @@ func _ready() -> void:
             child.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _update_hud()
     _update_progression_hud()
+    _update_scan_hud()
     _update_drill_bar()
     _create_hologram()
     _create_terminal_ui()
@@ -212,6 +216,14 @@ func _physics_process(delta: float) -> void:
         jetpack_fuel = minf(100.0, jetpack_fuel + 6.0 * delta)
 
     velocity = velocity.limit_length(20.0)
+
+    # scanner: hold Q to pulse; ore glows inside the scan radius
+    var scanning := Input.is_physical_key_pressed(KEY_Q)
+    var scan_target := 1.0 if scanning else 0.0
+    scan_strength = move_toward(scan_strength, scan_target, delta * (3.0 if scanning else 1.5))
+    if asteroid != null and asteroid.has_method("set_scan"):
+        asteroid.set_scan(scan_strength, global_position, 30.0)
+    _update_scan_hud()
 
     # ground contact: cancel motion into the surface
     var space := get_world_3d().direct_space_state
@@ -647,6 +659,19 @@ func _close_terminal() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 # ---- Progression HUD -----------------------------------------------------
+func _update_scan_hud() -> void:
+    if scan_label == null or asteroid == null:
+        return
+    if not asteroid.has_method("get_composition"):
+        return
+    var comp: Dictionary = asteroid.get_composition()
+    var iron: float = comp.get(2, 0.0)
+    var ice: float = comp.get(3, 0.0)
+    var basalt: float = comp.get(1, 0.0)
+    var regolith: float = comp.get(4, 0.0)
+    scan_label.text = "Scan%s  iron %.1f%%  ice %.1f%%  basalt %.1f%%  regolith %.1f%%" % [
+        " ●" if scan_strength > 0.2 else " ○", iron, ice, basalt, regolith]
+
 func _update_progression_hud() -> void:
     if charges_label != null:
         charges_label.text = "Charges: %d   Drill Mk %d (%.1f m)" % [charges, drill_level, drill_range]

@@ -51,5 +51,8 @@ func _setup() -> void:
     var TerminalScript = load("res://game/factory/terminal.gd")
     var terminal = TerminalScript.new()
     parent.add_child(terminal)
-    terminal.global_position = Vector3(chosen.x + 4.0, top + 0.9, chosen.y + 0.5)
+    var t_top: int = _top_at(ast, chosen.x + 4, chosen.y)
+    if t_top == -9999:
+        t_top = top
+    terminal.global_position = Vector3(chosen.x + 4.5, t_top + 1.9, chosen.y + 0.5)
     print("World setup: furnace at %s, terminal at %s" % [str(furnace.global_position), str(terminal.global_position)])

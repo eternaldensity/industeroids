@@ -40,6 +40,7 @@
 | Build Mode Toggle | B |
 | Select Machine (in Build Mode) | 1–9 and 0 |
 | Claim Board / Travel | M |
+| Co-op Session Panel | C |
 | Rotate Hologram | R |
 | Dismantle Aimed Machine (50% refund) | X |
 | Nudge / Flashlight | Arrow keys / L |

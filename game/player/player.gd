@@ -101,6 +101,13 @@ var claim_board_ui: PanelContainer
 var claim_open: bool = false
 var claim_rows: Dictionary = {}
 var claim_credits_label: Label
+var coop_ui: PanelContainer
+var coop_open: bool = false
+var coop_status_label: Label
+var coop_ip: LineEdit
+var coop_host_button: Button
+var coop_join_button: Button
+var coop_leave_button: Button
 var contract_label: Label
 var forge_label: Label
 var contract_delivered: int = 0
@@ -199,6 +206,11 @@ func _ready() -> void:
     _create_terminal_ui()
     _create_inventory_ui()
     _create_claim_board_ui()
+    _create_coop_ui()
+    var net := _network()
+    if net != null:
+        net.status_changed.connect(_on_net_status_changed)
+        net.players_changed.connect(_on_net_players_changed)
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _machine_size(name: String) -> Vector3:
@@ -326,7 +338,7 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var ui_open := inventory_open or terminal_open or claim_open
+    var ui_open := inventory_open or terminal_open or claim_open or coop_open
     var input_dir := Vector2.ZERO
     if not ui_open:
         input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -414,7 +426,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open or claim_open:
+    if inventory_open or terminal_open or claim_open or coop_open:
         interact_panel.visible = false
         return
     if build_mode:
@@ -458,7 +470,7 @@ func _update_interact_prompt() -> void:
 func _update_crosshair() -> void:
     if crosshair == null or asteroid == null:
         return
-    if inventory_open or terminal_open or claim_open:
+    if inventory_open or terminal_open or claim_open or coop_open:
         crosshair.visible = false
         return
     crosshair.visible = true
@@ -474,6 +486,13 @@ func _update_crosshair() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed:
+        if event.keycode == KEY_C:
+            _toggle_coop_panel()
+            return
+        if coop_open:
+            if event.keycode == KEY_ESCAPE:
+                _close_coop_panel()
+            return
         if event.keycode == KEY_M:
             _toggle_claim_board()
             return
@@ -519,11 +538,19 @@ func _unhandled_input(event: InputEvent) -> void:
                 _update_hologram_size()
                 return
         if event.keycode == KEY_F5:
+            var net := _network()
+            if net != null and net.is_online():
+                _flash("Save is disabled in co-op sessions")
+                return
             var sm = get_node_or_null("/root/SaveManager")
             if sm != null:
                 sm.save_game(asteroid, self)
             return
         if event.keycode == KEY_F9:
+            var net := _network()
+            if net != null and net.is_online():
+                _flash("Load is disabled in co-op sessions")
+                return
             var sm = get_node_or_null("/root/SaveManager")
             if sm != null:
                 sm.load_game(asteroid, self)
@@ -549,7 +576,7 @@ func _unhandled_input(event: InputEvent) -> void:
             _dismantle_machine()
             return
     if event is InputEventMouseButton and event.pressed:
-        if inventory_open or terminal_open or claim_open:
+        if inventory_open or terminal_open or claim_open or coop_open:
             return
         # Always capture mouse on first click
         if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -581,6 +608,12 @@ func _dismantle_machine() -> void:
         return
     var type := str(best.get("machine_type"))
     var refund: int = int(MACHINE_COSTS.get(type, 0) * 0.5)
+    var net := _network()
+    var net_id := int(best.get_meta("net_id", 0))
+    if net != null and net.is_client() and net_id > 0:
+        net.request_machine_remove(net_id)
+    elif net != null and net.is_host():
+        net.unregister_machine(best)
     var parent := best.get_parent()
     if parent != null:
         parent.remove_child(best)
@@ -659,6 +692,15 @@ func _place_machine() -> void:
     if credits < cost:
         _flash("Need %d cr for %s" % [cost, selected_machine])
         return
+    var mb := _surface_basis(placement_normal, deg_to_rad(hologram_rotation))
+    var pos: Vector3 = hologram.global_position
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_machine_place(selected_machine, Transform3D(mb, pos))
+        credits -= cost
+        _update_progression_hud()
+        _flash("Requested %s from host  (-%d cr)" % [selected_machine, cost])
+        return
     var path: String = MACHINE_SCENES.get(selected_machine, "")
     var Script = load(path)
     if Script == null:
@@ -666,12 +708,10 @@ func _place_machine() -> void:
     var machine: Node3D = Script.new()
     if machine == null:
         return
-    var pos: Vector3 = hologram.global_position
     var parent: Node = get_tree().current_scene
     if parent == null:
         parent = get_tree().root
     parent.add_child(machine)
-    var mb := _surface_basis(placement_normal, deg_to_rad(hologram_rotation))
     machine.global_transform = Transform3D(mb, pos)
     var size := _machine_size(selected_machine)
     if foundation_depth > 0.05:
@@ -689,10 +729,12 @@ func _place_machine() -> void:
     _update_progression_hud()
     _flash("Placed %s  (-%d cr)" % [selected_machine, cost])
     placed_machines.append(machine)
+    if net != null and net.is_host():
+        net.register_machine(machine)
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or inventory_open or terminal_open or claim_open or asteroid == null:
+    if build_mode or inventory_open or terminal_open or claim_open or coop_open or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
         return
@@ -814,6 +856,9 @@ func _scatter_drops(pos: Vector3, materials: Dictionary) -> void:
 
 func _claim_manager() -> Node:
     return get_node_or_null("/root/ClaimManager")
+
+func _network() -> Node:
+    return get_node_or_null("/root/NetworkManager")
 
 func _create_claim_board_ui() -> void:
     var cm := _claim_manager()
@@ -999,6 +1044,8 @@ func _toggle_claim_board() -> void:
         _open_claim_board()
 
 func _open_claim_board() -> void:
+    if coop_open:
+        _close_coop_panel()
     if terminal_open:
         _close_terminal()
     if inventory_open:
@@ -1024,6 +1071,10 @@ func _on_claim_action(id: String) -> void:
     var cm := _claim_manager()
     if cm == null or cm.busy:
         return
+    var net := _network()
+    if net != null and net.is_online() and id != cm.current_id:
+        _flash("Claim travel is disabled in co-op sessions")
+        return
     var info: Dictionary = cm.get_claim_info(id)
     if info["current"]:
         return
@@ -1040,6 +1091,175 @@ func _on_claim_action(id: String) -> void:
         _close_claim_board()
     else:
         _flash("Cannot travel to %s" % id)
+
+func _create_coop_ui() -> void:
+    var canvas := CanvasLayer.new()
+    canvas.layer = 14
+    add_child(canvas)
+    var root := Control.new()
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    canvas.add_child(root)
+
+    coop_ui = PanelContainer.new()
+    coop_ui.anchor_left = 0.5
+    coop_ui.anchor_top = 0.5
+    coop_ui.anchor_right = 0.5
+    coop_ui.anchor_bottom = 0.5
+    coop_ui.offset_left = -290.0
+    coop_ui.offset_top = -170.0
+    coop_ui.offset_right = 290.0
+    coop_ui.offset_bottom = 170.0
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.025, 0.04, 0.06, 0.985)
+    style.border_width_left = 2
+    style.border_width_top = 2
+    style.border_width_right = 2
+    style.border_width_bottom = 2
+    style.border_color = Color(0.35, 0.75, 0.95, 0.9)
+    style.corner_radius_top_left = 10
+    style.corner_radius_top_right = 10
+    style.corner_radius_bottom_left = 10
+    style.corner_radius_bottom_right = 10
+    style.content_margin_left = 18
+    style.content_margin_top = 14
+    style.content_margin_right = 18
+    style.content_margin_bottom = 14
+    coop_ui.add_theme_stylebox_override("panel", style)
+    root.add_child(coop_ui)
+
+    var vb := VBoxContainer.new()
+    vb.add_theme_constant_override("separation", 10)
+    coop_ui.add_child(vb)
+    var title := Label.new()
+    title.text = "CO-OP SESSION"
+    title.add_theme_font_size_override("font_size", 22)
+    title.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0))
+    vb.add_child(title)
+    coop_status_label = Label.new()
+    coop_status_label.add_theme_font_size_override("font_size", 15)
+    coop_status_label.add_theme_color_override("font_color", Color(0.9, 0.85, 0.55))
+    vb.add_child(coop_status_label)
+    var info := Label.new()
+    info.text = "Host a session or join a LAN/loopback host. World edits and machines are host-authoritative; players keep their own cargo and credits."
+    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    info.add_theme_font_size_override("font_size", 12)
+    info.add_theme_color_override("font_color", Color(0.55, 0.65, 0.75))
+    vb.add_child(info)
+    var ip_row := HBoxContainer.new()
+    ip_row.add_theme_constant_override("separation", 8)
+    vb.add_child(ip_row)
+    var ip_label := Label.new()
+    ip_label.text = "Host IP"
+    ip_label.custom_minimum_size = Vector2(70, 0)
+    ip_row.add_child(ip_label)
+    coop_ip = LineEdit.new()
+    coop_ip.text = "127.0.0.1"
+    coop_ip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    ip_row.add_child(coop_ip)
+    var port_label := Label.new()
+    port_label.text = "7777"
+    port_label.add_theme_color_override("font_color", Color(0.6, 0.7, 0.8))
+    ip_row.add_child(port_label)
+
+    var buttons := HBoxContainer.new()
+    buttons.add_theme_constant_override("separation", 8)
+    vb.add_child(buttons)
+    coop_host_button = Button.new()
+    coop_host_button.text = "Host"
+    coop_host_button.custom_minimum_size = Vector2(100, 34)
+    coop_host_button.pressed.connect(_on_host_pressed)
+    buttons.add_child(coop_host_button)
+    coop_join_button = Button.new()
+    coop_join_button.text = "Join"
+    coop_join_button.custom_minimum_size = Vector2(100, 34)
+    coop_join_button.pressed.connect(_on_join_pressed)
+    buttons.add_child(coop_join_button)
+    coop_leave_button = Button.new()
+    coop_leave_button.text = "Leave"
+    coop_leave_button.custom_minimum_size = Vector2(100, 34)
+    coop_leave_button.pressed.connect(_on_leave_pressed)
+    buttons.add_child(coop_leave_button)
+    var close := Button.new()
+    close.text = "Close (C)"
+    close.custom_minimum_size = Vector2(100, 34)
+    close.pressed.connect(_close_coop_panel)
+    buttons.add_child(close)
+    var foot := Label.new()
+    foot.text = "Remote players are shown as colored prospectors. Press C / Esc to close."
+    foot.add_theme_font_size_override("font_size", 12)
+    foot.add_theme_color_override("font_color", Color(0.5, 0.6, 0.68))
+    vb.add_child(foot)
+    coop_ui.visible = false
+    _refresh_coop_panel()
+
+func _refresh_coop_panel() -> void:
+    if coop_ui == null:
+        return
+    var net := _network()
+    if net == null:
+        coop_status_label.text = "Network manager unavailable"
+        return
+    coop_status_label.text = net.status
+    var online: bool = net.is_online()
+    coop_host_button.disabled = online
+    coop_join_button.disabled = online
+    coop_leave_button.disabled = not online
+    coop_ip.editable = not online
+
+func _toggle_coop_panel() -> void:
+    if coop_open:
+        _close_coop_panel()
+    else:
+        _open_coop_panel()
+
+func _open_coop_panel() -> void:
+    if terminal_open:
+        _close_terminal()
+    if inventory_open:
+        _close_inventory()
+    if claim_open:
+        _close_claim_board()
+    if build_mode:
+        build_mode = false
+        if hologram != null:
+            hologram.visible = false
+    coop_open = true
+    velocity = Vector3.ZERO
+    coop_ui.visible = true
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    _refresh_coop_panel()
+
+func _close_coop_panel() -> void:
+    coop_open = false
+    if coop_ui != null:
+        coop_ui.visible = false
+    if not terminal_open and not inventory_open and not claim_open:
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _on_host_pressed() -> void:
+    var net := _network()
+    if net != null:
+        net.host_game(7777)
+    _refresh_coop_panel()
+
+func _on_join_pressed() -> void:
+    var net := _network()
+    if net != null:
+        net.join_game(coop_ip.text, 7777)
+    _refresh_coop_panel()
+
+func _on_leave_pressed() -> void:
+    var net := _network()
+    if net != null:
+        net.disconnect_network()
+    _refresh_coop_panel()
+
+func _on_net_status_changed(_text: String) -> void:
+    _refresh_coop_panel()
+
+func _on_net_players_changed(_count: int) -> void:
+    _refresh_coop_panel()
 
 func _create_terminal_ui() -> void:
     var canvas := CanvasLayer.new()
@@ -1484,6 +1704,8 @@ func _toggle_inventory() -> void:
         _open_inventory()
 
 func _open_inventory() -> void:
+    if coop_open:
+        _close_coop_panel()
     if claim_open:
         _close_claim_board()
     if terminal_open:
@@ -1509,6 +1731,8 @@ func _try_terminal() -> void:
     if terminal_open:
         _close_terminal()
         return
+    if coop_open:
+        _close_coop_panel()
     if claim_open:
         _close_claim_board()
     if inventory_open:
@@ -1747,6 +1971,9 @@ func _try_deposit() -> bool:
     var near := _nearest_machine(5.0)
     if near == null:
         return false
+    var net := _network()
+    if net != null and net.is_client():
+        return _try_deposit_client(near, net)
     # 1) deposit anything the machine accepts
     if near.has_method("accepts"):
         var moved := 0
@@ -1790,6 +2017,35 @@ func _try_deposit() -> bool:
             _update_cargo_label()
             _flash(", ".join(parts))
             return true
+    return true
+
+func _try_deposit_client(near: Node, net: Node) -> bool:
+    var net_id := int(near.get_meta("net_id", 0))
+    if net_id <= 0:
+        _flash("Machine is not networked yet")
+        return false
+    var deposits := {}
+    if near.has_method("accepts"):
+        for mat in cargo.keys():
+            if near.accepts(mat) and int(cargo.get(mat, 0)) > 0:
+                deposits[mat] = int(cargo[mat])
+    if not deposits.is_empty():
+        net.request_machine_deposit(net_id, deposits)
+        for mat in deposits:
+            cargo_units -= int(deposits[mat])
+            cargo.erase(mat)
+        _update_cargo_label()
+        _flash("Deposited to host machine")
+        return true
+    if near.has_method("get_output") and near.get_output() > 0:
+        var space: int = CARGO_CAP - cargo_units
+        if space <= 0:
+            _flash("Cargo full")
+            return true
+        net.request_machine_collect(net_id, space)
+        _flash("Requesting output from host…")
+        return true
+    _flash("Machine idle")
     return true
 
 func _cargo_value() -> int:

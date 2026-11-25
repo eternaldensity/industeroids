@@ -1,5 +1,7 @@
 extends Node3D
 
+signal voxel_changed(vx: int, vy: int, vz: int, mat: int)
+
 # Vertical-slice voxel asteroid — Rust-accelerated meshing.
 # 0.5 m voxels, 16^3 bricks (8 m), per-voxel face culling in Rust (gdext).
 # Material 0 = air, 1 = basalt, 2 = iron ore, 3 = ice, 4 = regolith.
@@ -50,6 +52,7 @@ var material_counts: Dictionary = {}
 var asteroid_material: ShaderMaterial = null
 var edit_log: Dictionary = {}
 var _generating: bool = false
+var _suppress_sync: bool = false
 
 var bricks: Dictionary = {}
 var dirty: bool = true
@@ -138,6 +141,8 @@ func set_voxel(vx: int, vy: int, vz: int, mat: int) -> void:
         return
     brick[_voxel_index(l.x, l.y, l.z)] = mat
     dirty = true
+    if not _generating and not _suppress_sync:
+        voxel_changed.emit(vx, vy, vz, mat)
 
 func _generate() -> void:
     _generating = true
@@ -168,9 +173,20 @@ func _generate() -> void:
     _generating = false
 
 func apply_edits(edits: Array) -> void:
+    _suppress_sync = true
     for e in edits:
         if e.size() >= 4:
             set_voxel(int(e[0]), int(e[1]), int(e[2]), int(e[3]))
+    _suppress_sync = false
+    _recompute_mass()
+    _rebuild_mesh()
+
+func apply_network_edits(edits: Array) -> void:
+    _suppress_sync = true
+    for e in edits:
+        if e.size() >= 4:
+            set_voxel(int(e[0]), int(e[1]), int(e[2]), int(e[3]))
+    _suppress_sync = false
     _recompute_mass()
     _rebuild_mesh()
 

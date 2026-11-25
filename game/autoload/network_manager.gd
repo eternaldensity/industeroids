@@ -1,0 +1,538 @@
+extends Node
+
+# Alpha Phase 3 co-op foundation.
+# Host-authoritative world: clients request voxel edits, machine placement and
+# machine interactions; the host applies/relays them and broadcasts machine
+# state. Remote players are lightweight interpolated proxies.
+
+signal status_changed(text: String)
+signal players_changed(count: int)
+
+const RemotePlayerScript = preload("res://game/player/remote_player.gd")
+const MachineRegistry = preload("res://game/factory/machine_registry.gd")
+
+const DEFAULT_PORT: int = 7777
+const MAX_PLAYERS: int = 4
+
+var mode: String = "offline"  # offline / host / client
+var peer_id: int = 1
+var status: String = "Offline"
+var port: int = DEFAULT_PORT
+
+var remotes: Dictionary = {}
+var machine_map: Dictionary = {}
+var next_machine_id: int = 1
+
+var bound_asteroid: Node = null
+var pending_edits: Array = []
+var _transform_timer: float = 0.0
+var _edit_timer: float = 0.0
+var _state_timer: float = 0.0
+
+func _ready() -> void:
+    multiplayer.peer_connected.connect(_on_peer_connected)
+    multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+    multiplayer.connected_to_server.connect(_on_connected_to_server)
+    multiplayer.connection_failed.connect(_on_connection_failed)
+    multiplayer.server_disconnected.connect(_on_server_disconnected)
+    call_deferred("_deferred_bind")
+
+func _deferred_bind() -> void:
+    var ast := get_tree().get_first_node_in_group("asteroid")
+    if ast != null:
+        on_claim_loaded(ast)
+
+func is_online() -> bool:
+    return mode == "host" or mode == "client"
+
+func is_host() -> bool:
+    return mode == "host"
+
+func is_client() -> bool:
+    return mode == "client"
+
+func local_player() -> Node:
+    return get_tree().get_first_node_in_group("player")
+
+func _set_status(text: String) -> void:
+    if status == text:
+        return
+    status = text
+    status_changed.emit(text)
+
+func host_game(p: int = DEFAULT_PORT) -> bool:
+    if is_online():
+        return false
+    port = p
+    var peer := ENetMultiplayerPeer.new()
+    var err := peer.create_server(port, MAX_PLAYERS)
+    if err != OK:
+        _set_status("Host failed (port %d)" % port)
+        return false
+    multiplayer.multiplayer_peer = peer
+    mode = "host"
+    peer_id = 1
+    _set_status("Hosting on port %d" % port)
+    on_claim_loaded(get_tree().get_first_node_in_group("asteroid"))
+    _assign_existing_net_ids()
+    return true
+
+func join_game(ip: String = "127.0.0.1", p: int = DEFAULT_PORT) -> bool:
+    if is_online():
+        return false
+    port = p
+    var peer := ENetMultiplayerPeer.new()
+    var err := peer.create_client(ip.strip_edges(), port)
+    if err != OK:
+        _set_status("Join failed (%s:%d)" % [ip, port])
+        return false
+    multiplayer.multiplayer_peer = peer
+    mode = "client"
+    _set_status("Connecting to %s:%d…" % [ip, port])
+    return true
+
+func disconnect_network() -> void:
+    for id in remotes:
+        var r = remotes[id]
+        if is_instance_valid(r):
+            r.queue_free()
+    remotes.clear()
+    machine_map.clear()
+    pending_edits.clear()
+    mode = "offline"
+    multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+    for m in get_tree().get_nodes_in_group("machine"):
+        m.set_process(true)
+    for b in get_tree().get_nodes_in_group("belt"):
+        b.set_process(true)
+    _set_status("Offline")
+    players_changed.emit(0)
+
+func _on_connected_to_server() -> void:
+    mode = "client"
+    peer_id = multiplayer.get_unique_id()
+    _set_status("Connected — loading host claim…")
+    rpc_id(1, "_hello")
+
+func _on_connection_failed() -> void:
+    mode = "offline"
+    multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+    _set_status("Connection failed")
+
+func _on_server_disconnected() -> void:
+    disconnect_network()
+    _set_status("Host disconnected")
+
+func _on_peer_connected(id: int) -> void:
+    if is_host():
+        _ensure_remote(id)
+        for other in multiplayer.get_peers():
+            if other != id:
+                rpc_id(other, "_peer_joined", id)
+    elif is_client():
+        _ensure_remote(id)
+
+func _on_peer_disconnected(id: int) -> void:
+    _remove_remote(id)
+    if is_host():
+        for other in multiplayer.get_peers():
+            rpc_id(other, "_peer_left", id)
+    _refresh_players_signal()
+
+@rpc("any_peer", "reliable")
+func _hello() -> void:
+    if not is_host():
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    _ensure_remote(sender)
+    var host_player := local_player()
+    var snapshot := _make_join_snapshot(host_player)
+    var ids: Array = [1]
+    for id in multiplayer.get_peers():
+        ids.append(id)
+    var hp := Vector3.ZERO
+    var hb := Basis.IDENTITY
+    if host_player != null:
+        hp = host_player.global_position
+        hb = host_player.global_transform.basis
+    rpc_id(sender, "_welcome", ids, snapshot, hp, hb)
+    for other in multiplayer.get_peers():
+        if other != sender:
+            rpc_id(other, "_peer_joined", sender)
+    _refresh_players_signal()
+
+@rpc("authority", "reliable")
+func _welcome(ids: Array, snapshot: Dictionary, host_pos: Vector3, host_basis: Basis) -> void:
+    for id in ids:
+        _ensure_remote(int(id))
+    var cm := get_node_or_null("/root/ClaimManager")
+    if cm != null and not snapshot.is_empty():
+        cm.load_save_state(snapshot, local_player())
+    if remotes.has(1):
+        remotes[1].set_remote_transform(host_pos, host_basis)
+    on_claim_loaded(get_tree().get_first_node_in_group("asteroid"))
+    pending_edits.clear()
+    _refresh_players_signal()
+
+@rpc("authority", "reliable")
+func _peer_joined(id: int) -> void:
+    _ensure_remote(id)
+    _refresh_players_signal()
+
+@rpc("authority", "reliable")
+func _peer_left(id: int) -> void:
+    _remove_remote(id)
+    _refresh_players_signal()
+
+func _refresh_players_signal() -> void:
+    var count := remotes.size() + (1 if is_online() else 0)
+    players_changed.emit(count)
+    if is_client():
+        _set_status("Connected — %d player(s)" % count)
+    elif is_host():
+        _set_status("Hosting on port %d — %d player(s)" % [port, count])
+
+func _ensure_remote(id: int) -> void:
+    if id == peer_id:
+        return
+    if remotes.has(id) and is_instance_valid(remotes[id]):
+        return
+    var rp := RemotePlayerScript.new()
+    rp.setup(id)
+    var parent := get_tree().current_scene
+    if parent == null:
+        parent = get_tree().root
+    parent.add_child(rp)
+    remotes[id] = rp
+    _refresh_players_signal()
+
+func _remove_remote(id: int) -> void:
+    if remotes.has(id):
+        var r = remotes[id]
+        if is_instance_valid(r):
+            r.queue_free()
+        remotes.erase(id)
+
+func _make_join_snapshot(host_player: Node) -> Dictionary:
+    var cm := get_node_or_null("/root/ClaimManager")
+    if cm == null:
+        return {}
+    _assign_existing_net_ids()
+    cm.snapshot_current(host_player)
+    var state: Dictionary = cm.states.get(cm.current_id, {}).duplicate(true)
+    if host_player != null:
+        var hp: Vector3 = host_player.global_position
+        state["player_pos"] = [hp.x + 2.0, hp.y + 1.5, hp.z + 2.0]
+    return {
+        "current_claim": cm.current_id,
+        "unlocked_claims": {cm.current_id: true},
+        "claims": {cm.current_id: state},
+    }
+
+func _process(delta: float) -> void:
+    if not is_online():
+        return
+    if is_client():
+        var mp := multiplayer.multiplayer_peer
+        if mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+            return
+    _transform_timer += delta
+    if _transform_timer >= 0.05:
+        _transform_timer = 0.0
+        _send_local_transform()
+    _edit_timer += delta
+    if _edit_timer >= 0.10:
+        _edit_timer = 0.0
+        _flush_edits()
+    if is_host():
+        _state_timer += delta
+        if _state_timer >= 0.25:
+            _state_timer = 0.0
+            _broadcast_machine_states()
+
+# ---- player replication --------------------------------------------------
+func _send_local_transform() -> void:
+    var p := local_player()
+    if p == null:
+        return
+    var pos: Vector3 = p.global_position
+    var basis: Basis = p.global_transform.basis
+    if is_host():
+        if not multiplayer.get_peers().is_empty():
+            rpc("_remote_transform", 1, pos, basis)
+    else:
+        rpc_id(1, "_client_transform", pos, basis)
+
+@rpc("any_peer", "unreliable_ordered")
+func _client_transform(pos: Vector3, basis: Basis) -> void:
+    if not is_host():
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    _ensure_remote(sender)
+    if remotes.has(sender):
+        remotes[sender].set_remote_transform(pos, basis)
+    for other in multiplayer.get_peers():
+        if other != sender:
+            rpc_id(other, "_remote_transform", sender, pos, basis)
+
+@rpc("authority", "unreliable_ordered")
+func _remote_transform(pid: int, pos: Vector3, basis: Basis) -> void:
+    if pid == peer_id:
+        return
+    _ensure_remote(pid)
+    if remotes.has(pid):
+        remotes[pid].set_remote_transform(pos, basis)
+
+# ---- voxel edits ---------------------------------------------------------
+func on_claim_loaded(ast: Node) -> void:
+    if ast == null:
+        return
+    bind_asteroid(ast)
+    _rebuild_machine_map()
+    if is_client():
+        for m in get_tree().get_nodes_in_group("machine"):
+            m.set_process(false)
+        for b in get_tree().get_nodes_in_group("belt"):
+            b.set_process(false)
+
+func bind_asteroid(ast: Node) -> void:
+    if bound_asteroid == ast:
+        return
+    if bound_asteroid != null and is_instance_valid(bound_asteroid):
+        if bound_asteroid.voxel_changed.is_connected(_on_voxel_changed):
+            bound_asteroid.voxel_changed.disconnect(_on_voxel_changed)
+    bound_asteroid = ast
+    if bound_asteroid != null and not bound_asteroid.voxel_changed.is_connected(_on_voxel_changed):
+        bound_asteroid.voxel_changed.connect(_on_voxel_changed)
+
+func _on_voxel_changed(vx: int, vy: int, vz: int, mat: int) -> void:
+    if not is_online():
+        return
+    pending_edits.append([vx, vy, vz, mat])
+
+func _flush_edits() -> void:
+    if pending_edits.is_empty():
+        return
+    var batch := pending_edits.duplicate()
+    pending_edits.clear()
+    if is_host():
+        if not multiplayer.get_peers().is_empty():
+            rpc("_remote_edits", batch)
+    else:
+        rpc_id(1, "_client_edits", batch)
+
+@rpc("any_peer", "reliable")
+func _client_edits(edits: Array) -> void:
+    if not is_host():
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    if bound_asteroid != null and is_instance_valid(bound_asteroid):
+        bound_asteroid.apply_network_edits(edits)
+    for other in multiplayer.get_peers():
+        if other != sender:
+            rpc_id(other, "_remote_edits", edits)
+
+@rpc("authority", "reliable")
+func _remote_edits(edits: Array) -> void:
+    if bound_asteroid != null and is_instance_valid(bound_asteroid):
+        bound_asteroid.apply_network_edits(edits)
+
+# ---- machines ------------------------------------------------------------
+func _assign_existing_net_ids() -> void:
+    if not is_host():
+        return
+    for group in ["machine", "belt"]:
+        for m in get_tree().get_nodes_in_group(group):
+            if int(m.get_meta("net_id", 0)) == 0:
+                _assign_net_id(m)
+            else:
+                machine_map[int(m.get_meta("net_id", 0))] = m
+
+func _assign_net_id(m: Node) -> int:
+    var id := next_machine_id
+    next_machine_id += 1
+    m.set_meta("net_id", id)
+    machine_map[id] = m
+    return id
+
+func _rebuild_machine_map() -> void:
+    machine_map.clear()
+    for group in ["machine", "belt"]:
+        for m in get_tree().get_nodes_in_group(group):
+            var id := int(m.get_meta("net_id", 0))
+            if id > 0:
+                machine_map[id] = m
+                next_machine_id = maxi(next_machine_id, id + 1)
+
+func register_machine(machine: Node, broadcast: bool = true) -> void:
+    if not is_host():
+        return
+    var id := int(machine.get_meta("net_id", 0))
+    if id == 0:
+        id = _assign_net_id(machine)
+    machine_map[id] = machine
+    if broadcast and is_online():
+        var mtype := str(machine.get("machine_type")) if machine.get("machine_type") != null else "machine"
+        rpc("_machine_spawned", id, mtype, machine.global_transform)
+
+func unregister_machine(machine: Node, broadcast: bool = true) -> void:
+    if not is_host():
+        return
+    var id := int(machine.get_meta("net_id", 0))
+    if id > 0 and machine_map.get(id) == machine:
+        machine_map.erase(id)
+        if broadcast and is_online():
+            rpc("_machine_removed", id)
+
+func request_machine_place(mtype: String, xf: Transform3D) -> void:
+    if is_client():
+        rpc_id(1, "_request_machine_place", mtype, xf)
+
+func request_machine_remove(net_id: int) -> void:
+    if is_client():
+        rpc_id(1, "_request_machine_remove", net_id)
+
+@rpc("any_peer", "reliable")
+func _request_machine_place(mtype: String, xf: Transform3D) -> void:
+    if not is_host():
+        return
+    _host_spawn_machine(mtype, xf)
+
+@rpc("any_peer", "reliable")
+func _request_machine_remove(net_id: int) -> void:
+    if not is_host():
+        return
+    _remove_machine_by_id(net_id)
+    rpc("_machine_removed", net_id)
+
+@rpc("authority", "reliable")
+func _machine_spawned(net_id: int, mtype: String, xf: Transform3D) -> void:
+    if is_host():
+        return
+    var m := _create_machine(mtype, xf)
+    if m == null:
+        return
+    m.set_meta("net_id", net_id)
+    machine_map[net_id] = m
+    m.set_process(false)
+
+@rpc("authority", "reliable")
+func _machine_removed(net_id: int) -> void:
+    _remove_machine_by_id(net_id)
+
+func _remove_machine_by_id(net_id: int) -> void:
+    if not machine_map.has(net_id):
+        return
+    var m = machine_map[net_id]
+    machine_map.erase(net_id)
+    if is_instance_valid(m):
+        var parent: Node = m.get_parent()
+        if parent != null:
+            parent.remove_child(m)
+        m.queue_free()
+
+func _host_spawn_machine(mtype: String, xf: Transform3D) -> void:
+    var m := _create_machine(mtype, xf)
+    if m == null:
+        return
+    m.set_meta("net_id", _assign_net_id(m))
+    machine_map[int(m.get_meta("net_id", 0))] = m
+    var id := int(m.get_meta("net_id", 0))
+    rpc("_machine_spawned", id, mtype, xf)
+
+func _create_machine(mtype: String, xf: Transform3D) -> Node3D:
+    var path := str(MachineRegistry.SCENES.get(mtype, MachineRegistry.SCENES["furnace"]))
+    var Script = load(path)
+    if Script == null:
+        return null
+    var machine: Node3D = Script.new()
+    var parent := get_tree().current_scene
+    if parent == null:
+        parent = get_tree().root
+    parent.add_child(machine)
+    machine.global_transform = xf
+    return machine
+
+@rpc("authority", "reliable")
+func _machine_states(states: Array) -> void:
+    for rec in states:
+        var id := int(rec.get("id", 0))
+        if not machine_map.has(id):
+            continue
+        var m = machine_map[id]
+        if not is_instance_valid(m):
+            continue
+        if rec.has("powered") and "powered" in m:
+            m.set("powered", bool(rec["powered"]))
+        if m.has_method("restore"):
+            m.restore(rec.get("state", {}))
+
+func _broadcast_machine_states() -> void:
+    if not is_host() or multiplayer.get_peers().is_empty():
+        return
+    var states := []
+    for id in machine_map:
+        var m = machine_map[id]
+        if not is_instance_valid(m) or not m.has_method("serialize"):
+            continue
+        var rec := {"id": id, "state": m.serialize()}
+        if "powered" in m:
+            rec["powered"] = m.powered
+        states.append(rec)
+    if not states.is_empty():
+        rpc("_machine_states", states)
+
+# ---- client machine interaction requests ---------------------------------
+func request_machine_deposit(net_id: int, deposits: Dictionary) -> void:
+    if is_client():
+        rpc_id(1, "_request_machine_deposit", net_id, deposits)
+
+func request_machine_collect(net_id: int, space: int) -> void:
+    if is_client():
+        rpc_id(1, "_request_machine_collect", net_id, space)
+
+@rpc("any_peer", "reliable")
+func _request_machine_deposit(net_id: int, deposits: Dictionary) -> void:
+    if not is_host() or not machine_map.has(net_id):
+        return
+    var m = machine_map[net_id]
+    if not is_instance_valid(m) or not m.has_method("add_input"):
+        return
+    for mat in deposits:
+        m.add_input(int(mat), int(deposits[mat]))
+    _broadcast_machine_states()
+
+@rpc("any_peer", "reliable")
+func _request_machine_collect(net_id: int, space: int) -> void:
+    if not is_host() or not machine_map.has(net_id):
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    var m = machine_map[net_id]
+    if not is_instance_valid(m) or not m.has_method("pull_one"):
+        return
+    var taken := {}
+    var left: int = space
+    while left > 0:
+        var mat: int = m.pull_one()
+        if mat < 0:
+            break
+        taken[mat] = taken.get(mat, 0) + 1
+        left -= 1
+    if not taken.is_empty():
+        rpc_id(sender, "_receive_items", taken)
+    _broadcast_machine_states()
+
+@rpc("authority", "reliable")
+func _receive_items(items: Dictionary) -> void:
+    var p := local_player()
+    if p == null:
+        return
+    for mat in items:
+        var qty := int(items[mat])
+        var space: int = p.CARGO_CAP - p.cargo_units
+        var add := mini(qty, space)
+        if add > 0:
+            p.cargo[int(mat)] = p.cargo.get(int(mat), 0) + add
+            p.cargo_units += add
+    p._update_cargo_label()
+    p._flash("Received %d items from host" % items.size())

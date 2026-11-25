@@ -399,6 +399,15 @@ save_<id>/
 - **Dedicated server** post-launch (headless Godot + GDExtension).
 - 1–4 players; 8-player experiment post-launch.
 
+### 12.1.1 Alpha Phase 3 implementation (ENet foundation)
+- `NetworkManager` autoload owns host/client mode, peer registry, remote proxies, net-id machine registry, edit batches, and machine-state snapshots.
+- Host-authoritative world/factory: clients send voxel edit batches (`voxel_changed`) and machine placement/removal/interaction requests; host applies, validates where practical, and relays.
+- RPC rates: player transforms 20 Hz, voxel edit batches 10 Hz, machine states 4 Hz, reliable join snapshot/placement/removal.
+- Join snapshot uses the per-claim save state (edits, machines with net ids, terminal, profile) and spawns the client near the host.
+- Clients freeze machine/belt `_process` while connected; `disconnect_network()` re-enables local simulation.
+- Save/load and claim travel are disabled during sessions to avoid divergent claim state.
+- A3.1 does not yet replicate local pickups/charge beacons, belt item meshes, or client machine animations.
+
 ### 12.2 Replication
 | Data | Rate | Method |
 |---|---|---|

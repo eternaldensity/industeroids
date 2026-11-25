@@ -15,7 +15,8 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Numbers audit:** [`docs/spec/11-numbers-audit.md`](docs/spec/11-numbers-audit.md)
 - **Vertical slice (complete & verified):** [`docs/vertical_slice.md`](docs/vertical_slice.md) — frozen slice baseline
 - **Alpha Phase 1:** [`docs/alpha.md`](docs/alpha.md) — Cold Forge content tier, data-driven processors, new contracts
-- **Alpha Phase 2 (current):** [`docs/alpha_a2.md`](docs/alpha_a2.md) — persistent claims, claim board (`M`), travel, save v3
+- **Alpha Phase 2:** [`docs/alpha_a2.md`](docs/alpha_a2.md) — persistent claims, claim board (`M`), travel, save v3
+- **Alpha Phase 3 (current):** [`docs/alpha_a3.md`](docs/alpha_a3.md) — host/join co-op (`C`), shared world edits/machines, remote players
 
 ## Repository map
 
@@ -45,6 +46,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 10 — playable Godot + Rust vertical slice & v0.2 spec alignment
 - [x] Stage 11 — Alpha Phase 1: Cold Forge industry tier (Crusher / Arc Furnace / Assembler / Sinter Press)
 - [x] Stage 12 — Alpha Phase 2: persistent claims, claim board and travel, voxel edit-log save fix
+- [x] Stage 13 — Alpha Phase 3: host-authoritative co-op foundation (ENet, shared edits/machines, remote players)
 
 ## Quick start for tools
 

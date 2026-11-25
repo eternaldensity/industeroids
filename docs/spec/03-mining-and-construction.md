@@ -323,6 +323,7 @@ This example is the **vertical slice acceptance test**.
 | Dismantle Aimed Machine | X | Deconstructs machine within 9 m for 50% credit refund |
 | Quick Save / Quick Load | F5 / F9 | Versioned JSON/binary save (voxels, machines, belts, cargo, charter) |
 | Claim Board / Contracts / Codex | M / J / K | Claim travel and reference screens |
+| Co-op session panel | C | Host / join / leave ENet session |
 | Ping (co-op) / Push-to-talk | Middle mouse / V | Multiplayer coordination |
 | Close UI / Pause / Free Mouse | Esc | Closes open inventory or terminal first; otherwise toggles mouse capture |
 

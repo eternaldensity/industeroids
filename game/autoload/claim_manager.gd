@@ -62,6 +62,9 @@ func unlock_claim(id: String, player: Node) -> bool:
     return true
 
 func travel_to(id: String, player: Node) -> bool:
+    var net := get_node_or_null("/root/NetworkManager")
+    if net != null and net.is_online():
+        return false
     if busy or id == current_id or not is_unlocked(id):
         return false
     busy = true
@@ -104,6 +107,7 @@ func _collect_machines() -> Array:
             var rec := {
                 "type": str(m.get("machine_type")) if m.get("machine_type") != null else group,
                 "xform": _xform_to_array(m.global_transform),
+                "net_id": int(m.get_meta("net_id", 0)),
             }
             if m.has_method("serialize"):
                 rec["state"] = m.serialize()
@@ -187,6 +191,9 @@ func _spawn_claim(id: String, player: Node) -> void:
     var game := get_node_or_null("/root/Game")
     if game != null:
         game.current_asteroid = ast
+    var net := get_node_or_null("/root/NetworkManager")
+    if net != null:
+        net.on_claim_loaded(ast)
     print("ClaimManager: entered %s (%s) mass=%.0f t machines=%d" % [
         def.get("name", id), id, ast.get_mass_t(), get_tree().get_nodes_in_group("machine").size()])
 
@@ -200,6 +207,9 @@ func _restore_machines(state: Dictionary, parent: Node) -> void:
             continue
         var machine: Node3D = Script.new()
         parent.add_child(machine)
+        var net_id := int(md.get("net_id", 0))
+        if net_id > 0:
+            machine.set_meta("net_id", net_id)
         var xf: Array = md.get("xform", [])
         if xf.size() == 12:
             machine.global_transform = _array_to_xform(xf)

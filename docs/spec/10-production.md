@@ -84,6 +84,10 @@ The project fails if it tries to be Factorio, Satisfactory, DRG, and Space Engin
   - 7-material Suit Cargo Manifest (`I`) with dynamic capacity bar, live credit valuation, slot selection, and `Jettison 1` / `Jettison stack` / `Vent all rock` for basalt and regolith.
   - 6 buildable machines (`1` Furnace 40 cr · `2` Mining Rig 70 cr · `3` Belt 10 cr · `4` Storage 20 cr · `5` Generator 80 cr · `6` Fabricator 90 cr) with surface-normal orientation, automatic foundation plinth extrusion (168/168 flat, 444/444 uneven valid), three-state hologram (Green/Amber/Red), directional belt flow arrow, de-overlapped look-at diagnostic panel, and `X` dismantle (50% refund).
   - End-to-end automated production & win loop: `Mining Rig → Belt → Furnace (10 iron + 5 ice → 8 steel) → Belt → Fabricator (4 steel → 2 steel beams) → Assay Terminal (T)` with itemised SpinBox partial/full selling and the **6-Steel-Beam Charter Contract (`+400 cr`)**, plus 8-step state-driven onboarding and Save v2 (`F5`/`F9`).
+#### M11–M12: Alpha Phase 3 — Co-op foundation (completed)
+- **Completed & verified:** ENet host/join panel (`C`), remote player proxies at 20 Hz, host-authoritative voxel edit batches, machine placement/removal requests, 4 Hz machine-state snapshots, client deposit/collect requests, join claim snapshot, and single-player regression. Two-process loopback verification covered edits both directions, machine spawn/state, deposit/collect, and disconnect. See `docs/alpha_a3.md`.
+- **Remaining for a full co-op launch:** authoritative pickups/charges, belt-item replication, client machine animation, shared crew economy/contracts, dedicated server, interest management, host migration.
+
 #### M10–M11: Alpha Phase 2 — Persistent claims (completed)
 - **Completed & verified:** `ClaimManager` live-claim swapping; 3 persistent claim profiles (18 m balanced, 22 m iron-rich, 20 m ice-rich); Claim Board (`M`) with unlock/travel; per-claim voxel edit log (carved holes persist), machines/belts, terminal, and player return point; save v3 with v2 migration; first-visit landing beacon (furnace + generator + terminal). See `docs/alpha_a2.md`.
 

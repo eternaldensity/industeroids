@@ -75,6 +75,10 @@
 | Persistent claims | Cinder 18 m/61k t; Rustline 22 m/142k t; Glass 20 m/60k t | `claims.gd`, `claim_manager.gd` | 3 live claim profiles with distinct ore thresholds |
 | Claim unlock fees | Cinder free; Rustline `150 cr`; Glass `250 cr` | `claims.gd` | One-time campaign unlock |
 | Claim save | v3: per-claim edits, machines, terminal, player return point | `claim_manager.gd`, `save_manager.gd` | V2 saves migrate to starter claim |
+| Co-op session | Host/join on `7777`; up to 4 peers | `network_manager.gd` | ENet, host-authoritative |
+| Co-op transforms | 20 Hz | `network_manager.gd` | Remote proxies interpolate |
+| Voxel edit batches | 10 Hz | `network_manager.gd` | Host applies/relays; includes air |
+| Machine state snapshots | 4 Hz | `network_manager.gd` | Host serializes input/output/progress/power |
 
 ---
 

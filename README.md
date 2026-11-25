@@ -57,6 +57,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 17 — Alpha Phase 5: copper/silicon electronics chain, new claim profiles, build pages, electronics contract
 - [x] Stage 18 — Alpha hardening: host-authoritative crew economy, request validation/rate limits, atomic saves/backups, dedicated host CLI
 - [x] Stage 19 — Code quality and structure audit: contract/pickup/cargo fixes, reconnect state machine, claim ownership cleanup, registry deduplication, repo hygiene
+- [x] Stage 20 — Recommendations 1–3: cargo validation extraction, smoke harness, movement/cargo authority
 
 ## Quick start for tools
 

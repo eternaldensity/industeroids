@@ -77,3 +77,23 @@ Recommended splits, in order:
 - Host migration/save transfer (reconnect is now functional; authority transfer is not).
 - Server-side movement validation or at least anchor range checks to a host-simulated player position.
 - Clarify the player limit: `MAX_PLAYERS = 4` currently means four clients plus the host, while the design text says 1–4 co-op.
+
+
+---
+
+## 6. Recommendation progress
+
+### R1 — Split oversized files (partial)
+- Extracted `game/autoload/coop_validation.gd` (`CoopValidation`) holding the rate limiter and all cargo helpers; `NetworkManager` now delegates to it.
+- Added `tests/godot/` smoke scripts and `tools/coop_smoke.py`, giving a repeatable two-process harness.
+- `player.gd` UI extraction (terminal/inventory/claim/co-op panels) is still pending; the cargo split was the lower-risk first slice.
+
+### R2 — Checked-in smoke harness and tests (done)
+- `tests/godot/test_singleplayer.gd`: boot, voxel edit/save-load, sell, charter, machine deposit/collect.
+- `tests/godot/test_coop_host.gd` + `test_coop_client.gd`: host/client co-op flow with a crusher.
+- `tools/coop_smoke.py`: locates Godot, runs both processes, checks tokens and errors.
+
+### R3 — Stronger server-side authority (partial)
+- Client transform positions are clamped to a 30 m/s envelope against the host-known last position.
+- Client cargo snapshots are ignored for 1 s after an accepted action so the host mirror stays authoritative.
+- Full server-side movement simulation and inventory generation remain open.

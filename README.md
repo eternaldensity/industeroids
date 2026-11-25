@@ -15,7 +15,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Numbers audit:** [`docs/spec/11-numbers-audit.md`](docs/spec/11-numbers-audit.md)
 - **Vertical slice (complete & verified):** [`docs/vertical_slice.md`](docs/vertical_slice.md) — frozen slice baseline
 - **Alpha Phase 1:** [`docs/alpha.md`](docs/alpha.md) — Cold Forge content tier, data-driven processors, new contracts
-- **Alpha Phase 2:** [`docs/alpha_a2.md`](docs/alpha_a2.md) — persistent claims, claim board (`M`), travel, save v3
+- **Alpha Phase 2:** [`docs/alpha_a2.md`](docs/alpha_a2.md) — persistent claims, claim board (`M`), travel, save v3 (5 claims)
 - **Alpha Phase 3:** [`docs/alpha_a3.md`](docs/alpha_a3.md) — host/join co-op (`C`), shared world edits/machines, remote players
 - **Alpha Phase 4:** [`docs/alpha_a4.md`](docs/alpha_a4.md) — machine art kit, procedural audio, VFX, welcome/onboarding polish
 - **Alpha Phase 5:** [`docs/alpha_a5.md`](docs/alpha_a5.md) — copper/silicon electronics chain, new claims, build pagination, electronics contract

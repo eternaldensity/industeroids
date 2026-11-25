@@ -99,6 +99,11 @@ Recommended splits, in order:
 - Client cargo snapshots are ignored for 1 s after an accepted action so the host mirror stays authoritative.
 - Full server-side movement simulation and inventory generation remain open.
 
+### Gap 1 — Content sweep (partial)
+- Expanded claims from 3 to 5 (added Storm Rim and Abyssal Node sectors).
+- Expanded data-driven recipes from 7 to 22 (bulk/alternate recipes for crusher, arc furnace, sinter press, wire mill, circuit/control assemblers).
+- Remaining: ~98 recipes and additional machine types toward the 120-recipe/50-machine Alpha target; needs dedicated content design.
+
 ### R4 — Interest management and soak (done)
 - Machine state broadcasts already filtered to a 120 m per-peer radius; added `INTEREST_RADIUS_M` constant and periodic `NETSTAT` logging (peers, calls, states, avg states/call).
 - Added `tests/godot/test_soak_host.gd` + `test_soak_client.gd` and `tools/soak_smoke.py` running 1 host + 4 clients with 50 machines.

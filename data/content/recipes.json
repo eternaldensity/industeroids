@@ -89,6 +89,197 @@
       },
       "power_kw": 120,
       "machine": "control_assembler"
+    },
+    "crush_double": {
+      "name": "Bulk Iron Crushing",
+      "time_s": 3.0,
+      "inputs": {
+        "iron_ore": 20
+      },
+      "outputs": {
+        "iron_concentrate": 18
+      },
+      "power_kw": 25,
+      "machine": "crusher"
+    },
+    "crush_copper": {
+      "name": "Copper Crushing",
+      "time_s": 2.0,
+      "inputs": {
+        "copper_ore": 10
+      },
+      "outputs": {
+        "iron_concentrate": 6
+      },
+      "power_kw": 18,
+      "machine": "crusher"
+    },
+    "crush_silicon": {
+      "name": "Silicon Crushing",
+      "time_s": 2.0,
+      "inputs": {
+        "silicon_ore": 10
+      },
+      "outputs": {
+        "iron_concentrate": 5
+      },
+      "power_kw": 18,
+      "machine": "crusher"
+    },
+    "arc_steel_fast": {
+      "name": "Fast Arc Steel",
+      "time_s": 2.5,
+      "inputs": {
+        "iron_concentrate": 5,
+        "ice": 3
+      },
+      "outputs": {
+        "steel": 6
+      },
+      "power_kw": 120,
+      "machine": "arc_furnace"
+    },
+    "arc_copper": {
+      "name": "Copper Smelt",
+      "time_s": 3.0,
+      "inputs": {
+        "copper_ore": 10,
+        "ice": 2
+      },
+      "outputs": {
+        "copper_ingot": 8
+      },
+      "power_kw": 100,
+      "machine": "arc_furnace"
+    },
+    "arc_silicon": {
+      "name": "Silicon Smelt",
+      "time_s": 3.5,
+      "inputs": {
+        "silicon_ore": 10,
+        "ice": 2
+      },
+      "outputs": {
+        "silicon_wafer": 6
+      },
+      "power_kw": 110,
+      "machine": "arc_furnace"
+    },
+    "sinter_dense": {
+      "name": "Dense Regolith Brick",
+      "time_s": 2.5,
+      "inputs": {
+        "basalt": 8,
+        "regolith": 8
+      },
+      "outputs": {
+        "regolith_brick": 4
+      },
+      "power_kw": 25,
+      "machine": "sinter_press"
+    },
+    "sinter_copper": {
+      "name": "Copper Sinter",
+      "time_s": 2.0,
+      "inputs": {
+        "copper_ore": 6,
+        "regolith": 4
+      },
+      "outputs": {
+        "regolith_brick": 3
+      },
+      "power_kw": 22,
+      "machine": "sinter_press"
+    },
+    "wire_thick": {
+      "name": "Thick Copper Wire",
+      "time_s": 2.5,
+      "inputs": {
+        "copper_ingot": 5
+      },
+      "outputs": {
+        "copper_wire": 4
+      },
+      "power_kw": 35,
+      "machine": "wire_mill"
+    },
+    "wire_fine": {
+      "name": "Fine Copper Wire",
+      "time_s": 1.5,
+      "inputs": {
+        "copper_ingot": 3
+      },
+      "outputs": {
+        "copper_wire": 4
+      },
+      "power_kw": 30,
+      "machine": "wire_mill"
+    },
+    "print_double": {
+      "name": "Double-Sided Circuit",
+      "time_s": 4.0,
+      "inputs": {
+        "copper_wire": 16,
+        "silicon_wafer": 8
+      },
+      "outputs": {
+        "circuit": 10
+      },
+      "power_kw": 90,
+      "machine": "circuit_assembler"
+    },
+    "print_reinforced": {
+      "name": "Reinforced Circuit",
+      "time_s": 3.5,
+      "inputs": {
+        "copper_wire": 12,
+        "silicon_wafer": 4,
+        "steel": 1
+      },
+      "outputs": {
+        "circuit": 6
+      },
+      "power_kw": 85,
+      "machine": "circuit_assembler"
+    },
+    "assemble_heavy": {
+      "name": "Heavy Control Unit",
+      "time_s": 5.0,
+      "inputs": {
+        "circuit": 8,
+        "steel": 4
+      },
+      "outputs": {
+        "control_unit": 2
+      },
+      "power_kw": 130,
+      "machine": "control_assembler"
+    },
+    "assemble_sensor": {
+      "name": "Sensor Array",
+      "time_s": 3.0,
+      "inputs": {
+        "circuit": 3,
+        "copper_wire": 4
+      },
+      "outputs": {
+        "control_unit": 1
+      },
+      "power_kw": 90,
+      "machine": "control_assembler"
+    },
+    "frame_reinforced": {
+      "name": "Reinforced Frame",
+      "time_s": 4.0,
+      "inputs": {
+        "machine_frame": 1,
+        "steel": 4
+      },
+      "outputs": {
+        "machine_frame": 2
+      },
+      "power_kw": 50,
+      "machine": "assembler"
     }
   }
 }

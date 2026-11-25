@@ -6,7 +6,7 @@ extends RefCounted
 #   lower ice_threshold   -> more ice veins
 #   regolith_depth        -> thicker soft surface skin
 
-const ORDER: Array[String] = ["cinder_shelf", "rustline_vein", "glass_cryo"]
+const ORDER: Array[String] = ["cinder_shelf", "rustline_vein", "glass_cryo", "storm_rim", "abyssal_node"]
 
 const CLAIMS := {
     "cinder_shelf": {
@@ -53,6 +53,36 @@ const CLAIMS := {
         "unlock_cost": 250,
         "tag": "Volatile · ice/silicon-rich, iron-poor",
         "description": "A bright cryo shard. Deep ice and silicon veins, thin iron, and a thick regolith crust.",
+    },
+    "storm_rim": {
+        "name": "Storm Rim",
+        "sector": "Storm Belt",
+        "seed": 24680,
+        "radius": 24.0,
+        "density": 2.8,
+        "iron_threshold": 0.85,
+        "ice_threshold": 0.95,
+        "copper_threshold": 0.9,
+        "silicon_threshold": 1.1,
+        "regolith_depth": 1.2,
+        "unlock_cost": 400,
+        "tag": "Storm · balanced veins, high spin",
+        "description": "A fast-rotating rim fragment. Balanced ore, thin crust, and a punishing spin rate.",
+    },
+    "abyssal_node": {
+        "name": "Abyssal Node",
+        "sector": "Abyss",
+        "seed": 13579,
+        "radius": 14.0,
+        "density": 4.0,
+        "iron_threshold": 1.9,
+        "ice_threshold": 1.8,
+        "copper_threshold": 1.7,
+        "silicon_threshold": 0.7,
+        "regolith_depth": 0.6,
+        "unlock_cost": 600,
+        "tag": "Deep-core · silicon-rich, dense, small",
+        "description": "A compact dense node. Silicon-heavy, iron-poor, with a thin crust and high mass.",
     },
 }
 

@@ -42,6 +42,12 @@ var _edit_timer: float = 0.0
 var _state_timer: float = 0.0
 var _crew_timer: float = 0.0
 var _cargo_timer: float = 0.0
+var _reconnect_ip: String = ""
+var _reconnect_port: int = DEFAULT_PORT
+var _reconnect_attempts: int = 0
+var _reconnect_timer: float = 0.0
+var _manual_disconnect: bool = false
+var _last_join_ip: String = ""
 var _last_credits: int = -999999
 var _last_crew_sig: Array = []
 var _crew_synced: bool = false
@@ -123,6 +129,10 @@ func join_game(ip: String = "127.0.0.1", p: int = DEFAULT_PORT) -> bool:
     if is_online():
         return false
     port = p
+    _last_join_ip = ip.strip_edges()
+    _reconnect_ip = ""
+    _reconnect_attempts = 0
+    _manual_disconnect = false
     var peer := ENetMultiplayerPeer.new()
     var err := peer.create_client(ip.strip_edges(), port)
     if err != OK:
@@ -149,6 +159,7 @@ func disconnect_network() -> void:
     _last_credits = -999999
     _last_crew_sig.clear()
     multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+    _manual_disconnect = false
     for m in get_tree().get_nodes_in_group("machine"):
         m.set_process(true)
     for b in get_tree().get_nodes_in_group("belt"):
@@ -161,6 +172,8 @@ func disconnect_network() -> void:
 func _on_connected_to_server() -> void:
     mode = "client"
     peer_id = multiplayer.get_unique_id()
+    _reconnect_ip = ""
+    _reconnect_attempts = 0
     _set_status("Connected — loading host claim…")
     rpc_id(1, "_hello")
 
@@ -170,11 +183,36 @@ func _on_connection_failed() -> void:
     _last_credits = -999999
     _last_crew_sig.clear()
     multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+    _manual_disconnect = false
     _set_status("Connection failed")
 
 func _on_server_disconnected() -> void:
-    disconnect_network()
-    _set_status("Host disconnected")
+    for id in remotes:
+        var r = remotes[id]
+        if is_instance_valid(r):
+            r.queue_free()
+    remotes.clear()
+    machine_map.clear()
+    pickup_map.clear()
+    charge_map.clear()
+    pending_edits.clear()
+    _pending_edit_batches.clear()
+    mode = "offline"
+    multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+    for m in get_tree().get_nodes_in_group("machine"):
+        m.set_process(true)
+    for b in get_tree().get_nodes_in_group("belt"):
+        if b.has_method("clear_sync_items"):
+            b.clear_sync_items()
+        b.set_process(true)
+    if not _manual_disconnect:
+        _reconnect_ip = _last_join_ip
+        _reconnect_port = port
+        _reconnect_attempts = 0
+        _reconnect_timer = 1.0
+        _set_status("Host disconnected — reconnecting…")
+    else:
+        _set_status("Host disconnected")
 
 func _on_peer_connected(id: int) -> void:
     if is_host():
@@ -299,6 +337,17 @@ func _process(delta: float) -> void:
     if is_client():
         var mp := multiplayer.multiplayer_peer
         if mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+            if not _manual_disconnect and not _reconnect_ip.is_empty() and _reconnect_attempts < 5:
+                _reconnect_timer -= delta
+                if _reconnect_timer <= 0.0:
+                    _reconnect_timer = 2.0
+                    _reconnect_attempts += 1
+                    var peer := ENetMultiplayerPeer.new()
+                    var err := peer.create_client(_reconnect_ip, _reconnect_port)
+                    if err == OK:
+                        multiplayer.multiplayer_peer = peer
+                        mode = "client"
+                        _set_status("Reconnecting… (%d/5)" % _reconnect_attempts)
             return
         _cargo_timer += delta
         if _cargo_timer >= 0.5:

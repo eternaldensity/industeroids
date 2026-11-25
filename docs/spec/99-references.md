@@ -120,6 +120,7 @@
 | D24 | Shared crew bank/contracts before full server authority | Host-owned wallet/contracts and range/cost checks make 2–4 player co-op coherent; terminal purchases and rollback remain A3.4/Beta work | 07, 09, 10 |
 | D25 | Add copper/silicon before exotic tiers | A four-ore economy and three-stage electronics chain broadens the factory without adding a new sector yet; cap/wafer/wire/circuit/control gives T2–T3 content | 04, 08, 11 |
 | D26 | Harden authority/saves before Alpha content sweep | Host-owned crew economy, range/rate validation, atomic save backups, and headless host reduce the cost of later 4-player/content scale | 07, 09, 10 |
+| D27 | Host-side peer cargo corrections for co-op actions | Peer cargo snapshots and host corrections make sells/deposits/collects authoritative enough for A3 hardening; full cargo authority and rollback remain later | 07, 09, 10 |
 
 ---
 

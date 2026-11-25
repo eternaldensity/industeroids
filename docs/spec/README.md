@@ -1,6 +1,6 @@
 # Industeroids — Game Specification
 
-**Version:** 0.2.8 (Alpha Phases 1–5 + hardening: authoritative crew economy, validation, atomic saves)
+**Version:** 0.2.9 (Alpha Phases 1–5 + hardening: authoritative crew economy, cargo validation, rollback, atomic saves)
 **Date:** 2026-11-25
 **Status:** Vertical slice complete; Alpha Phases 1–5 plus co-op depth and hardening implemented and verified. See `docs/vertical_slice.md`, `docs/alpha.md`, `docs/alpha_a2.md`, `docs/alpha_a3.md`, `docs/alpha_a4.md`, `docs/alpha_a5.md`, and `docs/alpha_hardening.md`.
 

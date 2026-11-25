@@ -54,6 +54,7 @@ var drill_progress: float = 0.0
 var debug_drill_hold: bool = false
 var charges: int = 2
 var credits: int = 60  # charter advance
+var credits_earned: int = 0
 var placed_charges: Array[Node3D] = []
 var terminal_ui: PanelContainer
 var terminal_info: Label
@@ -798,6 +799,7 @@ func _on_sell_processed() -> void:
         _flash("No processed cargo to sell")
         return
     credits += total
+    credits_earned += total
     _update_cargo_label()
     _update_progression_hud()
     _refresh_terminal()
@@ -821,6 +823,7 @@ func _on_deliver_contract() -> void:
     if contract_delivered >= CONTRACT_TARGET:
         contract_complete = true
         credits += CONTRACT_REWARD
+        credits_earned += CONTRACT_REWARD
         if beep_player != null:
             beep_player.play()
         _flash("CHARTER COMPLETE  +%d cr" % CONTRACT_REWARD)

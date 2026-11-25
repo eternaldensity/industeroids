@@ -65,7 +65,7 @@ func _check_step() -> void:
             if player.ores_deposited > 0:
                 _advance()
         4:
-            if player.credits > 60:
+            if player.credits_earned > 0:
                 _advance()
         5:
             if get_tree().get_nodes_in_group("mining_rig").size() > 0 \

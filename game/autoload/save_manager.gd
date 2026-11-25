@@ -54,6 +54,7 @@ func save_game(asteroid: Node, player: Node) -> void:
         data["cargo"] = player.cargo
         data["cargo_units"] = player.cargo_units
         data["credits"] = player.credits
+        data["credits_earned"] = player.credits_earned
         data["charges"] = player.charges
         data["drill_level"] = player.drill_level
         data["drill_power"] = player.drill_power
@@ -135,6 +136,7 @@ func load_game(asteroid: Node, player: Node) -> bool:
             player._update_cargo_label()
         if data.has("credits"):
             player.credits = int(data["credits"])
+        player.credits_earned = int(data.get("credits_earned", 0))
         if data.has("charges"):
             player.charges = int(data["charges"])
         if data.has("drill_level"):

@@ -22,6 +22,7 @@ const MAX_RECONNECT_ATTEMPTS: int = 5
 const RECONNECT_DELAY_S: float = 2.5
 const CONNECT_TIMEOUT_MS: int = 8000
 const MAX_PROXY_SPEED_MPS: float = 30.0
+const INTEREST_RADIUS_M: float = 120.0
 const EDIT_ACK_TIMEOUT_MS: int = 3000
 const MAX_EDIT_BATCH: int = 512
 
@@ -392,6 +393,18 @@ func _process(delta: float) -> void:
         if _state_timer >= 0.25:
             _state_timer = 0.0
             _broadcast_machine_states()
+        if multiplayer.get_peers().size() > 0:
+            var now_ms := Time.get_ticks_msec()
+            if _net_stats_last_ms == 0:
+                _net_stats_last_ms = now_ms
+            if now_ms - _net_stats_last_ms >= 5000:
+                var peers := multiplayer.get_peers().size()
+                print("NETSTAT peers=%d calls_5s=%d states_5s=%d avg_states_per_call=%.1f" % [
+                    peers, _net_stats_calls, _net_stats_states,
+                    float(_net_stats_states) / maxf(float(_net_stats_calls), 1.0)])
+                _net_stats_calls = 0
+                _net_stats_states = 0
+                _net_stats_last_ms = now_ms
     _crew_timer += delta
     if _crew_timer >= 0.20:
         _crew_timer = 0.0
@@ -569,6 +582,9 @@ func _remote_edits(edits: Array) -> void:
 var validation := CoopValidationScript.new()
 var _peer_last_pos: Dictionary = {}
 var _peer_last_time: Dictionary = {}
+var _net_stats_calls: int = 0
+var _net_stats_states: int = 0
+var _net_stats_last_ms: int = 0
 
 func _peer_position(peer: int, fallback: Vector3) -> Vector3:
     if remotes.has(peer) and is_instance_valid(remotes[peer]):
@@ -1231,7 +1247,7 @@ func _broadcast_machine_states() -> void:
             var m = machine_map[id]
             if not is_instance_valid(m):
                 continue
-            if target_pos != Vector3.ZERO and m.global_position.distance_to(target_pos) > 120.0:
+            if target_pos != Vector3.ZERO and m.global_position.distance_to(target_pos) > INTEREST_RADIUS_M:
                 continue
             if m.has_method("get_sync_items"):
                 states.append({"id": id, "belt_items": m.get_sync_items()})
@@ -1243,6 +1259,8 @@ func _broadcast_machine_states() -> void:
                 rec["powered"] = m.powered
             states.append(rec)
         if not states.is_empty():
+            _net_stats_calls += 1
+            _net_stats_states += states.size()
             rpc_id(peer, "_machine_states", states)
 
 # ---- client machine interaction requests ---------------------------------

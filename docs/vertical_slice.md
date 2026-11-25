@@ -9,6 +9,11 @@
 
 ## 1. What is implemented and verified
 
+### Scanner
+- **Hold Q** to pulse a 30 m scan; iron glows rust-red and ice glows blue through the rock via a custom `asteroid.gdshader`.
+- Faint permanent ore tint so veins are readable without scanning.
+- Live composition readout in the HUD: iron / ice / basalt / regolith percentages from incremental material counts (O(1) updates on every edit).
+
 ### Gameplay friction & progression (added after the interaction test)
 - **Timed drill**: hold LMB to break a voxel; time depends on material hardness (regolith 0.6, basalt 1.0, iron 1.6, ice 0.9). Progress bar under the crosshair.
 - **Limited drill range**: 3.5 m at Mk I, +1.5 m per upgrade; out-of-range targets cannot be drilled.
@@ -102,7 +107,7 @@
 2. Open `C:\Users\Admin\dev\industeroids\project.godot` in **Godot 4.7**.
 3. Press **Play**.
 
-**Controls:** WASD move · mouse look · Space jetpack out · Ctrl jetpack in · **hold LMB** drill · **G** place charge · **H** detonate · **E** deposit/collect at furnace · **T** terminal · B build · R rotate · F5/F9 save/load · Esc free mouse.
+**Controls:** WASD move · mouse look · Space jetpack out · Ctrl jetpack in · **hold Q** scan · **hold LMB** drill · **G** place charge · **H** detonate · **E** deposit/collect at furnace · **T** terminal · B build · R rotate · F5/F9 save/load · Esc free mouse.
 
 **First loop:** find red iron → hold LMB to drill → walk over the drops → E at the furnace to deposit → E again to collect ingots → T at the terminal to sell → buy a charge or a drill upgrade.
 

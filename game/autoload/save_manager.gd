@@ -38,9 +38,16 @@ func save_game(asteroid: Node, player: Node) -> void:
             "output": m.get_output() if m.has_method("get_output") else 0,
         })
     data["machines"] = machines
-    # Save player position
+    # Save player position and progression
     if player != null:
         data["player_pos"] = [player.global_position.x, player.global_position.y, player.global_position.z]
+        data["cargo"] = player.cargo
+        data["cargo_units"] = player.cargo_units
+        data["credits"] = player.credits
+        data["charges"] = player.charges
+        data["drill_level"] = player.drill_level
+        data["drill_power"] = player.drill_power
+        data["drill_range"] = player.drill_range
     var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
     if file:
         file.store_string(JSON.stringify(data))
@@ -96,9 +103,22 @@ func load_game(asteroid: Node, player: Node) -> bool:
             get_tree().root.add_child(machine)
         machine.global_position = Vector3(md["pos"][0], md["pos"][1], md["pos"][2])
         machine.rotation_degrees.y = md["rot"]
-    # Restore player position
+    # Restore player position and progression
     if player != null and data.has("player_pos"):
         var pp: Array = data["player_pos"]
         player.global_position = Vector3(pp[0], pp[1], pp[2])
+        if data.has("cargo"):
+            player.cargo = data["cargo"]
+            player.cargo_units = data.get("cargo_units", 0)
+            player._update_cargo_label()
+        if data.has("credits"):
+            player.credits = data["credits"]
+        if data.has("charges"):
+            player.charges = data["charges"]
+        if data.has("drill_level"):
+            player.drill_level = data["drill_level"]
+            player.drill_power = data.get("drill_power", 1.0)
+            player.drill_range = data.get("drill_range", 3.5)
+        player._update_progression_hud()
     print("Loaded: %d edits, %d machines" % [edits.size(), machines.size()])
     return true

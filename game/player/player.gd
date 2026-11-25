@@ -218,9 +218,12 @@ func _physics_process(delta: float) -> void:
     velocity = velocity.limit_length(20.0)
 
     # scanner: hold Q to pulse; ore glows inside the scan radius
+    var was_scanning := scan_strength > 0.2
     var scanning := Input.is_physical_key_pressed(KEY_Q)
     var scan_target := 1.0 if scanning else 0.0
     scan_strength = move_toward(scan_strength, scan_target, delta * (3.0 if scanning else 1.5))
+    if scanning and not was_scanning and beep_player != null:
+        beep_player.play()
     if asteroid != null and asteroid.has_method("set_scan"):
         asteroid.set_scan(scan_strength, global_position, 30.0)
     _update_scan_hud()
@@ -251,6 +254,13 @@ func _update_interact_prompt() -> void:
             best = d
             near = f
     if near == null:
+        # terminal prompt
+        for t in get_tree().get_nodes_in_group("terminal"):
+            if t.global_position.distance_to(global_position) < 6.0:
+                interact_label.text = "[T]  Trade / upgrade  ·  %d cr" % credits
+                interact_label.modulate = Color(0.4, 0.95, 0.8)
+                interact_panel.visible = true
+                return
         interact_panel.visible = false
         return
     var ore: int = cargo.get(MAT_IRON, 0)

@@ -1,9 +1,9 @@
 # 00 — Vision
 
-**Document status:** Draft for implementation
-**Version:** 0.1 (Stage 5)
+**Document status:** Aligned with completed Vertical Slice (v0.2)
+**Version:** 0.2 (Post-Vertical-Slice Revision)
 **Owner:** Design direction
-**Related:** `01-core-loop.md`, `02-world-and-asteroids.md`, `03-mining-and-construction.md`
+**Related:** `01-core-loop.md`, `02-world-and-asteroids.md`, `03-mining-and-construction.md`, `../vertical_slice.md`
 
 ---
 
@@ -126,15 +126,30 @@ No PvP, no battle royale, no live-service season pass. Cosmetic DLC and expansio
 ## 7. Differentiators
 
 1. **Carve-to-build continuum** — the hole is the room; no mode switch.
-2. **Mass budget** — extraction changes spin, structure, orbit, and route timing.
-3. **Finite claims** — depletion is the campaign engine.
-4. **Diegetic prestige** — old factories persist as AI-run holdings.
-5. **Structural integrity** — load-bearing mining and construction.
-6. **Heat in vacuum** — radiators and coolant as first-class factory constraints.
-7. **Orbital logistics** — windows, drift, and transfer planning.
-8. **Authored vugs in procedural rock** — memorable interiors at scale.
-9. **Industrial co-op roles** — prospector, rigger, operator, quartermaster.
-10. **Deterministic material quality** — ore composition and fabrication precision, not RNG.
+2. **No "world down" (radial embodiment)** — you walk all the way around a 3D rock via parallel-transported local gravity; machines anchor perpendicular to whichever face you target and extrude structural plinths into uneven stone.
+3. **Mass budget & angular momentum** — extraction changes `I` and `ω = L/I` in real time, visibly accelerating spin, shifting structure, and altering route timing.
+4. **Physical extraction & waste friction** — hardness-timed drilling and remote-detonated demolition charges burst rock into physical, magnetized pickups—including inert basalt and regolith that clog your suit cargo unless you filter, process, or jettison them into vacuum.
+5. **Processed-only charter economy** — the Belt Assay Authority refuses raw ore and loose rock; every credit and contract requires on-site refining and fabrication.
+6. **Finite claims & diegetic prestige** — depletion is the campaign engine; old factories persist as AI-run holdings on the belt map.
+7. **Structural integrity & vug breach** — load-bearing mining, arch pillars, and pressurized interior cavities.
+8. **Heat in vacuum** — radiators and coolant as first-class factory constraints.
+9. **Orbital logistics** — windows, drift, and transfer planning.
+10. **Deterministic material quality** — ore composition, flux chemistry (such as volatile ice fluxing iron into steel), and fabrication precision, never RNG rolls.
+
+---
+
+## 7.5 Sensory North Star ("The Juice Charter")
+
+An industrial game in vacuum lives or dies on **tactile feedback**. Every verb in Industeroids is engineered around four sensory laws established and proven during the vertical slice:
+
+1. **Conduction over Air:** Vacuum is silent, so sound travels through **contact**. You hear the low-pass sub-bass thrum of your drill bit through your suit frame, the metallic clank of mag-boots locking onto hematite, and the muffled seismic thump of a remote demolition charge conducted through the rock beneath your boots.
+2. **Light Tells the State:** A player should read a factory floor from 30 m away without text labels:
+   - *Sub-surface veins* carry a faint mineral tint in raw rock and flare emissive rust-orange (iron) or cyan-blue (ice) when swept by the `Q` scanner wave.
+   - *Furnace grates* breathe from a 0.5× idle ember to a 1.9× white-orange roar as the 6–12 s smelt cycle peaks.
+   - *Fabricator rotors* spin at a lazy 0.2 rad/s idle hum and accelerate to a 2.4 rad/s blur with weld sparks under load.
+   - *Build holograms* communicate three states immediately: **Emerald Green** (valid & affordable), **Amber** (valid footprint, insufficient credits/materials), **Crimson** (blocked geometry).
+3. **Physicality of Matter:** Voxels never vanish into an abstract counter. Breaking a voxel ejects glowing, tumbling mineral chunks that hang in microgravity before curving into your suit's 4.5 m magnetic collector with a rising pitch chord. If your 200 u cargo pack is full, chunks bounce off your boots and remain floating on the surface until you smelt, sell, or vent waste rock into space.
+4. **Zero-Text Clutter Discipline:** Every machine has a compact floating nameplate (`Furnace [64%]`), which **automatically hides and yields** to a full diagnostic card the instant your reticle aims at the machine—ensuring 3D world telemetry never overlaps or obscures the action.
 
 ---
 

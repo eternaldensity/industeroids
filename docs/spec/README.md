@@ -1,12 +1,12 @@
 # Industeroids — Game Specification
 
-**Version:** 0.1.1 (reviewed first draft)
-**Date:** 2026-11-24
-**Status:** Ready for review; not yet implementation-locked.
+**Version:** 0.2.0 (post-vertical-slice alignment & juice pass)
+**Date:** 2026-11-25
+**Status:** Vertical slice complete and verified (`docs/vertical_slice.md`); spec aligned with proven gameplay loop and expanded sensory/systemic detail.
 
 > **The rock is the factory. The factory has mass.**
 
-This directory contains the implementation-oriented specification for **Industeroids**, a first-person asteroid mining, factory-building, and space-logistics game built with **Godot 4.5+**, **Blender**, and **ComfyUI**.
+This directory contains the implementation-oriented specification for **Industeroids**, a first-person asteroid mining, factory-building, and space-logistics game built with **Godot 4.5+ (validated on Godot 4.7.2)**, **Rust GDExtension (`godot-rust` / `gdext`)**, **Blender**, and **ComfyUI**.
 
 ## Reading order
 
@@ -37,13 +37,14 @@ Research inputs are in `../research/`; derived data is in `../../data/`.
 | Price | $29.99 |
 | Campaign | 40–80 h; 8 charters; 6 sectors; 3 endings |
 | Long tail | Endless Belt, blueprints, mods, co-op |
-| Asteroid radius | 20–150 m (typical 25–120 m) |
-| Voxel | 0.5 m gameplay; 16³ bricks; LOD 1/2/4 m |
-| Resource unit | 1 u = 50 kg |
+| Asteroid radius | 18–150 m (starter slice 18 m; typical 25–120 m) |
+| Voxel | 1.0 m starter / 0.5 m full production; 16³ bricks; LOD 1/2/4 m |
+| Resource unit | 1 u = 50 kg (suit cargo scale: 10–50 kg/u by tier) |
 | Belts | 240 / 720 / 1,800 / 3,600 u/min |
-| Hand drill | 120 u/min |
-| Mining rig | 600 u/min |
-| Player cargo | 100 u (5 t) standard; 200 u upgraded |
+| Hand drill | Timed hardness-scaled (Mk I–III: 3.5–6.5 m range, 1×–4× power; 120 u/min nominal) |
+| Demolition charge | Placeable (G) + remote detonate (H); 2–4 m blast radius |
+| Mining rig | Autonomous downward column bore; filters waste rock; 600 u/min industrial |
+| Player cargo | 100–200 u capacity; 7-material Suit Cargo Manifest (`I`) with rock jettison |
 | Items | 120–170 (target 150) |
 | Machines | 60–90 (target 75) |
 | Recipes | 200–280 (target 245) |
@@ -60,8 +61,11 @@ Research inputs are in `../research/`; derived data is in `../../data/`.
 
 ## What is locked vs. tunable
 
-**Locked (design identity):**
-- First-person carve/build/mass loop.
+**Locked (design identity — proven in vertical slice):**
+- First-person carve/build/mass loop with **no "world down"** (radial local gravity, parallel-transported player basis, surface-normal machine placement with automatic foundation plinths).
+- **Tactile extraction & physical drops**: hardness-timed drilling, range/power tool tiers, placeable remote-detonated demolition charges, magnetized physical 3D pickups, and explicit waste-rock handling (suit cargo manifest with selective jettison and one-click rock venting).
+- **Sub-surface wave scanner**: faint permanent vein tinting + active emissive ore-highlighting shader pulse and O(1) live asteroid composition telemetry.
+- **Processed-goods charter economy**: raw ore and waste rock cannot be sold at assay terminals; itemised partial/full terminal trading and direct contract deliveries drive factory automation from minute one.
 - Finite claims and diegetic charters.
 - Coarse structural simulation with telegraphing.
 - 1–4 co-op.

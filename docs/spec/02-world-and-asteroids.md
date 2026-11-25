@@ -1,7 +1,7 @@
 # 02 — World and Asteroids
 
-**Status:** Draft
-**Version:** 0.1
+**Status:** Aligned with completed Vertical Slice (v0.2)
+**Version:** 0.2
 **Depends on:** `00-vision.md`, `01-core-loop.md`
 **Feeds into:** `03-mining-and-construction.md`, `04-industry.md`, `09-technology.md`
 
@@ -28,11 +28,13 @@ The numbers are tuned so that a **standard claim** is 3–6 hours of active indu
 
 ### 1.2 Coordinate and physics model
 - **World units:** 1 unit = 1 meter.
-- **Floating origin:** the render origin rebases near the player; physics uses a local frame.
-- **Gravity:** microgravity (<0.01 g) outside spin habitats; asteroid spin provides 0.001–0.05 g at habitable radii; mag-boots provide walking.
+- **No "World Down" (Radial Local Gravity):** Inside an asteroid's gravity well (`dist < radius_m + 15 m`), local "up" is strictly radial (`up = (player_pos - asteroid_center).normalized()`). There is no privileged `+Y` world floor: the northern hemisphere, equator, and southern underside are equally walkable and buildable.
+- **Parallel-transported reference frame:** To prevent gimbal lock or 180° yaw snaps at the poles, the player's body basis is parallel-transported frame-to-frame via the shortest-arc quaternion `Quaternion(old_up, new_up)` and orthonormalized. Machines and build holograms construct their local basis directly from the targeted voxel face normal (`_surface_basis(normal, yaw_offset)`).
+- **Floating origin:** the render origin rebases near the player at sector scale; physics uses the asteroid's local frame.
+- **Gravity & mag-boots:** microgravity outside the capture envelope; radial surface attraction (`9.8 m/s²` effective mag-boot/local pull on the asteroid shell) keeps movement crisp while jetpack thrust (`26 m/s²` along `+up` via `Space` or `-up` via `Ctrl`) lets the player lift off or drop onto any face.
 - **Asteroid motion:** Keplerian rails around Erebus; no n-body simulation. Player ships use impulse burns with autopilot.
 - **Time:** real-time 1×; 10×/60× acceleration when safe (see `01-core-loop.md`).
-- **Determinism:** fixed-seed generation, fixed-tick factory, deterministic orbital rails; physics is client-side for the player, server-authoritative for edits/objects in co-op.
+- **Determinism:** fixed-seed generation, fixed-tick factory (`10 Hz`), deterministic orbital rails; physics is client-side for the player, server-authoritative for edits/objects in co-op.
 
 ---
 
@@ -127,16 +129,18 @@ Each material has:
 | Value | 1–1000 cr/u | Economy |
 
 ### 3.4 Ore deposition
-- **Veins:** 3D noise ribbons along fracture planes; thickness 0.5–8 m; grade 0.5–8%.
+- **Coherent wave-plane veins (proven in vertical slice):** Rather than high-frequency random noise (which scatters isolated single-voxel speckles that are frustrating to mine and ugly when meshed), veins are generated from **intersections of low-frequency 3D phase-shifted wave fields** (e.g., `sin(0.35 x) + sin(0.35 y + φ₁) + sin(0.35 z + φ₂) > threshold`, gated by depth below the regolith skin). This creates continuous, snaking mineral seams that breach the regolith as readable surface outcrops and plunge into the crust so a player or mining rig can follow a rich seam inward.
+- **Veins:** 3D ribbons along wave/fracture planes; thickness 0.5–8 m; grade 0.5–8%.
 - **Pods:** ellipsoidal clusters; 2–15 m; high grade.
 - **Disseminated:** low-grade spread through a layer; bulk mining.
 - **Placers:** surface/near-surface concentrations from impact/tidal sorting.
-- **Core:** rare, deep, high-value; requires deep bore or shaft.
+- **Core:** rare, deep, high-value; requires deep bore or demolition shaft.
 - **Vugs:** crystal-lined cavities with exotic minerals; require precision mining to avoid destroying value.
 
 Ore budget is validated against claim class:
 | Claim class | Radius | Ore budget | Duration | Example |
 |---|---|---:|---:|---|
+| VS (vertical slice) | 18 m | ~6,500 voxels (4,006 Fe + 2,527 Ice; 61,013 t total mass) | 30–60 min | Starter shelf & charter |
 | D (starter) | 20–30 m | 2,000–4,000 u | 45–90 min | Tutorial |
 | C | 30–50 m | 8,000–20,000 u | 2–4 h | Standard |
 | B | 50–80 m | 30,000–80,000 u | 4–8 h | Rich |
@@ -163,6 +167,12 @@ Vugs are the "dungeon rooms" of the asteroid: handcrafted spaces that reward exp
 
 Vugs are placed by graph rules: at least one per claim, connected to the surface by a fracture or tunnel, never isolated. They are optional but rewarding.
 
+#### Vug breach juice (the discovery moment)
+Breaking the final 0.5–1.0 m rock septum into an unbreached vug triggers a **Vug Breach Event**:
+- **Pressure & particle burst:** A radial plume of crystalline dust or frozen vapor vents outward through the player's drill hole into vacuum, frosting the helmet visor edge for 1.5 s.
+- **Acoustic shift:** The suit's contact-conduction audio filter drops into a resonant, cathedral-like low-frequency echo as the scanner beam suddenly bounces across an open 10–30 m interior cavity.
+- **Visual payoff:** Headlamp rays catch high-albedo crystal spires, glowing magma fractures, or geometric precursor ribs inside total darkness before a single machine is placed.
+
 ### 3.6 Surface features
 - Boulders (0.5–5 m), dust drifts, ice patches, anchor-friendly outcrops.
 - Derelicts, beacons, claim markers, pirate camps, survey stakes.
@@ -184,27 +194,38 @@ Automated generation runs 100 seeds in CI; 80% must pass all checks, and a human
 
 ## 4. Asteroid representation
 
-### 4.1 Voxel brick map
-- **Gameplay voxel:** 0.5 m cube. One material ID + flags per voxel.
-- **Brick:** 16×16×16 voxels (8 m cube). Sparse allocation; only bricks intersecting the surface, edits, or vugs are stored.
+### 4.1 Voxel brick map & O(1) composition accounting
+- **Gameplay voxel:** 1.0 m cube in the starter vertical slice; 0.5 m near-field LOD in full production. One material ID + flags per voxel.
+- **Voxel coordinate convention:** Voxel `(vx, vy, vz)` occupies `[vx, vx+1) × [vy, vy+1) × [vz, vz+1)` in local meters, with its center at `(vx + 0.5, vy + 0.5, vz + 0.5)`.
+- **Brick:** 16×16×16 voxels (16 m cube at 1 m scale; 8 m cube at 0.5 m scale). Sparse dictionary allocation (`bricks[Vector3i] -> PackedByteArray`); only bricks containing non-air voxels are allocated.
+- **O(1) incremental material accounting (proven in vertical slice):** Every mutation through `set_voxel(vx, vy, vz, mat)` compares `old` vs `new` material IDs and updates `material_counts[mat]` and `solid_voxels` in `O(1)` time. This guarantees that `get_composition()` (live HUD percentages for iron, ice, basalt, regolith, etc.) and `get_mass_t()` never iterate the voxel grid during gameplay frames.
 - **Compression:** homogeneous interior bricks are RLE-compressed to a single material; empty bricks are not stored.
 - **Material flags:** ore type, grade, volatile, radioactive, anchorable, edited, damaged.
-- **Max asteroid:** 150 m radius → 300 m diameter → 600 voxels → 38×38×38 bricks ≈ 55k bricks worst case; sparse surface + edits typically 5–15k bricks.
+- **Max asteroid:** 150 m radius → 300 m diameter → 600 voxels → 38×38×38 bricks ≈ 55k bricks worst case; sparse surface + edits typically 5–15k bricks (an 18 m radius asteroid uses 32 bricks / 24,405 solid voxels).
 - **Memory budget:** 512 MB for 8 detailed asteroids; 2 GB total world budget.
 
-### 4.2 Meshing and rendering
-- **Near field (<30 m):** 0.5 m voxels, greedy meshing with per-face material and smoothed normals; optional dual-contour pass for hero vugs.
-- **Mid field (30–100 m):** 1 m voxels; simplified mesh; no small props.
-- **Far field (>100 m):** 2–4 m voxels; impostor/billboard for <2 px features.
-- **Style:** faceted, chunky rock with beveled edges, triplanar textures, decals, and vertex-color variation. Readable at a glance; not photoreal.
+### 4.2 Meshing, rendering, and the sub-surface scanner shader
+- **Rust GDExtension greedy mesher (`VoxelMesher.build_mesh`):**
+  - Runs in native Rust (`godot-rust` / `gdext`), merging coplanar adjacent voxel faces of the same material along all 6 cardinal normals (`±X, ±Y, ±Z`).
+  - **Air-only face culling:** interior faces between two different solid materials (e.g., basalt touching iron) are culled so only faces bordering `MAT_AIR` generate triangles.
+  - Emits packed `vertices`, `normals`, `indices`, and per-vertex `colors`. Rebuilds an entire 18 m asteroid (~11,000 vertices, 5,500 triangles) in **~10.3 ms**.
+- **Ore-highlighting spatial shader (`asteroid.gdshader`):**
+  - Classifies vertex colors in the fragment shader into mineral signatures (e.g., rust-red iron `r > 0.55 && r > 1.5 g`, cyan-blue ice `b > 0.60 && b > 1.2 r`).
+  - Applies a **permanent `0.12×` emissive mineral tint** so surface veins are legible in shadow without scanning.
+  - When the player holds `Q`, `scan_strength` ramps toward `1.0` (`3.0/s` attack, `1.5/s` decay), driving a spherical distance falloff (`1.0 - smoothstep(0.45 R, R, distance(wpos, scan_origin))`) that boosts ore emission by `+1.8×` within `30 m`.
+- **LOD scaling (Alpha/Beta):**
+  - **Near field (<30 m):** 0.5–1.0 m voxels, greedy meshing with per-face material and triplanar rock detail.
+  - **Mid field (30–100 m):** 1–2 m voxels; simplified mesh; no small props.
+  - **Far field (>100 m):** 2–4 m voxels; impostor/billboard for <2 px features.
 - **Culling:** per-brick frustum + occlusion; GPU instancing for props; mesh updates only on dirty bricks.
 - **Mesh budget:** ≤250k triangles per detailed asteroid; ≤2M triangles visible at once.
 
-### 4.3 Collision
-- Near field: per-brick trimesh colliders generated from the render mesh; player capsule and rigid chunks.
-- Mid/far: simplified convex/box colliders; no per-voxel collision.
-- **Chunks:** detached rock pieces above 0.5 m become rigid bodies with convex hulls; below 0.5 m become particles/ore.
-- **Player digging:** sphere/box queries against the voxel grid; no physics mesh needed for removal.
+### 4.3 Collision and exact DDA raycasting
+- **Live concave trimesh collision:** Near-field collision is rebuilt directly from the greedy mesher's triangle soup (`ConcavePolygonShape3D.set_faces`), ensuring that carved tunnels, blast craters, and shafts are immediately walkable.
+- **Exact voxel DDA raycast (`raycast_voxel`):**
+  - Rather than relying on physics-engine raycasts (which can suffer from floating-point margin drift on face boundaries), tool targeting and machine placement use a fast 3D **Digital Differential Analyzer (DDA)** stepping directly through the voxel grid (`t_max`, `t_delta`, `step`).
+  - **Last-stepped-axis surface normal:** The exact face normal (`±X`, `±Y`, or `±Z`) is recovered from `last_axis` (the axis of the final grid boundary crossed before entering a solid voxel), guaranteeing deterministic, jitter-free surface normals for machine alignment on every face of the asteroid.
+- **Physical ore pickups (`pickup.gd`):** Detached voxel drops spawn as 0.35 m emissive 3D cubes that rotate, hover, magnetize toward the player within `4.5 m` at `9 m/s`, and enter suit cargo within `1.4 m` only if `cargo_units + units <= CARGO_CAP`.
 
 ### 4.4 Structural graph
 - Structural simulation is **not** per voxel. It uses a graph of **structural cells** (2–4 m clusters) derived from voxel occupancy and material strength.

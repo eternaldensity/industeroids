@@ -1,7 +1,7 @@
 # 99 — References, Glossary, and Provenance
 
-**Status:** Draft
-**Version:** 0.1
+**Status:** Aligned with completed Vertical Slice (v0.2)
+**Version:** 0.2
 
 ---
 
@@ -107,6 +107,11 @@
 | D10 | 1 u = 50 kg; belts 240–3,600 u/min | Makes manual/automated scale legible | 03, 04, 05 |
 | D11 | No hunger/thirst | Protects factory fantasy; oxygen/power are environmental | 00, 03 |
 | D13 | Rust GDExtension preferred over C++ | Memory safety, tooling, concurrency; C++ fallback retained | 09 |
+| D14 | No "World Down" (parallel-transported radial local gravity & surface-normal building) | Asteroids are 3D bodies; quaternion frame transport prevents pole snap (2° max vs 178°); multi-column plinth extrusion keeps machines flush on uneven rock | 02, 03, 09 |
+| D15 | Tactile hardness-timed drilling, physical pickups, and waste-rock jettison | Instant click-to-mine felt weightless; timed drilling + remote demolition charges + basalt/regolith clogging the 200 u Suit Cargo Manifest (`I`) create genuine progression relief | 01, 03, 04, 07 |
+| D16 | Sub-surface scanner shader (`asteroid.gdshader`) + O(1) incremental composition | Faint 0.12× permanent mineral tint + 30 m active emissive pulse (`Hold Q`) and O(1) `set_voxel` accounting make prospecting readable and lag-free | 02, 07, 09 |
+| D17 | Processed-only Assay Terminal with itemised SpinBox selling & starter ice-flux steel | Refusing raw ore/rock forces the factory loop; `10 iron + 5 ice → 8 steel → 4 beams` gives a zero-menu 2-stage chain; per-material SpinBox + Sell/All avoids all-or-nothing dumps | 04, 05, 06, 07 |
+| D18 | De-overlapped 3D machine telemetry | Always-on ambient nameplates automatically hide and yield to the look-at diagnostic card when aimed at, preventing 3D text collision | 04, 07 |
 
 ---
 
@@ -131,6 +136,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Research plan, market landscape, teardowns, wiki tooling/benchmarks, synthesis, full spec chapters 00–10, references |
 | 0.1.1 | 2026-11-24 | Review pass: corrected furnace/arc-furnace ratios, power/heat totals, anchor load, shaped-charge radius, muncher stats, pump rates, machine count, and orbital pacing; added numbers audit and docs checker |
+| 0.2.0 | 2026-11-25 | Post-Vertical-Slice alignment & juice pass: aligned all chapters (00–11, 99) with the completed Godot 4.7.2 + Rust (`gdext`) vertical slice (parallel-transported radial local gravity, surface-normal building with auto-extruded plinths, sub-surface scanner shader & O(1) composition HUD, hardness-timed drilling Mk I–III, remote demolition charges, physical drops & 7-slot Suit Cargo Manifest with rock jettison, direct ice-flux steel & fabricator beam chain, pull-based material-filtering belts, de-overlapped 3D machine telemetry, itemised SpinBox Assay Terminal, 6-beam Charter Contract, state-driven onboarding, Save v2); added Sensory North Star and Tactile VFX/Audio Juice Matrix |
 
 ---
 

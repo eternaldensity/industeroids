@@ -1,7 +1,7 @@
 # 01 — Core Loop
 
-**Status:** Draft
-**Version:** 0.1
+**Status:** Aligned with completed Vertical Slice (v0.2)
+**Version:** 0.2
 **Depends on:** `00-vision.md`
 **Feeds into:** `02-world-and-asteroids.md`, `03-mining-and-construction.md`, `06-progression-and-economy.md`
 
@@ -43,24 +43,26 @@ The loops are nested, not sequential. A player can spend an entire session on th
 
 | Verb | Input | Immediate feedback | Systemic consequence |
 |---|---|---|---|
-| **Scan** | Hold Q | Composition overlay, vein glow, confidence bars, structural stress | Reveals what is worth mining and what is dangerous |
-| **Drill** | Hold LMB | Dust, sparks, rock chips, heat shimmer, sound pitch | Removes voxels; adds ore to inventory; heats rock; changes mass |
+| **Scan** | Hold Q |Sonar ping, 30 m sub-surface emissive shader wave (rust-red iron, cyan-blue ice), live O(1) HUD composition % (`iron · ice · basalt · regolith`), confidence & stress | Reveals hidden ore veins through solid rock and tracks real-time asteroid depletion |
+| **Drill** | Hold LMB | Reticle lock (`◉`), hardness-scaled progress bar under crosshair, dust, sparks, bit pitch by hardness, mass flash (`-2.5 t · spin +0.02%`) | Breaks targeted voxel within drill range (3.5–6.5 m); spawns physical 3D pickup; reduces asteroid mass & moment of inertia |
+| **Blast** | G place / H detonate | Blinking red beacon on rock face, capacitor arming whine, remote seismic thump, 4 m spherical crater, 10–15 scattered pickups | Rapid bulk excavation (−260+ t per charge); scatters both valuable ore and waste rock; consumes limited demolition charges |
 | **Cut** | RMB / tool mode | Clean line, glowing edge, falling slab | Creates precise openings, salvage, and structural cuts |
-| **Collect** | E / vacuum | Chunk flies to backpack; weight feedback | Inventory mass affects movement |
-| **Haul** | Walk / jetpack / tether | Sway, thrust, tether tension | Moves mass to processing |
-| **Process** | Machine panel | Animated jaws, heat glow, output pop | Converts ore to usable material; creates byproducts |
-| **Build** | B → place | Hologram, snap, anchor spin, dust | Adds module, mass, load, power/heat demand |
-| **Connect** | Drag belt/pipe/cable | Live route preview, flow arrows | Creates logistics/power/heat network |
-| **Operate** | E on panel | Gauges, recipe, throughput, alarms | Changes factory behavior |
-| **Defend** | Weapon / turret | Hit markers, alarms | Protects claim from hazards/pirates |
+| **Collect** | Walk within 4.5 m | Spinning emissive chunk curves along magnetic field lines into pack; rising chime; "+1 iron ore" flash | Fills suit cargo (200 u cap); excess chunks stay on ground when full; picks up waste basalt/regolith alongside ore |
+| **Sort / Vent** | I (Suit Manifest) | 7-slot visual cargo manifest, capacity gauge (cyan → amber → red `FULL`), click slot → `Jettison 1` / `Jettison stack` / `Vent all rock` | Purges worthless basalt/regolith into vacuum to free suit capacity for high-grade ore and processed beams |
+| **Haul** | Walk / Space-Ctrl jetpack | Radial local-gravity stride, parallel-transported horizon roll, load-scaled speed (`1.0 - 0.3 × load`) | Moves mass across curved 3D asteroid terrain to processing shelf |
+| **Process** | E at machine | Context prompt (`[E] Deposit 18 iron, 7 ice into Furnace`), grate glow ramps with progress, rotor spin-up | Feeds accepted materials from suit cargo or pulls finished ingots/steel/beams into suit cargo |
+| **Build** | B → 1–6 → R → LMB | Surface-normal aligned 3D hologram (Green valid / Amber unaffordable / Red blocked), directional flow arrow on belts, auto-extruded plinth on uneven rock | Deducts credits/materials, anchors machine to local surface normal, levels uneven footprint |
+| **Dismantle** | X on aimed machine | Instant deconstruct flash, `+50% cr` refund notification | Recovers capital and clears misrouted belts or outgrown starter rigs |
+| **Trade / Deliver** | T at Assay Terminal | Itemised sell table with per-material quantity SpinBox, `Sell`, `All`, charter contract progress button, drill/charge upgrades | Converts processed goods (ingots 5 cr, steel 12 cr, beams 30 cr) into capital and fulfills Charter Contracts (+400 cr) |
 
-The minute loop must feel good with **no factory at all**. If drilling and building are not satisfying in the first five minutes, no amount of automation will save the game.
+The minute loop must feel good with **no factory at all**. As proven in the vertical slice, the friction between **timed hardness drilling**, **limited drill range**, **waste rock clogging your 200 u suit pack**, and **remote-detonated charges** makes purchasing your first Drill Mk II upgrade or automating your first powered Mining Rig feel like a genuine relief and triumph.
 
-### 2.2 Feedback rules
-- **Every removal is permanent and visible.** No respawning ore, no cosmetic holes.
-- **Every number has a physical referent.** 120 u/min is a visible stream of chunks, not a UI abstraction.
-- **Every warning has a tell.** Structural stress creaks and dusts; heat glows; power flickers; depletion changes scanner color.
-- **Every action has a cost.** Drilling heats the rock; building adds mass; hauling slows you; overclocking draws power and heat.
+### 2.2 Feedback and "Juice" rules
+- **Every removal is permanent, physical, and measured.** No respawning ore, no cosmetic holes. Every broken voxel flashes the exact tonnes removed, percentage of original asteroid mass, spin delta (`%`), and mesh rebuild time (`ms`).
+- **Every number has a physical referent.** `240 u/min` on a Mk I belt is a stream of color-coded 3D blocks riding toward a glowing yellow direction arrow at `2.0 m/s`.
+- **Waste is tactile friction, not invisible math.** When you blast a vein with a demolition charge, you scoop up basalt and regolith along with iron and ice. Watching your Suit Cargo bar hit `200 / 200 u FULL` and hitting **Vent all rock** in the manifest (`I`) turns geological purity into a felt gameplay mechanic.
+- **Zero overlapping 3D text.** Machines display an always-on summary nameplate (`Furnace [64%]`) from afar; the instant the player aims directly at a machine within 9 m, the nameplate hides and seamlessly yields to the full multi-line diagnostic card (`In / Out / Power / Recipe`).
+- **Every warning has a physical tell.** Unpowered machines display `NO POWER` and stall their rotors/grates; structural stress creaks and dusts; heat glows; depletion shifts the live HUD scanner percentage downward.
 
 ### 2.3 Minute-loop targets
 - **Time to first ore:** <60 s from spawn.
@@ -265,29 +267,40 @@ For players who want the building fantasy without pressure:
 
 ## 8. Onboarding: the first 30 minutes
 
-### 8.1 Beat sheet
+### 8.1 State-driven onboarding chain (proven in vertical slice)
+Rather than time-based popups that advance while the player is confused, onboarding uses an **8-step state-driven objective chain** that advances only when the underlying simulation state verifies completion:
+
+| Step | HUD Objective Prompt | State Gate (Advancement Condition) | Teaching & Payoff |
+|---:|---|---|---|
+| **1** | *Hold Q to scan. Red patches are iron, blue are ice.* | `player.scan_strength > 0.5` | Sub-surface shader pulse, O(1) composition HUD (`iron / ice / basalt / regolith %`) |
+| **2** | *Hold LMB to drill. Hardness sets the time; the bar under the crosshair fills.* | `asteroid.get_removed_mass_t() > 1.0` | Range limit (3.5 m Mk I), hardness resistance, permanent voxel carving, mass/spin flash |
+| **3** | *Walk over drops to collect them. Press I to inspect cargo and vent unwanted rock.* | `player.cargo_units > 0` | 4.5 m magnetic pickup, 7-slot Suit Cargo Manifest (`I`), `Vent all rock` for basalt/regolith |
+| **4** | *Take ore to the furnace and press E. Ice + iron smelts into steel.* | `player.ores_deposited > 0` | Generic machine deposit (`accepts(mat)`), starter direct-smelt vs cryo-flux steel recipe |
+| **5** | *Press E again at the furnace to collect ingots, then T at the terminal to sell.* | `player.credits_earned > 0` | Cumulative `credits_earned` tracking (never stalls if player spends early capital!), itemised terminal SpinBox selling |
+| **6** | *Build automation: B, then 2 = mining rig, 3 = belt. The starter generator powers them.* | `mining_rig.count > 0 and belt.count > 0` | Surface-normal build mode (`B`), directional belt arrow, 16 m generator power field, autonomous downward rig boring |
+| **7** | *Build a fabricator (B, then 6). It turns 4 steel into 2 beams.* | `_has_steel() == true` | Multi-stage metallurgy (`10 iron + 5 ice → 8 steel → 4 steel beams`), rotor spin-up telemetry |
+| **8** | *Deliver 6 steel beams at the terminal (T) to complete the charter.* | `player.contract_complete == true` | Partial/full charter tranche delivery, `+400 cr` charter payout, transition to open-ended expansion |
+
+### 8.2 Extended 30-minute campaign beat sheet
 | Time | Beat | Teaching | Player action |
 |---|---|---|---|
-| 0:00 | Wake in seed rig, radio intro from Mags | Tone, controls, objective | Look around, open hatch |
-| 1:00 | Step onto asteroid; mag-boots | Movement, low-g, scan | Walk, jump, scan |
-| 3:00 | First vein revealed | Scanner, composition | Drill 20 u of ore |
-| 5:00 | Carry ore to rig; weight feedback | Inventory, mass | Haul, deposit |
-| 7:00 | Smelt first ingot | Processing, power | Load smelter, collect plate |
-| 9:00 | Print first bracket | Fabricator, build | Craft, place |
-| 11:00 | Carve a small room | Destruction + construction | Drill 3×3×3 m room |
-| 14:00 | Place storage + light | Build grammar | Place, connect power |
-| 17:00 | First mining rig | Automation | Place rig on vein, belt to smelter |
-| 22:00 | First contract | Economy | Deliver 100 plates |
-| 27:00 | First choice | Agency | Keep ore for upgrade or sell for license |
-| 30:00 | Mags: "That's a claim." | Ownership | Free play |
+| 0:00 | Wake on starter shelf by furnace, starter generator, and Assay Terminal; radio intro from Mags | Tone, local gravity, 60 cr charter advance | Look around, orient to curved horizon |
+| 1:00 | Pulse scanner (`Q`); sub-surface veins flare rust-red and cyan-blue | Movement, low-g, sub-surface shader | Walk, jetpack (`Space`/`Ctrl`), hold `Q` |
+| 3:00 | Hold-drill first iron seam (`LMB`); physical chunks pop and magnetize into pack | Hardness timing, range limit, magnetic pickups | Drill 10–20 u of ore |
+| 5:00 | Inspect Suit Cargo (`I`); vent stray basalt/regolith; deposit ore at furnace (`E`) | Cargo cap (200 u), rock jettison, machine I/O | Vent rock, load smelter |
+| 7:00 | Collect first batch of ingots (`E`) and sell a partial or full stack at Terminal (`T`) | Processed-only market, itemised SpinBox trade | Earn first credits; buy demolition charge (`10 cr`) or save for Drill Mk II (`50 cr`) |
+| 10:00 | Place demolition charge (`G`) on hard iron/ice junction; back off and detonate (`H`) | High-yield excavation, mass/spin jump, drop scatter | Blast 4 m crater (−263 t), vacuum 14+ ore clusters |
+| 14:00 | Smelt iron + ice together into **Steel** (`10 iron + 5 ice → 8 steel`) | Flux metallurgy without recipe menus | Deposit both ores, watch furnace grate flare |
+| 18:00 | Enter Build Mode (`B`); place Mining Rig (`2`) over vein and Belt (`3`) into Furnace | Surface-normal placement, plinth extrusion, belt flow arrow, proximity power | Automate ore extraction → smelting |
+| 23:00 | Place Fabricator (`6`) and chain a second Belt from Furnace to Fabricator | 2-stage automated line (`ore → steel → steel beams`), `X` dismantle if misaligned | Produce 6 steel beams |
+| 28:00 | Deliver 6 steel beams to the Charter Contract at the Assay Terminal (`T`) | Contract tranche turn-in, `+400 cr` reward | Complete Charter 1 milestone; unlock next claim/upgrades |
 
-### 8.2 Tutorial rules
-- No modal pop-ups longer than 2 sentences.
-- Teach by **doing**, not reading; optional codex entries for depth.
-- The tutorial claim is small, safe, and rich enough to succeed.
-- Skippable after the first 5 minutes; a "veteran start" option gives the seed rig and a contract.
-- Failure in the tutorial is impossible (hazards reduced, no collapse, generous suit).
-- The first "wow" is the carved room with a working machine inside it.
+### 8.3 Tutorial rules
+- **State-driven, never timer-driven.** No step advances simply because 5 seconds elapsed; every step checks real simulation progress and persists in the save file (`tutorial_step`, `ores_deposited`, `credits_earned`).
+- **Cumulative progress guards against soft-locks.** Tracking `credits_earned` rather than current wallet balance ensures a player who immediately spends credits on a charge or belt never stalls the tutorial.
+- **No modal pop-ups longer than 2 sentences.**
+- **Teach by doing, not reading;** optional codex entries for depth.
+- **Failure in the starter claim is impossible** (starter generator provides 120 kW maintenance-free power; dismantle refunds 50%; charges and machines are affordable from starter ingots).
 
 ### 8.3 First-hour checklist (design QA)
 - [ ] Player has drilled, collected, smelted, fabricated, built, and automated.

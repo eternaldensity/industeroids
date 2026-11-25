@@ -1,7 +1,7 @@
 # 06 — Progression and Economy
 
-**Status:** Draft
-**Version:** 0.1
+**Status:** Aligned with completed Vertical Slice (v0.2)
+**Version:** 0.2
 **Depends on:** `01-core-loop.md`, `04-industry.md`, `05-logistics.md`
 **Feeds into:** `07-experience.md`, `08-content-plan.md`, `09-technology.md`
 
@@ -154,6 +154,12 @@ Doctrines are **horizontal/sidegrade** upgrades, not raw power creep. They chang
 - Prestige is never forced; the player can continue a claim indefinitely.
 - The "optimal" prestige time is when the next goal requires more infrastructure than a new charter would provide; the UI shows a **Charter Advisor** estimate, not a demand.
 
+### 3.6 Charter completion & filing ceremony ("The Payoff Juice")
+Completing a charter contract or filing a claim legacy choice must feel like **christening a ship**, not clicking an "OK" button:
+- **Tranche turn-in feedback:** At the Assay Terminal (`T`), delivering steel beams (partial or full `6/6` tranches) advances the live HUD objective (`Charter: deliver 2/6 steel beams` → `Charter: COMPLETE · +400 cr paid` in emerald green), fires an acoustic confirmation chime, and preserves any surplus beams in suit cargo for spot sale.
+- **Diegetic stamp & radio callout:** When the final contract unit lands, the terminal screen flashes the BAA seal, credits roll into the account (`+400 cr` on the vertical-slice starter contract; `20k–50M cr` across the 8 campaign charters), and Mags comes over the radio to remark on how much mass you carved out of the rock.
+- **No forced ejection:** Completing the charter immediately unlocks open-ended expansion on the current rock as well as the next charter license—players can stay to hollow out every last vein or file their legacy choice whenever they choose.
+
 ---
 
 ## 4. Contracts
@@ -198,7 +204,26 @@ Doctrines are **horizontal/sidegrade** upgrades, not raw power creep. They chang
 
 ## 5. Market and economy
 
-### 5.1 Commodities
+### 5.0 Starter claim & Assay Terminal micro-economy (proven in vertical slice)
+On a Class-D starter shelf (`Claimfall` vertical slice), the economy is tightly tuned so every credit, charge, and machine purchase is felt within a 20–40 minute arc:
+
+| Item / Action | Price / Cost | Role in Starter Loop |
+|---|---:|---|
+| **Starting Charter Advance** | `60 cr` (+10 iron pre-loaded in starter furnace, 2 demolition charges) | Enables immediate first purchase (a charge, belts, or saving 40 cr after first ingot sale for a rig/drill upgrade) |
+| **Raw Ore & Rock** (`iron ore`, `ice`, `basalt`, `regolith`) | **Not sellable (`0 cr`)** | Forces on-site smelting and fabrication; inert rock must be vented via Suit Manifest (`I`) or sintered |
+| **Iron Ingot** (`mat 5`) | `5 cr / u` (`50 cr` per 10-ore furnace batch) | Fast liquidity for charges (`10 cr`), belts (`10 cr`), or Drill Mk II (`50 cr`) |
+| **Steel** (`mat 6`) | `12 cr / u` (`96 cr` per `10 iron + 5 ice` batch) | High-margin mid-step; feedstock for Fabricator |
+| **Steel Beam** (`mat 7`) | `30 cr / u` (`60 cr` per 4-steel Fabricator cycle) | Highest spot price + required for Charter Contract |
+| **Charter Contract** (`6 steel beams`) | **`+400 cr` reward** | Primary slice win condition (`66.7 cr/beam` effective payout) |
+| **Demolition Charge** (`G` place / `H` detonate) | `10 cr` | 4 m blast sphere (~263 t removed); pays for itself 5–15× over if placed on an iron/ice vein |
+| **Drill Upgrade** (Mk I → Mk II → Mk III) | `50 cr` per tier | Doubles drill power (`1.0 → 2.0 → 4.0`) and extends reach (`3.5 → 5.0 → 6.5 m`) |
+| **Buildable Machines** (`1–6` in Build Mode) | Belt `10 cr` · Storage `20 cr` · Furnace `40 cr` · Mining Rig `70 cr` · Generator `80 cr` · Fabricator `90 cr` | Directly purchased from credits on placement; `X` dismantle refunds **50%** (`+5` to `+45 cr`) |
+
+**Itemised terminal trading (no all-or-nothing dumps):**
+- The Assay Terminal (`T`) presents each processed commodity (`Iron Ingot`, `Steel`, `Steel Beam`) on its own row with current suit stock (`12 u`), unit price (`5 cr/u`), a **quantity SpinBox (`1..stock`)**, **Sell** (sells exact SpinBox quantity), and **All** (sells all units of that single commodity without touching other cargo).
+- This lets a player sell `4 ingots` for `20 cr` to afford a Mining Rig while keeping their Steel and Steel Beams reserved for fabrication and the Charter Contract.
+
+### 5.1 Sector commodities (Charter 2+ macro economy)
 | Commodity | Base price (cr/u) | Volatility | Notes |
 |---|---:|---:|---|
 | Iron | 20 | Low | Bulk |

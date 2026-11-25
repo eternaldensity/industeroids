@@ -75,6 +75,16 @@ def main() -> int:
     costs = 3 * 2000 + 400 * 80 + 20000
     checks.append(("first claim net", revenue - costs, 592000.0))
 
+    # Vertical Slice starter-claim chain & micro-economy (04 §5.1.1, 06 §5.0, 11 §1.1)
+    checks.append(("VS furnace ingot rate", machine_rate(10, 1.0, 6.0), 100.0))
+    checks.append(("VS furnace steel rate", machine_rate(8, 1.0, 6.0), 80.0))
+    checks.append(("VS fabricator beam rate", machine_rate(2, 1.0, 4.0), 30.0))
+    checks.append(("VS 10 iron -> ingot value cr", 10 * 5.0, 50.0))
+    checks.append(("VS 10 iron + 5 ice -> steel value cr", 8 * 12.0, 96.0))
+    checks.append(("VS 8 steel -> 4 beam spot value cr", 4 * 30.0, 120.0))
+    checks.append(("VS charter 6 beams payout cr", 400.0, 400.0))
+    checks.append(("VS 18m asteroid mass t (24405 vox)", 24405 * 2.5, 61012.5))
+
     failures = 0
     print(f"{'check':38} {'actual':>12} {'expected':>12}  result")
     for name, actual, expected, *rest in checks:

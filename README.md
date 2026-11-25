@@ -6,21 +6,23 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 
 ## Start here
 
-- **Game specification:** [`docs/spec/README.md`](docs/spec/README.md)
+- **Game specification (v0.2 — post-vertical-slice alignment):** [`docs/spec/README.md`](docs/spec/README.md)
 - **Research plan:** [`docs/research/00-research-plan.md`](docs/research/00-research-plan.md)
 - **Market landscape:** [`docs/research/01-market-landscape.md`](docs/research/01-market-landscape.md)
 - **Teardowns:** [`docs/research/02-teardowns.md`](docs/research/02-teardowns.md)
 - **Design synthesis:** [`docs/research/03-design-synthesis.md`](docs/research/03-design-synthesis.md)
 - **Data benchmarks:** [`docs/research/04-data-benchmarks.md`](docs/research/04-data-benchmarks.md)
 - **Numbers audit:** [`docs/spec/11-numbers-audit.md`](docs/spec/11-numbers-audit.md)
-- **Vertical slice status/backlog:** [`docs/vertical_slice.md`](docs/vertical_slice.md) — playable prototype (Godot + Rust)
+- **Vertical slice (complete & verified):** [`docs/vertical_slice.md`](docs/vertical_slice.md) — playable Godot 4.7.2 + Rust (`gdext`) build
 
 ## Repository map
 
 | Path | Contents |
 |---|---|
+| `game/` | Playable Godot 4.7.2 vertical slice (player, voxel world, shader scanner, 6 machines, manifest, terminal, save v2) |
+| `rust/` | Native Rust GDExtension (`VoxelMesher` air-only greedy mesher via `godot-rust` / `gdext`) |
 | `docs/research/` | Market landscape, teardowns, synthesis, data benchmarks |
-| `docs/spec/` | The game specification (chapters 00–10, references) |
+| `docs/spec/` | The game specification (chapters 00–11, references; v0.2 aligned with vertical slice) |
 | `tools/wiki/` | Python MediaWiki extraction and analysis tools |
 | `tools/market/` | Steam/SteamSpy market snapshot tool |
 | `tests/` | Wikitext/recipe parser tests |
@@ -38,6 +40,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 7 — spec: experience and content
 - [x] Stage 8 — spec: technology and production
 - [x] Stage 9 — review and release
+- [x] Stage 10 — playable Godot + Rust vertical slice & v0.2 spec alignment
 
 ## Quick start for tools
 

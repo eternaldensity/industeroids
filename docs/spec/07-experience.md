@@ -1,7 +1,7 @@
 # 07 — Experience
 
-**Status:** Draft
-**Version:** 0.1
+**Status:** Aligned with completed Vertical Slice (v0.2)
+**Version:** 0.2
 **Depends on:** `00-vision.md`, `01-core-loop.md`, `03-mining-and-construction.md`
 **Feeds into:** `08-content-plan.md`, `09-technology.md`, `10-production.md`
 
@@ -22,30 +22,30 @@
 
 ## 2. Controls
 
-### 2.1 Keyboard and mouse (default)
+### 2.1 Keyboard and mouse (default — aligned with vertical slice)
 | Action | Key |
 |---|---|
-| Move | WASD |
-| Jump / jetpack | Space |
-| Crouch | Ctrl |
+| Move (local tangent plane) | WASD |
+| Jetpack Out (radial `+up`) | Space (hold) |
+| Jetpack In (radial `-up`) | Ctrl (hold) |
 | Sprint | Shift |
-| Interact | E |
-| Primary tool | LMB |
-| Secondary / alt mode | RMB |
-| Tool wheel | Q (hold) |
-| Scanner | F (hold) |
-| Flashlight | L |
-| Build mode | B |
-| Rotate | R |
-| Nudge | Arrow keys |
-| Blueprint | T |
-| Inventory | Tab |
-| Map | M |
-| Contracts | J |
-| Codex | H |
-| Ping | Middle mouse |
-| Push-to-talk | V |
-| Pause | Esc |
+| Machine Interact (deposit / collect) | E |
+| Primary tool / Timed drill / Place machine | Hold LMB |
+| Secondary / Cancel build mode / Cut mode | RMB |
+| Sub-surface Scanner Pulse | Hold Q |
+| Place Demolition Charge | G |
+| Remote Detonate Charges | H |
+| Assay Terminal (trade / upgrades / charter) | T |
+| Suit Cargo Manifest (inspect / jettison rock) | I (or Tab) |
+| Build Mode Toggle | B |
+| Select Machine (in Build Mode) | 1–6 |
+| Rotate Hologram | R |
+| Dismantle Aimed Machine (50% refund) | X |
+| Nudge / Flashlight | Arrow keys / L |
+| Quick Save / Quick Load | F5 / F9 |
+| Map / Contracts / Codex | M / J / K |
+| Ping / Push-to-talk | Middle mouse / V |
+| Close UI / Pause / Free Mouse | Esc |
 
 ### 2.2 Controller
 - Full parity: movement, look, interact, tool wheel, build, scan, map, inventory.
@@ -63,71 +63,85 @@
 
 ## 3. HUD
 
-### 3.1 Default layout
+### 3.1 Default layout (proven in vertical slice)
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│ [compass / objective]                         [alerts / radio log]  │
+│ [StatsPanel: Mass / MassBar / Spin / Removed] [Tutorial / Objective] │
+│ [Cargo: 46/200 u · 222 cr · [I] inventory   ]                        │
+│ [Charges: 2  Drill Mk 1 (3.5 m) · Credits   ]                        │
+│ [Scan ● iron 16.4% ice 10.4% basalt 54.4%...]                        │
+│ [Charter: deliver 2/6 steel beams           ]                        │
 │                                                                      │
+│                       [MassFlash: -263 t · spin +0.34%]              │
+│                              [Crosshair: + / ◉]                      │
+│                              [DrillBar: 0–100%]                      │
 │                                                                      │
-│                          [reticle + context]                        │
-│                                                                      │
-│                                                                      │
-│ [suit: O2 / power / cargo]                    [tool / mode / heat]  │
-│ [quick slots]                                 [interaction prompt]  │
+│                   [InteractPanel: [E] Deposit / BUILD...]            │
+│       [HintPanel: LMB drill · Q scan · E machine · T terminal...]    │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Suit:** oxygen, power, cargo mass, health/radiation dose.
-- **Tool:** current tool, mode, battery/heat, wear.
-- **Reticle:** contextual (mine, build, interact, scan); shows target material/validity.
-- **Compass:** objective marker, cardinal direction, waypoints.
-- **Alerts:** prioritized; audio cue; no more than 3 visible at once.
-- **Radio log:** last 3 lines; expandable.
-- **Quick slots:** 4–8; tools/consumables.
-- **Minimal mode:** hide most HUD; contextual only.
+- **StatsPanel (top-left):**
+  - **Mass & MassBar:** live asteroid mass in tonnes (`Mass: 61013 t`) with visual depletion bar.
+  - **Spin & Removed:** current spin rate and percentage delta vs. start (`Spin: 0.5017 rpm (+0.3% vs start)`), plus cumulative removed mass (`Removed: 263.0 t (0.43%)`).
+  - **Compact Cargo Summary:** never spams a long raw item list on the side HUD; instead displays `Cargo: 46/200 u  ·  222 cr  ·  [I] inventory` (appending `FULL` at capacity).
+  - **Tool & Capital:** `Charges: 2   Drill Mk 1 (3.5 m)` and `Credits: 60`.
+  - **Live Scanner Readout:** `Scan ●  iron 16.4%  ice 10.4%  basalt 54.4%  regolith 18.9%` (indicator fills `●` when `Q` pulse is active; percentages update in `O(1)` on every voxel edit).
+  - **Charter Tracker:** `Charter: deliver 2/6 steel beams` in amber, turning emerald green (`Charter: COMPLETE  ·  +400 cr paid`) upon completion.
+- **TutorialPanel (top-center):** 8-step state-driven objective banner (`1. Hold Q to scan...` → `CHARTER COMPLETE. Expand the factory...`).
+- **Center ReticleCluster:**
+  - **MassFlash:** transient high-contrast popup (`-263 t (0.43%)  spin +0.34%  11 ms` or `Sold 3 iron ingot (+15 cr)`), fading over `1.2 s`.
+  - **Crosshair:** subtle white `+` in open space; locks to a crimson `◉` when a voxel is within raycast range.
+  - **DrillBar:** compact progress bar directly under the crosshair, visible only while actively drilling a voxel (`drill_progress > 0.001`).
+- **InteractPanel (lower-center):** contextual action banner:
+  - Near machine with matching cargo: `[E]  Deposit 18 iron ore, 7 ice into Furnace` (green).
+  - Near machine with finished output: `[E]  Collect 8 from Fabricator` (gold).
+  - Near idle machine: `Furnace  ·  idle  ·  E to interact`.
+  - Near Assay Terminal: `[T]  Trade / upgrade  ·  60 cr  ·  contract ready` (cyan).
+  - In Build Mode: `BUILD FABRICATOR (90 cr)  ·  1-6 select  ·  LMB place  ·  R rotate  ·  60 cr  ·  need 30 more cr` (green when affordable, amber when short on credits).
+- **Modal UI discipline:** When the **Suit Cargo Manifest (`I`)** or **Assay Terminal (`T`)** is open, the crosshair and `InteractPanel` automatically hide, player movement/jetpack/drilling/scanning pause, world action keys (`E`/`G`/`H`/`B`/`X`) are blocked, and `Esc` closes the active modal before toggling mouse capture.
 - **Colorblind modes:** deuteranopia/protanopia/tritanopia palettes; icons + text, not color alone.
 
 ### 3.2 Reticle states
 | State | Visual | Action |
 |---|---|---|
-| Mine | Expanding ring; material color; hardness | LMB drill |
-| Build | Green/red hologram; anchor count | LMB place |
-| Interact | Hand icon; label | E |
-| Scan | Pulse ring; progress | Hold F |
-| Invalid | Red X; reason text | — |
-| Combat | Crosshair; hit marker | LMB fire |
+| Open / Out of range | Translucent white `+` | Look / navigate |
+| Target Lock / Mine | Crimson `◉` + hardness-timed `DrillBar` | Hold LMB drill / G place charge |
+| Build (Valid & Affordable) | Emerald green 3D hologram (+ flow arrow on belts) | LMB place |
+| Build (Valid, Unaffordable) | Amber 3D hologram + `need N more cr` prompt | Earn credits first |
+| Build (Blocked) | Crimson 3D hologram | Move to clear surface |
+| Scan Active | Filled `Scan ●` badge + 30 m sub-surface emissive wave | Hold Q |
+| Modal Open (`I` / `T`) | Crosshair hidden; OS/UI cursor visible | Click slots / SpinBox / buttons |
 
 ---
 
 ## 4. Key screens and flows
 
-### 4.1 Build mode
-- **Entry:** B; radial category; last-used module.
-- **Hologram:** footprint, height, anchors, ports, clearance, power/heat/fluid stats, cost, mass.
-- **Controls:** rotate (R), nudge (arrows), zoop (drag), snap toggle, grid size, blueprint stamp (T), undo (Ctrl+Z).
-- **Validity:** green = valid; yellow = warning (weak rock, low power); red = invalid (no anchor, collision, no resource).
-- **Info panel:** name, recipe/function, power, heat, throughput, mass, anchors, condition.
-- **Blueprint mode:** select volume, save, name, tag, share; ghost stamp with missing-resource list.
-- **Exit:** B/Esc; returns to previous tool.
+### 4.1 Build mode (`B`)
+- **Entry:** `B`; keys `1–6` select machine (`1` Furnace 40 cr · `2` Mining Rig 70 cr · `3` Belt 10 cr · `4` Storage 20 cr · `5` Generator 80 cr · `6` Fabricator 90 cr); radial categories in Alpha/Beta.
+- **Hologram:** dynamically resizes to the selected machine's exact bounding box (`2×2×2`, `1×1×1`, `0.6×0.2×4.0` belt, `2×1.6×2` fabricator), aligns its local `+Y` to the targeted voxel face normal (`_surface_basis`), and renders a forward cone arrow (`Arrow`) when placing belts.
+- **Automatic foundation plinths:** On sloped or stepped voxel terrain, placement scans all columns in the machine's footprint and extrudes a concrete foundation plinth down to `min_top + 1` so machines never float.
+- **Controls:** rotate (`R`), place (`LMB`), cancel (`RMB`/`B`), dismantle aimed machine for 50% refund (`X`), nudge (arrows), zoop (drag), undo (`Ctrl+Z`).
+- **Three-state validity:** **Green** = valid geometry & affordable; **Amber** = valid geometry, insufficient credits/materials; **Red** = blocked geometry.
 
-### 4.2 Scanner
-- **Passive:** material outlines within 20 m; ore glints; hazard icons.
-- **Active (hold F):** 360° pulse; composition percentages; confidence; structural stress; heat; depth; anomaly signatures.
-- **Overlay modes:** composition, structure, heat, power, logistics, ore value.
-- **Confidence:** exact within 10 m; ±10% at 50 m; unknown beyond 100 m.
-- **Markers:** player can tag veins/vugs for later; co-op shared.
+### 4.2 Scanner (`Hold Q`)
+- **Passive:** faint permanent `0.12×` emissive mineral tint on exposed and near-surface ore vertices in `asteroid.gdshader` so veins are readable by eye.
+- **Active (`Hold Q`):** triggers an activation chirp and ramps `scan_strength` to `1.0` (`3.0/s` attack, `1.5/s` decay), projecting a `30 m` spherical shader pulse around the player that boosts iron (`vec3(1.0, 0.28, 0.12)`) and ice (`vec3(0.20, 0.70, 1.0)`) emission by `+1.8×` through solid rock.
+- **Live O(1) Composition HUD:** displays exact real-time percentages of remaining asteroid volume (`Scan ●  iron 16.4%  ice 10.4%  basalt 54.4%  regolith 18.9%`), updated incrementally on every voxel edit.
+- **Extended overlay modes (Alpha/Beta):** structural stress, thermal load, power radius, logistics throughput.
 
-### 4.3 Machine panel
-- **Header:** name, tier, condition, power state, heat state.
-- **Recipe:** current recipe, time, inputs/outputs, byproducts.
-- **Rates:** actual vs. rated; utilization %; blocked reason.
-- **Buffers:** input/output; fluid; heat.
-- **Controls:** recipe select, overclock/underclock, priority, auto-repair, alarm thresholds.
-- **Statistics:** last 1 h/24 h; produced/consumed; power/heat.
-- **Maintenance:** condition, spare parts, calibrate, repair.
-- **Plain language:** "Blocked: no iron concentrate" not "ERR_INPUT_42".
+### 4.3 In-world machine telemetry & de-overlapped look-at panel (`machine_panel.gd`)
+- **Two-tier in-world hierarchy (no overlapping 3D text):**
+  1. **Ambient nameplate:** Every machine has a compact child `Label3D` above it showing its at-a-glance status from across the shelf (`Furnace [38%]\nin 10 iron 5 ice · out 0 ingot 8 steel` or `Mining Rig\nmining · out 4`).
+  2. **Look-at diagnostic panel:** When the player aims within a `0.82` view-cone dot product and `9.0 m` range of any machine, `MachinePanel` **automatically hides that machine's permanent nameplate (`child.visible = false`)** and displays a high-contrast `no_depth_test` diagnostic card aligned to the player's local `up` vector (`+1.6 m` above the machine):
+     - Header (`Furnace`, `Fabricator`, `Mining_rig`, `Storage`, `Generator`)
+     - Live formatted `In:` and `Out:` inventories (`10 iron ore, 5 ice` / `empty`)
+     - Power status (`Power: OK` or `Power: NO POWER`)
+     - Active recipe & rating (`10 iron + 5 ice -> 8 steel`, `4 steel -> 2 beams`, `120 kW · 16 m radius`).
+  3. **Automatic restoration:** Looking away or targeting a different machine immediately restores the previous machine's permanent nameplate (`_restore_labels()`).
+- **Direct interaction (`E`):** Pressing `E` near any machine automatically deposits all accepted cargo materials (`near.accepts(mat)`) or, if the player has no matching inputs, pulls finished output items into suit cargo up to `CARGO_CAP`.
 
-### 4.4 Factory overview (wrist terminal)
+### 4.4 Factory overview (wrist terminal — Alpha/Beta)
 - **Production:** per-item produced/consumed/net; search/sort.
 - **Power:** generation, draw, storage, priority; graph.
 - **Heat:** generation, dissipation, margin; graph.
@@ -135,7 +149,6 @@
 - **Structures:** stress map; failing members.
 - **Alarms:** list with severity, location, fix hint.
 - **Claims:** ore remaining, mass, spin, depletion.
-- **Research/contracts:** quick access.
 - **Tabs:** Overview / Production / Power / Heat / Logistics / Structures / Claims.
 
 ### 4.5 Map
@@ -145,16 +158,26 @@
 - **Time control:** 1×/10×/60×; shows transfer windows.
 - **Co-op:** shared markers, pings, player positions.
 
-### 4.6 Inventory
-- Grid slots; mass; quick slots; sorting/filtering; search.
-- Item tooltip: name, grade, mass, value, uses, recipes.
-- Blueprints tab; data samples; contract items.
-- **No weightless magic:** mass affects movement; transfer to containers/ships.
+### 4.6 Suit Cargo Manifest (`I` — proven in vertical slice)
+- **Header & capacity bar:** `SUIT CARGO`, live unit counter (`69 / 200 u` or `200 / 200 u  FULL`), close button (`✕`), and a styled `ProgressBar` whose fill shifts from cyan (`<80%`) to amber (`≥80%`) to crimson (`100% FULL`).
+- **Manifest valuation:** live summary line (`Manifest value: 222 cr   ·   7 item types`).
+- **7-Material Visual Slot Grid (3 columns):**
+  - Covers every material that can enter suit cargo: **Iron Ingot (`5 cr/u`)**, **Steel (`12 cr/u`)**, **Steel Beam (`30 cr/u`)**, **Iron Ore (`raw material`)**, **Ice (`raw material`)**, **Basalt (`inert · jettison`)**, and **Regolith (`inert · jettison`)**.
+  - Each slot card (`190 × 92 px`) displays a mineral color chip (`38 × 38 px`), material name, bold unit count (`18 u`), value/role tag, and rich hover tooltip (`Materials.description_of(mat)`). Empty slots (`0 u`) dim to `55%` opacity.
+- **Slot Selection & Waste-Rock Jettison Controls:**
+  - Clicking any slot highlights its border (`2 px` high-alpha mineral tint) and updates the action bar (`Selected: 9 basalt`).
+  - **Jettison 1:** permanently vents `1 u` of the selected material.
+  - **Jettison stack:** permanently vents the entire selected stack.
+  - **Vent all rock:** one-click purge that dumps all **Basalt** and **Regolith** simultaneously (`Vented 23 units of rock`), immediately freeing suit capacity after a demolition blast.
 
-### 4.7 Contracts and codex
-- **Contracts:** board with filters (faction, type, reward, distance); details; accept/track; active list; consequences.
-- **Codex:** tutorial, controls, materials, recipes, machines, factions, lore, blueprints; search; cross-links.
-- **Tutorial:** contextual cards; replayable; optional.
+### 4.7 Assay Terminal (`T`) & Contracts
+- **Centered modal (`BELT ASSAY TERMINAL`):**
+  - Header summary: `Credits: 60   ·   Charges: 2   ·   Drill Mk 1 (3.5 m)` and `Charter: 0/6 beams delivered`.
+  - **Itemised `SELL CARGO` table:** Dedicated row for each processed commodity (**Iron Ingot `5 cr/u`**, **Steel `12 cr/u`**, **Steel Beam `30 cr/u`**) with live unit count, unit price, a quantity **SpinBox (`1..stock`)**, **Sell** button (sells exact SpinBox quantity), and **All** button (sells all units of that single commodity without touching other stock). Rows with `0 u` dim and disable automatically.
+  - **Raw material notice:** Explicitly informs the player that raw ore and rock have no buyer and points to the Suit Cargo Manifest (`I`) to jettison rock.
+  - **Charter Contract button:** `Deliver beams to charter (3/6, +400 cr)` — accepts partial or full beam deliveries from suit cargo, pays out `+400 cr` on reaching `6/6`, and locks to `Charter complete (+400 cr paid)`.
+  - **Equipment buttons:** `Buy demolition charge (10 cr)` and `Upgrade drill (50 cr)`.
+- **Campaign Contract Board & Codex (`J` / `K`):** board with faction filters, active tracking, tutorial replay, and searchable codex.
 
 ---
 
@@ -238,12 +261,22 @@ See `01-core-loop.md` §8 for the 30-minute beat sheet. UX rules:
 - Baked GI for static interiors + dynamic lights; volumetric shafts in vugs.
 - Shadow/light as gameplay: solar power, heat, hiding, navigation.
 
-### 7.5 VFX
-- Drill dust/sparks; rock chips; ore glitter; gas plumes; heat shimmer; coolant mist.
-- Belt item flow; drone lights; ship thrusters; mass-driver launch.
-- Structural dust/cracks; collapse debris; explosion shockwaves.
-- UI holograms; scan pulses; build grid; route lines.
-- Budget: GPU particles + CPU debris caps; no VFX that obscures gameplay.
+### 7.5 VFX and tactile game-feel matrix ("The Juice Table")
+Every player verb and factory state drives a coordinated triad of **visual particles/shaders**, **camera/UI micro-motion**, and **structure-borne audio**:
+
+| Moment / Verb | Visual & Shader Juice | Camera / HUD Micro-Juice | Acoustic / Suit-Conduction Juice |
+|---|---|---|---|
+| **Drill Bite (`Hold LMB`)** | Mineral-colored rock chips + hot orange spark cone at contact point; target voxel face warms with a localized glowing heat decal | `DrillBar` fills smoothly under reticle; 0.15° high-frequency tool vibration (disabled in Reduce Motion) | Low-pass contact hum whose fundamental pitch shifts by hardness (soft crunch in 0.6 regolith; high metallic whine in 1.6 iron) |
+| **Voxel Break (`progress >= 1.0`)** | Puff of zero-g dust; `0.35 m` emissive mineral pickup pops out at `+0.6 m` local offset and tumbles at `1.5 rad/s` | Reticle briefly pulses outward; `MassFlash` pops `-2.5 t (0.00%) · spin +0.01% · 10 ms` | Crisp brittle fracture snap followed by a brief sub-bass pressure thump |
+| **Magnetic Pickup (`< 4.5 m`)** | Pickup accelerates at `9 m/s` along a curved trajectory toward the player's hip pack | Compact HUD cargo summary ticks upward; "+1 iron ore" flash | Rapidly ascending harmonic tick as chunks snap into the collector (`+15 cents` per consecutive pickup within 1.5 s) |
+| **Cargo Full Bounce (`200/200 u`)** | Pickup halts at `1.4 m` radius and drifts tangentially off the suit field | Cargo label flashes `FULL` in amber-red | Dull magnetic reject buzz (2-tone descending interval) |
+| **Rock Jettison (`Vent all rock`)** | Burst of grey basalt/regolith dust puffs outward from the suit pack and fades into vacuum | Capacity bar drops smoothly from crimson/amber back to cool cyan | Sharp pneumatic airlock vent hiss |
+| **Demolition Charge (`G` → `H`)** | Planted charge pulses a 2 Hz red beacon orb; detonation (`H`) triggers a white-amber flash, radial dust ring, 4 m carved crater, and 10–15 arcing glowing ore clusters | 250 ms low-frequency camera impulse scaled by inverse distance; `MassFlash` displays `-263 t (0.43%) · spin +0.34%` | Ascending 400 ms capacitor whine on `H`, 80 ms vacuum silence, then a heavy seismic sub-bass boom conducted through the asteroid crust |
+| **Sub-Surface Scan (`Hold Q`)** | `asteroid.gdshader` ramps `scan_strength` (`3.0/s`), sweeping a 30 m emissive wave that lights iron veins rust-orange (`1.92×`) and ice veins cyan-blue through solid rock | `Scan ○` badge fills to `Scan ●`; live composition percentages shimmer | Sonar ping chirp on activation (`beep.wav`), layered with a faint crystalline hum proportional to nearby ore percentage |
+| **Machine Cycle (Furnace / Fabricator)** | Furnace grate emission ramps `0.5× → 1.9×` orange-white over the 6 s smelt; Fabricator rotor accelerates from `0.2` to `2.4 rad/s` over the 4 s beam cycle | Look-at diagnostic card updates progress and `In / Out` counts live at 10 Hz while hiding the ambient nameplate | Deep combustion/induction roar on furnace peak; rhythmic servo clatter and pneumatic ingot/beam ejection clunk |
+| **Charter Tranche / Completion** | Assay Terminal screen flashes emerald cyan; BAA charter seal locks in | HUD `Charter:` line turns bright emerald green (`COMPLETE · +400 cr paid`); top banner celebrates completion | Triumphant 3-note industrial brass/synth chord + Mags radio acknowledgement |
+
+Budget: GPU particles + CPU debris caps; all camera shake/bob strictly respects the Reduce Motion accessibility toggle.
 
 ### 7.6 UI art
 - Industrial instrument aesthetic: amber CRT, stamped labels, toggle switches.

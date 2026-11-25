@@ -1,7 +1,7 @@
 # 04 — Industry
 
-**Status:** Draft
-**Version:** 0.1
+**Status:** Aligned with completed Vertical Slice (v0.2)
+**Version:** 0.2
 **Depends on:** `02-world-and-asteroids.md`, `03-mining-and-construction.md`
 **Feeds into:** `05-logistics.md`, `06-progression-and-economy.md`, `08-content-plan.md`
 
@@ -216,7 +216,24 @@ Radiator formula: `Q = 5 kW/m² × (T/400)^4 × cleanliness`. At 400 K, 5 kW/m²
 ```
 All content is data-driven; the schema is validated at build time.
 
-### 5.2 Reference chain: iron to structural alloy
+### 5.1.1 Starter claim chain: Direct-Flux Metallurgy (Era 0–1 — proven in vertical slice)
+On a Class-D starter claim (`Claimfall`), the player begins with a compact, zero-menu-friction metallurgical chain before unlocking multi-building comminution (Crushers, Separators, Arc Furnaces):
+
+| Stage | Machine | Cost | Cycle | Recipe / Behavior | Throughput | Power Gate |
+|---|---|---:|---:|---|---:|---|
+| 1. Extraction | **Mining Rig** | 70 cr | 1.0 s | Scans 6 m downward for solid rock, drills a 2.2 m pocket, and **auto-filters waste rock**, outputting only Iron Ore (`mat 2`) and Ice (`mat 3`) | ~60–180 u/min (vein-dependent; 600 u/min industrial Mk II) | Generator within 16 m (25 kW) |
+| 2. Transport | **Belt Mk I** | 10 cr | 0.25 s pull | Pulls 1 u from nearest source machine (`pull_one()`), carries color-coded 3D item at `2.0 m/s`, deposits only if target `accepts(mat)` | 240 u/min | Passive |
+| 3a. Basic Smelt | **Furnace** | 40 cr | 6.0 s | `10 iron ore → 10 iron ingot` (when ice buffer `< 5`) | 100 u/min ingot | Generator within 16 m (60 kW) |
+| 3b. Fluxed Steel | **Furnace** | 40 cr | 6.0 s | `10 iron ore + 5 ice → 8 steel` (auto-upgrades reaction when volatile ice flux `>= 5` is present!) | 80 u/min steel | Generator within 16 m (60 kW) |
+| 4. Fabrication | **Fabricator** | 90 cr | 4.0 s | `4 steel → 2 steel beams` (charter contract deliverable) | 30 u/min beam | Generator within 16 m (250 kW peak / starter grid) |
+| 5. Buffer | **Storage** | 20 cr | Instant | Generic material-preserving sink & source (`items[mat]`) | Belt-rate limited | Passive |
+| 6. Power Hub | **Generator** | 80 cr | Continuous | Supplies `120 kW` wireless/bus field to all machines within `16.0 m` (Starter Generator pre-placed on shelf) | 120 kW | Self-powered |
+
+**Why two smelting tiers?**
+- **Era 0–1 (Direct-Flux):** Letting the starter furnace smelt raw iron directly into ingots—or combine iron + volatile ice into steel without opening a recipe picker—gets the player from their first drilled rock to an automated `Rig → Belt → Furnace → Belt → Fabricator` beam line in under 25 minutes.
+- **Era 2+ (Comminution & Carbon-Alloy Scale-Up):** Direct smelting consumes raw ore at a 10:8 ratio with volatile loss. As claims scale to 20,000+ u in Charter 2 (`Cold Forge`), the player unlocks the **Crusher**, **Carbon Reductant**, and **Arc Furnace** (§5.2 below) to achieve 300–500 u/min bulk throughput and byproduct recovery.
+
+### 5.2 Reference chain: iron to structural alloy (Era 2+ industrial scale)
 | Step | Recipe | Machine | Rate | Inputs/min | Outputs/min |
 |---|---|---|---:|---|---|
 | 1 | Mine iron ore | Mining rig | 600 u | — | 600 ore |
@@ -307,15 +324,24 @@ Alternates are unlocked by research, contracts, or faction reputation. They crea
 | Economy/market | 1 Hz | Price drift; contracts |
 | Orbits | 10 Hz | Keplerian rails |
 
-### 7.2 Machine state
-- Input buffer: 1–10 cycles.
-- Output buffer: 1–5 cycles.
-- Recipe progress: 0–100%.
-- Power satisfaction: 0–1; below 1 slows recipe.
-- Heat: current/max; throttle/damage.
-- Condition: 0–100%; efficiency; maintenance.
-- Blocked reason: no input, full output, no power, overheat, no fluid, no worker (hab).
-- **UI:** one panel shows all of this in plain language.
+### 7.2 Unified machine I/O contract and state (proven in vertical slice)
+Every factory node in the `machine` group implements a uniform duck-typed contract so belts, player `E` interactions, the look-at `MachinePanel`, and `SaveManager` v2 operate without per-machine special cases:
+
+- `machine_type: String` — canonical identifier (`"furnace"`, `"fabricator"`, `"mining_rig"`, `"storage"`, `"generator"`, `"belt"`).
+- `accepts(mat: int) -> bool` & `accepted_materials() -> Array` — filters incoming belt items and player `E` deposits (e.g., Furnace accepts `[IRON, ICE]`; Fabricator accepts `[STEEL]`; Storage accepts any `mat > 0`).
+- `add_input(mat: int, amount: int = 1) -> bool` — inserts material into `input_items[mat]`.
+- `pull_one() -> int` — removes and returns `1` unit of available output material ID from `output_items` (or `-1` if empty), called by downstream belts every `0.25 s` and by player `E` collection.
+- `get_input_items() -> Dictionary` & `get_output_items() -> Dictionary` — exposes full multi-material inventories for the look-at `MachinePanel`.
+- `serialize() -> Dictionary` & `restore(data: Dictionary)` — saves and restores exact integer-keyed inventories, recipe progress, and processing state across F5/F9 save/load.
+
+#### Visual & acoustic machine choreography ("Read the room without UI")
+| State | Physical / Visual Tell | Emissive / Light Tell | Audio Tell |
+|---|---|---|---|
+| **Idle (Waiting for Input)** | Rotor creeps at `0.2 rad/s`; jaws open; no belt ejection | Furnace grate at baseline `0.5×` warm ember; status lamp steady cyan | Low 60 Hz transformer hum |
+| **Processing (0 → 100%)** | Fabricator rotor spins at `2.4 rad/s`; rig bit reciprocates into rock | Furnace grate ramps linearly `0.5 + 1.4 × progress` (`0.5× → 1.9×` bright orange-white) | Rhythmic mechanical cadence + rising harmonic pitch toward cycle completion |
+| **Cycle Complete / Output** | Item cube spawns onto output belt tail at `start_pos` | Brief 100 ms emissive flash on output port | Crisp pneumatic clunk-hiss |
+| **No Power (`powered == false`)** | Rotor/drill bit halts immediately; nameplate switches to `[NO POWER]` | Working lights extinguish; dim amber warning beacon pulses at 1 Hz | Descending capacitor spin-down groan |
+| **Overheating (>80% heat)** | Heat shimmer distortion above exhaust vents; radiator fins glow cherry red | Pulsing crimson status strobe | Metallic pinging and high-pressure vent whistle |
 
 ### 7.3 Belt model
 - Belts are **segment queues** with capacity `length × density`.
@@ -364,11 +390,12 @@ Grades are visible on the item and in machine panels; they are **predictable** f
 
 ---
 
-## 9. Byproducts and waste
+## 9. Byproducts, waste rock, and the basalt/regolith loop
 
-| Byproduct | Source | Handling | Use |
+| Byproduct / Waste | Source | Early-Game Handling (Era 0–1) | Mid/Late-Game Productive Use (Era 2+) |
 |---|---|---|---|
-| **Tailings** | Crushing/separation | Storage, backfill, sell | Ballast, shielding, concrete |
+| **Basalt & Regolith** | Hand drilling, demolition charges (`G`/`H`) | Fills suit cargo (`200 u` cap); inspect in Suit Manifest (`I`) and purge via **Jettison 1**, **Jettison stack**, or **Vent all rock** (Mining Rigs auto-filter rock at the drill head) | Sinter into **Regolith Concrete Plinths**, **Radiation Shielding Bricks**, **Thermal Mass Blocks**, or pack into **Ballast Canisters** to trim asteroid spin & center of mass |
+| **Tailings** | Crushing/separation | Storage, backfill, sell (`5 cr/u`) | Ballast, shielding, concrete aggregate |
 | **Slag** | Smelting | Storage, sell | Construction aggregate, thermal mass |
 | **CO₂** | Smelting/refining | Vent, sequester, convert | Greenhouse, coolant, sale |
 | **Wastewater** | Refining | Treat, vent (hazard), recycle | Coolant, processing |
@@ -376,7 +403,9 @@ Grades are visible on the item and in machine panels; they are **predictable** f
 | **Radiation** | Uranium/precursor | Shielding, distance, storage | Power, research |
 | **Volatiles** | Ore processing | Capture, vent, flare | Fuel, chemicals |
 
-Byproducts create **logistics puzzles**: a smelter that fills with slag stops; a refinery that vents CO₂ in an enclosed room is dangerous; tailings can be used as ballast to adjust asteroid mass. This is a core differentiator from Satisfactory's clean outputs.
+Byproducts and waste rock create **tactile and logistical puzzles** across the entire campaign:
+1. **In the first 10 minutes:** Demolition blasts scatter basalt and regolith chunks right alongside iron and ice. Because the magnetic suit collector vacuums up everything within `4.5 m` and the Assay Terminal refuses raw rock, your cargo bar hits `FULL` unless you open your Suit Manifest (`I`) and vent the rock—making the Mining Rig's built-in ore separator feel like a major technological step up.
+2. **In the mid-game factory:** A smelter that fills with slag stops; a refinery that vents CO₂ in an enclosed room is dangerous; and waste basalt/tailings become a valuable bulk feedstock for radiation shielding and spin-control ballast. This is a core differentiator from Satisfactory's clean outputs.
 
 ---
 

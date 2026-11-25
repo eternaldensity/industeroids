@@ -1,7 +1,7 @@
 # 05 — Logistics
 
-**Status:** Draft
-**Version:** 0.1
+**Status:** Aligned with completed Vertical Slice (v0.2)
+**Version:** 0.2
 **Depends on:** `04-industry.md`
 **Feeds into:** `06-progression-and-economy.md`, `09-technology.md`
 
@@ -29,8 +29,12 @@ The player should always be able to answer: **what is moving, where, why, and wh
 | Mk III | 1,800 u/min | 6.0 m/s | 5 u/m | 1.2 kW/100 m | 0.12 t/m | Charter 4 |
 | Mk IV | 3,600 u/min | 8.0 m/s | 7.5 u/m | 1.8 kW/100 m | 0.18 t/m | Charter 6 |
 
-- **Form:** enclosed maglev tube with a transparent inspection panel; items are visible inside. In vacuum, enclosures prevent items from drifting and protect them from debris.
-- **Segments:** 1–64 m; corners with 2 m minimum radius; vertical lifts; no item physics.
+- **Form & directional readability:** Open or enclosed magnetic track (`0.6 × 0.2 × 4.0 m` module in the vertical slice) topped with a **glowing yellow directional cone arrow** (`Arrow` at `+Z` delivery head, visible both on the green/amber build hologram and the placed belt) so flow orientation (`start_pos = (0, 0, -2) → end_pos = (0, 0, +2)`) is unmistakable before and after placement.
+- **Pull-based, material-preserving transfer (`belt.gd` — proven in vertical slice):**
+  - Every `spawn_interval = 0.25 s` (`240 u/min`), the belt scans candidate machines in the `machine` group within `3.5 m` of its tail (`belt_start_world`), sorted by distance, and calls `pull_one()`.
+  - If a source machine yields a material ID (`mat >= 0`), the belt spawns a `0.3 m` 3D item cube tinted with the material's canonical color (`Materials.color_of(mat)` — rust-red iron, cyan ice, silver ingot, blue-grey steel, slate beam) and advances it along the track at `2.0 m/s`.
+  - When an item reaches `end_pos` (`length = 4.0 m`), `_deposit_into_machine(mat)` searches machines within `3.0 m` of `belt_end_world` that implement `add_input(mat, 1)` **and return `true` from `accepts(mat)`** (preventing iron ore from jamming a steel-only Fabricator!). If no machine accepts it, the belt chains the item into the nearest downstream belt (`receive_item(mat)` within `2.0 m`).
+- **Segments:** 1–64 m (4 m standard segments in starter slice; spline/zoop in Alpha); corners with 2 m minimum radius; vertical lifts; no per-item rigidbody physics.
 - **Capacity:** `length × density`; a full belt backs up and stops machines, creating visible bottlenecks.
 - **Devices:** splitter (round-robin/priority/filter), merger, overflow gate, counter, monitor, stacker (late game doubles/triples density).
 - **Damage:** debris/pirates can breach a tube; items spill; repair with plates. No random belt failures.
@@ -190,9 +194,18 @@ Mass drivers are the **high-volume, low-flexibility** option. They make orbital 
 
 ## 6. Claim logistics: the make-or-buy decision
 
-The central logistical decision on every claim:
+The central logistical decision evolves across the campaign:
 
-> **Do I export raw ore, or refine it here?**
+1. **Starter Claims (Charter 1 / Vertical Slice — The Processed-Only Gate):**
+   On a Class-D starter claim without an orbital hauler dock, the local **Belt Assay Terminal refuses raw ore and waste rock outright**. You cannot strip-mine raw hematite for quick cash: you *must* smelt ore into **Iron Ingots (`5 cr/u`)**, flux it with ice into **Steel (`12 cr/u`)**, or fabricate **Steel Beams (`30 cr/u`, plus `400 cr` for the 6-beam Charter Contract)**. Notice the value amplification:
+   - `10 iron ore` → `10 ingots` = **50 cr** (`5.0 cr` per iron ore).
+   - `10 iron ore + 5 ice` → `8 steel` = **96 cr** (`6.4 cr` per raw unit).
+   - `8 steel` (from `10 iron + 5 ice`) → `4 steel beams` = **120 cr** spot value, or **266 cr** effective value toward the 6-beam Charter Contract (`17.7 cr` per raw unit — more than **3.5×** basic ingot value!).
+
+2. **Mid/Late-Game Claims (Charter 2+ — Bulk Ship Export vs. On-Site Refining):**
+   Once orbital haulers and mass drivers unlock, the player faces the macro make-or-buy puzzle:
+
+> **Do I export raw concentrate in bulk, or build a full refinery on this rock?**
 
 | Option | Mass | Value | Infrastructure | Risk |
 |---|---|---|---|---|

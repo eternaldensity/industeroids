@@ -1,7 +1,7 @@
 # 08 — Content Plan
 
-**Status:** Draft
-**Version:** 0.1
+**Status:** Aligned with completed Vertical Slice (v0.2)
+**Version:** 0.2
 **Depends on:** `04-industry.md`, `06-progression-and-economy.md`, `07-experience.md`
 **Feeds into:** `09-technology.md`, `10-production.md`
 
@@ -41,6 +41,17 @@ Three rules:
 | Music tracks | 20 (60–90 min) | 25 | Dynamic stems |
 | VO lines | 3,000 | 4,000 | EN at launch |
 | Languages | 9 | 12 | UI/subtitles |
+
+### 2.1 Vertical Slice content kernel (implemented & verified in code)
+Before scaling to the full 150-item / 75-machine launch matrix, the playable vertical slice (`game/`) establishes the canonical content kernel and shared data definitions (`game/factory/materials.gd`):
+
+| Kernel Category | Shipped in Vertical Slice | Implementation Path | Role in Full Content Matrix |
+|---|---|---|---|
+| **Materials (7 + Air)** | `1` Basalt, `2` Iron Ore, `3` Ice, `4` Regolith, `5` Iron Ingot (`5 cr`), `6` Steel (`12 cr`), `7` Steel Beam (`30 cr`) | `game/factory/materials.gd` | Canonical IDs, color swatches, descriptions, and terminal prices for T0–T2 ferrous/volatile spine |
+| **Buildable Machines (6)** | `1` Furnace (`40 cr`), `2` Mining Rig (`70 cr`), `3` Belt Mk I (`10 cr`), `4` Storage (`20 cr`), `5` Generator (`80 cr`), `6` Fabricator (`90 cr`) | `game/factory/*.gd` | Proves all 6 core machine archetypes (extraction, transport, smelting, fabrication, storage, power) + `X` dismantle (50% refund) |
+| **World Props & Tools** | Assay Terminal (`T`), Demolition Charge (`G`/`H`, `10 cr`), Hand Drill Mk I–III (`50 cr`/tier), Sub-Surface Scanner (`Q`), Physical Pickups | `terminal.gd`, `charge.gd`, `pickup.gd`, `player.gd` | Proves physical drops, hardness-timed drilling, remote blasting, itemised SpinBox trading, and 7-slot Suit Cargo Manifest (`I`) |
+| **Recipes (3 core)** | Direct Iron (`10 iron → 10 ingot`, 6 s), Ice-Flux Steel (`10 iron + 5 ice → 8 steel`, 6 s), Structural Beam (`4 steel → 2 beams`, 4 s) | `furnace.gd`, `fabricator.gd` | Era 0–1 direct-flux metallurgy that bridges into Era 2 comminution (`Crusher` + `Arc Furnace`) |
+| **Onboarding & Charter** | 8-step state-driven tutorial + 6-Steel-Beam Charter Contract (`+400 cr` reward) | `tutorial.gd`, `player.gd` | Proves end-to-end claim loop from first scan to automated beam delivery |
 
 ---
 

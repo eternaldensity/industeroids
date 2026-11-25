@@ -1,7 +1,7 @@
 # 10 — Production
 
-**Status:** Draft
-**Version:** 0.1
+**Status:** Aligned with completed Vertical Slice (v0.2)
+**Version:** 0.2
 **Depends on:** all previous chapters
 **Feeds into:** `99-references.md`
 
@@ -75,11 +75,16 @@ The project fails if it tries to be Factorio, Satisfactory, DRG, and Space Engin
 
 **Exit criteria:** carve a room, place a machine, see mass change; 60 fps on min spec; no architectural blockers.
 
-#### M3–M9: Vertical slice
-- One 30 m asteroid, 15 machines, 35 recipes, 6 techs, 1 contract, 2 h of play.
-- 2-player co-op; save/load; scanner; build UI; basic audio/art.
-- 10 external playtests.
-- **M6:** internal demo; **M9:** vertical slice gate.
+#### M3–M9: Vertical slice (single-player core complete — see `docs/vertical_slice.md`)
+- **Completed & verified in Godot 4.7.2 + Rust (`gdext` 0.5.6):**
+  - 18 m voxel asteroid (32 bricks, 61,013 t, ~10.3 ms Rust greedy mesh rebuild, live concave trimesh collision, exact DDA raycast).
+  - Parallel-transported radial local-gravity controller (WASD tangent walk, Space/Ctrl radial jetpack, ≤2° pole traversal, zero underside clipping).
+  - Sub-surface ore scanner (`Hold Q`, `asteroid.gdshader` 30 m emissive iron/ice glow + faint permanent vein tint + O(1) live HUD composition percentages).
+  - Hardness-timed drilling (`Hold LMB`, progress bar, Mk I–III range 3.5–6.5 m & power 1.0–4.0 upgrades), placeable remote-detonated demolition charges (`G` plant, `H` detonate 4 m blast sphere), and magnetized physical 3D ore/rock pickups.
+  - 7-material Suit Cargo Manifest (`I`) with dynamic capacity bar, live credit valuation, slot selection, and `Jettison 1` / `Jettison stack` / `Vent all rock` for basalt and regolith.
+  - 6 buildable machines (`1` Furnace 40 cr · `2` Mining Rig 70 cr · `3` Belt 10 cr · `4` Storage 20 cr · `5` Generator 80 cr · `6` Fabricator 90 cr) with surface-normal orientation, automatic foundation plinth extrusion (168/168 flat, 444/444 uneven valid), three-state hologram (Green/Amber/Red), directional belt flow arrow, de-overlapped look-at diagnostic panel, and `X` dismantle (50% refund).
+  - End-to-end automated production & win loop: `Mining Rig → Belt → Furnace (10 iron + 5 ice → 8 steel) → Belt → Fabricator (4 steel → 2 steel beams) → Assay Terminal (T)` with itemised SpinBox partial/full selling and the **6-Steel-Beam Charter Contract (`+400 cr`)**, plus 8-step state-driven onboarding and Save v2 (`F5`/`F9`).
+- **Remaining before Alpha gate:** 2-player co-op sync spike, external 5–10 player onboarding playtest, and first Blender/ComfyUI art/audio pass.
 
 **Exit criteria:** H1 (carve/build satisfying), H2 (mass legible), H4 (20-machine build <5 min) pass; 60 fps; 2-player co-op stable; "I want to keep playing" ≥70%.
 

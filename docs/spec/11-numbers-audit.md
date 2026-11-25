@@ -1,7 +1,7 @@
 # 11 — Numbers Audit
 
-**Status:** Review artifact for v0.1
-**Purpose:** Single source of truth for cross-chapter constants, formulas, and corrections after the first full draft.
+**Status:** Review & Vertical Slice Alignment artifact for v0.2
+**Purpose:** Single source of truth for cross-chapter constants, formulas, vertical-slice proven metrics, and corrections.
 
 > This is not a balance spreadsheet. It is a consistency audit: the numbers here are the ones the spec promises, and any change must be propagated to the referenced chapters.
 
@@ -43,8 +43,28 @@
 | Campaign | 40–80 h; 8 charters; 6 sectors | 00, 01, 06, 08 | 3 endings |
 | Content | 150 items; 75 machines; 245 recipes; 110 techs | 04, 08 | Envelope |
 | Co-op | 1–4 players | 00, 07, 09 | Host authority |
-| Engine | Godot 4.5+ with C++ GDExtension | 09, 10 | Forward+ |
+| Engine | Godot 4.5+ (validated on Godot 4.7.2) with Rust GDExtension (`gdext` 0.5.6; C++ fallback) | 09, 10 | Forward+ |
 | Perf | 1080p60 min; 1440p60 rec; 800p40–60 Deck | 09, 10 | Budgets |
+
+### 1.1 Vertical Slice starter-claim constants (implemented in `game/`)
+
+| Constant | Value | Script / Resource | Notes |
+|---|---|---|---|
+| Starter asteroid | `18.0 m` radius; `1.0 m` voxel; `32` bricks; `24,405` voxels; **`61,013 t`** | `voxel_world.gd` | Composition: 54.4% basalt, 18.9% regolith, 16.4% iron, 10.4% ice |
+| Material hardness | Regolith `0.6` · Ice `0.9` · Basalt `1.0` · Iron `1.6` | `voxel_world.gd` | `drill_progress += (drill_power / hardness) * delta` |
+| Hand drill tiers | Mk I: `3.5 m`, power `1.0` · Mk II: `5.0 m`, power `2.0` · Mk III: `6.5 m`, power `4.0` | `player.gd` | `50 cr` per upgrade at Assay Terminal |
+| Demolition charge | `4.0 m` blast radius; `8.0 m` plant range (`G`); remote detonate (`H`); `10 cr` | `player.gd`, `charge.gd` | Start with 2; removes ~263 t and scatters 10–15 pickups |
+| Sub-surface scanner | `30.0 m` radius (`Hold Q`); `0.12×` passive tint; `+1.8×` active ore glow | `asteroid.gdshader`, `player.gd` | Attack `3.0/s`, decay `1.5/s`; O(1) incremental material counts |
+| Physical pickup | `0.35 m` cube; `4.5 m` magnet range (`9 m/s`); `1.4 m` collect range; `120 s` life | `pickup.gd` | Stays on ground when suit cargo (`200 u`) is full |
+| Suit cargo & manifest | `200 u` cap; 7 material slots (`I`); `Jettison 1`, `Jettison stack`, `Vent all rock` | `player.gd`, `materials.gd` | Tracks ingot, steel, beam, iron, ice, basalt, regolith |
+| Starter furnace | `6.0 s` cycle (`10 Hz` tick); `10 iron → 10 ingot` OR `10 iron + 5 ice → 8 steel` | `furnace.gd` | Pre-loaded with 10 iron; requires generator within `16.0 m` |
+| Fabricator | `4.0 s` cycle (`10 Hz` tick); `4 steel → 2 steel beams` | `fabricator.gd` | Rotor spins `0.2 → 2.4 rad/s`; requires generator within `16.0 m` |
+| Mining rig | `1.0 s` cycle; scans `6.0 m` down; drills `2.2 m` pocket; outputs only iron/ice | `mining_rig.gd` | Auto-filters basalt/regolith; requires generator within `16.0 m` |
+| Starter generator | `120 kW` output; `16.0 m` proximity power field | `generator.gd`, `machine_power.gd` | One starter generator pre-placed on shelf |
+| Belt Mk I | `240 u/min` (`0.25 s` pull, `2.0 m/s`, `4.0 m` length); preserves `mat` ID | `belt.gd` | Pulls via `pull_one()`, deposits only if `accepts(mat)` |
+| Buildable costs | Furnace `40` · Rig `70` · Belt `10` · Storage `20` · Generator `80` · Fabricator `90 cr` | `player.gd` | Keys `1–6` in Build Mode (`B`); `X` dismantle refunds **50%** |
+| Terminal prices | Iron Ingot `5 cr/u` · Steel `12 cr/u` · Steel Beam `30 cr/u` · Raw ore/rock `0 cr` | `materials.gd`, `player.gd` | Per-row quantity `SpinBox` + `Sell` + `All` |
+| Charter contract | Deliver `6` steel beams → **`+400 cr`** reward | `player.gd`, `tutorial.gd` | Accepts partial or full deliveries; surplus beams kept |
 
 ---
 

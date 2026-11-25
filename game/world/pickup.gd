@@ -8,6 +8,8 @@ var units: int = 1
 var player: Node = null
 var mesh_instance: MeshInstance3D
 var age: float = 0.0
+var collect_requested: bool = false
+var _net: Node = null
 
 const MAGNET_RANGE: float = 4.5
 const COLLECT_RANGE: float = 1.4
@@ -21,6 +23,7 @@ func setup(mat: int, u: int) -> void:
 func _ready() -> void:
     add_to_group("pickup")
     player = get_tree().get_first_node_in_group("player")
+    _net = get_node_or_null("/root/NetworkManager")
     mesh_instance = MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = Vector3(0.35, 0.35, 0.35)
@@ -53,6 +56,22 @@ func _process(delta: float) -> void:
     if dist < MAGNET_RANGE:
         global_position += to_player.normalized() * MAGNET_SPEED * delta
     if dist < COLLECT_RANGE and player.has_method("try_collect"):
+        if _net != null and _net.is_online():
+            var net_id := int(get_meta("net_id", 0))
+            if _net.is_host():
+                if net_id > 0:
+                    if _net.collect_pickup_host(self, player):
+                        return
+                elif player.try_collect(material_id, units):
+                    queue_free()
+                    return
+            elif _net.is_client() and net_id > 0:
+                if not collect_requested and player.cargo_units + units <= player.CARGO_CAP:
+                    collect_requested = true
+                    _net.request_pickup_collect(net_id)
+                    if mesh_instance != null:
+                        mesh_instance.visible = false
+                return
         if player.try_collect(material_id, units):
             queue_free()
             return

@@ -115,6 +115,7 @@
 | D19 | Data-driven processor runtime for Alpha content | Shared `processor.gd` + `ContentDB` recipes scales to 50+ machines without bespoke simulation code; JSON validation guards references | 04, 08, 09 |
 | D20 | Persistent live-claim swapping for Alpha claims | ClaimManager keeps one asteroid live, snapshots edits/machines/terminal/return point on travel; per-claim edit log preserves carved holes; save v3 stores all visited claims | 02, 06, 07, 09 |
 | D21 | Host-authoritative co-op foundation before full replication | ENet host/join, remote proxies, batched voxel edits, net-id machines, 4 Hz state snapshots, freeze clients, request-based placement/E interactions; local pickups/belts deferred to A3.2 | 07, 09, 10 |
+| D22 | Shared pickups/charges and belt visuals in A3.2 | Host owns pickup/charge spawn and collection; clients request; belt item positions replicate at 4 Hz while clients keep simulation frozen | 07, 09, 10 |
 
 ---
 
@@ -143,6 +144,7 @@
 | 0.2.1 | 2026-11-25 | Alpha Phase 1 (Cold Forge) content: data-driven `ContentDB`/`recipes.json`, 4 shared-runtime processors (Crusher, Arc Furnace, Assembler, Sinter Press), concentrate/frame/brick materials, furnace concentrate recipes, 10-machine build list (`1–9/0`), 10-slot Suit Cargo Manifest, 6-row Assay Terminal, and the Cold Forge contract (4 frames + 6 beams → 900 cr); added `tools/content_check.py` |
 | 0.2.2 | 2026-11-25 | Alpha Phase 2 (persistent claims): `ClaimManager`, 3 claim profiles (balanced/iron-rich/ice-rich), Claim Board (`M`), unlock/travel, per-claim voxel edit log and carved-hole persistence, machine/belt/terminal/return-point snapshots, save v3 with v2 migration, and first-visit landing beacons |
 | 0.2.3 | 2026-11-25 | Alpha Phase 3 (co-op foundation): `NetworkManager` ENet host/join (`C`), remote player proxies, 20 Hz transforms, 10 Hz host-authoritative voxel edit batches, net-id machine placement/removal, 4 Hz machine-state snapshots, client deposit/collect requests, join claim snapshot, client simulation freeze/unfreeze, and online travel/save guards |
+| 0.2.4 | 2026-11-25 | Alpha Phase 3.2: host-authoritative shared pickups (spawn/collect), shared demolition charge beacons and host detonation, and 4 Hz belt item-position replication for client visuals |
 
 ---
 

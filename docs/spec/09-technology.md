@@ -406,7 +406,8 @@ save_<id>/
 - Join snapshot uses the per-claim save state (edits, machines with net ids, terminal, profile) and spawns the client near the host.
 - Clients freeze machine/belt `_process` while connected; `disconnect_network()` re-enables local simulation.
 - Save/load and claim travel are disabled during sessions to avoid divergent claim state.
-- A3.1 does not yet replicate local pickups/charge beacons, belt item meshes, or client machine animations.
+- A3.2 adds host-authoritative shared pickups (spawn/collect RPCs) and charge beacons (host placement/detonation), plus 4 Hz belt item-position replication for client visuals.
+- Remaining: client machine visual animation, shared crew economy/contracts, stronger validation/anti-cheat, dedicated server, interest management.
 
 ### 12.2 Replication
 | Data | Rate | Method |

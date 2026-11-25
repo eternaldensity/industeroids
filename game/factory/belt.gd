@@ -20,6 +20,7 @@ var spawn_interval: float = 0.25
 
 var belt_mesh: MeshInstance3D
 var label: Label3D
+var remote_meshes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
     add_to_group("belt")
@@ -134,6 +135,38 @@ func _deposit_into_machine(mat: int) -> void:
 
 func receive_item(mat: int = 1) -> void:
     _spawn_item(mat)
+
+# ---- visual sync for co-op clients --------------------------------------
+func get_sync_items() -> Array:
+    var out := []
+    for item in items:
+        out.append([int(item.get("mat", 1)), float(item.get("pos", 0.0))])
+    return out
+
+func clear_sync_items() -> void:
+    for mesh in remote_meshes:
+        if is_instance_valid(mesh):
+            mesh.queue_free()
+    remote_meshes.clear()
+
+func sync_items(data: Array) -> void:
+    clear_sync_items()
+    for rec in data:
+        if rec.size() < 2:
+            continue
+        var mat := int(rec[0])
+        var dist := float(rec[1])
+        var mesh := MeshInstance3D.new()
+        var box := BoxMesh.new()
+        box.size = Vector3(0.3, 0.3, 0.3)
+        mesh.mesh = box
+        var m := StandardMaterial3D.new()
+        m.albedo_color = Materials.color_of(mat)
+        m.roughness = 0.6
+        mesh.material_override = m
+        mesh.position = start_pos + direction * dist
+        add_child(mesh)
+        remote_meshes.append(mesh)
 
 func _spawn_item(mat: int) -> void:
     var mesh := MeshInstance3D.new()

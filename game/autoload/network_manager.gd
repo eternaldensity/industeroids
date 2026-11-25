@@ -10,6 +10,8 @@ signal players_changed(count: int)
 
 const RemotePlayerScript = preload("res://game/player/remote_player.gd")
 const MachineRegistry = preload("res://game/factory/machine_registry.gd")
+const PickupScript = preload("res://game/world/pickup.gd")
+const ChargeScript = preload("res://game/factory/charge.gd")
 
 const DEFAULT_PORT: int = 7777
 const MAX_PLAYERS: int = 4
@@ -22,6 +24,10 @@ var port: int = DEFAULT_PORT
 var remotes: Dictionary = {}
 var machine_map: Dictionary = {}
 var next_machine_id: int = 1
+var pickup_map: Dictionary = {}
+var next_pickup_id: int = 1
+var charge_map: Dictionary = {}
+var next_charge_id: int = 1
 
 var bound_asteroid: Node = null
 var pending_edits: Array = []
@@ -98,12 +104,16 @@ func disconnect_network() -> void:
             r.queue_free()
     remotes.clear()
     machine_map.clear()
+    pickup_map.clear()
+    charge_map.clear()
     pending_edits.clear()
     mode = "offline"
     multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
     for m in get_tree().get_nodes_in_group("machine"):
         m.set_process(true)
     for b in get_tree().get_nodes_in_group("belt"):
+        if b.has_method("clear_sync_items"):
+            b.clear_sync_items()
         b.set_process(true)
     _set_status("Offline")
     players_changed.emit(0)
@@ -287,6 +297,8 @@ func _remote_transform(pid: int, pos: Vector3, basis: Basis) -> void:
 func on_claim_loaded(ast: Node) -> void:
     if ast == null:
         return
+    pickup_map.clear()
+    charge_map.clear()
     bind_asteroid(ast)
     _rebuild_machine_map()
     if is_client():
@@ -336,6 +348,177 @@ func _client_edits(edits: Array) -> void:
 func _remote_edits(edits: Array) -> void:
     if bound_asteroid != null and is_instance_valid(bound_asteroid):
         bound_asteroid.apply_network_edits(edits)
+
+# ---- pickups ------------------------------------------------------------
+func spawn_pickup(mat: int, units: int, pos: Vector3) -> void:
+    if is_host():
+        _host_spawn_pickup(mat, units, pos)
+    elif is_client():
+        rpc_id(1, "_request_pickup_spawn", mat, units, pos)
+
+func _host_spawn_pickup(mat: int, units: int, pos: Vector3) -> void:
+    var pk = PickupScript.new()
+    pk.setup(mat, units)
+    var parent := get_tree().current_scene
+    if parent == null:
+        parent = get_tree().root
+    parent.add_child(pk)
+    pk.global_position = pos
+    var id := next_pickup_id
+    next_pickup_id += 1
+    pk.set_meta("net_id", id)
+    pickup_map[id] = pk
+    rpc("_pickup_spawned", id, mat, units, pos)
+
+@rpc("any_peer", "reliable")
+func _request_pickup_spawn(mat: int, units: int, pos: Vector3) -> void:
+    if not is_host():
+        return
+    _host_spawn_pickup(mat, units, pos)
+
+@rpc("authority", "reliable")
+func _pickup_spawned(id: int, mat: int, units: int, pos: Vector3) -> void:
+    if is_host():
+        return
+    var pk = PickupScript.new()
+    pk.setup(mat, units)
+    var parent := get_tree().current_scene
+    if parent == null:
+        parent = get_tree().root
+    parent.add_child(pk)
+    pk.global_position = pos
+    pk.set_meta("net_id", id)
+    pickup_map[id] = pk
+
+func collect_pickup_host(pk: Node, player: Node) -> bool:
+    if not is_host() or pk == null or not is_instance_valid(pk):
+        return false
+    var id := int(pk.get_meta("net_id", 0))
+    if id <= 0:
+        return false
+    if player.try_collect(pk.material_id, pk.units):
+        pickup_map.erase(id)
+        pk.queue_free()
+        rpc("_pickup_removed", id)
+        return true
+    return false
+
+func request_pickup_collect(id: int) -> void:
+    if is_client():
+        rpc_id(1, "_request_pickup_collect", id)
+
+@rpc("any_peer", "reliable")
+func _request_pickup_collect(id: int) -> void:
+    if not is_host() or not pickup_map.has(id):
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    var pk = pickup_map[id]
+    if not is_instance_valid(pk):
+        pickup_map.erase(id)
+        return
+    pickup_map.erase(id)
+    var mat: int = pk.material_id
+    var units: int = pk.units
+    pk.queue_free()
+    rpc("_pickup_removed", id)
+    rpc_id(sender, "_receive_pickup", mat, units)
+
+@rpc("authority", "reliable")
+func _pickup_removed(id: int) -> void:
+    if pickup_map.has(id):
+        var pk = pickup_map[id]
+        if is_instance_valid(pk):
+            pk.queue_free()
+        pickup_map.erase(id)
+
+@rpc("authority", "reliable")
+func _receive_pickup(mat: int, units: int) -> void:
+    var p := local_player()
+    if p == null:
+        return
+    var space: int = p.CARGO_CAP - p.cargo_units
+    var add := mini(units, space)
+    if add > 0:
+        p.cargo[mat] = p.cargo.get(mat, 0) + add
+        p.cargo_units += add
+        p._update_cargo_label()
+        p._flash("+%d %s" % [add, p._mat_name(mat)])
+
+# ---- charges ------------------------------------------------------------
+func register_charge(c: Node) -> void:
+    if not is_host() or c == null:
+        return
+    var id := next_charge_id
+    next_charge_id += 1
+    c.set_meta("net_id", id)
+    charge_map[id] = c
+    rpc("_charge_spawned", id, c.global_position)
+
+func request_place_charge(pos: Vector3) -> void:
+    if is_client():
+        rpc_id(1, "_request_place_charge", pos)
+
+@rpc("any_peer", "reliable")
+func _request_place_charge(pos: Vector3) -> void:
+    if not is_host():
+        return
+    var c = _create_charge(pos)
+    if c == null:
+        return
+    var p := local_player()
+    if p != null:
+        p.placed_charges.append(c)
+    register_charge(c)
+
+func _create_charge(pos: Vector3) -> Node3D:
+    var c = ChargeScript.new()
+    var parent := get_tree().current_scene
+    if parent == null:
+        parent = get_tree().root
+    parent.add_child(c)
+    c.global_position = pos
+    return c
+
+@rpc("authority", "reliable")
+func _charge_spawned(id: int, pos: Vector3) -> void:
+    if is_host():
+        return
+    var c = _create_charge(pos)
+    if c == null:
+        return
+    c.set_meta("net_id", id)
+    charge_map[id] = c
+    var p := local_player()
+    if p != null:
+        p.placed_charges.append(c)
+
+func request_detonate_charges() -> void:
+    if is_client():
+        rpc_id(1, "_request_detonate_charges")
+
+@rpc("any_peer", "reliable")
+func _request_detonate_charges() -> void:
+    if not is_host():
+        return
+    var p := local_player()
+    if p != null and p.has_method("_detonate_charges_host"):
+        p._detonate_charges_host()
+    broadcast_charges_clear()
+
+func broadcast_charges_clear() -> void:
+    charge_map.clear()
+    if is_host() and not multiplayer.get_peers().is_empty():
+        rpc("_charges_clear")
+
+@rpc("authority", "reliable")
+func _charges_clear() -> void:
+    charge_map.clear()
+    var p := local_player()
+    if p != null:
+        for c in p.placed_charges:
+            if is_instance_valid(c):
+                c.queue_free()
+        p.placed_charges.clear()
 
 # ---- machines ------------------------------------------------------------
 func _assign_existing_net_ids() -> void:
@@ -462,6 +645,9 @@ func _machine_states(states: Array) -> void:
         var m = machine_map[id]
         if not is_instance_valid(m):
             continue
+        if rec.has("belt_items") and m.has_method("sync_items"):
+            m.sync_items(rec["belt_items"])
+            continue
         if rec.has("powered") and "powered" in m:
             m.set("powered", bool(rec["powered"]))
         if m.has_method("restore"):
@@ -473,7 +659,12 @@ func _broadcast_machine_states() -> void:
     var states := []
     for id in machine_map:
         var m = machine_map[id]
-        if not is_instance_valid(m) or not m.has_method("serialize"):
+        if not is_instance_valid(m):
+            continue
+        if m.has_method("get_sync_items"):
+            states.append({"id": id, "belt_items": m.get_sync_items()})
+            continue
+        if not m.has_method("serialize"):
             continue
         var rec := {"id": id, "state": m.serialize()}
         if "powered" in m:

@@ -86,7 +86,8 @@ The project fails if it tries to be Factorio, Satisfactory, DRG, and Space Engin
   - End-to-end automated production & win loop: `Mining Rig → Belt → Furnace (10 iron + 5 ice → 8 steel) → Belt → Fabricator (4 steel → 2 steel beams) → Assay Terminal (T)` with itemised SpinBox partial/full selling and the **6-Steel-Beam Charter Contract (`+400 cr`)**, plus 8-step state-driven onboarding and Save v2 (`F5`/`F9`).
 #### M11–M12: Alpha Phase 3 — Co-op foundation (completed)
 - **Completed & verified:** ENet host/join panel (`C`), remote player proxies at 20 Hz, host-authoritative voxel edit batches, machine placement/removal requests, 4 Hz machine-state snapshots, client deposit/collect requests, join claim snapshot, and single-player regression. Two-process loopback verification covered edits both directions, machine spawn/state, deposit/collect, and disconnect. See `docs/alpha_a3.md`.
-- **Remaining for a full co-op launch:** authoritative pickups/charges, belt-item replication, client machine animation, shared crew economy/contracts, dedicated server, interest management, host migration.
+- **A3.2 completed:** shared host-authoritative pickups and charge beacons; host detonation; 4 Hz belt item-position replication for client visuals.
+- **Remaining for a full co-op launch:** client machine animation, shared crew economy/contracts, stronger server validation/anti-cheat, dedicated server, interest management, host migration.
 
 #### M10–M11: Alpha Phase 2 — Persistent claims (completed)
 - **Completed & verified:** `ClaimManager` live-claim swapping; 3 persistent claim profiles (18 m balanced, 22 m iron-rich, 20 m ice-rich); Claim Board (`M`) with unlock/travel; per-claim voxel edit log (carved holes persist), machines/belts, terminal, and player return point; save v3 with v2 migration; first-visit landing beacon (furnace + generator + terminal). See `docs/alpha_a2.md`.

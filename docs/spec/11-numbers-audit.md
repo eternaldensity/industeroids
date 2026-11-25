@@ -79,6 +79,9 @@
 | Co-op transforms | 20 Hz | `network_manager.gd` | Remote proxies interpolate |
 | Voxel edit batches | 10 Hz | `network_manager.gd` | Host applies/relays; includes air |
 | Machine state snapshots | 4 Hz | `network_manager.gd` | Host serializes input/output/progress/power |
+| Shared pickups | Host-authoritative spawn/collect | `network_manager.gd`, `pickup.gd` | First valid collector wins |
+| Shared charges | Host-authoritative place/detonate | `network_manager.gd`, `player.gd` | H on any peer detonates session charges |
+| Belt visuals | 4 Hz item positions | `network_manager.gd`, `belt.gd` | Clients freeze simulation but render items |
 
 ---
 

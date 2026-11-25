@@ -1,6 +1,6 @@
 # Industeroids — Game Specification
 
-**Version:** 0.2.3 (Alpha Phase 1 content, Phase 2 persistent claims, Phase 3 co-op foundation)
+**Version:** 0.2.4 (Alpha Phase 1 content, Phase 2 persistent claims, Phase 3 co-op + shared pickups/charges/belt visuals)
 **Date:** 2026-11-25
 **Status:** Vertical slice complete; Alpha Phases 1–3 implemented and verified (Cold Forge, persistent claims/travel, co-op foundation). See `docs/vertical_slice.md`, `docs/alpha.md`, `docs/alpha_a2.md`, and `docs/alpha_a3.md`.
 
@@ -50,7 +50,7 @@ Research inputs are in `../research/`; derived data is in `../../data/`.
 | Recipes | 200–280 (target 245); playable Alpha tier: 7 |
 | Playable Alpha Phase 1 | 10 machines, 10 materials, 4 data processors, 2 contracts |
 | Playable Alpha Phase 2 | 3 persistent claim profiles, Claim Board (`M`), per-claim save state |
-| Playable Alpha Phase 3 | host/join co-op (`C`), remote players, shared voxel edits/machines, host factory sim |
+| Playable Alpha Phase 3 | host/join co-op (`C`), remote players, shared voxel edits/machines, shared pickups/charges, belt visuals |
 | Technologies | 90–130 (target 110) |
 | Raw resources | 15 (8 families) |
 | Backbone intermediates | 5 |

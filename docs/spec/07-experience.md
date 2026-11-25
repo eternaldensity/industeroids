@@ -360,6 +360,15 @@ Budget: GPU particles + CPU debris caps; all camera shake/bob strictly respects 
 
 ## 10. Co-op
 
+### 10.0 Alpha Phase 3 implementation (host-authoritative foundation)
+- **Session UI (`C`):** Host on port 7777 (up to 4 peers), join LAN/loopback IP, leave; live status.
+- **Remote players:** colored interpolated proxies with name labels; 20 Hz transforms; host relays clients.
+- **Shared world:** voxel edit batches at 10 Hz; clients send to host, host applies/relays; host edits broadcast.
+- **Shared machines:** net-id registry; host broadcasts placement/removal and serialized state at 4 Hz; clients freeze machine/belt simulation while connected. Client B-placement, X-dismantle, and E deposit/collect are host requests.
+- **A3.2:** host-authoritative shared pickups (spawn/collect) and charge beacons (placement/detonation); belt item positions replicate at 4 Hz for client visuals.
+- **Individual progression:** cargo, credits, and contracts stay per-player. Claim travel and F5/F9 are disabled online.
+- **Remaining limits:** client machine animations are static; crew contracts/economy remain individual; host build/edit validation is permissive; dedicated server/interest management later.
+
 ### 10.1 Structure
 - 1–4 players; drop-in/out; host-authoritative at launch; dedicated server post-launch.
 - Shared claim, factory, logistics, blueprints, contracts, and story progress.

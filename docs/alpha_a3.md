@@ -28,6 +28,11 @@
 - Carved holes, blasts, and mining-rig edits stay in sync.
 - `apply_edits` / `apply_network_edits` suppress re-broadcast loops.
 
+### A3.2 — Shared pickups, charges, and belt visuals
+- **Shared pickups:** host-authoritative spawn/collect. Host drops broadcast; clients collect by requesting the host, which removes the pickup on every peer and sends the units to the collector. Host drops are shared too.
+- **Shared charges:** host-authoritative charge beacons. Host placement broadcasts; client placement requests a host charge; detonation is host-run (H on any peer requests/executes) and clears the beacon list on all peers. Blast edits and resulting pickups are shared.
+- **Belt visual replication:** host broadcasts logical belt item positions at 4 Hz; clients render synchronized colored item cubes while their belt simulation remains frozen. Disconnect clears remote item visuals and resumes local belts.
+
 ### Host-authoritative machines
 - Every machine/belt gets a network id (`net_id` meta) at host session start.
 - Host broadcasts machine placement and removal; clients instantiate/remove the matching node.
@@ -65,17 +70,18 @@
 | Machine state sync | host set crusher input `{2:5}`; client mirror updated |
 | Client deposit | client `E` deposit reached host crusher input `{2:3}` |
 | Client collect | host output `{8:4}` delivered to client cargo |
+| Shared pickup | host pickup visible on client; client collected it and cargo gained 1 iron |
+| Shared charge | client-requested charge appeared on both peers; host detonation cleared both |
+| Belt visuals | host belt item appeared as a client remote item cube |
 | Disconnect | proxies removed; local machine processing re-enabled |
 | Single-player regression | claim travel and save/load still work offline |
 
-### Known A3.1 limitations
-- **Pickups are local, not shared**: each player sees/collects their own drops.
-- **Charge objects are not replicated**: blast crater edits sync, but other players do not see the physical charge beacon.
-- **Belts are host-simulated and frozen on clients**; machine state syncs, but moving item meshes are not replicated yet.
+### Remaining limits
 - **Machine animations on clients are static** (labels/state update, rotors/glow do not animate).
 - **Contracts, terminal trading, and credits are per-player**, not a shared crew economy.
 - **Claim travel, F5/F9, and co-op claim switching are disabled online.**
 - **Host build validation is permissive:** clients deduct their own credits and host accepts placement/removal requests; client voxel edit batches are also accepted without range/rate validation. Anti-cheat and server-side cost/permission checks are later work.
+- **Shared pickups are first-come, first-served**: host removes the pickup when the first valid collector requests it.
 - Dedicated-server build, host migration, and interest management are later work.
 
 ---
@@ -88,6 +94,6 @@ Same as Alpha A2, plus **C** for the co-op panel. Build mode and X-dismantle wor
 
 ## 4. Next
 
-- **A3.2:** authoritative shared pickups/charges, belt-item replication, client machine visuals, crew contract/economy sync.
+- **A3.3:** client machine visual animation, shared crew contracts/economy, anti-cheat/server validation, dedicated server, interest management.
 - **A4:** art/audio pass (machine kits, drill/furnace/belt audio, onboarding polish).
 - **A5:** copper/silicon/electronics content scale.

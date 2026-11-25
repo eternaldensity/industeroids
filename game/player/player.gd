@@ -775,6 +775,10 @@ func _break_voxel(v: Vector3i, mat: int) -> void:
         _flash_mass(removed, dt, spin_before)
 
 func _spawn_pickup(pos: Vector3, mat: int, units: int) -> void:
+    var net := _network()
+    if net != null and net.is_online():
+        net.spawn_pickup(mat, units, pos)
+        return
     var PickupScript = load("res://game/world/pickup.gd")
     if PickupScript == null:
         return
@@ -812,6 +816,13 @@ func _place_charge() -> void:
     if hit.is_empty():
         _flash("No surface in range")
         return
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_place_charge(hit["position"] + hit["normal"] * 0.3)
+        charges -= 1
+        _update_progression_hud()
+        _flash("Charge requested (%d left) — H to detonate" % charges)
+        return
     var ChargeScript = load("res://game/factory/charge.gd")
     if ChargeScript == null:
         return
@@ -824,9 +835,24 @@ func _place_charge() -> void:
     placed_charges.append(c)
     charges -= 1
     _update_progression_hud()
+    if net != null and net.is_host():
+        net.register_charge(c)
     _flash("Charge placed (%d left) — H to detonate" % charges)
 
 func _detonate_charges() -> void:
+    var net := _network()
+    if net != null and net.is_client():
+        if placed_charges.is_empty():
+            _flash("No charges placed")
+            return
+        net.request_detonate_charges()
+        _flash("Detonation requested")
+        return
+    _detonate_charges_host()
+    if net != null and net.is_host():
+        net.broadcast_charges_clear()
+
+func _detonate_charges_host() -> void:
     if placed_charges.is_empty():
         _flash("No charges placed")
         return

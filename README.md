@@ -47,6 +47,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 11 — Alpha Phase 1: Cold Forge industry tier (Crusher / Arc Furnace / Assembler / Sinter Press)
 - [x] Stage 12 — Alpha Phase 2: persistent claims, claim board and travel, voxel edit-log save fix
 - [x] Stage 13 — Alpha Phase 3: host-authoritative co-op foundation (ENet, shared edits/machines, remote players)
+- [x] Stage 14 — Alpha Phase 3.2: shared pickups/charges, host detonation, belt visual replication
 
 ## Quick start for tools
 

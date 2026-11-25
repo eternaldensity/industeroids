@@ -1,0 +1,113 @@
+extends Node3D
+
+# Mining rig: autonomously removes ore voxels beneath it and exposes output.
+# Needs a generator within range; a belt nearby pulls the output.
+
+var power_required: float = 25.0
+var mine_rate: float = 1.0  # voxels per second
+var output: Dictionary = {}  # material id -> units
+
+var _timer: float = 0.0
+var asteroid: Node = null
+var label: Label3D
+var powered: bool = false
+
+func _ready() -> void:
+    add_to_group("mining_rig")
+    add_to_group("machine")
+    asteroid = get_tree().get_first_node_in_group("asteroid")
+    var mesh := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = Vector3(2, 2, 2)
+    mesh.mesh = box
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.55, 0.45, 0.25)
+    mat.roughness = 0.7
+    mesh.material_override = mat
+    add_child(mesh)
+    var drill := MeshInstance3D.new()
+    var cyl := CylinderMesh.new()
+    cyl.top_radius = 0.25
+    cyl.bottom_radius = 0.05
+    cyl.height = 1.2
+    drill.mesh = cyl
+    var dmat := StandardMaterial3D.new()
+    dmat.albedo_color = Color(0.8, 0.75, 0.65)
+    dmat.roughness = 0.4
+    drill.material_override = dmat
+    drill.position = Vector3(0, -1.2, 0)
+    add_child(drill)
+    label = Label3D.new()
+    label.position = Vector3(0, 1.5, 0)
+    label.font_size = 26
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    add_child(label)
+
+func _process(delta: float) -> void:
+    powered = _has_power()
+    if not powered:
+        _update_label("no power")
+        return
+    _timer += delta
+    if _timer >= 1.0 / mine_rate:
+        _timer = 0.0
+        _mine_one()
+    _update_label("mining")
+
+func _has_power() -> bool:
+    for g in get_tree().get_nodes_in_group("generator"):
+        if g.global_position.distance_to(global_position) < 16.0:
+            return true
+    return false
+
+func _mine_one() -> void:
+    if asteroid == null:
+        return
+    # scan downward for the first solid voxel within 6 m, then drill there
+    var base := global_position + Vector3(0, -1.4, 0)
+    var target := Vector3.ZERO
+    var found := false
+    for i in range(14):
+        var p := base + Vector3(0, -0.5 * i, 0)
+        var v := Vector3i(int(floor(p.x)), int(floor(p.y)), int(floor(p.z)))
+        if asteroid.get_voxel(v.x, v.y, v.z) != 0:
+            target = Vector3(v.x + 0.5, v.y + 0.5, v.z + 0.5)
+            found = true
+            break
+    if not found:
+        return
+    var removed: int = asteroid.drill_sphere(target, 2.2)
+    if removed <= 0:
+        return
+    for mat in asteroid.last_removed_materials:
+        if mat == 2 or mat == 3:  # only ore/ice is worth output
+            output[mat] = output.get(mat, 0) + asteroid.last_removed_materials[mat]
+
+func take_output(amount: int = 1) -> Dictionary:
+    # returns one unit of whatever is available
+    for mat in output:
+        if output[mat] > 0:
+            output[mat] -= 1
+            return {"mat": mat, "units": 1}
+    return {}
+
+func pull_one() -> int:
+    for mat in output:
+        if output[mat] > 0:
+            output[mat] -= 1
+            return mat
+    return -1
+
+func has_output() -> bool:
+    for mat in output:
+        if output[mat] > 0:
+            return true
+    return false
+
+func _update_label(state: String) -> void:
+    if label == null:
+        return
+    var total := 0
+    for mat in output:
+        total += output[mat]
+    label.text = "Mining Rig\n%s  ·  out %d" % [state, total]

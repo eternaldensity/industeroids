@@ -1,25 +1,21 @@
 extends Node3D
 
-# Vertical-slice belt segment: straight, 240 u/min (Mk I).
-# Moves item cubes along the segment for visual feedback.
-# Simplified: single straight segment, items as visual cubes.
+# Conveyor belt Mk I (240 u/min). Pulls items from an adjacent machine's output,
+# carries them visibly, and deposits into a machine (or the next belt) at the end.
 
 const RATE_U_MIN: float = 240.0
-const ITEM_SPACING: float = 0.5  # meters between items on belt
+const ITEM_SPACING: float = 0.5
 
-var start_pos: Vector3 = Vector3(0, 0, 0)
-var end_pos: Vector3 = Vector3(4, 0, 0)
+var start_pos: Vector3 = Vector3(0, 0, -2)
+var end_pos: Vector3 = Vector3(0, 0, 2)
 var length: float = 4.0
-var direction: Vector3 = Vector3(1, 0, 0)
-var items: Array[Dictionary] = []  # {pos: float, mesh: MeshInstance3D}
+var direction: Vector3 = Vector3(0, 0, 1)
+var items: Array[Dictionary] = []
 var spawn_timer: float = 0.0
-var spawn_interval: float = 60.0 / RATE_U_MIN  # seconds per item
+var spawn_interval: float = 0.25
 
 var belt_mesh: MeshInstance3D
 var label: Label3D
-
-func receive_item() -> void:
-    _spawn_item()
 
 func _ready() -> void:
     add_to_group("belt")
@@ -27,45 +23,33 @@ func _ready() -> void:
     end_pos = Vector3(0, 0, 2)
     direction = (end_pos - start_pos).normalized()
     length = start_pos.distance_to(end_pos)
-    # belt body
     belt_mesh = MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = Vector3(0.5, 0.1, length)
     belt_mesh.mesh = box
     belt_mesh.position = (start_pos + end_pos) * 0.5
+    add_child(belt_mesh)
     belt_mesh.look_at_from_position(belt_mesh.position, end_pos, Vector3.UP)
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.3, 0.3, 0.35)
     mat.roughness = 0.8
     belt_mesh.material_override = mat
-    add_child(belt_mesh)
-
-    # label
     label = Label3D.new()
     label.text = "Belt Mk I: 240 u/min"
     label.position = Vector3(0, 0.5, 0)
-    label.font_size = 24
+    label.font_size = 22
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
 
-func set_endpoints(s: Vector3, e: Vector3) -> void:
-    start_pos = s
-    end_pos = e
-    direction = (e - s).normalized()
-    length = s.distance_to(e)
-    if belt_mesh != null and belt_mesh.mesh is BoxMesh:
-        (belt_mesh.mesh as BoxMesh).size = Vector3(0.5, 0.1, length)
-        belt_mesh.position = (s + e) * 0.5
-        belt_mesh.look_at(e, Vector3.UP)
-
 func _process(delta: float) -> void:
-    # spawn items
+    # pull from an adjacent machine at the belt rate
     spawn_timer += delta
     while spawn_timer >= spawn_interval:
         spawn_timer -= spawn_interval
-        _spawn_item()
+        if not _try_pull_from_machine():
+            break
 
-    # move items at belt speed (Mk I = 2 m/s)
+    # move items
     var item_speed: float = 2.0
     var to_remove: Array[int] = []
     for i in range(items.size()):
@@ -77,19 +61,40 @@ func _process(delta: float) -> void:
             to_remove.append(i)
     for i in range(to_remove.size() - 1, -1, -1):
         var idx: int = to_remove[i]
-        var mesh: MeshInstance3D = items[idx].mesh
+        var item: Dictionary = items[idx]
+        var mesh: MeshInstance3D = item.mesh
         mesh.queue_free()
         items.remove_at(idx)
-        # deposit into nearest machine or chain to next belt
-        _deposit_into_machine()
+        _deposit_into_machine(int(item.get("mat", 1)))
 
-func _deposit_into_machine() -> void:
-    # find nearest machine within 3m of belt end
+func _try_pull_from_machine() -> bool:
+    var belt_start_world := global_position + start_pos
+    var best: Node = null
+    var best_dist: float = 3.5
+    for m in get_tree().get_nodes_in_group("machine"):
+        if m == self:
+            continue
+        if not m.has_method("pull_one"):
+            continue
+        var d: float = m.global_position.distance_to(belt_start_world)
+        if d < best_dist:
+            best_dist = d
+            best = m
+    if best == null:
+        return false
+    var mat: int = best.pull_one()
+    if mat < 0:
+        return false
+    _spawn_item(mat)
+    return true
+
+func _deposit_into_machine(mat: int) -> void:
     var belt_end_world := global_position + end_pos
-    var machines := get_tree().get_nodes_in_group("machine")
     var best: Node = null
     var best_dist: float = 3.0
-    for f in machines:
+    for f in get_tree().get_nodes_in_group("machine"):
+        if f == self:
+            continue
         var d: float = f.global_position.distance_to(belt_end_world)
         if d < best_dist:
             best_dist = d
@@ -97,11 +102,9 @@ func _deposit_into_machine() -> void:
     if best != null and best.has_method("add_input"):
         best.add_input(1)
         return
-    # no machine: try to chain to a nearby belt
-    var belts := get_tree().get_nodes_in_group("belt")
     var best_belt: Node = null
     var best_belt_dist: float = 2.0
-    for b in belts:
+    for b in get_tree().get_nodes_in_group("belt"):
         if b == self:
             continue
         var d: float = b.global_position.distance_to(belt_end_world)
@@ -109,17 +112,27 @@ func _deposit_into_machine() -> void:
             best_belt_dist = d
             best_belt = b
     if best_belt != null and best_belt.has_method("receive_item"):
-        best_belt.receive_item()
+        best_belt.receive_item(mat)
 
-func _spawn_item() -> void:
+func receive_item(mat: int = 1) -> void:
+    _spawn_item(mat)
+
+func _spawn_item(mat: int) -> void:
     var mesh := MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = Vector3(0.3, 0.3, 0.3)
     mesh.mesh = box
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.6, 0.5, 0.3)
-    mat.roughness = 0.6
-    mesh.material_override = mat
+    var m := StandardMaterial3D.new()
+    m.albedo_color = _mat_color(mat)
+    m.roughness = 0.6
+    mesh.material_override = m
     mesh.position = start_pos
     add_child(mesh)
-    items.append({"pos": 0.0, "mesh": mesh})
+    items.append({"pos": 0.0, "mesh": mesh, "mat": mat})
+
+func _mat_color(mat: int) -> Color:
+    match mat:
+        2: return Color(0.75, 0.35, 0.2)
+        3: return Color(0.55, 0.8, 0.95)
+        5: return Color(0.8, 0.8, 0.85)
+        _: return Color(0.55, 0.5, 0.42)

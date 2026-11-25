@@ -9,6 +9,14 @@
 
 ## 1. What is implemented and verified
 
+### Automation (added after the progression pass)
+- **Mining rig**: scans downward for the nearest solid voxel, drills it (2.2 m), and exposes only iron/ice as output. Requires a **generator within 16 m**.
+- **Belt** pulls from an adjacent machine's `pull_one()` at 240 u/min, carries visible material-coloured items, and deposits into the next machine or belt.
+- **Generator**: 120 kW, powers machines within 16 m (no cable network yet).
+- **Storage**: belt sink; shows item count.
+- **Build mode**: 5 machines (furnace 40 cr, rig 80, belt 10, storage 20, generator 100), keys 1–5 select, R rotates, LMB places, costs deducted from credits.
+- Verified chain: rig → belt → furnace delivered 19 ore, furnace cycled (10 ore → 10 ingot), and the second belt can pull ingots into storage.
+
 ### Scanner
 - **Hold Q** to pulse a 30 m scan; iron glows rust-red and ice glows blue through the rock via a custom `asteroid.gdshader`.
 - Faint permanent ore tint so veins are readable without scanning.

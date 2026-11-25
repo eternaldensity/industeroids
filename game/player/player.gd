@@ -20,6 +20,23 @@ const CHARGE_BLAST: float = 4.0
 const CHARGE_COST: int = 10
 const DRILL_UPGRADE_COST: int = 50
 
+const MACHINE_ORDER: Array[String] = ["furnace", "mining_rig", "belt", "storage", "generator"]
+const MACHINE_COSTS := {"furnace": 40, "mining_rig": 80, "belt": 10, "storage": 20, "generator": 100}
+const MACHINE_SCENES := {
+    "furnace": "res://game/factory/furnace.gd",
+    "mining_rig": "res://game/factory/mining_rig.gd",
+    "belt": "res://game/factory/belt.gd",
+    "storage": "res://game/factory/storage.gd",
+    "generator": "res://game/factory/generator.gd",
+}
+const MACHINE_SIZES := {
+    "furnace": Vector3(2, 2, 2),
+    "mining_rig": Vector3(2, 2, 2),
+    "belt": Vector3(0.6, 0.2, 4.0),
+    "storage": Vector3(1, 1, 1),
+    "generator": Vector3(2, 2, 2),
+}
+
 # Drill / progression state
 var drill_level: int = 1
 var drill_range: float = 3.5
@@ -67,13 +84,14 @@ var flash_timer: float = 0.0
 var build_mode: bool = false
 var hologram: MeshInstance3D = null
 var selected_machine: String = "furnace"
-var machine_options: Array[String] = ["furnace"]
+var machine_options: Array[String] = MACHINE_ORDER
 var machine_index: int = 0
 var hologram_rotation: float = 0.0
 var placed_machines: Array[Node3D] = []
 var hologram_valid: bool = false
 var foundation_depth: float = 0.0
 var placement_normal: Vector3 = Vector3.UP
+var hologram_visible_size: Vector3 = Vector3(2, 2, 2)
 
 var yaw: float = 0.0
 var body_basis: Basis = Basis.IDENTITY
@@ -121,10 +139,21 @@ func _ready() -> void:
     _create_terminal_ui()
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+func _machine_size(name: String) -> Vector3:
+    return MACHINE_SIZES.get(name, Vector3(2, 2, 2))
+
+func _update_hologram_size() -> void:
+    if hologram == null:
+        return
+    var box := BoxMesh.new()
+    box.size = _machine_size(selected_machine)
+    hologram.mesh = box
+    hologram_visible_size = _machine_size(selected_machine)
+
 func _create_hologram() -> void:
     hologram = MeshInstance3D.new()
     var box := BoxMesh.new()
-    box.size = Vector3(2, 2, 2)
+    box.size = _machine_size(selected_machine)
     hologram.mesh = box
     var mat := StandardMaterial3D.new()
     mat.albedo_color = Color(0.2, 0.9, 0.3, 0.45)
@@ -246,6 +275,12 @@ func _physics_process(delta: float) -> void:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
+    if build_mode:
+        var cost: int = MACHINE_COSTS.get(selected_machine, 0)
+        interact_label.text = "BUILD %s (%d cr)  ·  1-5 select  ·  LMB place  ·  R rotate  ·  %d cr" % [selected_machine.to_upper(), cost, credits]
+        interact_label.modulate = Color(0.6, 0.95, 0.7)
+        interact_panel.visible = true
+        return
     var near: Node = null
     var best := 5.0
     for f in get_tree().get_nodes_in_group("furnace"):
@@ -301,10 +336,13 @@ func _unhandled_input(event: InputEvent) -> void:
             if event.keycode == KEY_R:
                 hologram_rotation = fmod(hologram_rotation + 90.0, 360.0)
                 return
-            if event.keycode == KEY_1:
-                machine_index = 0
-                selected_machine = machine_options[0]
-                return
+            if event.keycode >= KEY_1 and event.keycode <= KEY_5:
+                var idx: int = event.keycode - KEY_1
+                if idx < MACHINE_ORDER.size():
+                    machine_index = idx
+                    selected_machine = MACHINE_ORDER[idx]
+                    _update_hologram_size()
+                    return
         if event.keycode == KEY_F5:
             var sm = get_node_or_null("/root/SaveManager")
             if sm != null:
@@ -343,17 +381,19 @@ func _unhandled_input(event: InputEvent) -> void:
                 build_mode = false
                 hologram.visible = false
 
-func _compute_placement(v: Vector3i, n: Vector3) -> Dictionary:
+func _compute_placement(v: Vector3i, n: Vector3, size: Vector3) -> Dictionary:
     if asteroid == null:
         return {}
+    var fw: int = maxi(1, int(ceil(size.x)))
+    var fd: int = maxi(1, int(ceil(size.z)))
+    var half := Vector3(maxf(size.x * 0.5 - 0.1, 0.05), maxf(size.y * 0.5 - 0.1, 0.05), maxf(size.z * 0.5 - 0.1, 0.05))
     if n.y > 0.5:
-        # 2x2 footprint: scan each column for its local surface height
         var x0: int = v.x
         var z0: int = v.z
         var min_top: int = 9999
         var max_top: int = -9999
-        for dx in range(2):
-            for dz in range(2):
+        for dx in range(fw):
+            for dz in range(fd):
                 for y in range(v.y + 4, v.y - 12, -1):
                     if asteroid.get_voxel(x0 + dx, y, z0 + dz) != MAT_AIR:
                         min_top = mini(min_top, y)
@@ -362,13 +402,13 @@ func _compute_placement(v: Vector3i, n: Vector3) -> Dictionary:
         if max_top == -9999:
             return {}
         var base_y: float = float(max_top + 1)
-        var candidate := Vector3(x0 + 1.0, base_y + 1.0, z0 + 1.0)
-        var ok: bool = asteroid.is_area_clear(candidate, Vector3(0.9, 0.9, 0.9))
+        var candidate := Vector3(x0 + fw * 0.5, base_y + size.y * 0.5, z0 + fd * 0.5)
+        var ok: bool = asteroid.is_area_clear(candidate, half)
         return {"position": candidate, "valid": ok, "foundation_depth": base_y - float(min_top + 1)}
     else:
         var vc := Vector3(v.x + 0.5, v.y + 0.5, v.z + 0.5)
-        var candidate := vc + n * 1.0
-        var ok: bool = asteroid.is_area_clear(candidate, Vector3(0.9, 0.9, 0.9))
+        var candidate := vc + n * (size.y * 0.5)
+        var ok: bool = asteroid.is_area_clear(candidate, half)
         return {"position": candidate, "valid": ok, "foundation_depth": 0.0}
 
 func _update_hologram() -> void:
@@ -384,7 +424,7 @@ func _update_hologram() -> void:
         hologram.visible = false
         return
     hologram.visible = true
-    var placement: Dictionary = _compute_placement(hit["voxel"], hit["normal"])
+    var placement: Dictionary = _compute_placement(hit["voxel"], hit["normal"], _machine_size(selected_machine))
     if placement.is_empty():
         hologram.visible = false
         return
@@ -403,30 +443,39 @@ func _update_hologram() -> void:
 func _place_machine() -> void:
     if hologram == null or not hologram.visible or not hologram_valid:
         return
-    var pos: Vector3 = hologram.global_position
-    var FurnaceScript = load("res://game/factory/furnace.gd")
-    if FurnaceScript == null:
+    var cost: int = MACHINE_COSTS.get(selected_machine, 0)
+    if credits < cost:
+        _flash("Need %d cr for %s" % [cost, selected_machine])
         return
-    var machine: Node3D = FurnaceScript.new()
+    var path: String = MACHINE_SCENES.get(selected_machine, "")
+    var Script = load(path)
+    if Script == null:
+        return
+    var machine: Node3D = Script.new()
     if machine == null:
         return
+    var pos: Vector3 = hologram.global_position
     var parent: Node = get_tree().current_scene
     if parent == null:
         parent = get_tree().root
     parent.add_child(machine)
     var mb := _surface_basis(placement_normal, deg_to_rad(hologram_rotation))
     machine.global_transform = Transform3D(mb, pos)
+    var size := _machine_size(selected_machine)
     if foundation_depth > 0.05:
         var plate := MeshInstance3D.new()
         var box := BoxMesh.new()
-        box.size = Vector3(2.0, foundation_depth, 2.0)
+        box.size = Vector3(size.x, foundation_depth, size.z)
         plate.mesh = box
-        plate.position = Vector3(0, -1.0 - foundation_depth * 0.5, 0)
+        plate.position = Vector3(0, -size.y * 0.5 - foundation_depth * 0.5, 0)
         var mat := StandardMaterial3D.new()
         mat.albedo_color = Color(0.35, 0.33, 0.30)
         mat.roughness = 0.95
         plate.material_override = mat
         machine.add_child(plate)
+    credits -= cost
+    _update_progression_hud()
+    _flash("Placed %s  (-%d cr)" % [selected_machine, cost])
     placed_machines.append(machine)
 
 # ---- Timed drill ---------------------------------------------------------

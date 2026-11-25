@@ -50,6 +50,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 13 — Alpha Phase 3: host-authoritative co-op foundation (ENet, shared edits/machines, remote players)
 - [x] Stage 14 — Alpha Phase 3.2: shared pickups/charges, host detonation, belt visual replication
 - [x] Stage 15 — Alpha Phase 4: machine art kit, procedural audio/VFX, welcome onboarding
+- [x] Stage 16 — Alpha Phase 3.3: shared crew bank/contracts, client visuals, co-op validation
 
 ## Quick start for tools
 

@@ -629,6 +629,8 @@ func _dismantle_machine() -> void:
     var net_id := int(best.get_meta("net_id", 0))
     if net != null and net.is_client() and net_id > 0:
         net.request_machine_remove(net_id)
+        _flash("Dismantle requested for %s" % type.capitalize())
+        return
     elif net != null and net.is_host():
         net.unregister_machine(best)
     var parent := best.get_parent()
@@ -714,9 +716,7 @@ func _place_machine() -> void:
     var net := _network()
     if net != null and net.is_client():
         net.request_machine_place(selected_machine, Transform3D(mb, pos))
-        credits -= cost
-        _update_progression_hud()
-        _flash("Requested %s from host  (-%d cr)" % [selected_machine, cost])
+        _flash("Requested %s from host crew bank" % selected_machine)
         return
     var path: String = MACHINE_SCENES.get(selected_machine, "")
     var Script = load(path)
@@ -1884,6 +1884,19 @@ func _on_deliver_forge_contract() -> void:
     if frames < FORGE_FRAME_TARGET or beams < FORGE_BEAM_TARGET:
         _flash("Need %d machine frames + %d steel beams" % [FORGE_FRAME_TARGET, FORGE_BEAM_TARGET])
         return
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_forge_delivery(FORGE_FRAME_TARGET, FORGE_BEAM_TARGET)
+        cargo[MAT_FRAME] = frames - FORGE_FRAME_TARGET
+        if cargo[MAT_FRAME] <= 0:
+            cargo.erase(MAT_FRAME)
+        cargo[MAT_BEAM] = beams - FORGE_BEAM_TARGET
+        if cargo[MAT_BEAM] <= 0:
+            cargo.erase(MAT_BEAM)
+        cargo_units -= FORGE_FRAME_TARGET + FORGE_BEAM_TARGET
+        _update_cargo_label()
+        _flash("Delivered Cold Forge components to crew")
+        return
     cargo[MAT_FRAME] = frames - FORGE_FRAME_TARGET
     if cargo[MAT_FRAME] <= 0:
         cargo.erase(MAT_FRAME)
@@ -1926,6 +1939,25 @@ func _on_sell_all(mat: int, _spin: SpinBox) -> void:
     _sell_units(mat, int(cargo.get(mat, 0)))
 
 func _on_deliver_contract() -> void:
+    var net := _network()
+    if net != null and net.is_client():
+        if contract_complete:
+            _flash("Charter already complete")
+            return
+        var cbeams: int = cargo.get(MAT_BEAM, 0)
+        if cbeams <= 0:
+            _flash("No steel beams")
+            return
+        var cneed: int = CONTRACT_TARGET - contract_delivered
+        var ctake: int = mini(cbeams, cneed)
+        net.request_charter_delivery(ctake)
+        cargo[MAT_BEAM] = cbeams - ctake
+        if cargo[MAT_BEAM] <= 0:
+            cargo.erase(MAT_BEAM)
+        cargo_units -= ctake
+        _update_cargo_label()
+        _flash("Delivered %d beams to crew charter" % ctake)
+        return
     if contract_complete:
         _flash("Charter already complete")
         return

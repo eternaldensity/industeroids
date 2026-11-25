@@ -3,6 +3,11 @@ extends RefCounted
 # Canonical machine scene registry shared by save/load and claim persistence.
 # Add new buildable machines here and in the player build list.
 
+const COSTS := {
+    "furnace": 40, "mining_rig": 70, "belt": 10, "storage": 20, "generator": 80,
+    "fabricator": 90, "crusher": 60, "arc_furnace": 150, "assembler": 120, "sinter_press": 50,
+}
+
 const SCENES := {
     "furnace": "res://game/factory/furnace.gd",
     "fabricator": "res://game/factory/fabricator.gd",

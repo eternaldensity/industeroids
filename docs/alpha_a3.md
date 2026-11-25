@@ -46,6 +46,14 @@
   - Collect output → host pulls and sends items back to the client.
 - Players keep individual cargo, credits, and contracts.
 
+### A3.3 — Crew economy, shared contracts, client visuals, validation
+- **Shared crew bank:** the host owns the bank. Machine placement/removal is host-validated and paid/refunded from the shared balance; wallet changes sync between peers. Contract rewards land in the shared bank.
+- **Shared contracts:** charter and Cold Forge progress are host-authoritative. Clients deliver beams/frames through host requests; the host updates progress/rewards and broadcasts crew state.
+- **Contract HUD/terminal:** clients receive host contract counters and refresh `Charter`/`Cold Forge` labels and terminal buttons.
+- **Client machine visuals:** `VisualAnimator` rotates rotors, drives furnace/processor glow, and bobs mining-rig drills from host-synced `processing`/`progress`—clients still do not simulate factory ticks.
+- **Server validation:** client machine placement is range- and cost-checked; dismantle is range-checked; voxel edit batches are capped at 512 entries and rejected outside 16 m of the sender.
+- **Shared-wallet caveat:** terminal charge/drill purchases are still client-applied shared-bank changes; they sync to the host but are not yet individually rate/authority validated.
+
 ### Joining a host
 - The host snapshots its current claim (voxel edits, machines, net ids, terminal, profile) and sends it to the joining client.
 - The client replaces its local live claim with the host snapshot and spawns near the host.
@@ -73,14 +81,19 @@
 | Shared pickup | host pickup visible on client; client collected it and cargo gained 1 iron |
 | Shared charge | client-requested charge appeared on both peers; host detonation cleared both |
 | Belt visuals | host belt item appeared as a client remote item cube |
+| Shared crew bank | client spend and host credit changes converged on both peers |
+| Crew charter | client delivered 6 beams; host marked complete and both wallets gained +400 cr |
+| Shared build cost | client-requested crusher deducted 60 cr from the shared bank on host and client |
+| Client visuals | client rotor advanced ~1.45 rad and glow rose to 1.9 while host processing |
+| Server validation | client edit + in-range machine placement accepted; build cost/range checks active |
 | Disconnect | proxies removed; local machine processing re-enabled |
 | Single-player regression | claim travel and save/load still work offline |
 
 ### Remaining limits
-- **Machine animations on clients are static** (labels/state update, rotors/glow do not animate).
-- **Contracts, terminal trading, and credits are per-player**, not a shared crew economy.
+- **Terminal purchases/upgrades** apply client-side then sync as shared-bank changes; per-action server validation is still pending.
 - **Claim travel, F5/F9, and co-op claim switching are disabled online.**
-- **Host build validation is permissive:** clients deduct their own credits and host accepts placement/removal requests; client voxel edit batches are also accepted without range/rate validation. Anti-cheat and server-side cost/permission checks are later work.
+- **Validation is basic:** voxel edits are range/size capped and builds are cost/range checked; rate limiting, permissions, full anti-cheat, and client-side rollback are later work.
+- **Dedicated server, interest management, and host migration** remain later Alpha/Beta work.
 - **Shared pickups are first-come, first-served**: host removes the pickup when the first valid collector requests it.
 - Dedicated-server build, host migration, and interest management are later work.
 
@@ -94,6 +107,7 @@ Same as Alpha A2, plus **C** for the co-op panel. Build mode and X-dismantle wor
 
 ## 4. Next
 
-- **A3.3:** client machine visual animation, shared crew contracts/economy, anti-cheat/server validation, dedicated server, interest management.
+- **A3.3:** completed (crew bank/contracts, client visuals, basic validation).
 - **A4:** completed; see [`alpha_a4.md`](alpha_a4.md).
+- **A5:** content scale. See the roadmap in `docs/spec/08-content-plan.md`.
 - **A5:** copper/silicon/electronics content scale.

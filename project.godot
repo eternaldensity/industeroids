@@ -28,6 +28,7 @@ AudioManager="*res://game/autoload/audio_manager.gd"
 ContentDB="*res://game/autoload/content_db.gd"
 ClaimManager="*res://game/autoload/claim_manager.gd"
 NetworkManager="*res://game/autoload/network_manager.gd"
+VisualAnimator="*res://game/autoload/visual_animator.gd"
 SaveManager="*res://game/autoload/save_manager.gd"
 Tutorial="*res://game/autoload/tutorial.gd"
 

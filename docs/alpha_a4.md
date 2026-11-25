@@ -77,7 +77,7 @@ All VFX are lightweight primitive meshes/tweens, not heavy particle systems, and
 - Hand-authored machine kits/textures and LODs (current machines are primitive-kit art).
 - Recorded VO, radio conversations, and original music score.
 - Full dynamic mix, separate audio buses, and accessibility captions.
-- Client machine visual animation (state syncs, rotors/glow remain static on clients).
+- Client machine visual animation was completed in A3.3 via `VisualAnimator`.
 - Photo mode and final UI art pass.
 
 **Next:** A5 — content scale (copper/silicon/electronics chain, more contracts, blueprints) or A3.3 co-op depth.

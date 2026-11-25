@@ -84,6 +84,9 @@ The project fails if it tries to be Factorio, Satisfactory, DRG, and Space Engin
   - 7-material Suit Cargo Manifest (`I`) with dynamic capacity bar, live credit valuation, slot selection, and `Jettison 1` / `Jettison stack` / `Vent all rock` for basalt and regolith.
   - 6 buildable machines (`1` Furnace 40 cr · `2` Mining Rig 70 cr · `3` Belt 10 cr · `4` Storage 20 cr · `5` Generator 80 cr · `6` Fabricator 90 cr) with surface-normal orientation, automatic foundation plinth extrusion (168/168 flat, 444/444 uneven valid), three-state hologram (Green/Amber/Red), directional belt flow arrow, de-overlapped look-at diagnostic panel, and `X` dismantle (50% refund).
   - End-to-end automated production & win loop: `Mining Rig → Belt → Furnace (10 iron + 5 ice → 8 steel) → Belt → Fabricator (4 steel → 2 steel beams) → Assay Terminal (T)` with itemised SpinBox partial/full selling and the **6-Steel-Beam Charter Contract (`+400 cr`)**, plus 8-step state-driven onboarding and Save v2 (`F5`/`F9`).
+#### M13–M14: Alpha Phase 3.3 — Co-op depth (completed)
+- **Completed & verified:** shared host-owned crew bank and contract state, host-validated client build cost/range, dismantle range, capped/range-checked client voxel batches, and client-side rotor/glow/drill animation from synced state. Two-process tests confirmed wallet convergence, client contract delivery, shared build cost, and client visual animation. See `docs/alpha_a3.md`.
+
 #### M12–M13: Alpha Phase 4 — Art/audio/onboarding pass (completed)
 - **Completed & verified:** machine kit (bases, bolts, stripes, status lights, pipes/vents, hoppers/electrodes/arms/rams/fins/belt rails), 11-file procedural audio set + `AudioManager` machine loops/one-shots, blast/drill/scan VFX, deploy welcome overlay, and `STEP n/9` tutorial progress. See `docs/alpha_a4.md`.
 

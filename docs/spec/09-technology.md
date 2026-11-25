@@ -407,7 +407,8 @@ save_<id>/
 - Clients freeze machine/belt `_process` while connected; `disconnect_network()` re-enables local simulation.
 - Save/load and claim travel are disabled during sessions to avoid divergent claim state.
 - A3.2 adds host-authoritative shared pickups (spawn/collect RPCs) and charge beacons (host placement/detonation), plus 4 Hz belt item-position replication for client visuals.
-- Remaining: client machine visual animation, shared crew economy/contracts, stronger validation/anti-cheat, dedicated server, interest management.
+- A3.3 adds host-owned crew bank/contract state sync, host-validated machine cost/range for client builds, client visual animation (`VisualAnimator`), and 16 m/512-edit validation for client voxel batches.
+- Remaining: terminal purchase authority, rate limiting/permissions/rollback, dedicated server, interest management, host migration.
 
 ### 12.2 Replication
 | Data | Rate | Method |

@@ -15,6 +15,7 @@ var output: Dictionary = {}  # material id -> units
 var _timer: float = 0.0
 var asteroid: Node = null
 var label: Label3D
+var drill_mesh: MeshInstance3D
 var powered: bool = false
 
 func _ready() -> void:
@@ -42,6 +43,7 @@ func _ready() -> void:
     drill.material_override = dmat
     drill.position = Vector3(0, -1.2, 0)
     add_child(drill)
+    drill_mesh = drill
     label = Label3D.new()
     label.position = Vector3(0, 1.5, 0)
     label.font_size = 26

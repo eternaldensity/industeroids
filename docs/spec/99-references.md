@@ -117,6 +117,7 @@
 | D21 | Host-authoritative co-op foundation before full replication | ENet host/join, remote proxies, batched voxel edits, net-id machines, 4 Hz state snapshots, freeze clients, request-based placement/E interactions; local pickups/belts deferred to A3.2 | 07, 09, 10 |
 | D22 | Shared pickups/charges and belt visuals in A3.2 | Host owns pickup/charge spawn and collection; clients request; belt item positions replicate at 4 Hz while clients keep simulation frozen | 07, 09, 10 |
 | D23 | Procedural audio + reusable machine art kit before commissioned assets | 11 synthesized WAVs and primitive-kit machine detailing deliver a coherent, zero-dependency art/audio pass; hand-authored models/VO/music remain later production work | 07, 09, 10 |
+| D24 | Shared crew bank/contracts before full server authority | Host-owned wallet/contracts and range/cost checks make 2–4 player co-op coherent; terminal purchases and rollback remain A3.4/Beta work | 07, 09, 10 |
 
 ---
 
@@ -147,6 +148,7 @@
 | 0.2.3 | 2026-11-25 | Alpha Phase 3 (co-op foundation): `NetworkManager` ENet host/join (`C`), remote player proxies, 20 Hz transforms, 10 Hz host-authoritative voxel edit batches, net-id machine placement/removal, 4 Hz machine-state snapshots, client deposit/collect requests, join claim snapshot, client simulation freeze/unfreeze, and online travel/save guards |
 | 0.2.4 | 2026-11-25 | Alpha Phase 3.2: host-authoritative shared pickups (spawn/collect), shared demolition charge beacons and host detonation, and 4 Hz belt item-position replication for client visuals |
 | 0.2.5 | 2026-11-25 | Alpha Phase 4 art/audio/onboarding: reusable machine kit (bases/bolts/stripes/status lights/pipes/vents/hoppers/electrodes/arms/rams/fins/rails), 11-file procedural audio set + `AudioManager` machine loops and one-shots, primitive blast/drill/scan VFX, deploy welcome overlay, and `STEP n/9` tutorial progress |
+| 0.2.6 | 2026-11-25 | Alpha Phase 3.3 co-op depth: shared host-owned crew bank and contract state, client contract/build requests, basic edit/build/dismantle validation, and client-side machine rotor/glow/drill animation |
 
 ---
 

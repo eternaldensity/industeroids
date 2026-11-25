@@ -85,6 +85,10 @@
 | Audio set | 11 procedural WAVs, 22,050 Hz mono | `tools/gen_audio.py`, `audio_manager.gd` | Ambience + 3 loops + 7 one-shots |
 | Audio loops | 1 s belt, 2 s drill, 3 s furnace, 12 s ambience | `audio_manager.gd` | Roughly; looped in-engine |
 | Machine status lights | 1 per machine | `machine_kit.gd` | Accent-coded by family |
+| Crew bank sync | 5 Hz / on change | `network_manager.gd` | Host-owned shared wallet |
+| Contract sync | 5 Hz / on change | `network_manager.gd` | Shared charter/forge state |
+| Client edit validation | ≤16 m, ≤512 edits/batch | `network_manager.gd` | Basic host-side range/size check |
+| Client build validation | ≤14 m; shared-bank cost | `network_manager.gd` | Host checks cost/range |
 
 ---
 

@@ -18,7 +18,8 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Alpha Phase 2:** [`docs/alpha_a2.md`](docs/alpha_a2.md) — persistent claims, claim board (`M`), travel, save v3
 - **Alpha Phase 3:** [`docs/alpha_a3.md`](docs/alpha_a3.md) — host/join co-op (`C`), shared world edits/machines, remote players
 - **Alpha Phase 4:** [`docs/alpha_a4.md`](docs/alpha_a4.md) — machine art kit, procedural audio, VFX, welcome/onboarding polish
-- **Alpha Phase 5 (current):** [`docs/alpha_a5.md`](docs/alpha_a5.md) — copper/silicon electronics chain, new claims, build pagination, electronics contract
+- **Alpha Phase 5:** [`docs/alpha_a5.md`](docs/alpha_a5.md) — copper/silicon electronics chain, new claims, build pagination, electronics contract
+- **Alpha hardening (current):** [`docs/alpha_hardening.md`](docs/alpha_hardening.md) — authoritative crew economy, request validation, atomic saves, headless host
 
 ## Repository map
 
@@ -53,6 +54,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 15 — Alpha Phase 4: machine art kit, procedural audio/VFX, welcome onboarding
 - [x] Stage 16 — Alpha Phase 3.3: shared crew bank/contracts, client visuals, co-op validation
 - [x] Stage 17 — Alpha Phase 5: copper/silicon electronics chain, new claim profiles, build pages, electronics contract
+- [x] Stage 18 — Alpha hardening: host-authoritative crew economy, request validation/rate limits, atomic saves/backups, dedicated host CLI
 
 ## Quick start for tools
 

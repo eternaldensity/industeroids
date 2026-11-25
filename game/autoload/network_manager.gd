@@ -10,6 +10,7 @@ signal players_changed(count: int)
 
 const RemotePlayerScript = preload("res://game/player/remote_player.gd")
 const MachineRegistry = preload("res://game/factory/machine_registry.gd")
+const Materials = preload("res://game/factory/materials.gd")
 const PickupScript = preload("res://game/world/pickup.gd")
 const ChargeScript = preload("res://game/factory/charge.gd")
 const VFX = preload("res://game/world/vfx.gd")
@@ -47,11 +48,34 @@ func _ready() -> void:
     multiplayer.connection_failed.connect(_on_connection_failed)
     multiplayer.server_disconnected.connect(_on_server_disconnected)
     call_deferred("_deferred_bind")
+    call_deferred("_autostart_from_cli")
 
 func _deferred_bind() -> void:
     var ast := get_tree().get_first_node_in_group("asteroid")
     if ast != null:
         on_claim_loaded(ast)
+
+func _autostart_from_cli() -> void:
+    var host_arg := ""
+    var join_arg := ""
+    for arg in OS.get_cmdline_user_args():
+        if arg == "--host" or arg.begins_with("--host="):
+            host_arg = arg
+        elif arg.begins_with("--join="):
+            join_arg = arg
+    if host_arg.is_empty() and join_arg.is_empty():
+        return
+    await get_tree().process_frame
+    await get_tree().process_frame
+    if not host_arg.is_empty():
+        var p := DEFAULT_PORT
+        if host_arg.contains("="):
+            p = int(host_arg.split("=", true, 1)[1])
+        if host_game(p):
+            print("NetworkManager: dedicated host started on %d" % p)
+    elif not join_arg.is_empty():
+        var ip := join_arg.split("=", true, 1)[1]
+        join_game(ip)
 
 func is_online() -> bool:
     return mode == "host" or mode == "client"
@@ -183,7 +207,12 @@ func _hello() -> void:
         host_player.contract_delivered if host_player != null else 0,
         host_player.contract_complete if host_player != null else false,
         host_player.forge_complete if host_player != null else false,
-        host_player.electronics_complete if host_player != null else false)
+        host_player.electronics_complete if host_player != null else false,
+        host_player.charges if host_player != null else 0,
+        host_player.drill_level if host_player != null else 1,
+        host_player.drill_power if host_player != null else 1.0,
+        host_player.drill_range if host_player != null else 3.5,
+        host_player.credits_earned if host_player != null else 0)
     for other in multiplayer.get_peers():
         if other != sender:
             rpc_id(other, "_peer_joined", sender)
@@ -362,6 +391,8 @@ func _client_edits(edits: Array, client_pos: Vector3) -> void:
     if not is_host() or edits.size() > 512:
         return
     var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "edits", 20):
+        return
     var valid := []
     for e in edits:
         if e.size() < 4:
@@ -383,50 +414,125 @@ func _remote_edits(edits: Array) -> void:
         bound_asteroid.apply_network_edits(edits)
 
 # ---- shared crew bank / contracts --------------------------------------
+var _peer_rate: Dictionary = {}
+
+func _rate_ok(peer: int, key: String, interval_ms: int) -> bool:
+    var now := Time.get_ticks_msec()
+    var k := "%d:%s" % [peer, key]
+    var last := int(_peer_rate.get(k, -999999))
+    if now - last < interval_ms:
+        return false
+    _peer_rate[k] = now
+    return true
+
 func _sync_crew_state() -> void:
     var p := local_player()
     if p == null:
         return
     if is_host():
-        var sig := [p.credits, p.contract_delivered, p.contract_complete, p.forge_complete, p.electronics_complete]
+        var sig := [p.credits, p.contract_delivered, p.contract_complete, p.forge_complete,
+            p.electronics_complete, p.charges, p.drill_level, p.drill_power, p.drill_range, p.credits_earned]
         if sig != _last_crew_sig:
             _last_crew_sig = sig.duplicate()
             if not multiplayer.get_peers().is_empty():
-                rpc("_crew_state", p.credits, p.contract_delivered, p.contract_complete, p.forge_complete, p.electronics_complete)
-    elif is_client() and _crew_synced:
-        if p.credits != _last_credits:
-            _last_credits = p.credits
-            rpc_id(1, "_client_credits", p.credits)
+                rpc("_crew_state", p.credits, p.contract_delivered, p.contract_complete,
+                    p.forge_complete, p.electronics_complete, p.charges,
+                    p.drill_level, p.drill_power, p.drill_range, p.credits_earned)
 
 @rpc("authority", "reliable")
-func _crew_state(credits: int, delivered: int, complete: bool, forge: bool, electronics: bool) -> void:
+func _crew_state(credits: int, delivered: int, complete: bool, forge: bool, electronics: bool,
+        charges: int, drill_level: int, drill_power: float, drill_range: float, earned: int) -> void:
     var p := local_player()
     if p == null:
         return
     _crew_synced = true
-    _last_credits = credits
     p.credits = credits
     p.contract_delivered = delivered
     p.contract_complete = complete
     p.forge_complete = forge
     p.electronics_complete = electronics
+    p.charges = charges
+    p.drill_level = drill_level
+    p.drill_power = drill_power
+    p.drill_range = drill_range
+    p.credits_earned = earned
     p._update_progression_hud()
     if p.terminal_open:
         p._refresh_terminal()
 
 @rpc("any_peer", "reliable")
-func _client_credits(credits: int) -> void:
+func _request_sell(mat: int, amount: int) -> void:
     if not is_host():
         return
-    var p := local_player()
-    if p == null:
+    var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "sell", 100):
         return
-    p.credits = max(0, credits)
+    var p := local_player()
+    if p == null or not Materials.SELL_PRICE.has(mat):
+        return
+    amount = clampi(amount, 1, 200)
+    var value := amount * int(Materials.SELL_PRICE[mat])
+    p.credits += value
+    p.credits_earned += value
     p._update_progression_hud()
+    if p.terminal_open:
+        p._refresh_terminal()
+    _sync_crew_state()
+
+func request_sell(mat: int, amount: int) -> void:
+    if is_client():
+        rpc_id(1, "_request_sell", mat, amount)
+
+@rpc("any_peer", "reliable")
+func _request_buy_charge() -> void:
+    if not is_host():
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "buy_charge", 250):
+        return
+    var p := local_player()
+    if p == null or p.credits < p.CHARGE_COST:
+        return
+    p.credits -= p.CHARGE_COST
+    p.charges += 1
+    p._update_progression_hud()
+    if p.terminal_open:
+        p._refresh_terminal()
+    _sync_crew_state()
+
+func request_buy_charge() -> void:
+    if is_client():
+        rpc_id(1, "_request_buy_charge")
+
+@rpc("any_peer", "reliable")
+func _request_upgrade_drill() -> void:
+    if not is_host():
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "upgrade_drill", 500):
+        return
+    var p := local_player()
+    if p == null or p.drill_level >= 3 or p.credits < p.DRILL_UPGRADE_COST:
+        return
+    p.credits -= p.DRILL_UPGRADE_COST
+    p.drill_level += 1
+    p.drill_power *= 2.0
+    p.drill_range += 1.5
+    p._update_progression_hud()
+    if p.terminal_open:
+        p._refresh_terminal()
+    _sync_crew_state()
+
+func request_upgrade_drill() -> void:
+    if is_client():
+        rpc_id(1, "_request_upgrade_drill")
 
 @rpc("any_peer", "reliable")
 func _request_charter_delivery(amount: int) -> void:
     if not is_host():
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "charter", 500):
         return
     var p := local_player()
     if p == null or p.contract_complete:
@@ -436,6 +542,7 @@ func _request_charter_delivery(amount: int) -> void:
     if p.contract_delivered >= p.CONTRACT_TARGET:
         p.contract_complete = true
         p.credits += p.CONTRACT_REWARD
+        p.credits_earned += p.CONTRACT_REWARD
         p._update_progression_hud()
         p._flash("Crew charter complete  +%d cr" % p.CONTRACT_REWARD)
     _sync_crew_state()
@@ -444,6 +551,9 @@ func _request_charter_delivery(amount: int) -> void:
 func _request_forge_delivery(frames: int, beams: int) -> void:
     if not is_host():
         return
+    var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "forge", 1000):
+        return
     var p := local_player()
     if p == null or not p.contract_complete or p.forge_complete:
         return
@@ -451,6 +561,7 @@ func _request_forge_delivery(frames: int, beams: int) -> void:
         return
     p.forge_complete = true
     p.credits += p.FORGE_REWARD
+    p.credits_earned += p.FORGE_REWARD
     p._update_progression_hud()
     p._flash("Crew Cold Forge complete  +%d cr" % p.FORGE_REWARD)
     _sync_crew_state()
@@ -467,6 +578,9 @@ func request_forge_delivery(frames: int, beams: int) -> void:
 func _request_electronics_delivery(units: int, circuits: int) -> void:
     if not is_host():
         return
+    var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "electronics", 1000):
+        return
     var p := local_player()
     if p == null or not p.forge_complete or p.electronics_complete:
         return
@@ -474,6 +588,7 @@ func _request_electronics_delivery(units: int, circuits: int) -> void:
         return
     p.electronics_complete = true
     p.credits += p.ELECTRONICS_REWARD
+    p.credits_earned += p.ELECTRONICS_REWARD
     p._update_progression_hud()
     p._flash("Crew electronics contract complete  +%d cr" % p.ELECTRONICS_REWARD)
     _sync_crew_state()
@@ -544,16 +659,19 @@ func collect_pickup_host(pk: Node, player: Node) -> bool:
 
 func request_pickup_collect(id: int) -> void:
     if is_client():
-        rpc_id(1, "_request_pickup_collect", id)
+        var p := local_player()
+        var pos: Vector3 = p.global_position if p != null else Vector3.ZERO
+        rpc_id(1, "_request_pickup_collect", id, pos)
 
 @rpc("any_peer", "reliable")
-func _request_pickup_collect(id: int) -> void:
+func _request_pickup_collect(id: int, client_pos: Vector3) -> void:
     if not is_host() or not pickup_map.has(id):
         return
     var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "pickup_collect", 100):
+        return
     var pk = pickup_map[id]
-    if not is_instance_valid(pk):
-        pickup_map.erase(id)
+    if not is_instance_valid(pk) or pk.global_position.distance_to(client_pos) > 6.0:
         return
     pickup_map.erase(id)
     var mat: int = pk.material_id
@@ -595,19 +713,29 @@ func register_charge(c: Node) -> void:
 
 func request_place_charge(pos: Vector3) -> void:
     if is_client():
-        rpc_id(1, "_request_place_charge", pos)
+        var p := local_player()
+        var client_pos: Vector3 = p.global_position if p != null else pos
+        rpc_id(1, "_request_place_charge", pos, client_pos)
 
 @rpc("any_peer", "reliable")
-func _request_place_charge(pos: Vector3) -> void:
+func _request_place_charge(pos: Vector3, client_pos: Vector3) -> void:
     if not is_host():
         return
+    var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "place_charge", 150):
+        return
+    var p := local_player()
+    if p == null or p.charges <= 0 or pos.distance_to(client_pos) > 10.0:
+        return
+    p.charges -= 1
+    p._update_progression_hud()
     var c = _create_charge(pos)
     if c == null:
         return
-    var p := local_player()
     if p != null:
         p.placed_charges.append(c)
     register_charge(c)
+    _sync_crew_state()
 
 func _create_charge(pos: Vector3) -> Node3D:
     var c = ChargeScript.new()
@@ -638,6 +766,8 @@ func request_detonate_charges() -> void:
 @rpc("any_peer", "reliable")
 func _request_detonate_charges() -> void:
     if not is_host():
+        return
+    if not _rate_ok(multiplayer.get_remote_sender_id(), "detonate", 500):
         return
     var p := local_player()
     if p != null and p.has_method("_detonate_charges_host"):
@@ -738,6 +868,8 @@ func _request_machine_place(mtype: String, xf: Transform3D, client_pos: Vector3)
     if not MachineRegistry.SCENES.has(mtype):
         return
     var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "place_machine", 200):
+        return
     var cost := int(MachineRegistry.COSTS.get(mtype, 0))
     var p := local_player()
     if p == null:
@@ -756,6 +888,8 @@ func _request_machine_place(mtype: String, xf: Transform3D, client_pos: Vector3)
 @rpc("any_peer", "reliable")
 func _request_machine_remove(net_id: int, client_pos: Vector3) -> void:
     if not is_host() or not machine_map.has(net_id):
+        return
+    if not _rate_ok(multiplayer.get_remote_sender_id(), "remove_machine", 300):
         return
     var m = machine_map[net_id]
     if not is_instance_valid(m) or m.global_position.distance_to(client_pos) > 14.0:
@@ -858,15 +992,21 @@ func _broadcast_machine_states() -> void:
 # ---- client machine interaction requests ---------------------------------
 func request_machine_deposit(net_id: int, deposits: Dictionary) -> void:
     if is_client():
-        rpc_id(1, "_request_machine_deposit", net_id, deposits)
+        var p := local_player()
+        var pos: Vector3 = p.global_position if p != null else Vector3.ZERO
+        rpc_id(1, "_request_machine_deposit", net_id, deposits, pos)
 
 func request_machine_collect(net_id: int, space: int) -> void:
     if is_client():
-        rpc_id(1, "_request_machine_collect", net_id, space)
+        var p := local_player()
+        var pos: Vector3 = p.global_position if p != null else Vector3.ZERO
+        rpc_id(1, "_request_machine_collect", net_id, space, pos)
 
 @rpc("any_peer", "reliable")
 func _request_machine_deposit(net_id: int, deposits: Dictionary) -> void:
     if not is_host() or not machine_map.has(net_id):
+        return
+    if not _rate_ok(multiplayer.get_remote_sender_id(), "remove_machine", 300):
         return
     var m = machine_map[net_id]
     if not is_instance_valid(m) or not m.has_method("add_input"):
@@ -876,12 +1016,14 @@ func _request_machine_deposit(net_id: int, deposits: Dictionary) -> void:
     _broadcast_machine_states()
 
 @rpc("any_peer", "reliable")
-func _request_machine_collect(net_id: int, space: int) -> void:
+func _request_machine_collect(net_id: int, space: int, client_pos: Vector3) -> void:
     if not is_host() or not machine_map.has(net_id):
         return
     var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "machine_collect", 150):
+        return
     var m = machine_map[net_id]
-    if not is_instance_valid(m) or not m.has_method("pull_one"):
+    if not is_instance_valid(m) or not m.has_method("pull_one") or m.global_position.distance_to(client_pos) > 8.0:
         return
     var taken := {}
     var left: int = space

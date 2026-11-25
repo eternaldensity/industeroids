@@ -84,6 +84,10 @@ The project fails if it tries to be Factorio, Satisfactory, DRG, and Space Engin
   - 7-material Suit Cargo Manifest (`I`) with dynamic capacity bar, live credit valuation, slot selection, and `Jettison 1` / `Jettison stack` / `Vent all rock` for basalt and regolith.
   - 6 buildable machines (`1` Furnace 40 cr · `2` Mining Rig 70 cr · `3` Belt 10 cr · `4` Storage 20 cr · `5` Generator 80 cr · `6` Fabricator 90 cr) with surface-normal orientation, automatic foundation plinth extrusion (168/168 flat, 444/444 uneven valid), three-state hologram (Green/Amber/Red), directional belt flow arrow, de-overlapped look-at diagnostic panel, and `X` dismantle (50% refund).
   - End-to-end automated production & win loop: `Mining Rig → Belt → Furnace (10 iron + 5 ice → 8 steel) → Belt → Fabricator (4 steel → 2 steel beams) → Assay Terminal (T)` with itemised SpinBox partial/full selling and the **6-Steel-Beam Charter Contract (`+400 cr`)**, plus 8-step state-driven onboarding and Save v2 (`F5`/`F9`).
+#### M15–M16: Alpha hardening (completed)
+- **Completed & verified:** host-authoritative crew buys/upgrades/charge placement/sells, range/rate validation for edits/builds/deposits/collects/pickups/charges/contracts, atomic save + backup fallback, and `--host`/`--join` headless CLI. See `docs/alpha_hardening.md`.
+- **Remaining before Alpha gate:** host-authoritative cargo, rollback/conflict reconciliation, interest management, host migration, 4-client soak, and the 3-sector/50-machine/120-recipe content sweep.
+
 #### M14–M15: Alpha Phase 5 — Electronics content scale (completed)
 - **Completed & verified:** copper/silicon ores and claim compositions, Rust v4 vertex colors, furnace copper/silicon recipes, Wire Mill/Circuit Assembler/Control Assembler, 7 data recipes, 13-machine Tab-paged build list, 17-slot manifest, 11-row terminal, and the Electronics contract (2 control units + 6 circuits → 1200 cr). See `docs/alpha_a5.md`.
 

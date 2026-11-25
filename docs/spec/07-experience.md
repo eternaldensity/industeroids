@@ -375,14 +375,14 @@ Budget: GPU particles + CPU debris caps; all camera shake/bob strictly respects 
 - **Shared machines:** net-id registry; host broadcasts placement/removal and serialized state at 4 Hz; clients freeze machine/belt simulation while connected. Client B-placement, X-dismantle, and E deposit/collect are host requests.
 - **A3.2:** host-authoritative shared pickups (spawn/collect) and charge beacons (placement/detonation); belt item positions replicate at 4 Hz for client visuals.
 - **Crew progression (A3.3):** shared host-owned crew bank and charter/Cold Forge state; individual cargo, tools, and suit.
-- **Remaining limits after A3.3:** terminal purchases are not individually authority-validated; dedicated server/interest management/host migration later. Claim travel and F5/F9 remain disabled online.
+- **Remaining limits after hardening:** host-authoritative cargo, client rollback/conflict reconciliation, interest management, host migration, and long-run 4-client soak remain. Claim travel and F5/F9 remain disabled online.
 
 ### 10.0.1 A3.3 — Crew economy & client visuals
 - **Shared crew bank:** host-owned balance; client machine placement/removal is cost/range validated and paid/refunded from the crew balance; wallet changes sync.
 - **Shared contracts:** charter/Cold Forge counters and rewards are host-authoritative; client deliveries go through host requests and crew state sync.
 - **Client visuals:** rotors, glow, and mining drills animate from host-synced processing/progress without client simulation.
 - **Validation:** client edit batches capped and range-checked; build/dismantle range and build costs checked on host.
-- **Remaining:** terminal purchases/upgrades are not individually authority-validated; dedicated server/interest management/rollback later.
+- **Hardening:** crew buys/upgrades/charge placement/sells are host-request driven; edit/build/deposit/collect/pickup/charge requests are range- and rate-limited. Selling trusts clamped client quantity; host-authoritative cargo and rollback remain later work.
 
 ### 10.1 Structure
 - 1–4 players; drop-in/out; host-authoritative at launch; dedicated server post-launch.

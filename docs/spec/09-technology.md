@@ -376,7 +376,7 @@ save_<id>/
   screenshot.png
 ```
 - Binary chunks are versioned; header includes magic, version, seed, checksum.
-- Atomic write: write to temp, fsync, rename; keep previous backup.
+- Atomic write: `user://vs_save.tmp.json` → flush → backup previous main → rename; load falls back to `user://vs_save.bak.json` on parse failure.
 - Autosave at boundaries; manual save anywhere in single-player; co-op host save.
 - Cloud saves via Steam Auto-Cloud; conflict resolution by timestamp + hash.
 
@@ -409,7 +409,8 @@ save_<id>/
 - A3.2 adds host-authoritative shared pickups (spawn/collect RPCs) and charge beacons (host placement/detonation), plus 4 Hz belt item-position replication for client visuals.
 - A3.3 adds host-owned crew bank/contract state sync, host-validated machine cost/range for client builds, client visual animation (`VisualAnimator`), and 16 m/512-edit validation for client voxel batches.
 - Alpha Phase 5 adds copper/silicon ore thresholds/compositions and Rust vertex colors (`industeroids_native_v4.dll`), three data-driven electronics processors, and build-page selection.
-- Remaining: terminal purchase authority, rate limiting/permissions/rollback, dedicated server, interest management, host migration.
+- Hardening adds host-authoritative crew buys/upgrades/charges/sells, range/rate limits for edits/builds/interactions, atomic save+backup recovery, and `--host`/`--join` CLI bootstrapping.
+- Remaining: host-authoritative cargo, rollback/conflict reconciliation, interest management, host migration, 4-client soak.
 
 ### 12.2 Replication
 | Data | Rate | Method |

@@ -119,6 +119,7 @@
 | D23 | Procedural audio + reusable machine art kit before commissioned assets | 11 synthesized WAVs and primitive-kit machine detailing deliver a coherent, zero-dependency art/audio pass; hand-authored models/VO/music remain later production work | 07, 09, 10 |
 | D24 | Shared crew bank/contracts before full server authority | Host-owned wallet/contracts and range/cost checks make 2–4 player co-op coherent; terminal purchases and rollback remain A3.4/Beta work | 07, 09, 10 |
 | D25 | Add copper/silicon before exotic tiers | A four-ore economy and three-stage electronics chain broadens the factory without adding a new sector yet; cap/wafer/wire/circuit/control gives T2–T3 content | 04, 08, 11 |
+| D26 | Harden authority/saves before Alpha content sweep | Host-owned crew economy, range/rate validation, atomic save backups, and headless host reduce the cost of later 4-player/content scale | 07, 09, 10 |
 
 ---
 
@@ -151,6 +152,7 @@
 | 0.2.5 | 2026-11-25 | Alpha Phase 4 art/audio/onboarding: reusable machine kit (bases/bolts/stripes/status lights/pipes/vents/hoppers/electrodes/arms/rams/fins/rails), 11-file procedural audio set + `AudioManager` machine loops and one-shots, primitive blast/drill/scan VFX, deploy welcome overlay, and `STEP n/9` tutorial progress |
 | 0.2.6 | 2026-11-25 | Alpha Phase 3.3 co-op depth: shared host-owned crew bank and contract state, client contract/build requests, basic edit/build/dismantle validation, and client-side machine rotor/glow/drill animation |
 | 0.2.7 | 2026-11-25 | Alpha Phase 5 electronics scale: copper/silicon ores and claim thresholds/compositions, Rust v4 mesher colors, copper/silicon furnace recipes, Wire Mill/Circuit Assembler/Control Assembler, 7 data recipes, 13-machine Tab pages, 17-slot manifest, 11-row terminal, and Electronics contract |
+| 0.2.8 | 2026-11-25 | Alpha hardening: host-authoritative crew buys/upgrades/charge placement/sells, range/rate validation across co-op requests, atomic save temp→backup→main with load fallback, and `--host`/`--join` headless CLI |
 
 ---
 

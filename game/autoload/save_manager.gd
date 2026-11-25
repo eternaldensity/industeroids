@@ -6,6 +6,8 @@ extends Node
 # single-claim saves into one starter claim.
 
 const SAVE_PATH := "user://vs_save.json"
+const TEMP_PATH := "user://vs_save.tmp.json"
+const BACKUP_PATH := "user://vs_save.bak.json"
 
 func save_game(_asteroid: Node, player: Node) -> void:
     var cm := get_node_or_null("/root/ClaimManager")
@@ -33,31 +35,52 @@ func save_game(_asteroid: Node, player: Node) -> void:
     var tutorial := get_node_or_null("/root/Tutorial")
     if tutorial != null:
         data["tutorial_step"] = tutorial.current_step
-    var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-    if file:
-        file.store_string(JSON.stringify(data))
-        file.close()
-        var claims: Dictionary = data.get("claims", {})
-        print("Saved: version 3, %d claims, current=%s" % [claims.size(), data.get("current_claim", "?")])
-    else:
-        print("Save failed")
-
-func load_game(_asteroid: Node, player: Node) -> bool:
-    if not FileAccess.file_exists(SAVE_PATH):
-        print("No save file")
-        return false
-    var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+    var file := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
     if file == null:
-        print("Could not open save file")
-        return false
+        print("Save failed: cannot open temp file")
+        return
+    file.store_string(JSON.stringify(data))
+    file.flush()
+    file.close()
+    var global_main := ProjectSettings.globalize_path(SAVE_PATH)
+    var global_temp := ProjectSettings.globalize_path(TEMP_PATH)
+    var global_backup := ProjectSettings.globalize_path(BACKUP_PATH)
+    if FileAccess.file_exists(SAVE_PATH):
+        DirAccess.copy_absolute(global_main, global_backup)
+    var moved := DirAccess.rename_absolute(global_temp, global_main)
+    if moved != OK:
+        DirAccess.copy_absolute(global_temp, global_main)
+        DirAccess.remove_absolute(global_temp)
+    var claims: Dictionary = data.get("claims", {})
+    print("Saved: version 3, %d claims, current=%s" % [claims.size(), data.get("current_claim", "?")])
+
+func _read_save(path: String) -> Dictionary:
+    if not FileAccess.file_exists(path):
+        return {}
+    var file := FileAccess.open(path, FileAccess.READ)
+    if file == null:
+        return {}
     var text := file.get_as_text()
     file.close()
     var json := JSON.new()
     var err := json.parse(text)
     if err != OK:
-        print("Save parse error: %s" % json.get_error_message())
+        print("Save parse error in %s: %s" % [path, json.get_error_message()])
+        return {}
+    if not (json.data is Dictionary):
+        return {}
+    return json.data
+
+func load_game(_asteroid: Node, player: Node) -> bool:
+    var data := _read_save(SAVE_PATH)
+    if data.is_empty():
+        data = _read_save(BACKUP_PATH)
+        if not data.is_empty():
+            DirAccess.copy_absolute(ProjectSettings.globalize_path(BACKUP_PATH), ProjectSettings.globalize_path(SAVE_PATH))
+            print("Loaded and repaired main save from backup (%s)" % BACKUP_PATH)
+    if data.is_empty():
+        print("No usable save file")
         return false
-    var data: Dictionary = json.data
     var cm := get_node_or_null("/root/ClaimManager")
     if cm == null:
         print("Load failed: ClaimManager unavailable")

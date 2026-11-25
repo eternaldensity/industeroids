@@ -1,8 +1,8 @@
 # Industeroids — Game Specification
 
-**Version:** 0.2.7 (Alpha Phases 1–5: content, claims, co-op, art/audio, electronics scale)
+**Version:** 0.2.8 (Alpha Phases 1–5 + hardening: authoritative crew economy, validation, atomic saves)
 **Date:** 2026-11-25
-**Status:** Vertical slice complete; Alpha Phases 1–5 and A3.3 co-op depth implemented and verified. See `docs/vertical_slice.md`, `docs/alpha.md`, `docs/alpha_a2.md`, `docs/alpha_a3.md`, `docs/alpha_a4.md`, and `docs/alpha_a5.md`.
+**Status:** Vertical slice complete; Alpha Phases 1–5 plus co-op depth and hardening implemented and verified. See `docs/vertical_slice.md`, `docs/alpha.md`, `docs/alpha_a2.md`, `docs/alpha_a3.md`, `docs/alpha_a4.md`, `docs/alpha_a5.md`, and `docs/alpha_hardening.md`.
 
 > **The rock is the factory. The factory has mass.**
 
@@ -54,6 +54,7 @@ Research inputs are in `../research/`; derived data is in `../../data/`.
 | Playable Alpha Phase 4 | machine art kit, 11 procedural audio files, blast/drill/scan VFX, deploy/onboarding polish |
 | Co-op depth | shared crew bank/contracts, client visuals, basic edit/build validation |
 | Playable Alpha Phase 5 | copper/silicon ores, electronics chain, 13 machines, 17-slot manifest, 11-row terminal |
+| Alpha hardening | host-authoritative crew economy, range/rate validation, atomic save backup, headless host |
 | Technologies | 90–130 (target 110) |
 | Raw resources | 15 (8 families) |
 | Backbone intermediates | 5 |

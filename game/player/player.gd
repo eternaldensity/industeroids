@@ -882,9 +882,7 @@ func _place_charge() -> void:
     var net := _network()
     if net != null and net.is_client():
         net.request_place_charge(hit["position"] + hit["normal"] * 0.3)
-        charges -= 1
-        _update_progression_hud()
-        _flash("Charge requested (%d left) — H to detonate" % charges)
+        _flash("Charge requested from crew bank")
         return
     var ChargeScript = load("res://game/factory/charge.gd")
     if ChargeScript == null:
@@ -2015,6 +2013,16 @@ func _sell_units(mat: int, amount: int) -> void:
         _flash("No %s to sell" % Materials.name_of(mat))
         return
     amount = clampi(amount, 1, have)
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_sell(mat, amount)
+        cargo[mat] = have - amount
+        if cargo[mat] <= 0:
+            cargo.erase(mat)
+        cargo_units -= amount
+        _update_cargo_label()
+        _flash("Sold %d %s to crew market" % [amount, Materials.name_of(mat)])
+        return
     var value: int = amount * Materials.sell_price(mat)
     cargo[mat] = have - amount
     if cargo[mat] <= 0:
@@ -2083,6 +2091,11 @@ func _on_deliver_contract() -> void:
     _refresh_terminal()
 
 func _on_buy_charge() -> void:
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_buy_charge()
+        _flash("Requested crew charge purchase")
+        return
     if credits < CHARGE_COST:
         _flash("Need %d cr" % CHARGE_COST)
         return
@@ -2093,6 +2106,11 @@ func _on_buy_charge() -> void:
     _flash("Bought a charge")
 
 func _on_upgrade() -> void:
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_upgrade_drill()
+        _flash("Requested crew drill upgrade")
+        return
     if drill_level >= 3:
         _flash("Drill already maxed")
         return
@@ -2250,9 +2268,12 @@ func _try_deposit_client(near: Node, net: Node) -> bool:
                 deposits[mat] = int(cargo[mat])
     if not deposits.is_empty():
         net.request_machine_deposit(net_id, deposits)
+        var moved := 0
         for mat in deposits:
+            moved += int(deposits[mat])
             cargo_units -= int(deposits[mat])
             cargo.erase(mat)
+        ores_deposited += moved
         _update_cargo_label()
         _flash("Deposited to host machine")
         return true

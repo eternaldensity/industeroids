@@ -8,6 +8,7 @@ const Materials = preload("res://game/factory/materials.gd")
 var target_machine: Node = null
 var panel: Label3D = null
 var look_range: float = 9.0
+var hidden_labels: Array[Node] = []
 
 func _ready() -> void:
     panel = Label3D.new()
@@ -48,18 +49,26 @@ func _update_target() -> void:
     if best == null:
         _hide_panel()
         return
-    target_machine = best
     _show_panel(best)
 
 func _show_panel(machine: Node) -> void:
     if panel == null:
         return
+    # Replace the machine's permanent nameplate with the detailed panel while
+    # the player is looking at it, so the two labels never overlap.
+    if machine != target_machine:
+        _restore_labels()
+        target_machine = machine
+        for child in machine.get_children():
+            if child is Label3D:
+                child.visible = false
+                hidden_labels.append(child)
     panel.visible = true
     var up: Vector3 = Vector3.UP
     var player = get_tree().get_first_node_in_group("player")
     if player != null:
         up = player.global_transform.basis.y
-    panel.global_position = machine.global_position + up * 1.8
+    panel.global_position = machine.global_position + up * 1.6
     var kind := str(machine.get("machine_type")) if machine.get("machine_type") != null else "machine"
     var lines := PackedStringArray([kind.capitalize()])
     if machine.has_method("get_input_items"):
@@ -87,7 +96,14 @@ func _fmt(inv: Dictionary) -> String:
             parts.append("%d %s" % [inv[mat], Materials.name_of(mat)])
     return ", ".join(parts) if parts.size() > 0 else "empty"
 
+func _restore_labels() -> void:
+    for lbl in hidden_labels:
+        if is_instance_valid(lbl):
+            lbl.visible = true
+    hidden_labels.clear()
+
 func _hide_panel() -> void:
     if panel != null:
         panel.visible = false
+    _restore_labels()
     target_machine = null

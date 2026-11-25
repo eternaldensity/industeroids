@@ -1,77 +1,112 @@
 # Vertical Slice — Status & Backlog
 
-**Status:** Playable prototype complete (single-player)
-**Goal:** Prove H1 (carve + build), H2 (mass legibility), H4 (place a 20-machine line) with a real, running build.
+**Status:** Feature-complete single-player slice — playable start-to-finish with a charter win condition
+**Goal:** Prove H1 (carve + build), H2 (mass legibility), H4 (place a production line) with a real, running build.
 **Engine:** Godot 4.7.2 (Steam build) + Rust GDExtension (`godot-rust` 0.5.6)
-**Last updated:** 2026-11-24
+**Last updated:** 2026-11-25
 
 ---
 
 ## 1. What is implemented and verified
 
-### Automation (added after the progression pass)
-- **Mining rig**: scans downward for the nearest solid voxel, drills it (2.2 m), and exposes only iron/ice as output. Requires a **generator within 16 m**.
-- **Belt** pulls from an adjacent machine's `pull_one()` at 240 u/min, carries visible material-coloured items, and deposits into the next machine or belt.
-- **Generator**: 120 kW, powers machines within 16 m (no cable network yet).
-- **Storage**: belt sink; shows item count.
-- **Build mode**: 5 machines (furnace 40 cr, rig 80, belt 10, storage 20, generator 100), keys 1–5 select, R rotates, LMB places, costs deducted from credits.
-- Verified chain: rig → belt → furnace delivered 19 ore, furnace cycled (10 ore → 10 ingot), and the second belt can pull ingots into storage.
+### The loop (what a player does)
+1. **Scan** with **Q** to find iron (red) and ice (blue).
+2. **Drill** with **hold LMB**; hardness sets the time and drill Mk sets the range.
+3. **Collect** physical drops by walking over them.
+4. **Smelt** at the furnace (**E**): iron alone makes ingots; iron + ice makes steel.
+5. **Sell** processed goods at the terminal (**T**) and buy charges / drill upgrades / machines.
+6. **Automate** with a mining rig, generator, belts, storage, and fabricator.
+7. **Deliver 6 steel beams** to complete the charter contract (400 cr reward).
+
+### Production chain
+| Stage | Machine | Recipe | Rate |
+|---|---|---|---|
+| Extraction | Mining rig | drills downward 2.2 m, outputs iron/ice only | 1 voxel/s |
+| Logging | Belt Mk I | pulls from adjacent machine, preserves material id | 240 u/min |
+| Smelting | Furnace | 10 iron + 5 ice → 8 steel; 10 iron → 10 ingot | 6 s/cycle |
+| Fabrication | Fabricator | 4 steel → 2 steel beams | 4 s/cycle |
+| Storage | Container | generic sink/buffer, holds any material | instant |
+| Power | Generator | 120 kW to machines within 16 m | — |
+
+- **Starter equipment:** the world places a furnace (with 10 iron), a terminal, and a starter generator on a flat shelf near spawn.
+- **Mining rig:** scans 6 m down for the nearest solid voxel, drills a 2.2 m pocket, and exposes only iron/ice. Stops with `NO POWER` outside generator range.
+- **Belts:** material-aware. They pull one unit from the nearest machine with output, carry a visible colour-coded item, and deposit into a machine that `accepts(mat)` (or chain into the next belt).
+- **Fabricator:** has a spinning rotor while processing; accepts only steel.
+- **Power:** no cable network yet; proximity to a generator is the whole rule. Furnace, fabricator, and rig all check power.
+- **Verified chain:** rig → belt → furnace delivered ore; furnace produced 8 steel/cycle; belt → fabricator produced 8 beams from 16 steel; storage received the correct material id through a belt.
 
 ### Scanner
-- **Hold Q** to pulse a 30 m scan; iron glows rust-red and ice glows blue through the rock via a custom `asteroid.gdshader`.
+- **Hold Q** to pulse a 30 m scan; iron glows rust-red and ice glows blue through the rock via `game/world/asteroid.gdshader`.
 - Faint permanent ore tint so veins are readable without scanning.
 - Live composition readout in the HUD: iron / ice / basalt / regolith percentages from incremental material counts (O(1) updates on every edit).
+- Scan beep on activation and a filled/empty scan indicator.
 
-### Gameplay friction & progression (added after the interaction test)
-- **Timed drill**: hold LMB to break a voxel; time depends on material hardness (regolith 0.6, basalt 1.0, iron 1.6, ice 0.9). Progress bar under the crosshair.
-- **Limited drill range**: 3.5 m at Mk I, +1.5 m per upgrade; out-of-range targets cannot be drilled.
-- **Drill upgrades**: Mk I–III, power 1.0 → 2.0 → 4.0, range 3.5 → 5.0 → 6.5 m (50 cr each).
-- **Physical drops**: breaking a voxel spawns a pickup; pickups float, magnet toward the player at 4.5 m, and are only collected if cargo has space. Cargo-full drops stay on the ground.
-- **Demolition charges**: limited inventory (start 2), place with **G** on a surface within 8 m, remote detonate with **H** (4 m blast). Charges are bought at the terminal for 10 cr.
-- **Terminal economy**: sell ingots (5 cr each), buy charges (10 cr), upgrade the drill (50 cr). Press **T** near the terminal.
-- **Ore loop**: hold-drill iron → collect drops → deposit at furnace (E) → smelt 10 ore/6 s → collect ingots (E) → sell at terminal (T) → buy charges/upgrades.
-- **World setup** places the starting furnace and terminal on a flat shelf near the spawn, so the loop is reachable on foot.
+### Economy, progression and the charter
+- **Terminal prices:** iron ingot 5 cr, steel 12 cr, steel beam 30 cr. Raw ore is not sellable — the charter pays for processed goods.
+- **Charges:** start with 2; buy for 10 cr; **G** places on a surface within 8 m; **H** detonates all placed charges (4 m blast).
+- **Drill upgrades:** Mk I–III, power 1.0 → 2.0 → 4.0, range 3.5 → 5.0 → 6.5 m (50 cr each).
+- **Charter contract:** deliver 6 steel beams at the terminal for **400 cr**. Progress is shown in the HUD (`Charter: deliver 2/6`) and on the terminal panel.
+- **Starting capital:** 60 cr charter advance, so the first sell/buy decision happens quickly.
 
 ### World and mining
 - **Voxel asteroid** at 1 m resolution, 16³ bricks, 18 m radius, ~10.8k triangles.
 - **Rust greedy mesher** (`VoxelMesher.build_mesh`): air-only face culling, per-vertex material colours.
   - Full rebuild ~11 ms; 5 m drill ~40 ms end-to-end.
 - **Exact voxel raycast** (DDA with last-axis normal tracking) — the reticle picks the voxel you are looking at.
-- **Drilling**: LMB/E removes the target voxel (0.5 m radius), RMB/F 5 m charge, MMB/G 10 m charge.
-- **Mass and spin**: 18 m asteroid = 61,013 t. 5 m charge removes ~745 t (1.2 %) and changes spin by ~+2 %; 10 m charge ~+13 %.
-- **Visible ore veins**: coherent wavy vein fields rendered as rust-red iron and blue ice patches (~3.3 % of the view).
+- **Timed drilling**: hold LMB; time depends on material hardness (regolith 0.6, basalt 1.0, iron 1.6, ice 0.9), with a progress bar under the crosshair.
+- **Physical drops**: breaking a voxel spawns a pickup; pickups magnet toward the player at 4.5 m and are only collected if cargo has space. Cargo-full drops stay on the ground.
+- **Mass and spin**: 18 m asteroid = 61,013 t. A 4 m charge removes ~263 t and scatters ~14 drops.
+- **Visible ore veins**: coherent wavy vein fields rendered as rust-red iron and blue ice patches.
 - **Concave trimesh collision** rebuilt from the live mesh — drilled holes are walkable and you can fall into them.
-- **Save/load** (F5/F9): seed, radius, voxel edits, machines, player position; JSON round-trip verified.
+- **Save/load** (F5/F9): seed, radius, voxel edits, every machine/belt transform and inventory, player position/progression, and contract state. JSON round-trip verified.
 
 ### Player
 - First-person controller with **local-gravity orientation**: the body basis is parallel-transported across the sphere, so there is no pole snap (2° max step across the pole vs 178° with a fixed reference).
 - WASD moves in the local tangent plane; mouse look yaw around the local up, pitch on the camera.
 - **Jetpack**: Space = away from the asteroid centre, Ctrl = toward it (thrust 26 m/s² vs gravity 9.8).
 - Camera rides along the local up, so it never clips through the underside.
-- Suit HUD: mass, mass bar, spin (+% vs start), removed mass, cargo.
+- Suit HUD: mass, mass bar, spin (+% vs start), removed mass, cargo breakdown, charge/drill status, scanner composition, charter progress.
 
-### Factory
-- **Furnace**: 10 ore → 10 ingot every 6 s, 10 Hz tick, auto-deposits output to a nearby belt.
-- **Belt Mk I**: 240 u/min, visual items, deposits into machines and chains to other belts.
-- **Storage container**: receives items, shows count.
-- **Ore loop**: drill iron → cargo (200 capacity) → press E near furnace to deposit → smelt → output.
-- **Build mode** (B): DDA-targeted 2×2 hologram, surface-normal orientation, green/red validity, R rotates around the surface normal, foundation plinth on uneven ground.
-  - Footprint placer validated on **168/168 flat** and **444/444 uneven** sampled spots.
-- **In-world machine panel**: look-at shows input/output/recipe/power/heat.
-- **Contextual prompt**: near a furnace, `[E] Deposit N iron ore` or a hint to mine red veins.
+### Factory and build mode
+- **Build mode** (**B**): DDA-targeted hologram, surface-normal orientation, green/red/amber validity (red = blocked, amber = unaffordable), **R** rotates around the surface normal, LMB places.
+- Belts show a yellow flow arrow (both in the hologram and after placement); flow runs from the start end to the arrow.
+- **Dismantle** (**X**): aim at a machine and press X for a 50% refund. Misplaced belts and fabricators are recoverable.
+- **Six machines**, selected with **1–6**:
 
-### UI
-- Panelised HUD: stats VBox (top-left), tutorial panel (top-centre), interaction prompt (lower-centre), hint bar (bottom), mass flash, crosshair.
-- Tutorial manager with 7 objective steps tied to the real loop.
-- Audio beep on drilling.
+  | Key | Machine | Cost |
+  |---|---|---|
+  | 1 | Furnace | 40 cr |
+  | 2 | Mining rig | 70 cr |
+  | 3 | Belt | 10 cr |
+  | 4 | Storage | 20 cr |
+  | 5 | Generator | 80 cr |
+  | 6 | Fabricator | 90 cr |
 
-### Verified metrics
+- Hologram and foundation adapt to machine size (2×2×2, 1×1, 0.6×0.2×4 belt, 2×1.6×2 fabricator); plinths fill uneven ground.
+- Footprint placer validated on **168/168 flat** and **444/444 uneven** sampled spots; all six machine sizes remain valid.
+- **Look-at machine panel** shows live input/output, power state, and recipe for whichever machine you aim at.
+- **Contextual prompt**: `[E] Deposit 5 iron + 2 ice into Furnace`, `[E] Collect 8 from Fabricator`, or `[T] Trade / upgrade` near the terminal.
+
+### UI and onboarding
+- Panelised HUD: stats VBox (top-left), tutorial panel (top-centre), interaction prompt (lower-centre), hint bar (bottom), drill bar, mass flash, crosshair.
+- Tutorial manager with **8 objective steps tied to real state**: scan, drill, collect, deposit, sell, automate, refine steel, deliver the charter.
+- Contract progress in the stats panel and terminal; completion changes the tutorial to a charter-complete message.
+
+---
+
+## 2. Verified metrics
+
 | Metric | Result |
 |---|---|
-| Voxel mesh rebuild | ~11 ms (10,808 tris) |
+| Voxel mesh rebuild | ~11 ms (10,800 tris) |
 | 5 m drill end-to-end | ~40 ms |
-| 20-machine line | 146 fps headless |
-| GPU render (base scene) | ~0.2 ms |
+| Furnace cycle | 8 steel from 10 iron + 5 ice in 6 s |
+| Fabricator cycle | 2 beams from 4 steel in 4 s |
+| Belt throughput | 240 u/min, material id preserved |
+| Full chain | rig → belt → furnace → belt → fabricator produced 8 beams |
+| Contract | 6 beams → 400 cr, HUD + terminal updated |
+| Save/load | machines, belts, inventories, cargo, contract restored |
+| Build placement | all six types spend the right credits and place validly |
 | Flat placement validity | 168/168 |
 | Uneven placement validity | 444/444 |
 | Pole-walk forward step | 2° max (was 178°) |
@@ -80,12 +115,14 @@
 
 ---
 
-## 2. Remaining vertical-slice work
+## 3. Remaining vertical-slice work
 
 ### P0 — required to meet the H1/H2/H4 gate
-- [ ] **Scanner** (passive + active pulse) with composition, confidence, structure overlay.
+- [x] **Scanner** (active pulse, composition HUD, ore glow).
+- [x] **Automation**: mining rig, belts, generator, storage, fabricator, steel/beam chain.
+- [x] **Charter contract** with a clear win state.
 - [ ] **Onboarding playtest**: 5–10 external players through the 30-minute beat sheet.
-- [ ] **Mass legibility survey**: H2 question after a 5 m and 10 m charge.
+- [ ] **Mass legibility survey**: H2 question after a 4 m charge.
 - [ ] **20-machine placement test**: time a first-time player placing 20 machines.
 - [ ] **Min-spec performance pass** on target hardware (60 fps).
 
@@ -95,42 +132,44 @@
 - [ ] Power network: RTG, solar, battery, cable, satisfaction.
 - [ ] Heat network: radiator, heat pipe, throttling.
 - [ ] Structural graph: anchors, stress gauge, local collapse.
-- [ ] Mining rig (automated extraction) + belt feed.
-- [ ] Assembler + 10–20 more recipes (steel, components).
-- [ ] Blueprints (save/stamp 32³), undo/dismantle.
+- [ ] More recipes: components, plates, fuel, life support.
+- [x] Dismantle machines (X, 50% refund).
+- [ ] Blueprints (save/stamp 32³) and construction undo history.
 - [ ] Factory overview panel (production/power/heat/logistics).
 
 ### P2 — polish
 - [ ] 2-player co-op (player sync, voxel edits, machine state).
-- [ ] Art pass: machine LODs, asteroid material set (basalt/hematite/ice/regolith/precursor), one vug kit.
+- [ ] Art pass: machine LODs, asteroid material set, one vug kit.
 - [ ] Audio pass: drill, furnace, belt, ambience, radio.
-- [ ] Tutorial scripting and contextual teaching.
 - [ ] Save autosave at boundaries + corruption recovery.
 
 ---
 
-## 3. How to run
+## 4. How to run
 
 1. Close the Godot editor if a previous build is running (it locks the Rust DLL).
 2. Open `C:\Users\Admin\dev\industeroids\project.godot` in **Godot 4.7**.
 3. Press **Play**.
 
-**Controls:** WASD move · mouse look · Space jetpack out · Ctrl jetpack in · **hold Q** scan · **hold LMB** drill · **G** place charge · **H** detonate · **E** deposit/collect at furnace · **T** terminal · B build · R rotate · F5/F9 save/load · Esc free mouse.
+**Controls:** WASD move · mouse look · Space jetpack out · Ctrl jetpack in · **hold Q** scan · **hold LMB** drill · **E** machine interact · **G** place charge · **H** detonate · **T** terminal · **B** build · **1–6** select machine · **R** rotate · **X** dismantle · F5/F9 save/load · Esc free mouse.
 
-**First loop:** find red iron → hold LMB to drill → walk over the drops → E at the furnace to deposit → E again to collect ingots → T at the terminal to sell → buy a charge or a drill upgrade.
+**First loop:** sell the starter ingots → buy a charge or drill upgrade → scan for iron and ice → drill both → smelt steel → build a generator/rig/belt line → build a fabricator → deliver 6 beams to complete the charter.
 
 ---
 
-## 4. Engineering notes
+## 5. Engineering notes
 
 - **Rust extension**: `rust/src/lib.rs` builds to `rust/bin/industeroids_native_v3.dll`; `industeroids.gdextension` points at it. Rebuild with `cargo build --release --target-dir target2` (the default target path may be locked by a running editor), then copy the DLL.
 - **Voxel convention**: voxel `v` spans `[v, v+1)` at 1 m; the generator tests corner coordinates, so the visual surface sits at radius+1. Cosmetic only.
 - **Player orientation**: basis is parallel-transported; do not reintroduce a fixed reference vector for the player frame.
 - **Machine orientation**: `_surface_basis(normal)` aligns local Y with the placement face; top faces upright, walls rotated, underside inverted.
+- **Machine interface**: every machine exposes `machine_type`, `accepts(mat)`, `add_input(mat, n)`, `pull_one() -> int`, `get_output()`, `serialize()`, `restore(data)`. Belts and the player use this common contract.
+- **Power**: temporary proximity rule (`MachinePower.has_power` within 16 m of a generator); real cables are Alpha work.
+- **Save version 2** stores every machine/belt transform, machine inventories, and contract state. Bump the version when the shape changes.
 - **Validation**: `python3 tools/check_docs.py`, `python3 tools/balance_check.py`, `python3 -m unittest discover -s tests -v`.
 
 ---
 
-## 5. Next milestone after the slice
+## 6. Next milestone after the slice
 
-Move to **Alpha** per `docs/spec/10-production.md`: 3 sectors, 50 machines, 120 recipes, 4-player co-op, mod API v1. The slice proves the risky systems (voxel meshing, destruction, mass, placement, ore loop); Alpha is content and network scale.
+Move to **Alpha** per `docs/spec/10-production.md`: 3 sectors, 50 machines, 120 recipes, 4-player co-op, mod API v1. The slice proves the risky systems (voxel meshing, destruction, mass, placement, ore loop, automated production, charter completion); Alpha is content and network scale.

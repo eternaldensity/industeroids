@@ -48,8 +48,8 @@ volume_db = -6.0
 [node name="StatsPanel" type="PanelContainer" parent="HUD"]
 offset_left = 12.0
 offset_top = 12.0
-offset_right = 400.0
-offset_bottom = 150.0
+offset_right = 540.0
+offset_bottom = 186.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_1")
 
 [node name="VBox" type="VBoxContainer" parent="HUD/StatsPanel"]
@@ -98,6 +98,12 @@ layout_mode = 2
 text = "Scan ○  iron 0%  ice 0%  basalt 0%  regolith 0%"
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.65, 0.85, 1.0, 1)
+
+[node name="ContractLabel" type="Label" parent="HUD/StatsPanel/VBox"]
+layout_mode = 2
+text = "Charter: deliver 0/6 steel beams"
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.95, 0.85, 0.45, 1)
 
 [node name="TutorialPanel" type="PanelContainer" parent="HUD"]
 anchors_preset = 5
@@ -202,7 +208,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_2")
 
 [node name="Hint" type="Label" parent="HUD/HintPanel"]
 layout_mode = 2
-text = "Hold LMB: drill  ·  Q: scan  ·  G: place charge  ·  H: detonate  ·  E: furnace  ·  T: terminal  ·  B: build  ·  Space/Ctrl: jetpack  ·  Esc: mouse"
+text = "Hold LMB drill  ·  Q scan  ·  E machine  ·  T terminal  ·  B build (1-6)  ·  X dismantle  ·  G/H charge  ·  Space/Ctrl jetpack  ·  Esc mouse"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)

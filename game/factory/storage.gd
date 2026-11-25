@@ -1,13 +1,17 @@
 extends Node3D
 
-# Vertical-slice storage container: holds items, receives from belts.
-# Simplified: just a box with an item count and a label.
+# Storage container: generic item sink. Belts deposit anything it accepts,
+# and a belt leaving it can pull items back out (useful as a buffer).
 
-var item_count: int = 0
+const Materials = preload("res://game/factory/materials.gd")
+
+var machine_type: String = "storage"
+var items: Dictionary = {}
 var mesh_instance: MeshInstance3D
 var label: Label3D
 
 func _ready() -> void:
+    add_to_group("storage")
     add_to_group("machine")
     mesh_instance = MeshInstance3D.new()
     var box := BoxMesh.new()
@@ -20,25 +24,60 @@ func _ready() -> void:
     add_child(mesh_instance)
 
     label = Label3D.new()
-    label.text = "Storage: 0"
     label.position = Vector3(0, 1.2, 0)
-    label.font_size = 28
+    label.font_size = 26
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
-
-func add_input(amount: int) -> void:
-    item_count += amount
     _update_label()
+
+func accepts(mat: int) -> bool:
+    return mat > 0
+
+func add_input(mat: int, amount: int = 1) -> bool:
+    if not accepts(mat) or amount <= 0:
+        return false
+    items[mat] = items.get(mat, 0) + amount
+    _update_label()
+    return true
+
+func add_item(mat: int, amount: int = 1) -> bool:
+    return add_input(mat, amount)
+
+func pull_one() -> int:
+    for mat in items:
+        if items[mat] > 0:
+            items[mat] -= 1
+            _update_label()
+            return mat
+    return -1
 
 func get_output() -> int:
-    return item_count
+    var total := 0
+    for mat in items:
+        total += items[mat]
+    return total
 
-func take_output(amount: int) -> int:
-    var take := mini(amount, item_count)
-    item_count -= take
-    _update_label()
-    return take
+func get_output_items() -> Dictionary:
+    return items.duplicate()
+
+func get_input_items() -> Dictionary:
+    return items.duplicate()
 
 func _update_label() -> void:
-    if label != null:
-        label.text = "Storage: %d" % item_count
+    if label == null:
+        return
+    var parts := PackedStringArray()
+    for mat in items:
+        if items[mat] > 0:
+            parts.append("%d %s" % [items[mat], Materials.name_of(mat)])
+    label.text = "Storage: %d\n%s" % [get_output(), ", ".join(parts) if parts.size() > 0 else "empty"]
+
+func serialize() -> Dictionary:
+    return {"items": items.duplicate()}
+
+func restore(data: Dictionary) -> void:
+    var raw: Dictionary = data.get("items", {})
+    items = {}
+    for k in raw:
+        items[int(k)] = int(raw[k])
+    _update_label()

@@ -2,8 +2,10 @@ extends CharacterBody3D
 
 # Vertical-slice player controller.
 # Mouse look, WASD relative to camera, jetpack with brake, mag-boots.
-# LMB: drill 1m.  RMB: shaped charge 5m.  MMB: shaped charge 10m.
-# B: build mode.  R: rotate hologram.  1: furnace.  F5/F9: save/load.
+# Hold LMB: drill.  Hold Q: scan.  G: place charge.  H: detonate.
+# B: build mode.  R: rotate hologram.  1-6: select machine.  F5/F9: save/load.
+
+const Materials = preload("res://game/factory/materials.gd")
 
 const WALK_SPEED: float = 3.6
 const SPRINT_SPEED: float = 5.5
@@ -14,20 +16,25 @@ const MAT_AIR: int = 0
 const MAT_IRON: int = 2
 const MAT_ICE: int = 3
 const MAT_INGOT: int = 5
+const MAT_STEEL: int = 6
+const MAT_BEAM: int = 7
 const CARGO_CAP: int = 200
+const CONTRACT_TARGET: int = 6
+const CONTRACT_REWARD: int = 400
 const VOXEL_VOLUME: float = 1.0
 const CHARGE_BLAST: float = 4.0
 const CHARGE_COST: int = 10
 const DRILL_UPGRADE_COST: int = 50
 
-const MACHINE_ORDER: Array[String] = ["furnace", "mining_rig", "belt", "storage", "generator"]
-const MACHINE_COSTS := {"furnace": 40, "mining_rig": 80, "belt": 10, "storage": 20, "generator": 100}
+const MACHINE_ORDER: Array[String] = ["furnace", "mining_rig", "belt", "storage", "generator", "fabricator"]
+const MACHINE_COSTS := {"furnace": 40, "mining_rig": 70, "belt": 10, "storage": 20, "generator": 80, "fabricator": 90}
 const MACHINE_SCENES := {
     "furnace": "res://game/factory/furnace.gd",
     "mining_rig": "res://game/factory/mining_rig.gd",
     "belt": "res://game/factory/belt.gd",
     "storage": "res://game/factory/storage.gd",
     "generator": "res://game/factory/generator.gd",
+    "fabricator": "res://game/factory/fabricator.gd",
 }
 const MACHINE_SIZES := {
     "furnace": Vector3(2, 2, 2),
@@ -35,6 +42,7 @@ const MACHINE_SIZES := {
     "belt": Vector3(0.6, 0.2, 4.0),
     "storage": Vector3(1, 1, 1),
     "generator": Vector3(2, 2, 2),
+    "fabricator": Vector3(2, 1.6, 2),
 }
 
 # Drill / progression state
@@ -45,10 +53,15 @@ var drill_target: Vector3i = Vector3i(9999, 9999, 9999)
 var drill_progress: float = 0.0
 var debug_drill_hold: bool = false
 var charges: int = 2
-var credits: int = 0
+var credits: int = 60  # charter advance
 var placed_charges: Array[Node3D] = []
 var terminal_ui: PanelContainer
 var terminal_info: Label
+var terminal_contract_button: Button
+var contract_label: Label
+var contract_delivered: int = 0
+var contract_complete: bool = false
+var ores_deposited: int = 0
 var terminal_open: bool = false
 var scan_strength: float = 0.0
 var scan_label: Label
@@ -116,6 +129,7 @@ func _ready() -> void:
     credits_label = $HUD/StatsPanel/VBox/CreditsLabel if has_node("HUD/StatsPanel/VBox/CreditsLabel") else null
     drill_bar = $HUD/DrillBar if has_node("HUD/DrillBar") else null
     scan_label = $HUD/StatsPanel/VBox/ScanLabel if has_node("HUD/StatsPanel/VBox/ScanLabel") else null
+    contract_label = $HUD/StatsPanel/VBox/ContractLabel if has_node("HUD/StatsPanel/VBox/ContractLabel") else null
     if asteroid != null:
         initial_mass = asteroid.get_mass_t()
         initial_spin = asteroid.get_spin_rpm()
@@ -149,6 +163,29 @@ func _update_hologram_size() -> void:
     box.size = _machine_size(selected_machine)
     hologram.mesh = box
     hologram_visible_size = _machine_size(selected_machine)
+    _update_hologram_arrow()
+
+func _update_hologram_arrow() -> void:
+    var old := hologram.get_node_or_null("Arrow")
+    if old != null:
+        old.free()
+    if selected_machine != "belt":
+        return
+    var arrow := MeshInstance3D.new()
+    arrow.name = "Arrow"
+    var cone := CylinderMesh.new()
+    cone.top_radius = 0.0
+    cone.bottom_radius = 0.18
+    cone.height = 0.5
+    arrow.mesh = cone
+    var amat := StandardMaterial3D.new()
+    amat.albedo_color = Color(0.2, 0.9, 0.3, 0.8)
+    amat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    amat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    arrow.material_override = amat
+    arrow.position = Vector3(0, 0.2, 1.6)
+    arrow.rotation_degrees.x = 90.0
+    hologram.add_child(arrow)
 
 func _create_hologram() -> void:
     hologram = MeshInstance3D.new()
@@ -162,6 +199,7 @@ func _create_hologram() -> void:
     hologram.material_override = mat
     hologram.visible = false
     add_child(hologram)
+    _update_hologram_arrow()
 
 func _input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -272,40 +310,64 @@ func _physics_process(delta: float) -> void:
     _update_crosshair()
     _update_interact_prompt()
 
+func _nearest_machine(max_dist: float = 5.0) -> Node:
+    var near: Node = null
+    var best := max_dist
+    for m in get_tree().get_nodes_in_group("machine"):
+        if not m.has_method("accepts") and not m.has_method("get_output"):
+            continue
+        var d: float = m.global_position.distance_to(global_position)
+        if d < best:
+            best = d
+            near = m
+    return near
+
+func _machine_title(m: Node) -> String:
+    var t = m.get("machine_type")
+    if t == null:
+        return "Machine"
+    return str(t).capitalize()
+
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
     if build_mode:
         var cost: int = MACHINE_COSTS.get(selected_machine, 0)
-        interact_label.text = "BUILD %s (%d cr)  ·  1-5 select  ·  LMB place  ·  R rotate  ·  %d cr" % [selected_machine.to_upper(), cost, credits]
-        interact_label.modulate = Color(0.6, 0.95, 0.7)
+        var affordable := credits >= cost
+        var suffix := "" if affordable else "  ·  need %d more cr" % (cost - credits)
+        interact_label.text = "BUILD %s (%d cr)  ·  1-6 select  ·  LMB place  ·  R rotate  ·  %d cr%s" % [
+            selected_machine.to_upper(), cost, credits, suffix]
+        interact_label.modulate = Color(0.6, 0.95, 0.7) if affordable else Color(1.0, 0.6, 0.45)
         interact_panel.visible = true
         return
-    var near: Node = null
-    var best := 5.0
-    for f in get_tree().get_nodes_in_group("furnace"):
-        var d: float = f.global_position.distance_to(global_position)
-        if d < best:
-            best = d
-            near = f
-    if near == null:
-        # terminal prompt
-        for t in get_tree().get_nodes_in_group("terminal"):
-            if t.global_position.distance_to(global_position) < 6.0:
-                interact_label.text = "[T]  Trade / upgrade  ·  %d cr" % credits
-                interact_label.modulate = Color(0.4, 0.95, 0.8)
-                interact_panel.visible = true
-                return
-        interact_panel.visible = false
+    var near := _nearest_machine(5.0)
+    if near != null:
+        var parts := PackedStringArray()
+        if near.has_method("accepts"):
+            var mats: Array = near.accepted_materials() if near.has_method("accepted_materials") else cargo.keys()
+            for mat in mats:
+                var n: int = cargo.get(mat, 0)
+                if n > 0 and near.accepts(mat):
+                    parts.append("%d %s" % [n, Materials.name_of(mat)])
+        if parts.size() > 0:
+            interact_label.text = "[E]  Deposit %s into %s" % [", ".join(parts), _machine_title(near)]
+            interact_label.modulate = Color(0.6, 0.95, 0.7)
+        elif near.has_method("get_output") and near.get_output() > 0:
+            interact_label.text = "[E]  Collect %d from %s" % [near.get_output(), _machine_title(near)]
+            interact_label.modulate = Color(0.95, 0.85, 0.5)
+        else:
+            interact_label.text = "%s  ·  idle  ·  E to interact" % _machine_title(near)
+            interact_label.modulate = Color(0.8, 0.85, 0.9)
+        interact_panel.visible = true
         return
-    var ore: int = cargo.get(MAT_IRON, 0)
-    if ore > 0:
-        interact_label.text = "[E]  Deposit %d iron ore into furnace" % ore
-        interact_label.modulate = Color(0.6, 0.95, 0.7)
-    else:
-        interact_label.text = "Furnace  ·  mine red iron veins, then press E here"
-        interact_label.modulate = Color(0.8, 0.85, 0.9)
-    interact_panel.visible = true
+    for t in get_tree().get_nodes_in_group("terminal"):
+        if t.global_position.distance_to(global_position) < 6.0:
+            var extra := "  ·  contract ready" if cargo.get(MAT_BEAM, 0) > 0 and not contract_complete else ""
+            interact_label.text = "[T]  Trade / upgrade  ·  %d cr%s" % [credits, extra]
+            interact_label.modulate = Color(0.4, 0.95, 0.8)
+            interact_panel.visible = true
+            return
+    interact_panel.visible = false
 
 func _update_crosshair() -> void:
     if crosshair == null or asteroid == null:
@@ -336,7 +398,7 @@ func _unhandled_input(event: InputEvent) -> void:
             if event.keycode == KEY_R:
                 hologram_rotation = fmod(hologram_rotation + 90.0, 360.0)
                 return
-            if event.keycode >= KEY_1 and event.keycode <= KEY_5:
+            if event.keycode >= KEY_1 and event.keycode <= KEY_6:
                 var idx: int = event.keycode - KEY_1
                 if idx < MACHINE_ORDER.size():
                     machine_index = idx
@@ -369,6 +431,10 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.keycode == KEY_T:
             _try_terminal()
             return
+        # X: dismantle the aimed machine for a 50% refund
+        if event.keycode == KEY_X:
+            _dismantle_machine()
+            return
     if event is InputEventMouseButton and event.pressed:
         # Always capture mouse on first click
         if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -380,6 +446,34 @@ func _unhandled_input(event: InputEvent) -> void:
             elif event.button_index == MOUSE_BUTTON_RIGHT:
                 build_mode = false
                 hologram.visible = false
+
+func _dismantle_machine() -> void:
+    var from := camera.global_position
+    var fwd := -camera.global_transform.basis.z
+    var best: Node = null
+    var best_score := 0.0
+    for m in get_tree().get_nodes_in_group("machine"):
+        var to: Vector3 = m.global_position - from
+        var dist := to.length()
+        if dist < 1.0 or dist > 9.0:
+            continue
+        var score := fwd.dot(to / dist)
+        if score > 0.9 and score > best_score:
+            best_score = score
+            best = m
+    if best == null:
+        _flash("Aim at a machine to dismantle it (X)")
+        return
+    var type := str(best.get("machine_type"))
+    var refund: int = int(MACHINE_COSTS.get(type, 0) * 0.5)
+    var parent := best.get_parent()
+    if parent != null:
+        parent.remove_child(best)
+    placed_machines.erase(best)
+    best.queue_free()
+    credits += refund
+    _update_progression_hud()
+    _flash("Dismantled %s  (+%d cr)" % [type.capitalize(), refund])
 
 func _compute_placement(v: Vector3i, n: Vector3, size: Vector3) -> Dictionary:
     if asteroid == null:
@@ -435,10 +529,13 @@ func _update_hologram() -> void:
     foundation_depth = placement["foundation_depth"]
     var mat: StandardMaterial3D = hologram.material_override as StandardMaterial3D
     if mat != null:
-        if hologram_valid:
-            mat.albedo_color = Color(0.2, 0.9, 0.3, 0.45)
-        else:
+        var cost: int = MACHINE_COSTS.get(selected_machine, 0)
+        if not hologram_valid:
             mat.albedo_color = Color(0.9, 0.2, 0.2, 0.45)
+        elif credits < cost:
+            mat.albedo_color = Color(1.0, 0.55, 0.15, 0.45)
+        else:
+            mat.albedo_color = Color(0.2, 0.9, 0.3, 0.45)
 
 func _place_machine() -> void:
     if hologram == null or not hologram.visible or not hologram_valid:
@@ -543,11 +640,7 @@ func try_collect(mat: int, units: int) -> bool:
     return true
 
 func _mat_name(mat: int) -> String:
-    match mat:
-        2: return "iron ore"
-        3: return "ice"
-        4: return "regolith"
-        _: return "basalt"
+    return Materials.name_of(mat)
 
 # ---- Demolition charges --------------------------------------------------
 func _place_charge() -> void:
@@ -610,7 +703,7 @@ func _create_terminal_ui() -> void:
     add_child(canvas)
     terminal_ui = PanelContainer.new()
     terminal_ui.position = Vector2(520, 220)
-    terminal_ui.custom_minimum_size = Vector2(460, 300)
+    terminal_ui.custom_minimum_size = Vector2(480, 400)
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.03, 0.05, 0.08, 0.96)
     style.border_width_left = 2
@@ -637,9 +730,13 @@ func _create_terminal_ui() -> void:
     terminal_info.add_theme_font_size_override("font_size", 15)
     vb.add_child(terminal_info)
     var sell := Button.new()
-    sell.text = "Sell ingots  (+5 cr each)"
-    sell.pressed.connect(_on_sell)
+    sell.text = "Sell ingots / steel / beams"
+    sell.pressed.connect(_on_sell_processed)
     vb.add_child(sell)
+    terminal_contract_button = Button.new()
+    terminal_contract_button.text = "Deliver charter contract"
+    terminal_contract_button.pressed.connect(_on_deliver_contract)
+    vb.add_child(terminal_contract_button)
     var buy := Button.new()
     buy.text = "Buy demolition charge  (%d cr)" % CHARGE_COST
     buy.pressed.connect(_on_buy_charge)
@@ -671,20 +768,67 @@ func _refresh_terminal() -> void:
     if terminal_info == null:
         return
     var ingots: int = cargo.get(MAT_INGOT, 0)
-    terminal_info.text = "Credits: %d    Ingots: %d    Charges: %d\nDrill Mk %d  ·  range %.1f m  ·  power %.1f" % [credits, ingots, charges, drill_level, drill_range, drill_power]
+    var steel: int = cargo.get(MAT_STEEL, 0)
+    var beams: int = cargo.get(MAT_BEAM, 0)
+    var charter := "COMPLETE  (+%d cr)" % CONTRACT_REWARD if contract_complete else "%d/%d beams delivered" % [contract_delivered, CONTRACT_TARGET]
+    terminal_info.text = "Credits: %d    Charges: %d\nCargo: %d ingot  ·  %d steel  ·  %d beam\nCharter: %s\nDrill Mk %d  ·  range %.1f m  ·  power %.1f" % [
+        credits, charges, ingots, steel, beams, charter, drill_level, drill_range, drill_power]
+    if terminal_contract_button != null:
+        if contract_complete:
+            terminal_contract_button.text = "Charter complete  (+%d cr paid)" % CONTRACT_REWARD
+            terminal_contract_button.disabled = true
+        else:
+            terminal_contract_button.text = "Deliver beams to charter  (%d/%d, +%d cr)" % [
+                contract_delivered + mini(beams, CONTRACT_TARGET - contract_delivered), CONTRACT_TARGET, CONTRACT_REWARD]
+            terminal_contract_button.disabled = beams <= 0
 
-func _on_sell() -> void:
-    var ingots: int = cargo.get(MAT_INGOT, 0)
-    if ingots <= 0:
-        _flash("No ingots to sell")
+func _on_sell_processed() -> void:
+    var total := 0
+    var lines := PackedStringArray()
+    for mat in [MAT_INGOT, MAT_STEEL, MAT_BEAM]:
+        var n: int = cargo.get(mat, 0)
+        if n <= 0:
+            continue
+        var price: int = Materials.sell_price(mat)
+        total += n * price
+        cargo_units -= n
+        cargo.erase(mat)
+        lines.append("%d %s (+%d)" % [n, Materials.name_of(mat), n * price])
+    if total <= 0:
+        _flash("No processed cargo to sell")
         return
-    credits += ingots * 5
-    cargo_units -= ingots
-    cargo.erase(MAT_INGOT)
+    credits += total
     _update_cargo_label()
     _update_progression_hud()
     _refresh_terminal()
-    _flash("Sold %d ingots (+%d cr)" % [ingots, ingots * 5])
+    _flash("Sold %s" % ", ".join(lines))
+
+func _on_deliver_contract() -> void:
+    if contract_complete:
+        _flash("Charter already complete")
+        return
+    var beams: int = cargo.get(MAT_BEAM, 0)
+    if beams <= 0:
+        _flash("No steel beams — build a fabricator")
+        return
+    var need: int = CONTRACT_TARGET - contract_delivered
+    var take: int = mini(beams, need)
+    cargo[MAT_BEAM] = beams - take
+    if cargo[MAT_BEAM] <= 0:
+        cargo.erase(MAT_BEAM)
+    cargo_units -= take
+    contract_delivered += take
+    if contract_delivered >= CONTRACT_TARGET:
+        contract_complete = true
+        credits += CONTRACT_REWARD
+        if beep_player != null:
+            beep_player.play()
+        _flash("CHARTER COMPLETE  +%d cr" % CONTRACT_REWARD)
+    else:
+        _flash("Charter delivery %d/%d beams" % [contract_delivered, CONTRACT_TARGET])
+    _update_cargo_label()
+    _update_progression_hud()
+    _refresh_terminal()
 
 func _on_buy_charge() -> void:
     if credits < CHARGE_COST:
@@ -736,6 +880,13 @@ func _update_progression_hud() -> void:
         charges_label.text = "Charges: %d   Drill Mk %d (%.1f m)" % [charges, drill_level, drill_range]
     if credits_label != null:
         credits_label.text = "Credits: %d" % credits
+    if contract_label != null:
+        if contract_complete:
+            contract_label.text = "Charter: COMPLETE  ·  +%d cr paid" % CONTRACT_REWARD
+            contract_label.modulate = Color(0.5, 1.0, 0.6)
+        else:
+            contract_label.text = "Charter: deliver %d/%d steel beams" % [contract_delivered, CONTRACT_TARGET]
+            contract_label.modulate = Color(0.95, 0.85, 0.45)
 
 func _update_drill_bar() -> void:
     if drill_bar == null:
@@ -755,38 +906,65 @@ func _collect_materials(materials: Dictionary) -> void:
     _update_cargo_label()
 
 func _try_deposit() -> bool:
-    var furnaces = get_tree().get_nodes_in_group("furnace")
-    for f in furnaces:
-        if f.global_position.distance_to(global_position) < 5.0:
-            var ore: int = cargo.get(MAT_IRON, 0)
-            if ore > 0 and f.has_method("add_input"):
-                f.add_input(ore)
-                cargo_units -= ore
-                cargo.erase(MAT_IRON)
-                _update_cargo_label()
-                _flash("%d iron ore -> furnace" % ore)
-                return true
-            if f.has_method("get_output") and f.get_output() > 0:
-                var take: int = mini(f.get_output(), CARGO_CAP - cargo_units)
-                if take > 0:
-                    f.take_output(take)
-                    cargo[MAT_INGOT] = cargo.get(MAT_INGOT, 0) + take
-                    cargo_units += take
-                    _update_cargo_label()
-                    _flash("+%d ingots" % take)
-                else:
-                    _flash("Cargo full")
-                return true
+    var near := _nearest_machine(5.0)
+    if near == null:
+        return false
+    # 1) deposit anything the machine accepts
+    if near.has_method("accepts"):
+        var moved := 0
+        var mats := PackedStringArray()
+        for mat in cargo.keys():
+            if not near.accepts(mat):
+                continue
+            var n: int = cargo.get(mat, 0)
+            if n <= 0:
+                continue
+            if near.add_input(mat, n):
+                cargo_units -= n
+                cargo.erase(mat)
+                moved += n
+                mats.append("%d %s" % [n, Materials.name_of(mat)])
+        if moved > 0:
+            ores_deposited += moved
+            _update_cargo_label()
+            _update_drill_bar()
+            _flash("%s -> %s" % [", ".join(mats), _machine_title(near)])
             return true
-    return false
+    # 2) otherwise collect whatever it has produced
+    if near.has_method("pull_one"):
+        var space: int = CARGO_CAP - cargo_units
+        if space <= 0:
+            _flash("Cargo full")
+            return true
+        var taken := {}
+        while space > 0:
+            var mat: int = near.pull_one()
+            if mat < 0:
+                break
+            cargo[mat] = cargo.get(mat, 0) + 1
+            cargo_units += 1
+            space -= 1
+            taken[mat] = taken.get(mat, 0) + 1
+        if taken.size() > 0:
+            var parts := PackedStringArray()
+            for mat in taken:
+                parts.append("+%d %s" % [taken[mat], Materials.name_of(mat)])
+            _update_cargo_label()
+            _flash(", ".join(parts))
+            return true
+    return true
 
 func _update_cargo_label() -> void:
+    cargo_mass_kg = cargo_units * 10.0
     if cargo_label == null:
         return
-    var iron: int = cargo.get(MAT_IRON, 0)
-    var ice: int = cargo.get(MAT_ICE, 0)
-    var ingots: int = cargo.get(MAT_INGOT, 0)
-    cargo_label.text = "Cargo: %d iron, %d ice, %d ingots  (%d/%d)" % [iron, ice, ingots, cargo_units, CARGO_CAP]
+    var parts := PackedStringArray()
+    for mat in [MAT_IRON, MAT_ICE, MAT_INGOT, MAT_STEEL, MAT_BEAM]:
+        var n: int = cargo.get(mat, 0)
+        if n > 0:
+            parts.append("%d %s" % [n, Materials.name_of(mat)])
+    cargo_label.text = "Cargo: %s  (%d/%d)" % [
+        ", ".join(parts) if parts.size() > 0 else "empty", cargo_units, CARGO_CAP]
 
 func _flash(text: String) -> void:
     if mass_flash != null:

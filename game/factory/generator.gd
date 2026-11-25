@@ -2,6 +2,8 @@ extends Node3D
 
 # Generator: supplies power to machines within a radius (no cable network yet).
 
+var machine_type: String = "generator"
+var is_starter: bool = false
 var power_output: float = 120.0
 var radius: float = 16.0
 
@@ -31,7 +33,7 @@ func _ready() -> void:
     lamp.position = Vector3(0, 1.1, 0)
     add_child(lamp)
     var label := Label3D.new()
-    label.text = "Generator\n120 kW"
+    label.text = ("Starter Generator\n120 kW" if is_starter else "Generator\n120 kW")
     label.position = Vector3(0, 1.6, 0)
     label.font_size = 26
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -39,3 +41,9 @@ func _ready() -> void:
 
 func get_power() -> float:
     return power_output
+
+func serialize() -> Dictionary:
+    return {}
+
+func restore(_data: Dictionary) -> void:
+    pass

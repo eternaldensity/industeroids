@@ -1,8 +1,12 @@
 extends Node3D
 
+const Materials = preload("res://game/factory/materials.gd")
+const MachinePower = preload("res://game/factory/machine_power.gd")
+
 # Mining rig: autonomously removes ore voxels beneath it and exposes output.
 # Needs a generator within range; a belt nearby pulls the output.
 
+var machine_type: String = "mining_rig"
 var power_required: float = 25.0
 var mine_rate: float = 1.0  # voxels per second
 var output: Dictionary = {}  # material id -> units
@@ -55,10 +59,7 @@ func _process(delta: float) -> void:
     _update_label("mining")
 
 func _has_power() -> bool:
-    for g in get_tree().get_nodes_in_group("generator"):
-        if g.global_position.distance_to(global_position) < 16.0:
-            return true
-    return false
+    return MachinePower.has_power(self, global_position, 16.0)
 
 func _mine_one() -> void:
     if asteroid == null:
@@ -80,16 +81,17 @@ func _mine_one() -> void:
     if removed <= 0:
         return
     for mat in asteroid.last_removed_materials:
-        if mat == 2 or mat == 3:  # only ore/ice is worth output
+        if mat == Materials.IRON or mat == Materials.ICE:  # only ore/ice is worth output
             output[mat] = output.get(mat, 0) + asteroid.last_removed_materials[mat]
 
-func take_output(amount: int = 1) -> Dictionary:
-    # returns one unit of whatever is available
+func get_output() -> int:
+    var total := 0
     for mat in output:
-        if output[mat] > 0:
-            output[mat] -= 1
-            return {"mat": mat, "units": 1}
-    return {}
+        total += output[mat]
+    return total
+
+func get_output_items() -> Dictionary:
+    return output.duplicate()
 
 func pull_one() -> int:
     for mat in output:
@@ -103,6 +105,16 @@ func has_output() -> bool:
         if output[mat] > 0:
             return true
     return false
+
+func serialize() -> Dictionary:
+    return {"output": output.duplicate()}
+
+func restore(data: Dictionary) -> void:
+    var raw: Dictionary = data.get("output", {})
+    output = {}
+    for k in raw:
+        output[int(k)] = int(raw[k])
+    _update_label("idle")
 
 func _update_label(state: String) -> void:
     if label == null:

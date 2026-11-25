@@ -1,22 +1,30 @@
 extends Node3D
 
-# Vertical-slice furnace: consumes iron ore, produces iron ingot.
-# Recipe: 20 iron ore -> 20 iron ingot, 12s, 60 kW, 40 kW heat.
-# Runs at a fixed 10 Hz tick (spec: factory sim 10 Hz).
+# Furnace: 10 iron ore + 5 ice -> 8 steel, or 10 iron ore -> 10 ingots.
+# 6 s per cycle, 10 Hz tick, needs a generator within 16 m.
+# Item interface: accepts(mat), add_input(mat, n), pull_one(), get_output().
+
+const Materials = preload("res://game/factory/materials.gd")
+const MachinePower = preload("res://game/factory/machine_power.gd")
 
 const RECIPE_TIME: float = 6.0
-const INPUT_PER_CYCLE: int = 10
-const OUTPUT_PER_CYCLE: int = 10
 const TICK_RATE: float = 10.0
+const INPUT_IRON: int = 10
+const INPUT_ICE: int = 5
+const OUT_INGOT: int = 10
+const OUT_STEEL: int = 8
+const POWER_RADIUS: float = 16.0
 
-var input_ore: int = 0
-var output_ingot: int = 0
+var machine_type: String = "furnace"
+var input_items: Dictionary = {Materials.IRON: 10}
+var output_items: Dictionary = {}
 var progress: float = 0.0
 var processing: bool = false
-
+var powered: bool = true
 var _tick_accum: float = 0.0
 
 var mesh_instance: MeshInstance3D
+var glow_mesh: MeshInstance3D
 var label: Label3D
 
 func _ready() -> void:
@@ -27,69 +35,139 @@ func _ready() -> void:
     box.size = Vector3(2, 2, 2)
     mesh_instance.mesh = box
     var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.8, 0.4, 0.15)
+    mat.albedo_color = Color(0.75, 0.38, 0.15)
     mat.roughness = 0.7
     mesh_instance.material_override = mat
     add_child(mesh_instance)
 
+    glow_mesh = MeshInstance3D.new()
+    var grate := BoxMesh.new()
+    grate.size = Vector3(1.2, 0.5, 0.05)
+    glow_mesh.mesh = grate
+    var gmat := StandardMaterial3D.new()
+    gmat.albedo_color = Color(1.0, 0.55, 0.2)
+    gmat.emission_enabled = true
+    gmat.emission = Color(1.0, 0.45, 0.12)
+    gmat.emission_energy_multiplier = 0.5
+    glow_mesh.material_override = gmat
+    glow_mesh.position = Vector3(0, -0.15, 1.01)
+    add_child(glow_mesh)
+
     label = Label3D.new()
-    label.text = "Furnace: idle"
-    label.position = Vector3(0, 1.5, 0)
-    label.font_size = 32
+    label.position = Vector3(0, 1.6, 0)
+    label.font_size = 26
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
+    _update_label()
 
-    input_ore = 10
+func accepted_materials() -> Array:
+    return [Materials.IRON, Materials.ICE]
+
+func accepts(mat: int) -> bool:
+    return mat == Materials.IRON or mat == Materials.ICE
+
+func add_input(mat: int, amount: int = 1) -> bool:
+    if not accepts(mat) or amount <= 0:
+        return false
+    input_items[mat] = input_items.get(mat, 0) + amount
+    return true
+
+func add_item(mat: int, amount: int = 1) -> bool:
+    return add_input(mat, amount)
+
+func pull_one() -> int:
+    for mat in output_items:
+        if output_items[mat] > 0:
+            output_items[mat] -= 1
+            return mat
+    return -1
+
+func get_output() -> int:
+    var total := 0
+    for mat in output_items:
+        total += output_items[mat]
+    return total
+
+func get_output_items() -> Dictionary:
+    return output_items.duplicate()
+
+func get_input() -> int:
+    return input_items.get(Materials.IRON, 0)
+
+func get_input_items() -> Dictionary:
+    return input_items.duplicate()
 
 func _process(delta: float) -> void:
+    powered = MachinePower.has_power(self, global_position, POWER_RADIUS)
     _tick_accum += delta
     var tick_dt := 1.0 / TICK_RATE
     while _tick_accum >= tick_dt:
         _tick_accum -= tick_dt
-        _tick(tick_dt)
+        if powered:
+            _tick(tick_dt)
+    if glow_mesh != null and glow_mesh.material_override is StandardMaterial3D:
+        var em: StandardMaterial3D = glow_mesh.material_override
+        var energy := 0.5
+        if processing:
+            energy += 1.4 * progress
+        em.emission_energy_multiplier = energy
     _update_label()
 
 func _tick(tick_dt: float) -> void:
-    if input_ore >= INPUT_PER_CYCLE:
-        if not processing:
-            processing = true
-            progress = 0.0
-        progress += tick_dt / RECIPE_TIME
-        if progress >= 1.0:
-            input_ore -= INPUT_PER_CYCLE
-            output_ingot += OUTPUT_PER_CYCLE
-            progress = 0.0
-            if input_ore < INPUT_PER_CYCLE:
-                processing = false
-
-    else:
+    var iron: int = input_items.get(Materials.IRON, 0)
+    if iron < INPUT_IRON:
         processing = false
         progress = 0.0
+        return
+    if not processing:
+        processing = true
+        progress = 0.0
+    progress += tick_dt / RECIPE_TIME
+    if progress < 1.0:
+        return
+    progress = 0.0
+    input_items[Materials.IRON] = iron - INPUT_IRON
+    var ice: int = input_items.get(Materials.ICE, 0)
+    if ice >= INPUT_ICE:
+        input_items[Materials.ICE] = ice - INPUT_ICE
+        output_items[Materials.STEEL] = output_items.get(Materials.STEEL, 0) + OUT_STEEL
+    else:
+        output_items[Materials.INGOT] = output_items.get(Materials.INGOT, 0) + OUT_INGOT
+    if input_items.get(Materials.IRON, 0) < INPUT_IRON:
+        processing = false
 
 func _update_label() -> void:
     if label == null:
         return
-    var state := "processing %.0f%%" % (progress * 100.0) if processing else "idle"
-    label.text = "Furnace [%s]\nin: %d ore  out: %d ingot" % [state, input_ore, output_ingot]
+    var iron: int = input_items.get(Materials.IRON, 0)
+    var ice: int = input_items.get(Materials.ICE, 0)
+    var ingot: int = output_items.get(Materials.INGOT, 0)
+    var steel: int = output_items.get(Materials.STEEL, 0)
+    var state := "%.0f%%" % (progress * 100.0) if processing else "idle"
+    if not powered:
+        state = "NO POWER"
+    label.text = "Furnace [%s]\nin %d iron %d ice  ·  out %d ingot %d steel" % [state, iron, ice, ingot, steel]
 
-func get_input() -> int:
-    return input_ore
+# ---- save/load -----------------------------------------------------------
+func serialize() -> Dictionary:
+    return {
+        "input": input_items.duplicate(),
+        "output": output_items.duplicate(),
+        "progress": progress,
+        "processing": processing,
+    }
 
-func get_output() -> int:
-    return output_ingot
-
-func add_input(amount: int) -> void:
-    input_ore += amount
-
-func pull_one() -> int:
-    if output_ingot > 0:
-        output_ingot -= 1
-        _update_label()
-        return 5  # ingot material id
-    return -1
-
-func take_output(amount: int) -> int:
-    var take := mini(amount, output_ingot)
-    output_ingot -= take
+func restore(data: Dictionary) -> void:
+    input_items = data.get("input", input_items).duplicate()
+    # JSON turns numeric keys into strings; normalise back to ints.
+    input_items = _int_keys(input_items)
+    output_items = _int_keys(data.get("output", {}).duplicate())
+    progress = data.get("progress", 0.0)
+    processing = data.get("processing", false)
     _update_label()
-    return take
+
+func _int_keys(d: Dictionary) -> Dictionary:
+    var out := {}
+    for k in d:
+        out[int(k)] = int(d[k])
+    return out

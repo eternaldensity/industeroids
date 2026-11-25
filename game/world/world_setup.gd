@@ -47,6 +47,18 @@ func _setup() -> void:
     parent.add_child(furnace)
     furnace.global_position = Vector3(chosen.x + 1.0, top + 2.0, chosen.y + 1.0)
 
+    # starter generator: powers the furnace until the player builds a grid
+    var GeneratorScript = load("res://game/factory/generator.gd")
+    var generator = GeneratorScript.new()
+    generator.is_starter = true
+    parent.add_child(generator)
+    var gx: int = chosen.x - 3
+    var gz: int = chosen.y + 1
+    var g_top: int = _top_at(ast, gx, gz)
+    if g_top == -9999:
+        g_top = top
+    generator.global_position = Vector3(gx + 0.5, g_top + 2.0, gz + 0.5)
+
     # terminal a couple of metres away on the same flat-ish shelf
     var TerminalScript = load("res://game/factory/terminal.gd")
     var terminal = TerminalScript.new()
@@ -55,4 +67,5 @@ func _setup() -> void:
     if t_top == -9999:
         t_top = top
     terminal.global_position = Vector3(chosen.x + 4.5, t_top + 1.9, chosen.y + 0.5)
-    print("World setup: furnace at %s, terminal at %s" % [str(furnace.global_position), str(terminal.global_position)])
+    print("World setup: furnace at %s, terminal at %s, starter generator at %s" % [
+        str(furnace.global_position), str(terminal.global_position), str(generator.global_position)])

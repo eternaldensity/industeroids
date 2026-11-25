@@ -1,22 +1,24 @@
 extends Node
 
-# Simple tutorial manager for the vertical slice.
-# Shows step-by-step objectives on screen. Advances when the player completes each step.
+# Tutorial / objective chain for the vertical slice.
+# Each step advances from real player state, not timers, so it teaches the
+# actual loop: scan -> drill -> collect -> smelt -> sell -> automate -> refine
+# -> assemble -> deliver the charter contract.
+
+const Materials = preload("res://game/factory/materials.gd")
 
 var steps: Array[Dictionary] = [
     {"text": "1. Hold Q to scan. Red patches are iron, blue are ice.", "done": false},
-    {"text": "2. Hold LMB to drill. It takes time — the bar under the crosshair fills.", "done": false},
-    {"text": "3. Walk over the dropped ore chunks to vacuum them into cargo.", "done": false},
-    {"text": "4. Take ore to the furnace and press E to deposit. It smelts in 6 s.", "done": false},
-    {"text": "5. Press E again at the furnace to collect ingots, then T at the terminal to sell them.", "done": false},
-    {"text": "6. Buy a demolition charge (G to place, H to detonate) or upgrade your drill at the terminal.", "done": false},
-    {"text": "Tutorial complete! Build, automate, and chase better ore.", "done": false},
+    {"text": "2. Hold LMB to drill. Hardness sets the time; the bar under the crosshair fills.", "done": false},
+    {"text": "3. Walk over the dropped chunks to vacuum them into cargo.", "done": false},
+    {"text": "4. Take ore to the furnace and press E. Ice + iron smelts into steel.", "done": false},
+    {"text": "5. Press E again at the furnace to collect ingots, then T at the terminal to sell.", "done": false},
+    {"text": "6. Build automation: B, then 2 = mining rig, 3 = belt. The starter generator powers them.", "done": false},
+    {"text": "7. Build a fabricator (B, then 6). It turns 4 steel into 2 beams.", "done": false},
+    {"text": "8. Deliver 6 steel beams at the terminal (T) to complete the charter.", "done": false},
 ]
 
 var current_step: int = 0
-var step_timer: float = 0.0
-var step_complete: bool = false
-
 var label: Label
 var asteroid: Node
 var player: Node
@@ -40,50 +42,50 @@ func _setup() -> void:
             hud.add_child(label)
     _update_label()
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
     if current_step >= steps.size():
-        if label:
-            label.text = "Tutorial complete! Explore, build, experiment."
         return
-    step_timer += delta
     _check_step()
     _update_label()
 
 func _check_step() -> void:
-    if current_step >= steps.size():
+    if current_step >= steps.size() or player == null:
         return
     match current_step:
         0:
-            # scan: just wait 3s
-            if step_timer > 3.0:
+            if player.scan_strength > 0.5:
                 _advance()
         1:
-            # drill 20 units: check if player has drilled
             if asteroid != null and asteroid.get_removed_mass_t() > 1.0:
                 _advance()
         2:
-            # carry ore to furnace: wait 5s
-            if step_timer > 5.0:
+            if player.cargo_units > 0:
                 _advance()
         3:
-            # build mode: check if any furnace was placed
-            var furnaces = get_tree().get_nodes_in_group("furnace")
-            if furnaces.size() > 1:  # more than the one in main.tscn
+            if player.ores_deposited > 0:
                 _advance()
         4:
-            # shaped charge: check if removed mass > 50t
-            if asteroid != null and asteroid.get_removed_mass_t() > 50.0:
+            if player.credits > 60:
                 _advance()
         5:
-            # save/load: wait 3s
-            if step_timer > 3.0:
+            if get_tree().get_nodes_in_group("mining_rig").size() > 0 \
+                    and get_tree().get_nodes_in_group("belt").size() > 0:
                 _advance()
         6:
-            _advance()
+            if _has_steel():
+                _advance()
+        7:
+            if player.contract_complete:
+                _advance()
+
+func _has_steel() -> bool:
+    for f in get_tree().get_nodes_in_group("furnace"):
+        if f.has_method("get_output_items") and f.get_output_items().get(Materials.STEEL, 0) > 0:
+            return true
+    return player.cargo.get(Materials.STEEL, 0) > 0
 
 func _advance() -> void:
     current_step += 1
-    step_timer = 0.0
     _update_label()
 
 func _update_label() -> void:
@@ -92,4 +94,4 @@ func _update_label() -> void:
     if current_step < steps.size():
         label.text = steps[current_step]["text"]
     else:
-        label.text = "Tutorial complete! Explore, build, experiment."
+        label.text = "CHARTER COMPLETE. Expand the factory, upgrade the drill, chase richer ore."

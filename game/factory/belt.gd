@@ -1,7 +1,11 @@
 extends Node3D
 
+const Materials = preload("res://game/factory/materials.gd")
+
 # Conveyor belt Mk I (240 u/min). Pulls items from an adjacent machine's output,
 # carries them visibly, and deposits into a machine (or the next belt) at the end.
+
+var machine_type: String = "belt"
 
 const RATE_U_MIN: float = 240.0
 const ITEM_SPACING: float = 0.5
@@ -34,6 +38,22 @@ func _ready() -> void:
     mat.albedo_color = Color(0.3, 0.3, 0.35)
     mat.roughness = 0.8
     belt_mesh.material_override = mat
+    # direction arrow: belts flow from -Z to +Z (poll at start, deliver at end)
+    var arrow := MeshInstance3D.new()
+    var cone := CylinderMesh.new()
+    cone.top_radius = 0.0
+    cone.bottom_radius = 0.22
+    cone.height = 0.45
+    arrow.mesh = cone
+    var amat := StandardMaterial3D.new()
+    amat.albedo_color = Color(1.0, 0.8, 0.2)
+    amat.emission_enabled = true
+    amat.emission = Color(0.9, 0.65, 0.1)
+    amat.emission_energy_multiplier = 0.5
+    arrow.material_override = amat
+    arrow.position = Vector3(0, 0.18, 1.65)
+    arrow.rotation_degrees.x = 90.0
+    add_child(arrow)
     label = Label3D.new()
     label.text = "Belt Mk I: 240 u/min"
     label.position = Vector3(0, 0.5, 0)
@@ -69,38 +89,36 @@ func _process(delta: float) -> void:
 
 func _try_pull_from_machine() -> bool:
     var belt_start_world := global_position + start_pos
-    var best: Node = null
-    var best_dist: float = 3.5
+    var candidates: Array[Dictionary] = []
     for m in get_tree().get_nodes_in_group("machine"):
-        if m == self:
-            continue
-        if not m.has_method("pull_one"):
+        if m == self or not m.has_method("pull_one"):
             continue
         var d: float = m.global_position.distance_to(belt_start_world)
-        if d < best_dist:
-            best_dist = d
-            best = m
-    if best == null:
-        return false
-    var mat: int = best.pull_one()
-    if mat < 0:
-        return false
-    _spawn_item(mat)
-    return true
+        if d < 3.5:
+            candidates.append({"node": m, "d": d})
+    candidates.sort_custom(func(a, b): return a["d"] < b["d"])
+    for c in candidates:
+        var mat: int = c["node"].pull_one()
+        if mat >= 0:
+            _spawn_item(mat)
+            return true
+    return false
 
 func _deposit_into_machine(mat: int) -> void:
     var belt_end_world := global_position + end_pos
     var best: Node = null
     var best_dist: float = 3.0
     for f in get_tree().get_nodes_in_group("machine"):
-        if f == self:
+        if f == self or not f.has_method("add_input"):
+            continue
+        if f.has_method("accepts") and not f.accepts(mat):
             continue
         var d: float = f.global_position.distance_to(belt_end_world)
         if d < best_dist:
             best_dist = d
             best = f
-    if best != null and best.has_method("add_input"):
-        best.add_input(1)
+    if best != null:
+        best.add_input(mat, 1)
         return
     var best_belt: Node = null
     var best_belt_dist: float = 2.0
@@ -131,8 +149,4 @@ func _spawn_item(mat: int) -> void:
     items.append({"pos": 0.0, "mesh": mesh, "mat": mat})
 
 func _mat_color(mat: int) -> Color:
-    match mat:
-        2: return Color(0.75, 0.35, 0.2)
-        3: return Color(0.55, 0.8, 0.95)
-        5: return Color(0.8, 0.8, 0.85)
-        _: return Color(0.55, 0.5, 0.42)
+    return Materials.color_of(mat)

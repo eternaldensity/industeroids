@@ -1,18 +1,21 @@
 extends Node3D
 
-# In-world machine panel: shows furnace state when player looks at it.
-# Press E to interact. Displays recipe, rate, input/output, power, heat.
+# In-world look-at machine panel. Shows live state for the machine the player
+# is aiming at (no physics colliders needed on machines).
+
+const Materials = preload("res://game/factory/materials.gd")
 
 var target_machine: Node = null
 var panel: Label3D = null
-var interact_range: float = 3.0
+var look_range: float = 9.0
 
 func _ready() -> void:
     panel = Label3D.new()
     panel.text = ""
-    panel.font_size = 24
+    panel.font_size = 22
     panel.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     panel.visible = false
+    panel.no_depth_test = true
     add_child(panel)
 
 func _process(_delta: float) -> void:
@@ -28,39 +31,61 @@ func _update_target() -> void:
         _hide_panel()
         return
     var from: Vector3 = cam.global_position
-    var to: Vector3 = from + (-cam.global_transform.basis.z) * interact_range
-    var space := get_world_3d().direct_space_state
-    if space == null:
+    var fwd: Vector3 = -cam.global_transform.basis.z
+    var best: Node = null
+    var best_score := 0.0
+    for m in get_tree().get_nodes_in_group("machine"):
+        var to: Vector3 = m.global_position - from
+        var dist := to.length()
+        if dist < 1.0 or dist > look_range:
+            continue
+        var score := fwd.dot(to / dist)
+        if score < 0.82:
+            continue
+        if score > best_score:
+            best_score = score
+            best = m
+    if best == null:
         _hide_panel()
         return
-    var q := PhysicsRayQueryParameters3D.create(from, to)
-    var hit := space.intersect_ray(q)
-    if hit.is_empty():
-        _hide_panel()
-        return
-    var collider = hit.collider
-    if collider == null or not collider.is_in_group("machine"):
-        _hide_panel()
-        return
-    target_machine = collider
-    _show_panel(collider, hit.position)
+    target_machine = best
+    _show_panel(best)
 
-func _show_panel(machine: Node, pos: Vector3) -> void:
+func _show_panel(machine: Node) -> void:
     if panel == null:
         return
     panel.visible = true
-    panel.global_position = pos + Vector3(0, 1.5, 0)
-    var text := ""
-    if machine.has_method("get_input") and machine.has_method("get_output"):
-        text = "Furnace\n"
-        text += "Input: %d ore\n" % machine.get_input()
-        text += "Output: %d ingot\n" % machine.get_output()
-        text += "Recipe: 20 ore -> 20 ingot (12s)\n"
-        text += "Power: 60 kW  Heat: 40 kW"
+    var up: Vector3 = Vector3.UP
+    var player = get_tree().get_first_node_in_group("player")
+    if player != null:
+        up = player.global_transform.basis.y
+    panel.global_position = machine.global_position + up * 1.8
+    var kind := str(machine.get("machine_type")) if machine.get("machine_type") != null else "machine"
+    var lines := PackedStringArray([kind.capitalize()])
+    if machine.has_method("get_input_items"):
+        lines.append("In: " + _fmt(machine.get_input_items()))
+    if machine.has_method("get_output_items"):
+        lines.append("Out: " + _fmt(machine.get_output_items()))
     elif machine.has_method("get_output"):
-        text = "Storage\n"
-        text += "Items: %d" % machine.get_output()
-    panel.text = text
+        lines.append("Stored: %d" % machine.get_output())
+    if "powered" in machine:
+        lines.append("Power: %s" % ("OK" if machine.powered else "NO POWER"))
+    if kind == "generator":
+        lines.append("%.0f kW · 16 m radius" % machine.get_power())
+    if kind == "furnace":
+        lines.append("10 iron + 5 ice -> 8 steel")
+    elif kind == "fabricator":
+        lines.append("4 steel -> 2 beams")
+    panel.text = "\n".join(lines)
+
+func _fmt(inv: Dictionary) -> String:
+    if inv.is_empty():
+        return "empty"
+    var parts := PackedStringArray()
+    for mat in inv:
+        if inv[mat] > 0:
+            parts.append("%d %s" % [inv[mat], Materials.name_of(mat)])
+    return ", ".join(parts) if parts.size() > 0 else "empty"
 
 func _hide_panel() -> void:
     if panel != null:

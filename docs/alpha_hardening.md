@@ -90,7 +90,7 @@ Host-side checks added:
 ## 6. Remaining hardening / Alpha gate
 
 - Full host-authoritative movement and inventory generation (first cargo snapshot and transform updates are still client-supplied).
-- Interest management at sector scale and a 4-client bandwidth/50-machine soak.
+- Interest management at sector scale (machine-state filtering and a 4-client/50-machine soak are implemented and verified).
 - Host migration and save transfer (automatic reconnect/resume is implemented; migrating host authority is not).
 - Permissions/anti-cheat telemetry and richer rejection feedback.
 - Content sweep toward 3 sectors / 50 machines / 120 recipes for the Alpha gate.

@@ -411,7 +411,7 @@ save_<id>/
 - Alpha Phase 5 adds copper/silicon ore thresholds/compositions and Rust vertex colors (`industeroids_native_v4.dll`), three data-driven electronics processors, and build-page selection.
 - Hardening adds host-authoritative crew buys/upgrades/charges/sells and jettison, a host cargo mirror for deposits/collects/pickups/contracts, range/rate limits for edits/builds/interactions, client edit rollback, automatic reconnect/resume, atomic save+backup recovery, and `--host`/`--join` CLI bootstrapping.
 - `ClaimManager` now owns initial-claim creation; `WorldSetup` was removed.
-- Remaining: full server-side inventory/movement, interest management at sector scale, host migration/save transfer, 4-client soak.
+- Remaining: full server-side inventory/movement, interest management at sector scale, host migration/save transfer.
 
 ### 12.2 Replication
 | Data | Rate | Method |

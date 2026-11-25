@@ -94,6 +94,12 @@ Recommended splits, in order:
 - `tools/coop_smoke.py`: locates Godot, runs both processes, checks tokens and errors.
 
 ### R3 — Stronger server-side authority (partial)
+- Client transform positions clamped to 30 m/s; cargo snapshots ignored for 1 s after an action.
 - Client transform positions are clamped to a 30 m/s envelope against the host-known last position.
 - Client cargo snapshots are ignored for 1 s after an accepted action so the host mirror stays authoritative.
 - Full server-side movement simulation and inventory generation remain open.
+
+### R4 — Interest management and soak (done)
+- Machine state broadcasts already filtered to a 120 m per-peer radius; added `INTEREST_RADIUS_M` constant and periodic `NETSTAT` logging (peers, calls, states, avg states/call).
+- Added `tests/godot/test_soak_host.gd` + `test_soak_client.gd` and `tools/soak_smoke.py` running 1 host + 4 clients with 50 machines.
+- Verified `SOAK_OK`: 4 clients, ~50 machines synced, ~130 fps, ~52 states/call, no errors.

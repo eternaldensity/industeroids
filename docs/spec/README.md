@@ -1,8 +1,8 @@
 # Industeroids — Game Specification
 
-**Version:** 0.2.4 (Alpha Phase 1 content, Phase 2 persistent claims, Phase 3 co-op + shared pickups/charges/belt visuals)
+**Version:** 0.2.5 (Alpha Phases 1–4: content, claims, co-op, art/audio/onboarding)
 **Date:** 2026-11-25
-**Status:** Vertical slice complete; Alpha Phases 1–3 implemented and verified (Cold Forge, persistent claims/travel, co-op foundation). See `docs/vertical_slice.md`, `docs/alpha.md`, `docs/alpha_a2.md`, and `docs/alpha_a3.md`.
+**Status:** Vertical slice complete; Alpha Phases 1–4 implemented and verified (Cold Forge, persistent claims/travel, co-op foundation, art/audio/onboarding). See `docs/vertical_slice.md`, `docs/alpha.md`, `docs/alpha_a2.md`, `docs/alpha_a3.md`, and `docs/alpha_a4.md`.
 
 > **The rock is the factory. The factory has mass.**
 
@@ -51,6 +51,7 @@ Research inputs are in `../research/`; derived data is in `../../data/`.
 | Playable Alpha Phase 1 | 10 machines, 10 materials, 4 data processors, 2 contracts |
 | Playable Alpha Phase 2 | 3 persistent claim profiles, Claim Board (`M`), per-claim save state |
 | Playable Alpha Phase 3 | host/join co-op (`C`), remote players, shared voxel edits/machines, shared pickups/charges, belt visuals |
+| Playable Alpha Phase 4 | machine art kit, 11 procedural audio files, blast/drill/scan VFX, deploy/onboarding polish |
 | Technologies | 90–130 (target 110) |
 | Raw resources | 15 (8 families) |
 | Backbone intermediates | 5 |

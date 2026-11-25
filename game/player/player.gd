@@ -6,6 +6,7 @@ extends CharacterBody3D
 # B: build mode.  R: rotate hologram.  1-9/0: select machine.  F5/F9: save/load.
 
 const Materials = preload("res://game/factory/materials.gd")
+const VFX = preload("res://game/world/vfx.gd")
 
 const WALK_SPEED: float = 3.6
 const SPRINT_SPEED: float = 5.5
@@ -108,6 +109,8 @@ var coop_ip: LineEdit
 var coop_host_button: Button
 var coop_join_button: Button
 var coop_leave_button: Button
+var welcome_panel: PanelContainer
+var welcome_open: bool = true
 var contract_label: Label
 var forge_label: Label
 var contract_delivered: int = 0
@@ -133,6 +136,7 @@ var spin_label: Label
 var removed_label: Label
 var mass_flash: Label
 var beep_player: AudioStreamPlayer
+var audio: Node = null
 var crosshair: Label
 var cargo_label: Label
 var interact_panel: PanelContainer
@@ -173,6 +177,7 @@ func _ready() -> void:
     removed_label = $HUD/StatsPanel/VBox/RemovedLabel
     mass_flash = $HUD/MassFlash
     beep_player = $BeepPlayer if has_node("BeepPlayer") else null
+    audio = get_node_or_null("/root/AudioManager")
     crosshair = $HUD/Crosshair if has_node("HUD/Crosshair") else null
     cargo_label = $HUD/StatsPanel/VBox/CargoLabel if has_node("HUD/StatsPanel/VBox/CargoLabel") else null
     interact_panel = $HUD/InteractPanel if has_node("HUD/InteractPanel") else null
@@ -207,11 +212,14 @@ func _ready() -> void:
     _create_inventory_ui()
     _create_claim_board_ui()
     _create_coop_ui()
+    welcome_panel = $HUD/WelcomePanel if has_node("HUD/WelcomePanel") else null
+    if welcome_panel != null:
+        welcome_panel.visible = true
     var net := _network()
     if net != null:
         net.status_changed.connect(_on_net_status_changed)
         net.players_changed.connect(_on_net_players_changed)
-    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _machine_size(name: String) -> Vector3:
     return MACHINE_SIZES.get(name, Vector3(2, 2, 2))
@@ -262,6 +270,11 @@ func _create_hologram() -> void:
     _update_hologram_arrow()
 
 func _input(event: InputEvent) -> void:
+    if welcome_open:
+        if (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
+            _dismiss_welcome()
+            get_viewport().set_input_as_handled()
+        return
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         var up := body_basis.y
         body_basis = body_basis.rotated(up, -event.relative.x * MOUSE_SENS).orthonormalized()
@@ -338,7 +351,7 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var ui_open := inventory_open or terminal_open or claim_open or coop_open
+    var ui_open := inventory_open or terminal_open or claim_open or coop_open or welcome_open
     var input_dir := Vector2.ZERO
     if not ui_open:
         input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -384,8 +397,12 @@ func _physics_process(delta: float) -> void:
     var scanning := not ui_open and Input.is_physical_key_pressed(KEY_Q)
     var scan_target := 1.0 if scanning else 0.0
     scan_strength = move_toward(scan_strength, scan_target, delta * (3.0 if scanning else 1.5))
-    if scanning and not was_scanning and beep_player != null:
-        beep_player.play()
+    if scanning and not was_scanning:
+        if audio != null:
+            audio.play_scan()
+            VFX.scan_pulse(asteroid, global_position)
+        elif beep_player != null:
+            beep_player.play()
     if asteroid != null and asteroid.has_method("set_scan"):
         asteroid.set_scan(scan_strength, global_position, 30.0)
     _update_scan_hud()
@@ -426,7 +443,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open:
+    if inventory_open or terminal_open or claim_open or coop_open or welcome_open:
         interact_panel.visible = false
         return
     if build_mode:
@@ -470,7 +487,7 @@ func _update_interact_prompt() -> void:
 func _update_crosshair() -> void:
     if crosshair == null or asteroid == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open:
+    if inventory_open or terminal_open or claim_open or coop_open or welcome_open:
         crosshair.visible = false
         return
     crosshair.visible = true
@@ -734,14 +751,18 @@ func _place_machine() -> void:
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or inventory_open or terminal_open or claim_open or coop_open or asteroid == null:
+    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
+        if audio != null:
+            audio.set_drill(false)
         return
     if not (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or debug_drill_hold):
         if drill_progress > 0.0:
             drill_progress = 0.0
             _update_drill_bar()
+        if audio != null:
+            audio.set_drill(false)
         return
     var from := camera.global_position
     var to := from + (-camera.global_transform.basis.z) * drill_range
@@ -749,6 +770,8 @@ func _update_drill(delta: float) -> void:
     if hit.is_empty():
         drill_progress = 0.0
         _update_drill_bar()
+        if audio != null:
+            audio.set_drill(false)
         return
     var v: Vector3i = hit["voxel"]
     if v != drill_target:
@@ -756,6 +779,8 @@ func _update_drill(delta: float) -> void:
         drill_progress = 0.0
     var mat: int = asteroid.get_voxel(v.x, v.y, v.z)
     var hardness: float = asteroid.hardness_of(mat)
+    if audio != null:
+        audio.set_drill(true, hardness)
     drill_progress += (drill_power / hardness) * delta
     _update_drill_bar()
     if drill_progress >= 1.0:
@@ -771,6 +796,9 @@ func _break_voxel(v: Vector3i, mat: int) -> void:
     var dt := Time.get_ticks_msec() - t0
     if removed > 0:
         _spawn_pickup(center, mat, 1)
+        if audio != null:
+            audio.play_break(center, 0.9 + float(mat) * 0.04)
+        VFX.drill_chips(asteroid, center, Materials.color_of(mat))
         _update_hud()
         _flash_mass(removed, dt, spin_before)
 
@@ -797,6 +825,8 @@ func try_collect(mat: int, units: int) -> bool:
     cargo[mat] = cargo.get(mat, 0) + units
     cargo_units += units
     _update_cargo_label()
+    if audio != null:
+        audio.play_pickup()
     _flash("+%d %s" % [units, _mat_name(mat)])
     return true
 
@@ -835,6 +865,8 @@ func _place_charge() -> void:
     placed_charges.append(c)
     charges -= 1
     _update_progression_hud()
+    if audio != null:
+        audio.play_charge_arm(c.global_position)
     if net != null and net.is_host():
         net.register_charge(c)
     _flash("Charge placed (%d left) — H to detonate" % charges)
@@ -866,6 +898,12 @@ func _detonate_charges_host() -> void:
         var t0 := Time.get_ticks_msec()
         var removed: int = asteroid.drill_sphere(pos, CHARGE_BLAST)
         var dt := Time.get_ticks_msec() - t0
+        if audio != null:
+            audio.play_explosion(pos)
+        VFX.blast(asteroid, pos, CHARGE_BLAST)
+        var net_fx := _network()
+        if net_fx != null and net_fx.is_host():
+            net_fx.broadcast_blast_fx(pos, CHARGE_BLAST)
         if removed > 0:
             _scatter_drops(pos, asteroid.last_removed_materials)
             _update_hud()
@@ -879,6 +917,17 @@ func _scatter_drops(pos: Vector3, materials: Dictionary) -> void:
         var per: int = int(ceil(float(count) / pickups))
         for i in range(pickups):
             _spawn_pickup(pos + Vector3(randf_range(-2, 2), randf_range(-1, 2), randf_range(-2, 2)), mat, per)
+
+func _dismiss_welcome() -> void:
+    if not welcome_open:
+        return
+    welcome_open = false
+    if welcome_panel != null:
+        welcome_panel.visible = false
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    if audio != null:
+        audio.play_click()
+    _flash("Welcome to Cinder Shelf 7 — hold Q to scan.")
 
 func _claim_manager() -> Node:
     return get_node_or_null("/root/ClaimManager")
@@ -1895,7 +1944,9 @@ func _on_deliver_contract() -> void:
         contract_complete = true
         credits += CONTRACT_REWARD
         credits_earned += CONTRACT_REWARD
-        if beep_player != null:
+        if audio != null:
+            audio.play_success()
+        elif beep_player != null:
             beep_player.play()
         _flash("CHARTER COMPLETE  +%d cr" % CONTRACT_REWARD)
     else:

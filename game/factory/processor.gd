@@ -7,6 +7,7 @@ extends Node3D
 
 const Materials = preload("res://game/factory/materials.gd")
 const MachinePower = preload("res://game/factory/machine_power.gd")
+const MachineKit = preload("res://game/factory/machine_kit.gd")
 
 const TICK_RATE: float = 10.0
 const POWER_RADIUS: float = 16.0
@@ -84,6 +85,23 @@ func _ready() -> void:
     label.font_size = 24
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
+    MachineKit.add_base(self, body_size, accent_color.darkened(0.6))
+    MachineKit.add_bolts(self, body_size)
+    MachineKit.add_stripes(self, body_size)
+    MachineKit.add_status_light(self, body_size, accent_color)
+    MachineKit.add_vent(self, body_size, Vector3(0, 0.15, body_size.z * 0.5 + 0.03))
+    match machine_type:
+        "crusher":
+            MachineKit.add_hopper(self, body_size, accent_color.darkened(0.15))
+            MachineKit.add_pipe(self, Vector3(-0.72, -0.2, -0.65), 0.10, 0.8, Color(0.3, 0.32, 0.36))
+        "arc_furnace":
+            MachineKit.add_pipe(self, Vector3(-0.48, body_size.y * 0.5 + 0.35, 0), 0.16, 0.8, Color(0.9, 0.35, 0.10))
+            MachineKit.add_pipe(self, Vector3(0.48, body_size.y * 0.5 + 0.35, 0), 0.16, 0.8, Color(0.9, 0.35, 0.10))
+            MachineKit.add_pipe(self, Vector3(-0.80, 0.2, -0.55), 0.10, 0.9, Color(0.3, 0.32, 0.36))
+        "assembler":
+            MachineKit.add_side_arms(self, body_size, accent_color)
+        "sinter_press":
+            MachineKit.add_ram(self, body_size, accent_color.darkened(0.2))
     _update_label()
 
 func accepted_materials() -> Array:

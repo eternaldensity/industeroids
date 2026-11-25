@@ -82,6 +82,9 @@
 | Shared pickups | Host-authoritative spawn/collect | `network_manager.gd`, `pickup.gd` | First valid collector wins |
 | Shared charges | Host-authoritative place/detonate | `network_manager.gd`, `player.gd` | H on any peer detonates session charges |
 | Belt visuals | 4 Hz item positions | `network_manager.gd`, `belt.gd` | Clients freeze simulation but render items |
+| Audio set | 11 procedural WAVs, 22,050 Hz mono | `tools/gen_audio.py`, `audio_manager.gd` | Ambience + 3 loops + 7 one-shots |
+| Audio loops | 1 s belt, 2 s drill, 3 s furnace, 12 s ambience | `audio_manager.gd` | Roughly; looped in-engine |
+| Machine status lights | 1 per machine | `machine_kit.gd` | Accent-coded by family |
 
 ---
 

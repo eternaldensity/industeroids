@@ -4,6 +4,7 @@ extends Node3D
 # and a belt leaving it can pull items back out (useful as a buffer).
 
 const Materials = preload("res://game/factory/materials.gd")
+const MachineKit = preload("res://game/factory/machine_kit.gd")
 
 var machine_type: String = "storage"
 var items: Dictionary = {}
@@ -23,6 +24,10 @@ func _ready() -> void:
     mesh_instance.material_override = mat
     add_child(mesh_instance)
 
+    MachineKit.add_base(self, Vector3(1.5, 1.5, 1.5), Color(0.15, 0.17, 0.20))
+    MachineKit.add_bolts(self, Vector3(1.5, 1.5, 1.5))
+    MachineKit.add_stripes(self, Vector3(1.5, 1.5, 1.5), 0.16)
+    MachineKit.add_status_light(self, Vector3(1.5, 1.5, 1.5), Color(0.3, 0.75, 1.0))
     label = Label3D.new()
     label.position = Vector3(0, 1.2, 0)
     label.font_size = 26

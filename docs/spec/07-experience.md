@@ -271,6 +271,12 @@ See `01-core-loop.md` §8 for the 30-minute beat sheet. UX rules:
 - Baked GI for static interiors + dynamic lights; volumetric shafts in vugs.
 - Shadow/light as gameplay: solar power, heat, hiding, navigation.
 
+### 7.5.1 Alpha Phase 4 art/audio implementation
+- **Machine kit:** reusable low-poly bases, bolts, yellow/black warning stripes, emissive status lights, pipes, vents, cooling fins, hoppers, arc electrodes, assembler arms, sinter rams, and belt rails applied to every machine family.
+- **Procedural audio:** `tools/gen_audio.py` synthesizes 11 WAVs (ambience, drill, furnace, belt, scan, charge arming, explosion, pickup, success, UI click, rock break); `AudioManager` loops ambience/drill/machine beds and fires positional one-shots.
+- **VFX:** primitive blast flash, drill chips, and expanding scan ring (`game/world/vfx.gd`).
+- **Onboarding:** deploy overlay with title/tagline/controls, tutorial `STEP n/9` banner, clean first-scan handoff.
+
 ### 7.5 VFX and tactile game-feel matrix ("The Juice Table")
 Every player verb and factory state drives a coordinated triad of **visual particles/shaders**, **camera/UI micro-motion**, and **structure-borne audio**:
 

@@ -474,7 +474,13 @@ save_<id>/
 - Sleep idle machines, aggregate far belts, cap particles/debris, reduce shadow distance.
 - Dynamic resolution/FSR; quality presets; Steam Deck preset.
 
-### 13.4 Empirical Vertical Slice benchmarks (Godot 4.7.2 + Rust `gdext` 0.5.6)
+### 13.4 Alpha Phase 4 audio/VFX notes
+- `AudioManager` autoload loads 11 synthesized WAVs, loops ambience/drill/machine beds, attaches positional loops by machine type, and plays positional blast/break/charge/pickup one-shots.
+- Machine loops follow powered/processing/item state at runtime; no bespoke audio nodes are required in machine scripts.
+- `vfx.gd` uses primitive meshes and tweens for blast flash, drill chips, and the scan ring; co-op clients run the same cosmetic effects.
+- Keep audio assets imported by Godot (`--headless --editor --quit` generates `.import` files); regenerate with `python3 tools/gen_audio.py`.
+
+### 13.5 Empirical Vertical Slice benchmarks (Godot 4.7.2 + Rust `gdext` 0.5.6)
 | Benchmark | Target Budget | Measured in Vertical Slice | Status |
 |---|---:|---:|---|
 | Full 18 m asteroid Rust greedy mesh rebuild (11,000 verts, 5,500 tris) | ≤50 ms | **10.0–11.3 ms** | Pass (4.5× margin) |

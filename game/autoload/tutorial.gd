@@ -96,6 +96,6 @@ func _update_label() -> void:
     if label == null:
         return
     if current_step < steps.size():
-        label.text = steps[current_step]["text"]
+        label.text = "STEP %d/%d  ·  %s" % [current_step + 1, steps.size(), steps[current_step]["text"]]
     else:
         label.text = "COLD FORGE COMPLETE. The belt is yours — expand, automate, and chase richer rock."

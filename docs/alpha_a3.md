@@ -95,5 +95,5 @@ Same as Alpha A2, plus **C** for the co-op panel. Build mode and X-dismantle wor
 ## 4. Next
 
 - **A3.3:** client machine visual animation, shared crew contracts/economy, anti-cheat/server validation, dedicated server, interest management.
-- **A4:** art/audio pass (machine kits, drill/furnace/belt audio, onboarding polish).
+- **A4:** completed; see [`alpha_a4.md`](alpha_a4.md).
 - **A5:** copper/silicon/electronics content scale.

@@ -5,6 +5,7 @@ extends Node3D
 
 const Materials = preload("res://game/factory/materials.gd")
 const MachinePower = preload("res://game/factory/machine_power.gd")
+const MachineKit = preload("res://game/factory/machine_kit.gd")
 
 const RECIPE_TIME: float = 4.0
 const TICK_RATE: float = 10.0
@@ -57,6 +58,12 @@ func _ready() -> void:
     label.font_size = 26
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
+    MachineKit.add_base(self, Vector3(2, 1.6, 2), Color(0.15, 0.16, 0.18))
+    MachineKit.add_bolts(self, Vector3(2, 1.6, 2))
+    MachineKit.add_stripes(self, Vector3(2, 1.6, 2))
+    MachineKit.add_status_light(self, Vector3(2, 1.6, 2), Color(0.3, 0.9, 0.75))
+    MachineKit.add_pipe(self, Vector3(-0.8, 0.45, -0.5), 0.09, 0.7, Color(0.30, 0.32, 0.36))
+    MachineKit.add_side_arms(self, Vector3(2, 1.6, 2), Color(0.3, 0.9, 0.75))
     _update_label()
 
 func accepted_materials() -> Array:

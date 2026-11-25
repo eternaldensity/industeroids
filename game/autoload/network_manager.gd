@@ -12,6 +12,7 @@ const RemotePlayerScript = preload("res://game/player/remote_player.gd")
 const MachineRegistry = preload("res://game/factory/machine_registry.gd")
 const PickupScript = preload("res://game/world/pickup.gd")
 const ChargeScript = preload("res://game/factory/charge.gd")
+const VFX = preload("res://game/world/vfx.gd")
 
 const DEFAULT_PORT: int = 7777
 const MAX_PLAYERS: int = 4
@@ -504,6 +505,19 @@ func _request_detonate_charges() -> void:
     if p != null and p.has_method("_detonate_charges_host"):
         p._detonate_charges_host()
     broadcast_charges_clear()
+
+func broadcast_blast_fx(pos: Vector3, radius: float) -> void:
+    if is_host() and not multiplayer.get_peers().is_empty():
+        rpc("_blast_fx", pos, radius)
+
+@rpc("authority", "reliable")
+func _blast_fx(pos: Vector3, radius: float) -> void:
+    var ast := get_tree().get_first_node_in_group("asteroid")
+    if ast != null:
+        VFX.blast(ast, pos, radius)
+    var audio := get_node_or_null("/root/AudioManager")
+    if audio != null:
+        audio.play_explosion(pos)
 
 func broadcast_charges_clear() -> void:
     charge_map.clear()

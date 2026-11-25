@@ -40,6 +40,29 @@ func _ready() -> void:
     mat.roughness = 0.8
     belt_mesh.material_override = mat
     # direction arrow: belts flow from -Z to +Z (poll at start, deliver at end)
+    for sx in [-0.30, 0.30]:
+        var rail := MeshInstance3D.new()
+        var rail_box := BoxMesh.new()
+        rail_box.size = Vector3(0.05, 0.10, length)
+        rail.mesh = rail_box
+        var rmat := StandardMaterial3D.new()
+        rmat.albedo_color = Color(0.42, 0.36, 0.18)
+        rmat.metallic = 0.4
+        rmat.roughness = 0.55
+        rail.material_override = rmat
+        rail.position = Vector3(sx, 0.14, 0)
+        add_child(rail)
+    for z in [-1.2, 1.2]:
+        var leg := MeshInstance3D.new()
+        var leg_box := BoxMesh.new()
+        leg_box.size = Vector3(0.10, 0.55, 0.10)
+        leg.mesh = leg_box
+        var lmat := StandardMaterial3D.new()
+        lmat.albedo_color = Color(0.18, 0.19, 0.22)
+        lmat.roughness = 0.8
+        leg.material_override = lmat
+        leg.position = Vector3(0, -0.30, z)
+        add_child(leg)
     var arrow := MeshInstance3D.new()
     var cone := CylinderMesh.new()
     cone.top_radius = 0.0

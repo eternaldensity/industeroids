@@ -1,5 +1,7 @@
 extends Node3D
 
+const MachineKit = preload("res://game/factory/machine_kit.gd")
+
 # Trade / upgrade terminal. Walk up and press T to open the panel.
 # Placed by world_setup.gd on a flat spot near the spawn.
 
@@ -28,6 +30,8 @@ func _ready() -> void:
     screen.position = Vector3(0, 0.2, 0.32)
     add_child(screen)
 
+    MachineKit.add_base(self, Vector3(1.2, 1.8, 0.6), Color(0.12, 0.14, 0.17))
+    MachineKit.add_status_light(self, Vector3(1.2, 1.8, 0.6), Color(0.1, 0.9, 0.7), Vector3(0.45, 0.72, 0.31))
     var label := Label3D.new()
     label.text = "ASSAY TERMINAL\n[T] trade"
     label.position = Vector3(0, 1.1, 0.35)

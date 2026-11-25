@@ -1,5 +1,7 @@
 extends Node3D
 
+const MachineKit = preload("res://game/factory/machine_kit.gd")
+
 # Generator: supplies power to machines within a radius (no cable network yet).
 
 var machine_type: String = "generator"

@@ -16,7 +16,8 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Vertical slice (complete & verified):** [`docs/vertical_slice.md`](docs/vertical_slice.md) — frozen slice baseline
 - **Alpha Phase 1:** [`docs/alpha.md`](docs/alpha.md) — Cold Forge content tier, data-driven processors, new contracts
 - **Alpha Phase 2:** [`docs/alpha_a2.md`](docs/alpha_a2.md) — persistent claims, claim board (`M`), travel, save v3
-- **Alpha Phase 3 (current):** [`docs/alpha_a3.md`](docs/alpha_a3.md) — host/join co-op (`C`), shared world edits/machines, remote players
+- **Alpha Phase 3:** [`docs/alpha_a3.md`](docs/alpha_a3.md) — host/join co-op (`C`), shared world edits/machines, remote players
+- **Alpha Phase 4 (current):** [`docs/alpha_a4.md`](docs/alpha_a4.md) — machine art kit, procedural audio, VFX, welcome/onboarding polish
 
 ## Repository map
 
@@ -48,6 +49,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 12 — Alpha Phase 2: persistent claims, claim board and travel, voxel edit-log save fix
 - [x] Stage 13 — Alpha Phase 3: host-authoritative co-op foundation (ENet, shared edits/machines, remote players)
 - [x] Stage 14 — Alpha Phase 3.2: shared pickups/charges, host detonation, belt visual replication
+- [x] Stage 15 — Alpha Phase 4: machine art kit, procedural audio/VFX, welcome onboarding
 
 ## Quick start for tools
 
@@ -60,6 +62,7 @@ python3 tools/wiki/benchmark.py
 python3 tools/check_docs.py
 python3 tools/balance_check.py
 python3 tools/content_check.py
+python3 tools/gen_audio.py
 python3 -m unittest discover -s tests -v
 ```
 

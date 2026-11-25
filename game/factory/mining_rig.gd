@@ -2,6 +2,7 @@ extends Node3D
 
 const Materials = preload("res://game/factory/materials.gd")
 const MachinePower = preload("res://game/factory/machine_power.gd")
+const MachineKit = preload("res://game/factory/machine_kit.gd")
 
 # Mining rig: autonomously removes ore voxels beneath it and exposes output.
 # Needs a generator within range; a belt nearby pulls the output.
@@ -46,6 +47,12 @@ func _ready() -> void:
     label.font_size = 26
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
+    MachineKit.add_base(self, Vector3(2, 2, 2), Color(0.15, 0.16, 0.18))
+    MachineKit.add_bolts(self, Vector3(2, 2, 2))
+    MachineKit.add_stripes(self, Vector3(2, 2, 2))
+    MachineKit.add_status_light(self, Vector3(2, 2, 2), Color(1.0, 0.72, 0.2))
+    MachineKit.add_pipe(self, Vector3(-0.78, -0.1, 0.0), 0.09, 1.2, Color(0.32, 0.34, 0.38))
+    MachineKit.add_pipe(self, Vector3(0.78, -0.1, 0.0), 0.09, 1.2, Color(0.32, 0.34, 0.38))
 
 func _process(delta: float) -> void:
     powered = _has_power()

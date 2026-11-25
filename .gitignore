@@ -9,3 +9,7 @@ __pycache__/
 .godot/
 *.import
 *.translation
+
+# Rust build artifacts
+rust/target/
+rust/target2/

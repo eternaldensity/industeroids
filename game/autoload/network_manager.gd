@@ -733,6 +733,8 @@ func _request_charter_delivery(amount: int, cargo_before: Dictionary, units_befo
         return
     var p := local_player()
     if p == null or p.contract_complete:
+        if peer_cargo.has(sender):
+            _send_peer_cargo(sender)
         return
     validation.ensure_peer_cargo(peer_cargo, peer_cargo_units, sender, cargo_before, units_before, _cargo_cap())
     var remaining: int = p.CONTRACT_TARGET - p.contract_delivered
@@ -767,6 +769,8 @@ func _request_forge_delivery(cargo_before: Dictionary, units_before: int) -> voi
         return
     var p := local_player()
     if p == null or not p.contract_complete or p.forge_complete:
+        if peer_cargo.has(sender):
+            _send_peer_cargo(sender)
         return
     validation.ensure_peer_cargo(peer_cargo, peer_cargo_units, sender, cargo_before, units_before, _cargo_cap())
     if validation.peer_has(peer_cargo, sender, Materials.FRAME) < p.FORGE_FRAME_TARGET \
@@ -797,6 +801,8 @@ func _request_electronics_delivery(cargo_before: Dictionary, units_before: int) 
         return
     var p := local_player()
     if p == null or not p.forge_complete or p.electronics_complete:
+        if peer_cargo.has(sender):
+            _send_peer_cargo(sender)
         return
     validation.ensure_peer_cargo(peer_cargo, peer_cargo_units, sender, cargo_before, units_before, _cargo_cap())
     if validation.peer_has(peer_cargo, sender, Materials.CONTROL_UNIT) < p.ELECTRONICS_CONTROL_TARGET \
@@ -927,6 +933,8 @@ func _request_pickup_collect(id: int, cargo_before: Dictionary, units_before: in
         return
     var pk = pickup_map[id]
     if not is_instance_valid(pk) or pk.global_position.distance_to(_peer_position(sender, client_pos)) > 6.0:
+        if peer_cargo.has(sender):
+            _send_peer_cargo(sender)
         return
     validation.ensure_peer_cargo(peer_cargo, peer_cargo_units, sender, cargo_before, units_before, _cargo_cap())
     var units: int = pk.units
@@ -1287,6 +1295,8 @@ func _request_machine_deposit(net_id: int, deposits: Dictionary, cargo_before: D
     var origin := _peer_position(sender, client_pos)
     if not is_instance_valid(m) or not m.has_method("add_input") \
             or m.global_position.distance_to(origin) > 8.0:
+        if peer_cargo.has(sender):
+            _send_peer_cargo(sender)
         return
     if deposits.size() > 32:
         return
@@ -1330,6 +1340,8 @@ func _request_machine_collect(net_id: int, space: int, cargo_before: Dictionary,
     var origin := _peer_position(sender, client_pos)
     if not is_instance_valid(m) or not m.has_method("pull_one") \
             or m.global_position.distance_to(origin) > 8.0:
+        if peer_cargo.has(sender):
+            _send_peer_cargo(sender)
         return
     validation.ensure_peer_cargo(peer_cargo, peer_cargo_units, sender, cargo_before, units_before, _cargo_cap())
     var capacity := _cargo_cap() - int(peer_cargo_units[sender])

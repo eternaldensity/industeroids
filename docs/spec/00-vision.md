@@ -40,13 +40,18 @@ It is *Satisfactory*'s embodiment, *Factorio*'s automation integrity, *Deep Rock
 | **Legacy** | Depleted claims become charters, holdings, and permanent infrastructure visible in the belt |
 | **Companionship** | 1–4 player co-op with emergent industrial roles and shared blueprints |
 
-### 3.3 Power fantasy ladder
-1. **Survivor:** hand-drill a seam, smelt a plate, print a bracket.
-2. **Prospector:** read a rock, plan a cut, extract a vein without collapsing the roof.
-3. **Builder:** carve a room, anchor a smelter, route power and heat, light the space.
-4. **Industrialist:** a self-running chain that turns raw ore into machines.
-5. **Magnate:** multiple claims, drone routes, orbital shipments, contracts, a charter.
-6. **Architect:** a belt-scale Foundry Ring that changes the fate of the Vesper Reach.
+### 3.3 The Progression & Power Fantasy Ladder
+Progression is structured so the **first 30 minutes on a starter shelf** is a miniature, playable mirror of the **entire 60-hour campaign**. Every rung solves a physical friction from the rung below while expanding the player's spatial scale:
+
+| Rung | Scale & Timeframe | Identity | What Changed in How You Play |
+|---:|---|---|---|
+| **0. Scratch** | First 5 min (Starter Shelf) | *Debtor with a Drill* | Hand-drill (`3.5 m`, Mk I) against rock hardness; vacuum physical drops; vent stray basalt/regolith from your `200 u` suit pack; hand-feed `10 iron` into the starter furnace. |
+| **1. Blaster & Fluxer** | 5–15 min (Outcrop Scale) | *Resourceful Prospector* | Sell partial ingot lots via Terminal SpinBox (`5 cr/u`); buy Demolition Charges (`10 cr`, `G`/`H` 4 m craters) and Drill Mk II (`50 cr`, `5.0 m` reach, `2×` speed); combine iron + volatile ice into **Steel** (`12 cr/u`). |
+| **2. Rigger** | 15–35 min (Shelf Factory) | *First Automator* | Anchor a Generator (`80 cr`, `16 m` power field), Mining Rig (`70 cr`, auto-filters waste rock), Pull-Belts (`10 cr`), and Fabricator (`90 cr`) across uneven rock using auto-extruded plinths; deliver `6 steel beams` for the **`+400 cr` Charter Contract**. |
+| **3. Excavator** | 1–4 h (Asteroid Interior) | *Subterranean Builder* | Carve load-bearing interior rooms; replace direct smelting with Crushers, Arc Furnaces, and Rock Sintering (turning waste basalt into concrete plinths & spin ballast); manage radiator heat and spin acceleration (`ω' = Iω/I'`). |
+| **4. Industrialist** | 4–15 h (Multi-Claim Sector) | *Automation Architect* | Run fission-powered, heat-pumped refineries unattended; deploy physical drone swarms; file your first depleted rock as an AI-run **Holding** (`5–10%` passive output) and stamp saved `32³` blueprints onto a Class-B claim. |
+| **5. Magnate** | 15–40 h (Belt Logistics) | *Orbital Operator* | Command modular shuttles, 20,000 u haulers, and 5 MW orbital mass drivers across Keplerian transfer windows; navigate faction politics (Meridian, Freehold, Lyceum, Rustworks); tow whole asteroids with tugs. |
+| **6. Architect** | 40–80 h+ (Nyx Core) | *Shaper of the Reach* | Harvest He-3 and Vesperite; assemble the belt-scale **Foundry Ring** from multi-charter payloads; choose whether to **Ignite**, **Seal**, or **Sell** the Nyx Engine—then carry your doctrines and holdings into the Endless Belt. |
 
 ---
 

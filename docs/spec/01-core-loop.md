@@ -7,33 +7,74 @@
 
 ---
 
-## 1. Loop hierarchy
+## 1. Nested loop architecture
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│ CAMPAIGN (40–80 h)                                                   │
-│  8 charters → 6 sectors → Foundry Ring → ending → endless belt      │
-│                                                                      │
-│  ┌────────────────────────────────────────────────────────────────┐  │
-│  │ CHARTER (4–8 h)                                                │  │
-│  │  claim → outpost → automated chain → contract → depletion      │  │
-│  │  → legacy choice (hold / sell / keep) → next claim             │  │
-│  │                                                                │  │
-│  │  ┌──────────────────────────────────────────────────────────┐  │  │
-│  │  │ SESSION (45–120 min)                                     │  │  │
-│  │  │  scan → carve → refine → build → power → automate        │  │  │
-│  │  │  → export → upgrade → expand                             │  │  │
-│  │  │                                                          │  │  │
-│  │  │  ┌────────────────────────────────────────────────────┐  │  │  │
-│  │  │  │ MINUTE (30–300 s)                                  │  │  │  │
-│  │  │  │  aim → drill → collect → haul → process → place    │  │  │  │
-│  │  │  └────────────────────────────────────────────────────┘  │  │  │
-│  │  └──────────────────────────────────────────────────────────┘  │  │
-│  └────────────────────────────────────────────────────────────────┘  │
-└──────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ L6. CAMPAIGN & MEGASTRUCTURE LOOP (40–80 h)                                  │
+│     8 charters → 6 sectors → 3+ Holdings → Foundry Ring → 3 endings         │
+│                                                                              │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │ L5. CHARTER & SECTOR LOOP (4–10 h)                                     │  │
+│  │     license → claim selection → orbital transfer windows → faction     │  │
+│  │     contracts → legacy choice (Hold / Sell / Keep / Tow / Hollow)      │  │
+│  │                                                                        │  │
+│  │  ┌──────────────────────────────────────────────────────────────────┐  │  │
+│  │  │ L4. CLAIM & MASS-DEPLETION LOOP (1–4 h)                          │  │  │
+│  │  │     interior room carving → comminution & heat/power grid →      │  │  │
+│  │  │     live O(1) vein depletion → spin shift (ω'=Iω/I') → charter   │  │  │
+│  │  │                                                                  │  │  │
+│  │  │  ┌────────────────────────────────────────────────────────────┐  │  │  │
+│  │  │  │ L3. OUTPOST & AUTOMATION LOOP (15–45 min)                  │  │  │  │
+│  │  │  │     SpinBox trade (T) → buy drill/charges/machines →       │  │  │  │
+│  │  │  │     surface-normal build (B, 1–6) → rig+belt+furnace+      │  │  │  │
+│  │  │  │     fabricator chain → X-dismantle & re-route as veins dip │  │  │  │
+│  │  │  │                                                            │  │  │  │
+│  │  │  │  ┌──────────────────────────────────────────────────────┐  │  │  │  │
+│  │  │  │  │ L2. SORTIE & BACKPACK LOOP (1–5 min)                 │  │  │  │  │
+│  │  │  │  │     fill 200 u suit pack → Manifest (I) vent rock →  │  │  │  │  │
+│  │  │  │  │     traverse local gravity → E deposit ore/ice →     │  │  │  │  │
+│  │  │  │  │     6 s smelt / 4 s fabricate → E collect products   │  │  │  │  │
+│  │  │  │  │                                                      │  │  │  │  │
+│  │  │  │  │  ┌────────────────────────────────────────────────┐  │  │  │  │  │
+│  │  │  │  │  │ L1. MICRO TACTILE LOOP (3–15 s)                │  │  │  │  │  │
+│  │  │  │  │  │     Q scan wave → ◉ reticle lock → LMB timed   │  │  │  │  │  │
+│  │  │  │  │  │     hardness drill / G-H charge blast → voxel  │  │  │  │  │  │
+│  │  │  │  │  │     fracture → 4.5 m magnetic pickup → ΔM flash│  │  │  │  │  │
+│  │  │  │  │  └────────────────────────────────────────────────┘  │  │  │  │  │
+│  │  │  │  └──────────────────────────────────────────────────────┘  │  │  │  │
+│  │  │  └────────────────────────────────────────────────────────────┘  │  │  │
+│  │  └──────────────────────────────────────────────────────────────────┘  │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-The loops are nested, not sequential. A player can spend an entire session on the minute loop (carving a cathedral) or an entire session on the charter loop (planning logistics) and still make progress.
+The six loops are **concentric and bidirectionally coupled**, not a linear checklist. At any moment, the player's physical actions happen in **L1/L2**, their spatial engineering happens in **L3/L4**, and their economic/strategic purpose lives in **L5/L6**.
+
+### 1.1 Cross-loop coupling Matrix (how inner and outer loops feed each other)
+
+| Loop Level | Duration | Primary Friction / Bottleneck | Upward Feed (To Loop $N+1$) | Downward Transformation (From Loop $N+1$ back to $N$) |
+|---|---:|---|---|---|
+| **L1. Micro Tactile** | 3–15 s | Rock hardness (`0.6` regolith to `1.6+` iron), short drill reach (`3.5 m` Mk I), charge scarcity, mixed rock/ore debris | Fills suit cargo buffer (`0 → 200 u`) and carves physical space in the voxel grid | **Drill Mk II/III** (`5.0–6.5 m`, `2×–4×` power) and **Demolition Charges** (`10 cr`, 4 m craters) turn slow single-voxel picking into rapid cavern blasting |
+| **L2. Sortie & Backpack** | 1–5 min | `200 u` suit cargo cap (`FULL` bounce), speed penalty (`1.0 - 0.3 × load`), waste basalt/regolith clogging slots, manual walk between vein and shelf | Feeds raw iron & ice into Furnace (`E`) and delivers ingots/steel/beams to Assay Terminal (`T`) | **Pull-Belts (`240 u/min`)** and **Storage Buffers** eliminate manual ore shuttling; **Manifest `Vent all rock` (`I`)** gives way to automatic rig filtration |
+| **L3. Outpost & Automation** | 15–45 min | Machine credit costs (`10–90 cr`), `16 m` generator power radius on curved terrain, matching iron + ice feed ratios for steel (`10:5`) | Produces continuous unattended **Steel (`12 cr`)** and **Steel Beams (`30 cr`)** for Charter Contracts (`6 beams → +400 cr`) | **Mining Rigs** auto-filter waste rock at the drill head; **`X` Dismantle (50% refund)** lets the player Pick up and re-anchor lines as surface seams dip deeper |
+| **L4. Claim & Mass Depletion** | 1–4 h | Finite ore veins (watched live on O(1) HUD scanner %), asteroid spin acceleration (`ω' = Iω/I'`), roof span stress, radiator heat area | Generates bulk refined exports (`5,000–20,000 u`), research samples from breached vugs, and a hollowed/stabilized asteroid ready for filing | **Crushers & Sintering** invert waste basalt/tailings into concrete plinths, shielding, and spin-control ballast; **Attitude Thrusters** tame high spin |
+| **L5. Charter & Sector** | 4–10 h | Orbital transfer windows, claim lease/fuel upkeep, faction reputation trade-offs, multi-claim logistics routing | Converts depleted claims into permanent **AI Holdings (`5–10%` output)**, unlocks next **Tech Era & Sector License (`D → A`)**, earns **Charter Marks** | **Saved Blueprints (`32³–64³`)** and **Holding passive shipments** let the player bootstrap a new asteroid in 5 minutes instead of starting from scratch |
+| **L6. Campaign & Foundry Ring** | 40–80 h | Megastructure payload scale (MW beamed power, 50 t mass-driver packets, exotic Vesperite), final faction/engine alignment | Assembles the **Foundry Ring** around Nyx Core and triggers the chosen ending (**Ignite / Seal / Sell**) | **Permanent Doctrines** (Salvage Rights, Drone Autonomy, Structural Insight, Nyx Affinity) reshape every micro verb in **Endless Belt** |
+
+### 1.2 Four laws of loop interaction
+1. **Promotion, Never Obsolescence:** Advancing to an outer loop never deletes the inner loop—it **promotes what you use the inner loop for**.
+   - *Minute 1:* You hand-drill surface iron so you can afford your first belt and mining rig.
+   - *Minute 25:* Your mining rig and belts feed the furnace automatically, so you take your upgraded Mk II drill and demolition charges to blast open a deep ice vein or breach a sealed crystal vug.
+   - *Hour 20:* Industrial bore rigs strip-mine mantle seams while you personally cut into a radioactive Precursor Vault inside Nyx Debris.
+2. **Friction Inversion (Today's Annoyance is Tomorrow's Unlock — and Next Week's Resource):**
+   - In **L1/L2**, inert basalt and regolith are physical friction: demolition blasts scatter them everywhere, your `4.5 m` suit magnet vacuums them up, and you have to open your Suit Manifest (`I`) and hit **Vent all rock** when your pack hits `200/200 u FULL`.
+   - In **L3**, building a powered **Mining Rig (`70 cr`)** solves that friction: the rig's downward bore head automatically discards basalt/regolith and outputs *only* pure iron ore and ice onto your belts.
+   - In **L4**, unlocking **Comminution & Rock Sintering** *inverts* the waste: basalt, regolith, and smelter slag become essential feedstock for structural concrete plinths, radiation shielding walls, thermal mass blocks, and spin-trimming ballast canisters.
+3. **Physical Downward Reflection:** Macro factory progress physically alters the 3-second micro experience. Removing 15–25% of an asteroid's outer shell measurably accelerates the sky's rotation (`Spin: 0.5000 rpm → 0.6800 rpm (+36%)`); furnace rows bathe dark caverns in pulsing `1.9×` orange light; and filing a charter brings automated cargo shuttles into your local skybox.
+4. **Coprime Cycle & Stop-Point Cadence ("The Staggered Hook"):**
+   - Machine and loop timers are deliberately staggered (`1.0 s` mining rig bore, `0.25 s` belt pull, `6.0 s` furnace smelt, `4.0 s` fabricator beam cycle — notice `6 s` and `4 s` share a `12 s` least common multiple rather than ticking in lockstep).
+   - Because cycles interleave, the player rarely hits a "dead zero" where every buffer is empty at once: while you spend 90 seconds placing a fabricator and belt, the furnace has already banked `16 steel`, meaning the moment your belt snaps into place, steel blocks immediately stream out and the fabricator rotor spins up to `2.4 rad/s`.
 
 ---
 

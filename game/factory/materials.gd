@@ -34,6 +34,14 @@ const COLORS := {
     BEAM: Color(0.45, 0.52, 0.62),
 }
 
+const DESCRIPTIONS := {
+    IRON: "Raw ore. Ten iron plus five ice smelts into eight steel; iron alone makes ingots.",
+    ICE: "Volatile ice. Used as furnace flux to turn iron into steel.",
+    INGOT: "Smelted iron. Sells for 5 cr each.",
+    STEEL: "Refined steel. Feed four into a fabricator to make two beams. Sells for 12 cr.",
+    BEAM: "Charter cargo. Deliver six at the terminal. Sells for 30 cr.",
+}
+
 # Terminal sell price per unit. Ore is deliberately not sellable raw: the
 # charter pays for processed goods, which forces the factory loop.
 const SELL_PRICE := {
@@ -50,6 +58,9 @@ static func color_of(mat: int) -> Color:
 
 static func sell_price(mat: int) -> int:
     return SELL_PRICE.get(mat, 0)
+
+static func description_of(mat: int) -> String:
+    return DESCRIPTIONS.get(mat, "Cargo material.")
 
 static func is_ore(mat: int) -> bool:
     return mat == IRON or mat == ICE

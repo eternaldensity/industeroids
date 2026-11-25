@@ -88,6 +88,8 @@
 - **Contextual prompt**: `[E] Deposit 5 iron + 2 ice into Furnace`, `[E] Collect 8 from Fabricator`, or `[T] Trade / upgrade` near the terminal.
 
 ### UI and onboarding
+- **Suit cargo inventory** (**I**): centered manifest with a capacity bar, live per-material slots (colour chip, name, unit count, sell price), manifest value in credits, item-type count, and a FULL warning. Empty slots dim; tooltips describe each material. Close with I, Esc, or the ✕ button. Opening it releases the mouse, stops the player, closes build/terminal UI, and blocks drilling/movement while visible.
+- The side HUD now keeps only a compact cargo summary (`46/200 u · 222 cr · [I] inventory`) instead of listing every item.
 - Panelised HUD: stats VBox (top-left), tutorial panel (top-centre), interaction prompt (lower-centre), hint bar (bottom), drill bar, mass flash, crosshair.
 - Tutorial manager with **8 objective steps tied to real state**: scan, drill, collect, deposit, sell, automate, refine steel, deliver the charter.
 - Contract progress in the stats panel and terminal; completion changes the tutorial to a charter-complete message.
@@ -105,6 +107,7 @@
 | Belt throughput | 240 u/min, material id preserved |
 | Full chain | rig → belt → furnace → belt → fabricator produced 8 beams |
 | Contract | 6 beams → 400 cr, HUD + terminal updated |
+| Inventory UI | 5 material slots, live counts/value, capacity + FULL states verified |
 | Save/load | machines, belts, inventories, cargo, contract restored |
 | Build placement | all six types spend the right credits and place validly |
 | Flat placement validity | 168/168 |
@@ -151,7 +154,7 @@
 2. Open `C:\Users\Admin\dev\industeroids\project.godot` in **Godot 4.7**.
 3. Press **Play**.
 
-**Controls:** WASD move · mouse look · Space jetpack out · Ctrl jetpack in · **hold Q** scan · **hold LMB** drill · **E** machine interact · **G** place charge · **H** detonate · **T** terminal · **B** build · **1–6** select machine · **R** rotate · **X** dismantle · F5/F9 save/load · Esc free mouse.
+**Controls:** WASD move · mouse look · Space jetpack out · Ctrl jetpack in · **hold Q** scan · **hold LMB** drill · **E** machine interact · **T** terminal · **I** cargo inventory · **G** place charge · **H** detonate · **B** build · **1–6** select machine · **R** rotate · **X** dismantle · F5/F9 save/load · Esc free mouse / close UI.
 
 **First loop:** sell the starter ingots → buy a charge or drill upgrade → scan for iron and ice → drill both → smelt steel → build a generator/rig/belt line → build a fabricator → deliver 6 beams to complete the charter.
 

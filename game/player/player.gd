@@ -19,6 +19,7 @@ const MAT_INGOT: int = 5
 const MAT_STEEL: int = 6
 const MAT_BEAM: int = 7
 const CARGO_CAP: int = 200
+const INVENTORY_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_IRON, MAT_ICE]
 const CONTRACT_TARGET: int = 6
 const CONTRACT_REWARD: int = 400
 const VOXEL_VOLUME: float = 1.0
@@ -59,6 +60,13 @@ var placed_charges: Array[Node3D] = []
 var terminal_ui: PanelContainer
 var terminal_info: Label
 var terminal_contract_button: Button
+var inventory_ui: PanelContainer
+var inventory_open: bool = false
+var inv_capacity_bar: ProgressBar
+var inv_capacity_label: Label
+var inv_value_label: Label
+var inv_slots: Dictionary = {}
+var inv_fill_style: StyleBoxFlat
 var contract_label: Label
 var contract_delivered: int = 0
 var contract_complete: bool = false
@@ -152,6 +160,7 @@ func _ready() -> void:
     _update_drill_bar()
     _create_hologram()
     _create_terminal_ui()
+    _create_inventory_ui()
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _machine_size(name: String) -> Vector3:
@@ -247,7 +256,10 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+    var ui_open := inventory_open or terminal_open
+    var input_dir := Vector2.ZERO
+    if not ui_open:
+        input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var cam_fwd := -camera.global_transform.basis.z
     var cam_right := camera.global_transform.basis.x
     var wish := cam_fwd * (-input_dir.y) + cam_right * input_dir.x
@@ -256,7 +268,7 @@ func _physics_process(delta: float) -> void:
         wish = wish.normalized()
 
     var speed := WALK_SPEED
-    if Input.is_action_pressed("sprint") and cargo_mass_kg < cargo_capacity_kg * 0.8:
+    if not ui_open and Input.is_action_pressed("sprint") and cargo_mass_kg < cargo_capacity_kg * 0.8:
         speed = SPRINT_SPEED
     var load_factor := 1.0 - 0.3 * (cargo_mass_kg / cargo_capacity_kg)
     speed *= load_factor
@@ -273,9 +285,9 @@ func _physics_process(delta: float) -> void:
 
     # jetpack: Space = away from the local centre of gravity, Ctrl = toward it
     var thrust := 0.0
-    if Input.is_action_pressed("jetpack") and jetpack_fuel > 0.0:
+    if not ui_open and Input.is_action_pressed("jetpack") and jetpack_fuel > 0.0:
         thrust += 1.0
-    if Input.is_action_pressed("jetpack_down") and jetpack_fuel > 0.0:
+    if not ui_open and Input.is_action_pressed("jetpack_down") and jetpack_fuel > 0.0:
         thrust -= 1.0
     if thrust != 0.0:
         velocity += up * thrust * JETPACK_THRUST * delta
@@ -287,7 +299,7 @@ func _physics_process(delta: float) -> void:
 
     # scanner: hold Q to pulse; ore glows inside the scan radius
     var was_scanning := scan_strength > 0.2
-    var scanning := Input.is_physical_key_pressed(KEY_Q)
+    var scanning := not ui_open and Input.is_physical_key_pressed(KEY_Q)
     var scan_target := 1.0 if scanning else 0.0
     scan_strength = move_toward(scan_strength, scan_target, delta * (3.0 if scanning else 1.5))
     if scanning and not was_scanning and beep_player != null:
@@ -332,6 +344,9 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
+    if inventory_open:
+        interact_panel.visible = false
+        return
     if build_mode:
         var cost: int = MACHINE_COSTS.get(selected_machine, 0)
         var affordable := credits >= cost
@@ -373,6 +388,10 @@ func _update_interact_prompt() -> void:
 func _update_crosshair() -> void:
     if crosshair == null or asteroid == null:
         return
+    if inventory_open:
+        crosshair.visible = false
+        return
+    crosshair.visible = true
     var from := camera.global_position
     var to := from + (-camera.global_transform.basis.z) * 30.0
     var hit: Dictionary = asteroid.raycast_voxel(from, to)
@@ -385,8 +404,17 @@ func _update_crosshair() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed:
+        if event.keycode == KEY_I:
+            _toggle_inventory()
+            return
+        if inventory_open:
+            if event.keycode == KEY_ESCAPE:
+                _close_inventory()
+            return
         if event.keycode == KEY_ESCAPE:
-            if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+            if terminal_open:
+                _close_terminal()
+            elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
                 Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
             else:
                 Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -437,6 +465,8 @@ func _unhandled_input(event: InputEvent) -> void:
             _dismantle_machine()
             return
     if event is InputEventMouseButton and event.pressed:
+        if inventory_open or terminal_open:
+            return
         # Always capture mouse on first click
         if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
             Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -578,7 +608,7 @@ func _place_machine() -> void:
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or asteroid == null:
+    if build_mode or inventory_open or terminal_open or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
         return
@@ -752,10 +782,247 @@ func _create_terminal_ui() -> void:
     vb.add_child(close)
     terminal_ui.visible = false
 
+func _make_inventory_slot(mat: int) -> PanelContainer:
+    var slot := PanelContainer.new()
+    slot.custom_minimum_size = Vector2(190, 92)
+    slot.tooltip_text = Materials.description_of(mat)
+    var slot_style := StyleBoxFlat.new()
+    slot_style.bg_color = Color(0.05, 0.075, 0.105, 0.92)
+    slot_style.border_width_left = 1
+    slot_style.border_width_top = 1
+    slot_style.border_width_right = 1
+    slot_style.border_width_bottom = 1
+    var tint := Materials.color_of(mat)
+    slot_style.border_color = Color(tint.r, tint.g, tint.b, 0.35)
+    slot_style.corner_radius_top_left = 6
+    slot_style.corner_radius_top_right = 6
+    slot_style.corner_radius_bottom_left = 6
+    slot_style.corner_radius_bottom_right = 6
+    slot_style.content_margin_left = 9
+    slot_style.content_margin_top = 7
+    slot_style.content_margin_right = 9
+    slot_style.content_margin_bottom = 7
+    slot.add_theme_stylebox_override("panel", slot_style)
+
+    var hb := HBoxContainer.new()
+    hb.add_theme_constant_override("separation", 9)
+    slot.add_child(hb)
+
+    var chip := Panel.new()
+    chip.custom_minimum_size = Vector2(38, 38)
+    chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    var chip_style := StyleBoxFlat.new()
+    chip_style.bg_color = tint
+    chip_style.corner_radius_top_left = 5
+    chip_style.corner_radius_top_right = 5
+    chip_style.corner_radius_bottom_left = 5
+    chip_style.corner_radius_bottom_right = 5
+    chip.add_theme_stylebox_override("panel", chip_style)
+    hb.add_child(chip)
+
+    var col := VBoxContainer.new()
+    col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    col.add_theme_constant_override("separation", 0)
+    hb.add_child(col)
+
+    var name_label := Label.new()
+    name_label.text = Materials.name_of(mat)
+    name_label.add_theme_font_size_override("font_size", 13)
+    name_label.add_theme_color_override("font_color", Color(0.78, 0.84, 0.9))
+    col.add_child(name_label)
+
+    var count_label := Label.new()
+    count_label.text = "0 u"
+    count_label.add_theme_font_size_override("font_size", 21)
+    count_label.add_theme_color_override("font_color", tint.lightened(0.35))
+    col.add_child(count_label)
+
+    var value_label := Label.new()
+    var price: int = Materials.sell_price(mat)
+    value_label.text = ("%d cr / u" % price) if price > 0 else "raw material"
+    value_label.add_theme_font_size_override("font_size", 11)
+    value_label.add_theme_color_override("font_color", Color(0.55, 0.64, 0.72))
+    col.add_child(value_label)
+
+    inv_slots[mat] = {"slot": slot, "count": count_label}
+    return slot
+
+func _create_inventory_ui() -> void:
+    var canvas := CanvasLayer.new()
+    canvas.layer = 12
+    add_child(canvas)
+    var root := Control.new()
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    canvas.add_child(root)
+
+    inventory_ui = PanelContainer.new()
+    inventory_ui.anchor_left = 0.5
+    inventory_ui.anchor_top = 0.5
+    inventory_ui.anchor_right = 0.5
+    inventory_ui.anchor_bottom = 0.5
+    inventory_ui.offset_left = -320.0
+    inventory_ui.offset_top = -220.0
+    inventory_ui.offset_right = 320.0
+    inventory_ui.offset_bottom = 220.0
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.025, 0.04, 0.06, 0.97)
+    style.border_width_left = 2
+    style.border_width_top = 2
+    style.border_width_right = 2
+    style.border_width_bottom = 2
+    style.border_color = Color(0.35, 0.7, 0.9, 0.9)
+    style.corner_radius_top_left = 10
+    style.corner_radius_top_right = 10
+    style.corner_radius_bottom_left = 10
+    style.corner_radius_bottom_right = 10
+    style.content_margin_left = 18
+    style.content_margin_top = 14
+    style.content_margin_right = 18
+    style.content_margin_bottom = 14
+    inventory_ui.add_theme_stylebox_override("panel", style)
+    root.add_child(inventory_ui)
+
+    var vb := VBoxContainer.new()
+    vb.add_theme_constant_override("separation", 9)
+    inventory_ui.add_child(vb)
+
+    var head := HBoxContainer.new()
+    vb.add_child(head)
+    var title := Label.new()
+    title.text = "SUIT CARGO"
+    title.add_theme_font_size_override("font_size", 22)
+    title.add_theme_color_override("font_color", Color(0.72, 0.9, 1.0))
+    head.add_child(title)
+    var spacer := Control.new()
+    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    head.add_child(spacer)
+    inv_capacity_label = Label.new()
+    inv_capacity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    inv_capacity_label.add_theme_font_size_override("font_size", 17)
+    inv_capacity_label.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
+    head.add_child(inv_capacity_label)
+    var close_button := Button.new()
+    close_button.text = "✕"
+    close_button.tooltip_text = "Close inventory (I / Esc)"
+    close_button.custom_minimum_size = Vector2(30, 26)
+    close_button.pressed.connect(_close_inventory)
+    head.add_child(close_button)
+
+    inv_capacity_bar = ProgressBar.new()
+    inv_capacity_bar.custom_minimum_size = Vector2(0, 18)
+    inv_capacity_bar.max_value = CARGO_CAP
+    inv_capacity_bar.show_percentage = false
+    var bar_bg := StyleBoxFlat.new()
+    bar_bg.bg_color = Color(0.06, 0.09, 0.12, 0.95)
+    bar_bg.corner_radius_top_left = 4
+    bar_bg.corner_radius_top_right = 4
+    bar_bg.corner_radius_bottom_left = 4
+    bar_bg.corner_radius_bottom_right = 4
+    inv_capacity_bar.add_theme_stylebox_override("background", bar_bg)
+    inv_fill_style = StyleBoxFlat.new()
+    inv_fill_style.bg_color = Color(0.25, 0.75, 0.95)
+    inv_fill_style.corner_radius_top_left = 4
+    inv_fill_style.corner_radius_top_right = 4
+    inv_fill_style.corner_radius_bottom_left = 4
+    inv_fill_style.corner_radius_bottom_right = 4
+    inv_capacity_bar.add_theme_stylebox_override("fill", inv_fill_style)
+    vb.add_child(inv_capacity_bar)
+
+    inv_value_label = Label.new()
+    inv_value_label.add_theme_font_size_override("font_size", 13)
+    inv_value_label.add_theme_color_override("font_color", Color(0.95, 0.8, 0.42))
+    vb.add_child(inv_value_label)
+
+    var manifest := Label.new()
+    manifest.text = "MANIFEST"
+    manifest.add_theme_font_size_override("font_size", 12)
+    manifest.add_theme_color_override("font_color", Color(0.5, 0.62, 0.72))
+    vb.add_child(manifest)
+
+    var grid := GridContainer.new()
+    grid.columns = 3
+    grid.add_theme_constant_override("h_separation", 8)
+    grid.add_theme_constant_override("v_separation", 8)
+    vb.add_child(grid)
+    for mat in INVENTORY_MATS:
+        grid.add_child(_make_inventory_slot(mat))
+
+    var foot := Label.new()
+    foot.text = "I / Esc  close   ·   E at a machine  deposit / collect"
+    foot.add_theme_font_size_override("font_size", 12)
+    foot.add_theme_color_override("font_color", Color(0.52, 0.62, 0.7))
+    vb.add_child(foot)
+
+    inventory_ui.visible = false
+    _refresh_inventory()
+
+func _refresh_inventory() -> void:
+    if inventory_ui == null:
+        return
+    inv_capacity_bar.max_value = CARGO_CAP
+    inv_capacity_bar.value = cargo_units
+    var full := cargo_units >= CARGO_CAP
+    inv_capacity_label.text = "%d / %d u%s" % [cargo_units, CARGO_CAP, "  FULL" if full else ""]
+    var value := 0
+    var types := 0
+    for mat in INVENTORY_MATS:
+        var n: int = int(cargo.get(mat, 0))
+        if n > 0:
+            types += 1
+        value += n * Materials.sell_price(mat)
+        var slot: Dictionary = inv_slots.get(mat, {})
+        if slot.is_empty():
+            continue
+        var count_label: Label = slot["count"]
+        count_label.text = "%d u" % n
+        var panel: PanelContainer = slot["slot"]
+        panel.modulate = Color(1, 1, 1, 1) if n > 0 else Color(0.62, 0.68, 0.74, 0.55)
+    inv_value_label.text = "Manifest value: %d cr   ·   %d item types" % [value, types]
+    var ratio := float(cargo_units) / float(CARGO_CAP)
+    if ratio >= 0.999:
+        inv_fill_style.bg_color = Color(0.9, 0.3, 0.25)
+    elif ratio >= 0.8:
+        inv_fill_style.bg_color = Color(0.95, 0.7, 0.25)
+    else:
+        inv_fill_style.bg_color = Color(0.25, 0.75, 0.95)
+
+func _toggle_inventory() -> void:
+    if inventory_open:
+        _close_inventory()
+    else:
+        _open_inventory()
+
+func _open_inventory() -> void:
+    if terminal_open:
+        _close_terminal()
+    if build_mode:
+        build_mode = false
+        if hologram != null:
+            hologram.visible = false
+    inventory_open = true
+    velocity = Vector3.ZERO
+    inventory_ui.visible = true
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    _refresh_inventory()
+
+func _close_inventory() -> void:
+    inventory_open = false
+    if inventory_ui != null:
+        inventory_ui.visible = false
+    if not terminal_open:
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 func _try_terminal() -> void:
     if terminal_open:
         _close_terminal()
         return
+    if inventory_open:
+        _close_inventory()
+    if build_mode:
+        build_mode = false
+        if hologram != null:
+            hologram.visible = false
     for t in get_tree().get_nodes_in_group("terminal"):
         if t.global_position.distance_to(global_position) < 6.0:
             terminal_open = true
@@ -957,17 +1224,21 @@ func _try_deposit() -> bool:
             return true
     return true
 
+func _cargo_value() -> int:
+    var total := 0
+    for mat in INVENTORY_MATS:
+        total += int(cargo.get(mat, 0)) * Materials.sell_price(mat)
+    return total
+
 func _update_cargo_label() -> void:
     cargo_mass_kg = cargo_units * 10.0
+    if inventory_open:
+        _refresh_inventory()
     if cargo_label == null:
         return
-    var parts := PackedStringArray()
-    for mat in [MAT_IRON, MAT_ICE, MAT_INGOT, MAT_STEEL, MAT_BEAM]:
-        var n: int = cargo.get(mat, 0)
-        if n > 0:
-            parts.append("%d %s" % [n, Materials.name_of(mat)])
-    cargo_label.text = "Cargo: %s  (%d/%d)" % [
-        ", ".join(parts) if parts.size() > 0 else "empty", cargo_units, CARGO_CAP]
+    var suffix := "  FULL" if cargo_units >= CARGO_CAP else ""
+    cargo_label.text = "Cargo: %d/%d u  ·  %d cr  ·  [I] inventory%s" % [
+        cargo_units, CARGO_CAP, _cargo_value(), suffix]
 
 func _flash(text: String) -> void:
     if mass_flash != null:

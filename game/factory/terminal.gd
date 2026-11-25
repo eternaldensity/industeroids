@@ -3,7 +3,7 @@ extends Node3D
 const MachineKit = preload("res://game/factory/machine_kit.gd")
 
 # Trade / upgrade terminal. Walk up and press T to open the panel.
-# Placed by world_setup.gd on a flat spot near the spawn.
+# Placed by ClaimManager on a flat shelf near the spawn.
 
 func _ready() -> void:
     add_to_group("terminal")

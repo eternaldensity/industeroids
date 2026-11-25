@@ -86,15 +86,22 @@ func load_game(_asteroid: Node, player: Node) -> bool:
         print("Load failed: ClaimManager unavailable")
         return false
 
-    if int(data.get("version", 0)) >= 3 and data.has("claims"):
+    if int(data.get("version", 0)) >= 3:
+        if not (data.get("claims") is Dictionary):
+            print("Save invalid: claims section is not an object")
+            return false
         cm.load_save_state(data, player)
     else:
         _migrate_v2(data, cm, player)
 
-    var pdata: Dictionary = data.get("player", data)
-    if pdata.has("cargo"):
+    var pdata_value: Variant = data.get("player", data)
+    if not (pdata_value is Dictionary):
+        print("Save invalid: player section is not an object")
+        return false
+    var pdata: Dictionary = pdata_value
+    if pdata.get("cargo") is Dictionary:
         player.cargo = _int_keys(pdata["cargo"])
-        player.cargo_units = int(pdata.get("cargo_units", 0))
+        player.cargo_units = clampi(int(pdata.get("cargo_units", 0)), 0, player.CARGO_CAP)
         player._update_cargo_label()
     if pdata.has("credits"):
         player.credits = int(pdata["credits"])

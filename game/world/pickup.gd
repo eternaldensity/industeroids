@@ -1,5 +1,7 @@
 extends Node3D
 
+const Materials = preload("res://game/factory/materials.gd")
+
 # Dropped ore chunk. Floats, spins, magnets toward the player, and is only
 # collected if there is cargo space. If cargo is full it stays on the ground.
 
@@ -8,7 +10,7 @@ var units: int = 1
 var player: Node = null
 var mesh_instance: MeshInstance3D
 var age: float = 0.0
-var collect_requested: bool = false
+var collect_timer: float = 0.0
 var _net: Node = null
 
 const MAGNET_RANGE: float = 4.5
@@ -28,7 +30,7 @@ func _ready() -> void:
     var box := BoxMesh.new()
     box.size = Vector3(0.35, 0.35, 0.35)
     mesh_instance.mesh = box
-    var col := _material_color(material_id)
+    var col := Materials.color_of(material_id)
     var mat := StandardMaterial3D.new()
     mat.albedo_color = col
     mat.emission_enabled = true
@@ -37,16 +39,6 @@ func _ready() -> void:
     mat.roughness = 0.4
     mesh_instance.material_override = mat
     add_child(mesh_instance)
-
-func _material_color(m: int) -> Color:
-    match m:
-        2: return Color(0.85, 0.35, 0.18)  # iron
-        3: return Color(0.55, 0.8, 0.95)   # ice
-        1: return Color(0.45, 0.38, 0.32)  # basalt
-        4: return Color(0.55, 0.5, 0.45)   # regolith
-        11: return Color(0.22, 0.70, 0.48)  # copper ore
-        12: return Color(0.82, 0.82, 0.56)  # silicon ore
-        _: return Color(0.6, 0.6, 0.6)
 
 func _process(delta: float) -> void:
     age += delta
@@ -58,24 +50,26 @@ func _process(delta: float) -> void:
     if dist < MAGNET_RANGE:
         global_position += to_player.normalized() * MAGNET_SPEED * delta
     if dist < COLLECT_RANGE and player.has_method("try_collect"):
-        if _net != null and _net.is_online():
+        collect_timer -= delta
+        if collect_timer > 0.0:
+            return
+        collect_timer = 0.5
+        if _net != null and is_instance_valid(_net) and _net.is_online():
             var net_id := int(get_meta("net_id", 0))
-            if _net.is_host():
-                if net_id > 0:
-                    if _net.collect_pickup_host(self, player):
-                        return
-                elif player.try_collect(material_id, units):
-                    queue_free()
+            if _net.is_host() and net_id > 0:
+                if _net.collect_pickup_host(self, player):
                     return
             elif _net.is_client() and net_id > 0:
-                if not collect_requested and player.cargo_units + units <= player.CARGO_CAP:
-                    collect_requested = true
-                    _net.request_pickup_collect(net_id)
-                    if mesh_instance != null:
-                        mesh_instance.visible = false
+                if player.cargo_units + units <= player.CARGO_CAP:
+                    _net.request_pickup_collect(net_id, player.cargo.duplicate(), player.cargo_units)
                 return
         if player.try_collect(material_id, units):
             queue_free()
             return
-    if age > LIFETIME:
+    var online_client: bool = _net != null and is_instance_valid(_net) and _net.is_client()
+    if age > LIFETIME and not online_client:
         queue_free()
+
+func _exit_tree() -> void:
+    if _net != null and is_instance_valid(_net):
+        _net.release_pickup(int(get_meta("net_id", 0)))

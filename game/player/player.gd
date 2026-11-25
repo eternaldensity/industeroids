@@ -6,6 +6,7 @@ extends CharacterBody3D
 # B: build mode.  R: rotate hologram.  1-9/0: select machine.  F5/F9: save/load.
 
 const Materials = preload("res://game/factory/materials.gd")
+const MachineRegistry = preload("res://game/factory/machine_registry.gd")
 const VFX = preload("res://game/world/vfx.gd")
 
 const WALK_SPEED: float = 3.6
@@ -48,46 +49,10 @@ const CHARGE_COST: int = 10
 const DRILL_UPGRADE_COST: int = 50
 
 const BUILD_PAGE_SIZE: int = 10
-const MACHINE_ORDER: Array[String] = [
-    "furnace", "mining_rig", "belt", "storage", "generator",
-    "fabricator", "crusher", "arc_furnace", "assembler", "sinter_press",
-    "wire_mill", "circuit_assembler", "control_assembler",
-]
-const MACHINE_COSTS := {
-    "furnace": 40, "mining_rig": 70, "belt": 10, "storage": 20, "generator": 80,
-    "fabricator": 90, "crusher": 60, "arc_furnace": 150, "assembler": 120, "sinter_press": 50,
-    "wire_mill": 70, "circuit_assembler": 110, "control_assembler": 160,
-}
-const MACHINE_SCENES := {
-    "furnace": "res://game/factory/furnace.gd",
-    "mining_rig": "res://game/factory/mining_rig.gd",
-    "belt": "res://game/factory/belt.gd",
-    "storage": "res://game/factory/storage.gd",
-    "generator": "res://game/factory/generator.gd",
-    "fabricator": "res://game/factory/fabricator.gd",
-    "crusher": "res://game/factory/crusher.gd",
-    "arc_furnace": "res://game/factory/arc_furnace.gd",
-    "assembler": "res://game/factory/assembler.gd",
-    "sinter_press": "res://game/factory/sinter_press.gd",
-    "wire_mill": "res://game/factory/wire_mill.gd",
-    "circuit_assembler": "res://game/factory/circuit_assembler.gd",
-    "control_assembler": "res://game/factory/control_assembler.gd",
-}
-const MACHINE_SIZES := {
-    "furnace": Vector3(2, 2, 2),
-    "mining_rig": Vector3(2, 2, 2),
-    "belt": Vector3(0.6, 0.2, 4.0),
-    "storage": Vector3(1, 1, 1),
-    "generator": Vector3(2, 2, 2),
-    "fabricator": Vector3(2, 1.6, 2),
-    "crusher": Vector3(2, 1.8, 2),
-    "arc_furnace": Vector3(2, 2, 2),
-    "assembler": Vector3(2, 1.8, 2),
-    "sinter_press": Vector3(2, 1.6, 2),
-    "wire_mill": Vector3(2, 1.8, 2),
-    "circuit_assembler": Vector3(2, 1.8, 2),
-    "control_assembler": Vector3(2, 2, 2),
-}
+const MACHINE_ORDER := MachineRegistry.ORDER
+const MACHINE_COSTS := MachineRegistry.COSTS
+const MACHINE_SCENES := MachineRegistry.SCENES
+const MACHINE_SIZES := MachineRegistry.SIZES
 
 # Drill / progression state
 var drill_level: int = 1
@@ -1181,7 +1146,7 @@ func _on_claim_action(id: String) -> void:
         return
     var net := _network()
     if net != null and net.is_online() and id != cm.current_id:
-        _flash("Claim travel is disabled in co-op sessions")
+        _flash("Claim licenses and travel are disabled in co-op sessions")
         return
     var info: Dictionary = cm.get_claim_info(id)
     if info["current"]:
@@ -1782,6 +1747,9 @@ func _jettison_selected(amount: int) -> void:
         _flash("Nothing to jettison")
         return
     amount = clampi(amount, 1, have)
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_jettison({inv_selected_mat: amount}, cargo.duplicate(), cargo_units)
     cargo[inv_selected_mat] = have - amount
     if cargo[inv_selected_mat] <= 0:
         cargo.erase(inv_selected_mat)
@@ -1796,16 +1764,23 @@ func _on_jettison_stack() -> void:
     _jettison_selected(int(cargo.get(inv_selected_mat, 0)))
 
 func _on_vent_rock() -> void:
+    var items := {}
+    var before := cargo.duplicate()
+    var units_before := cargo_units
     var removed := 0
     for mat in [MAT_BASALT, MAT_REGOLITH]:
         var n: int = int(cargo.get(mat, 0))
         if n > 0:
+            items[mat] = n
             cargo.erase(mat)
             cargo_units -= n
             removed += n
     if removed <= 0:
         _flash("No rock to vent")
         return
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_jettison(items, before, units_before)
     _update_cargo_label()
     _flash("Vented %d units of rock" % removed)
 
@@ -1937,7 +1912,7 @@ func _on_deliver_forge_contract() -> void:
         return
     var net := _network()
     if net != null and net.is_client():
-        net.request_forge_delivery(FORGE_FRAME_TARGET, FORGE_BEAM_TARGET, frames, beams, cargo.duplicate(), cargo_units)
+        net.request_forge_delivery(cargo.duplicate(), cargo_units)
         cargo[MAT_FRAME] = frames - FORGE_FRAME_TARGET
         if cargo[MAT_FRAME] <= 0:
             cargo.erase(MAT_FRAME)
@@ -1979,7 +1954,7 @@ func _on_deliver_electronics_contract() -> void:
         return
     var net := _network()
     if net != null and net.is_client():
-        net.request_electronics_delivery(ELECTRONICS_CONTROL_TARGET, ELECTRONICS_CIRCUIT_TARGET, units, circuits, cargo.duplicate(), cargo_units)
+        net.request_electronics_delivery(cargo.duplicate(), cargo_units)
         cargo[MAT_CONTROL_UNIT] = units - ELECTRONICS_CONTROL_TARGET
         if cargo[MAT_CONTROL_UNIT] <= 0:
             cargo.erase(MAT_CONTROL_UNIT)
@@ -2015,7 +1990,7 @@ func _sell_units(mat: int, amount: int) -> void:
     amount = clampi(amount, 1, have)
     var net := _network()
     if net != null and net.is_client():
-        net.request_sell(mat, amount, have, cargo.duplicate(), cargo_units)
+        net.request_sell(mat, amount, cargo.duplicate(), cargo_units)
         cargo[mat] = have - amount
         if cargo[mat] <= 0:
             cargo.erase(mat)
@@ -2053,7 +2028,7 @@ func _on_deliver_contract() -> void:
             return
         var cneed: int = CONTRACT_TARGET - contract_delivered
         var ctake: int = mini(cbeams, cneed)
-        net.request_charter_delivery(ctake, cbeams, cargo.duplicate(), cargo_units)
+        net.request_charter_delivery(ctake, cargo.duplicate(), cargo_units)
         cargo[MAT_BEAM] = cbeams - ctake
         if cargo[MAT_BEAM] <= 0:
             cargo.erase(MAT_BEAM)
@@ -2282,7 +2257,7 @@ func _try_deposit_client(near: Node, net: Node) -> bool:
         if space <= 0:
             _flash("Cargo full")
             return true
-        net.request_machine_collect(net_id, space)
+        net.request_machine_collect(net_id, space, cargo.duplicate(), cargo_units)
         _flash("Requesting output from host…")
         return true
     _flash("Machine idle")

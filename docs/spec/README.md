@@ -1,8 +1,8 @@
 # Industeroids — Game Specification
 
-**Version:** 0.2.9 (Alpha Phases 1–5 + hardening: authoritative crew economy, cargo validation, rollback, atomic saves)
+**Version:** 0.2.10 (Alpha Phases 1–5 + hardening and code audit: cargo authority, rollback, reconnect, atomic saves)
 **Date:** 2026-11-25
-**Status:** Vertical slice complete; Alpha Phases 1–5 plus co-op depth and hardening implemented and verified. See `docs/vertical_slice.md`, `docs/alpha.md`, `docs/alpha_a2.md`, `docs/alpha_a3.md`, `docs/alpha_a4.md`, `docs/alpha_a5.md`, and `docs/alpha_hardening.md`.
+**Status:** Vertical slice complete; Alpha Phases 1–5 plus co-op depth and hardening implemented and verified. See `docs/vertical_slice.md`, `docs/alpha.md`, `docs/alpha_a2.md`, `docs/alpha_a3.md`, `docs/alpha_a4.md`, `docs/alpha_a5.md`, `docs/alpha_hardening.md`, and `docs/code_audit.md`.
 
 > **The rock is the factory. The factory has mass.**
 

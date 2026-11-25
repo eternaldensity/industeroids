@@ -17,6 +17,18 @@ var states: Dictionary = {}
 var unlocked: Dictionary = {"cinder_shelf": true}
 var busy: bool = false
 
+func _ready() -> void:
+    call_deferred("_enter_initial_claim")
+
+func _enter_initial_claim() -> void:
+    if get_tree().get_first_node_in_group("asteroid") != null:
+        return
+    var player := get_tree().get_first_node_in_group("player")
+    if player == null:
+        call_deferred("_enter_initial_claim")
+        return
+    _spawn_claim(current_id, player)
+
 func get_order() -> Array:
     return Claims.ORDER
 
@@ -299,14 +311,19 @@ func get_save_state(player: Node) -> Dictionary:
     }
 
 func load_save_state(data: Dictionary, player: Node) -> void:
-    var raw: Dictionary = data.get("claims", {})
+    var raw_value: Variant = data.get("claims", {})
+    var raw: Dictionary = raw_value if raw_value is Dictionary else {}
     states = {}
     for id in raw:
+        if not (raw[id] is Dictionary):
+            continue
         var st: Dictionary = raw[id]
-        st["composition"] = _int_keys(st.get("composition", {}))
+        var comp: Variant = st.get("composition", {})
+        st["composition"] = _int_keys(comp) if comp is Dictionary else {}
         states[str(id)] = st
     unlocked = {}
-    var raw_unlocked: Dictionary = data.get("unlocked_claims", {})
+    var raw_unlocked_value: Variant = data.get("unlocked_claims", {})
+    var raw_unlocked: Dictionary = raw_unlocked_value if raw_unlocked_value is Dictionary else {}
     for id in raw_unlocked:
         unlocked[str(id)] = bool(raw_unlocked[id])
     unlocked["cinder_shelf"] = true

@@ -17,6 +17,11 @@ const VFX = preload("res://game/world/vfx.gd")
 
 const DEFAULT_PORT: int = 7777
 const MAX_PLAYERS: int = 4
+const MAX_RECONNECT_ATTEMPTS: int = 5
+const RECONNECT_DELAY_S: float = 2.5
+const CONNECT_TIMEOUT_MS: int = 8000
+const EDIT_ACK_TIMEOUT_MS: int = 3000
+const MAX_EDIT_BATCH: int = 512
 
 var mode: String = "offline"  # offline / host / client
 var peer_id: int = 1
@@ -46,11 +51,10 @@ var _reconnect_ip: String = ""
 var _reconnect_port: int = DEFAULT_PORT
 var _reconnect_attempts: int = 0
 var _reconnect_timer: float = 0.0
+var _connect_deadline_ms: int = 0
 var _manual_disconnect: bool = false
 var _last_join_ip: String = ""
-var _last_credits: int = -999999
 var _last_crew_sig: Array = []
-var _crew_synced: bool = false
 
 func _ready() -> void:
     multiplayer.peer_connected.connect(_on_peer_connected)
@@ -119,7 +123,7 @@ func host_game(p: int = DEFAULT_PORT) -> bool:
     mode = "host"
     peer_id = 1
     _set_status("Hosting on port %d" % port)
-    _crew_synced = true
+    _manual_disconnect = false
     _last_crew_sig.clear()
     on_claim_loaded(get_tree().get_first_node_in_group("asteroid"))
     _assign_existing_net_ids()
@@ -140,10 +144,19 @@ func join_game(ip: String = "127.0.0.1", p: int = DEFAULT_PORT) -> bool:
         return false
     multiplayer.multiplayer_peer = peer
     mode = "client"
+    _connect_deadline_ms = Time.get_ticks_msec() + CONNECT_TIMEOUT_MS
     _set_status("Connecting to %s:%d…" % [ip, port])
     return true
 
 func disconnect_network() -> void:
+    _manual_disconnect = true
+    _reconnect_ip = ""
+    _reconnect_attempts = 0
+    _reset_session()
+    _set_status("Offline")
+    players_changed.emit(0)
+
+func _reset_session(clear_peer: bool = true) -> void:
     for id in remotes:
         var r = remotes[id]
         if is_instance_valid(r):
@@ -154,65 +167,55 @@ func disconnect_network() -> void:
     charge_map.clear()
     pending_edits.clear()
     _pending_edit_batches.clear()
-    mode = "offline"
-    _crew_synced = false
-    _last_credits = -999999
+    peer_cargo.clear()
+    peer_cargo_units.clear()
+    _peer_rate.clear()
     _last_crew_sig.clear()
-    multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-    _manual_disconnect = false
+    _connect_deadline_ms = 0
+    mode = "offline"
+    if clear_peer:
+        multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
     for m in get_tree().get_nodes_in_group("machine"):
         m.set_process(true)
     for b in get_tree().get_nodes_in_group("belt"):
         if b.has_method("clear_sync_items"):
             b.clear_sync_items()
         b.set_process(true)
-    _set_status("Offline")
-    players_changed.emit(0)
 
 func _on_connected_to_server() -> void:
     mode = "client"
     peer_id = multiplayer.get_unique_id()
     _reconnect_ip = ""
     _reconnect_attempts = 0
+    _connect_deadline_ms = 0
+    _manual_disconnect = false
     _set_status("Connected — loading host claim…")
     rpc_id(1, "_hello")
 
 func _on_connection_failed() -> void:
-    mode = "offline"
-    _crew_synced = false
-    _last_credits = -999999
-    _last_crew_sig.clear()
-    multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-    _manual_disconnect = false
-    _set_status("Connection failed")
+    var mp := multiplayer.multiplayer_peer
+    if mp != null and mp.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+        return  # stale signal from a peer we already replaced
+    var retrying := not _reconnect_ip.is_empty()
+    _reset_session(false)
+    if retrying:
+        _reconnect_timer = RECONNECT_DELAY_S
+    else:
+        _set_status("Connection failed")
 
 func _on_server_disconnected() -> void:
-    for id in remotes:
-        var r = remotes[id]
-        if is_instance_valid(r):
-            r.queue_free()
-    remotes.clear()
-    machine_map.clear()
-    pickup_map.clear()
-    charge_map.clear()
-    pending_edits.clear()
-    _pending_edit_batches.clear()
-    mode = "offline"
-    multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-    for m in get_tree().get_nodes_in_group("machine"):
-        m.set_process(true)
-    for b in get_tree().get_nodes_in_group("belt"):
-        if b.has_method("clear_sync_items"):
-            b.clear_sync_items()
-        b.set_process(true)
-    if not _manual_disconnect:
-        _reconnect_ip = _last_join_ip
-        _reconnect_port = port
-        _reconnect_attempts = 0
-        _reconnect_timer = 1.0
-        _set_status("Host disconnected — reconnecting…")
-    else:
+    var mp := multiplayer.multiplayer_peer
+    if mp != null and mp.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+        return  # stale signal from a peer we already replaced
+    _reset_session(false)
+    if _manual_disconnect or _last_join_ip.is_empty():
         _set_status("Host disconnected")
+        return
+    _reconnect_ip = _last_join_ip
+    _reconnect_port = port
+    _reconnect_attempts = 0
+    _reconnect_timer = 1.0
+    _set_status("Host disconnected — reconnecting…")
 
 func _on_peer_connected(id: int) -> void:
     if is_host():
@@ -225,6 +228,9 @@ func _on_peer_connected(id: int) -> void:
 
 func _on_peer_disconnected(id: int) -> void:
     _remove_remote(id)
+    peer_cargo.erase(id)
+    peer_cargo_units.erase(id)
+    _peer_rate.erase(id)
     if is_host():
         for other in multiplayer.get_peers():
             rpc_id(other, "_peer_left", id)
@@ -327,27 +333,42 @@ func _make_join_snapshot(host_player: Node) -> Dictionary:
         state["player_pos"] = [hp.x + 2.0, hp.y + 1.5, hp.z + 2.0]
     return {
         "current_claim": cm.current_id,
-        "unlocked_claims": {cm.current_id: true},
+        "unlocked_claims": cm.unlocked.duplicate(true),
         "claims": {cm.current_id: state},
     }
 
+func _service_reconnect(delta: float) -> void:
+    if _manual_disconnect or _reconnect_ip.is_empty():
+        return
+    if _reconnect_attempts >= MAX_RECONNECT_ATTEMPTS:
+        _reconnect_ip = ""
+        _set_status("Host lost — leave and rejoin to retry")
+        return
+    if mode == "client":
+        return  # attempt in flight; wait for connected/failed callback
+    _reconnect_timer -= delta
+    if _reconnect_timer > 0.0:
+        return
+    _reconnect_timer = RECONNECT_DELAY_S
+    _reconnect_attempts += 1
+    var peer := ENetMultiplayerPeer.new()
+    if peer.create_client(_reconnect_ip, _reconnect_port) != OK:
+        return
+    multiplayer.multiplayer_peer = peer
+    mode = "client"
+    _connect_deadline_ms = Time.get_ticks_msec() + CONNECT_TIMEOUT_MS
+    _set_status("Reconnecting… (%d/%d)" % [_reconnect_attempts, MAX_RECONNECT_ATTEMPTS])
+
 func _process(delta: float) -> void:
+    _service_reconnect(delta)
     if not is_online():
         return
     if is_client():
         var mp := multiplayer.multiplayer_peer
         if mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
-            if not _manual_disconnect and not _reconnect_ip.is_empty() and _reconnect_attempts < 5:
-                _reconnect_timer -= delta
-                if _reconnect_timer <= 0.0:
-                    _reconnect_timer = 2.0
-                    _reconnect_attempts += 1
-                    var peer := ENetMultiplayerPeer.new()
-                    var err := peer.create_client(_reconnect_ip, _reconnect_port)
-                    if err == OK:
-                        multiplayer.multiplayer_peer = peer
-                        mode = "client"
-                        _set_status("Reconnecting… (%d/5)" % _reconnect_attempts)
+            if _connect_deadline_ms > 0 and Time.get_ticks_msec() > _connect_deadline_ms:
+                _connect_deadline_ms = 0
+                _on_connection_failed()
             return
         _cargo_timer += delta
         if _cargo_timer >= 0.5:
@@ -363,6 +384,7 @@ func _process(delta: float) -> void:
     if _edit_timer >= 0.10:
         _edit_timer = 0.0
         _flush_edits()
+        _sweep_edit_batches()
     if is_host():
         _state_timer += delta
         if _state_timer >= 0.25:
@@ -443,41 +465,39 @@ func _flush_edits() -> void:
     for e in pending_edits:
         send_edits.append([int(e[0]), int(e[1]), int(e[2]), int(e[3])])
         old_values.append(int(e[4]))
+    pending_edits.clear()
+    if is_host():
+        if not multiplayer.get_peers().is_empty():
+            rpc("_remote_edits", send_edits)
+        return
     var batch := {
         "id": _next_edit_batch_id,
-        "edits": send_edits.duplicate(),
+        "edits": send_edits,
         "old": old_values,
         "time": Time.get_ticks_msec(),
     }
     _next_edit_batch_id += 1
     _pending_edit_batches.append(batch)
-    pending_edits.clear()
-    if is_host():
-        if not multiplayer.get_peers().is_empty():
-            rpc("_remote_edits", batch["edits"])
-    else:
-        var p := local_player()
-        var pos: Vector3 = p.global_position if p != null else Vector3.ZERO
-        rpc_id(1, "_client_edits", batch["edits"], pos, batch["id"])
+    var p := local_player()
+    var pos: Vector3 = p.global_position if p != null else Vector3.ZERO
+    rpc_id(1, "_client_edits", send_edits, pos, int(batch["id"]))
 
 @rpc("any_peer", "reliable")
 func _client_edits(edits: Array, client_pos: Vector3, batch_id: int) -> void:
-    if not is_host() or edits.size() > 512:
+    if not is_host() or edits.size() > MAX_EDIT_BATCH:
         return
     var sender := multiplayer.get_remote_sender_id()
     if not _rate_ok(sender, "edits", 20):
         return
+    var origin := _peer_position(sender, client_pos)
     var valid := []
     var rejected := []
     for e in edits:
-        if e.size() < 4:
-            rejected.append(e)
-            continue
-        if int(e[3]) != 0:
+        if e.size() < 4 or int(e[3]) != 0:
             rejected.append(e)
             continue
         var v := Vector3(float(e[0]) + 0.5, float(e[1]) + 0.5, float(e[2]) + 0.5)
-        if v.distance_to(client_pos) <= 16.0:
+        if v.distance_to(origin) <= 16.0:
             valid.append(e)
         else:
             rejected.append(e)
@@ -487,10 +507,10 @@ func _client_edits(edits: Array, client_pos: Vector3, batch_id: int) -> void:
         for other in multiplayer.get_peers():
             if other != sender:
                 rpc_id(other, "_remote_edits", valid)
-    rpc_id(sender, "_edit_ack", batch_id, valid, rejected)
+    rpc_id(sender, "_edit_ack", batch_id, rejected)
 
 @rpc("authority", "reliable")
-func _edit_ack(batch_id: int, accepted: Array, rejected: Array) -> void:
+func _edit_ack(batch_id: int, rejected: Array) -> void:
     for i in range(_pending_edit_batches.size() - 1, -1, -1):
         var batch: Dictionary = _pending_edit_batches[i]
         if int(batch["id"]) != batch_id:
@@ -499,7 +519,7 @@ func _edit_ack(batch_id: int, accepted: Array, rejected: Array) -> void:
             var old_map := {}
             var edits: Array = batch["edits"]
             var old_values: Array = batch["old"]
-            for j in range(edits.size()):
+            for j in range(mini(edits.size(), old_values.size())):
                 var e: Array = edits[j]
                 old_map["%d,%d,%d" % [e[0], e[1], e[2]]] = int(old_values[j])
             var rejected_old := []
@@ -512,16 +532,21 @@ func _edit_ack(batch_id: int, accepted: Array, rejected: Array) -> void:
                 p._flash("Host rejected %d edit(s)" % rejected.size())
         _pending_edit_batches.remove_at(i)
         return
-    # ack timeout fallback
+
+func _sweep_edit_batches() -> void:
+    if _pending_edit_batches.is_empty():
+        return
+    var now := Time.get_ticks_msec()
     for i in range(_pending_edit_batches.size() - 1, -1, -1):
         var batch: Dictionary = _pending_edit_batches[i]
-        if Time.get_ticks_msec() - int(batch["time"]) > 500:
-            if bound_asteroid != null and is_instance_valid(bound_asteroid):
-                bound_asteroid.revert_network_edits(batch["edits"], batch["old"])
-            _pending_edit_batches.remove_at(i)
-            var p := local_player()
-            if p != null:
-                p._flash("Edit request timed out")
+        if now - int(batch["time"]) <= EDIT_ACK_TIMEOUT_MS:
+            continue
+        if bound_asteroid != null and is_instance_valid(bound_asteroid):
+            bound_asteroid.revert_network_edits(batch["edits"], batch["old"])
+        _pending_edit_batches.remove_at(i)
+        var p := local_player()
+        if p != null:
+            p._flash("%d edit(s) not acknowledged — reverted" % (batch["edits"] as Array).size())
 
 @rpc("authority", "reliable")
 func _remote_edits(edits: Array) -> void:
@@ -529,16 +554,68 @@ func _remote_edits(edits: Array) -> void:
         bound_asteroid.apply_network_edits(edits)
 
 # ---- shared crew bank / contracts --------------------------------------
-var _peer_rate: Dictionary = {}
+var _peer_rate: Dictionary = {}  # peer_id -> {action: last_ticks_msec}
 
 func _rate_ok(peer: int, key: String, interval_ms: int) -> bool:
     var now := Time.get_ticks_msec()
-    var k := "%d:%s" % [peer, key]
-    var last := int(_peer_rate.get(k, -999999))
+    var rates: Dictionary = _peer_rate.get(peer, {})
+    var last := int(rates.get(key, -999999))
     if now - last < interval_ms:
         return false
-    _peer_rate[k] = now
+    rates[key] = now
+    _peer_rate[peer] = rates
     return true
+
+func _peer_position(peer: int, fallback: Vector3) -> Vector3:
+    if remotes.has(peer) and is_instance_valid(remotes[peer]):
+        var pos: Vector3 = remotes[peer].target_pos
+        if pos != Vector3.ZERO:
+            return pos
+    return fallback
+
+func _cargo_cap() -> int:
+    var p := local_player()
+    return int(p.CARGO_CAP) if p != null else 200
+
+func _clamp_cargo(cargo: Dictionary) -> Dictionary:
+    var out := {}
+    var total := 0
+    var cap := _cargo_cap()
+    for k in cargo:
+        var mat := int(k)
+        var qty := int(cargo[k])
+        if mat <= 0 or qty <= 0:
+            continue
+        var add := mini(qty, cap - total)
+        if add <= 0:
+            break
+        out[mat] = int(out.get(mat, 0)) + add
+        total += add
+    return out
+
+func _ensure_peer_cargo(peer: int, cargo_before: Dictionary, units_before: int) -> void:
+    if peer_cargo.has(peer):
+        return
+    peer_cargo[peer] = _clamp_cargo(cargo_before)
+    var total := 0
+    for mat in peer_cargo[peer]:
+        total += int(peer_cargo[peer][mat])
+    peer_cargo_units[peer] = clampi(units_before, 0, _cargo_cap())
+    if total != int(peer_cargo_units[peer]):
+        peer_cargo_units[peer] = total
+
+func _peer_has(peer: int, mat: int) -> int:
+    return int(peer_cargo.get(peer, {}).get(mat, 0))
+
+func _deduct_peer_cargo(peer: int, mat: int, amount: int) -> void:
+    peer_cargo[peer][mat] = _peer_has(peer, mat) - amount
+    if int(peer_cargo[peer][mat]) <= 0:
+        peer_cargo[peer].erase(mat)
+    peer_cargo_units[peer] = maxi(0, int(peer_cargo_units.get(peer, 0)) - amount)
+
+func _send_peer_cargo(peer: int) -> void:
+    if peer_cargo.has(peer):
+        rpc_id(peer, "_peer_cargo", peer_cargo[peer], int(peer_cargo_units.get(peer, 0)))
 
 func _sync_crew_state() -> void:
     var p := local_player()
@@ -560,7 +637,6 @@ func _crew_state(credits: int, delivered: int, complete: bool, forge: bool, elec
     var p := local_player()
     if p == null:
         return
-    _crew_synced = true
     p.credits = credits
     p.contract_delivered = delivered
     p.contract_complete = complete
@@ -580,11 +656,15 @@ func _client_cargo(cargo: Dictionary, units: int) -> void:
     if not is_host():
         return
     var sender := multiplayer.get_remote_sender_id()
-    peer_cargo[sender] = _int_keys(cargo)
-    peer_cargo_units[sender] = int(units)
+    var clean := _clamp_cargo(cargo)
+    peer_cargo[sender] = clean
+    var total := 0
+    for mat in clean:
+        total += int(clean[mat])
+    peer_cargo_units[sender] = mini(total, _cargo_cap())
 
 @rpc("any_peer", "reliable")
-func _request_sell(mat: int, amount: int, have: int, cargo_before: Dictionary, units_before: int) -> void:
+func _request_sell(mat: int, amount: int, cargo_before: Dictionary, units_before: int) -> void:
     if not is_host():
         return
     var sender := multiplayer.get_remote_sender_id()
@@ -593,35 +673,25 @@ func _request_sell(mat: int, amount: int, have: int, cargo_before: Dictionary, u
     var p := local_player()
     if p == null or not Materials.SELL_PRICE.has(mat):
         return
-    amount = clampi(amount, 1, 200)
-    var stored_have := int(peer_cargo[sender].get(mat, 0)) if peer_cargo.has(sender) else have
-    var allowed_have := mini(have, stored_have if stored_have > 0 else have)
-    amount = clampi(amount, 1, allowed_have)
+    _ensure_peer_cargo(sender, cargo_before, units_before)
+    amount = clampi(amount, 0, mini(200, _peer_has(sender, mat)))
     if amount <= 0:
-        if peer_cargo.has(sender):
-            rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units.get(sender, 0))
+        _send_peer_cargo(sender)
         rpc_id(sender, "_crew_notice", "No %s to sell" % Materials.name_of(mat))
         return
-    if not peer_cargo.has(sender):
-        peer_cargo[sender] = _int_keys(cargo_before)
-        peer_cargo_units[sender] = int(units_before)
-    peer_cargo[sender][mat] = int(peer_cargo[sender].get(mat, 0)) - amount
-    if peer_cargo[sender].get(mat, 0) <= 0:
-        peer_cargo[sender].erase(mat)
-    peer_cargo_units[sender] = maxi(0, peer_cargo_units.get(sender, 0) - amount)
+    _deduct_peer_cargo(sender, mat, amount)
     var value := amount * int(Materials.SELL_PRICE[mat])
     p.credits += value
     p.credits_earned += value
     p._update_progression_hud()
     if p.terminal_open:
         p._refresh_terminal()
-    if peer_cargo.has(sender):
-        rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units[sender])
+    _send_peer_cargo(sender)
     _sync_crew_state()
 
-func request_sell(mat: int, amount: int, have: int, cargo_before: Dictionary, units_before: int) -> void:
+func request_sell(mat: int, amount: int, cargo_before: Dictionary, units_before: int) -> void:
     if is_client():
-        rpc_id(1, "_request_sell", mat, amount, have, cargo_before, units_before)
+        rpc_id(1, "_request_sell", mat, amount, cargo_before, units_before)
 
 @rpc("any_peer", "reliable")
 func _request_buy_charge() -> void:
@@ -668,7 +738,7 @@ func request_upgrade_drill() -> void:
         rpc_id(1, "_request_upgrade_drill")
 
 @rpc("any_peer", "reliable")
-func _request_charter_delivery(amount: int, have: int, cargo_before: Dictionary, units_before: int) -> void:
+func _request_charter_delivery(amount: int, cargo_before: Dictionary, units_before: int) -> void:
     if not is_host():
         return
     var sender := multiplayer.get_remote_sender_id()
@@ -677,33 +747,32 @@ func _request_charter_delivery(amount: int, have: int, cargo_before: Dictionary,
     var p := local_player()
     if p == null or p.contract_complete:
         return
-    var stored_have := int(peer_cargo[sender].get(Materials.BEAM, 0)) if peer_cargo.has(sender) else have
-    var allowed_have := mini(have, stored_have if stored_have > 0 else have)
-    amount = clampi(amount, 1, mini(allowed_have, p.CONTRACT_TARGET - p.contract_delivered))
+    _ensure_peer_cargo(sender, cargo_before, units_before)
+    var remaining: int = p.CONTRACT_TARGET - p.contract_delivered
+    if remaining <= 0:
+        return
+    amount = clampi(amount, 0, mini(remaining, _peer_has(sender, Materials.BEAM)))
     if amount <= 0:
-        if peer_cargo.has(sender):
-            rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units.get(sender, 0))
+        _send_peer_cargo(sender)
         rpc_id(sender, "_crew_notice", "No steel beams to deliver")
         return
-    if not peer_cargo.has(sender):
-        peer_cargo[sender] = _int_keys(cargo_before)
-        peer_cargo_units[sender] = int(units_before)
-    peer_cargo[sender][Materials.BEAM] = maxi(0, peer_cargo[sender].get(Materials.BEAM, 0) - amount)
-    peer_cargo_units[sender] = maxi(0, peer_cargo_units.get(sender, 0) - amount)
-    rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units[sender])
-    var take := amount
-    p.contract_delivered += take
-    p.contract_delivered += take
+    _deduct_peer_cargo(sender, Materials.BEAM, amount)
+    p.contract_delivered += amount
     if p.contract_delivered >= p.CONTRACT_TARGET:
         p.contract_complete = true
         p.credits += p.CONTRACT_REWARD
         p.credits_earned += p.CONTRACT_REWARD
         p._update_progression_hud()
         p._flash("Crew charter complete  +%d cr" % p.CONTRACT_REWARD)
+    _send_peer_cargo(sender)
     _sync_crew_state()
 
+func request_charter_delivery(amount: int, cargo_before: Dictionary, units_before: int) -> void:
+    if is_client():
+        rpc_id(1, "_request_charter_delivery", amount, cargo_before, units_before)
+
 @rpc("any_peer", "reliable")
-func _request_forge_delivery(frames: int, beams: int, frame_have: int, beam_have: int, cargo_before: Dictionary, units_before: int) -> void:
+func _request_forge_delivery(cargo_before: Dictionary, units_before: int) -> void:
     if not is_host():
         return
     var sender := multiplayer.get_remote_sender_id()
@@ -712,40 +781,28 @@ func _request_forge_delivery(frames: int, beams: int, frame_have: int, beam_have
     var p := local_player()
     if p == null or not p.contract_complete or p.forge_complete:
         return
-    if not peer_cargo.has(sender):
-        peer_cargo[sender] = _int_keys(cargo_before)
-        peer_cargo_units[sender] = int(units_before)
-    var stored_frames := int(peer_cargo[sender].get(Materials.FRAME, 0))
-    var stored_beams := int(peer_cargo[sender].get(Materials.BEAM, 0))
-    var allowed_frames := mini(frame_have, stored_frames if stored_frames > 0 else frame_have)
-    var allowed_beams := mini(beam_have, stored_beams if stored_beams > 0 else beam_have)
-    if allowed_frames < p.FORGE_FRAME_TARGET or allowed_beams < p.FORGE_BEAM_TARGET:
-        rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units[sender])
+    _ensure_peer_cargo(sender, cargo_before, units_before)
+    if _peer_has(sender, Materials.FRAME) < p.FORGE_FRAME_TARGET \
+            or _peer_has(sender, Materials.BEAM) < p.FORGE_BEAM_TARGET:
+        _send_peer_cargo(sender)
         rpc_id(sender, "_crew_notice", "Forge rejected: insufficient cargo")
         return
-    peer_cargo[sender][Materials.FRAME] = maxi(0, peer_cargo[sender].get(Materials.FRAME, 0) - p.FORGE_FRAME_TARGET)
-    peer_cargo[sender][Materials.BEAM] = maxi(0, peer_cargo[sender].get(Materials.BEAM, 0) - p.FORGE_BEAM_TARGET)
-    peer_cargo_units[sender] = maxi(0, peer_cargo_units.get(sender, 0) - p.FORGE_FRAME_TARGET - p.FORGE_BEAM_TARGET)
-    rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units[sender])
-    if frames < p.FORGE_FRAME_TARGET or beams < p.FORGE_BEAM_TARGET:
-        return
+    _deduct_peer_cargo(sender, Materials.FRAME, p.FORGE_FRAME_TARGET)
+    _deduct_peer_cargo(sender, Materials.BEAM, p.FORGE_BEAM_TARGET)
     p.forge_complete = true
     p.credits += p.FORGE_REWARD
     p.credits_earned += p.FORGE_REWARD
     p._update_progression_hud()
     p._flash("Crew Cold Forge complete  +%d cr" % p.FORGE_REWARD)
+    _send_peer_cargo(sender)
     _sync_crew_state()
 
-func request_charter_delivery(amount: int, have: int, cargo_before: Dictionary, units_before: int) -> void:
+func request_forge_delivery(cargo_before: Dictionary, units_before: int) -> void:
     if is_client():
-        rpc_id(1, "_request_charter_delivery", amount, have, cargo_before, units_before)
-
-func request_forge_delivery(frames: int, beams: int, frame_have: int, beam_have: int, cargo_before: Dictionary, units_before: int) -> void:
-    if is_client():
-        rpc_id(1, "_request_forge_delivery", frames, beams, frame_have, beam_have, cargo_before, units_before)
+        rpc_id(1, "_request_forge_delivery", cargo_before, units_before)
 
 @rpc("any_peer", "reliable")
-func _request_electronics_delivery(units: int, circuits: int, unit_have: int, circuit_have: int, cargo_before: Dictionary, units_before: int) -> void:
+func _request_electronics_delivery(cargo_before: Dictionary, units_before: int) -> void:
     if not is_host():
         return
     var sender := multiplayer.get_remote_sender_id()
@@ -754,33 +811,52 @@ func _request_electronics_delivery(units: int, circuits: int, unit_have: int, ci
     var p := local_player()
     if p == null or not p.forge_complete or p.electronics_complete:
         return
-    if not peer_cargo.has(sender):
-        peer_cargo[sender] = _int_keys(cargo_before)
-        peer_cargo_units[sender] = int(units_before)
-    var stored_units := int(peer_cargo[sender].get(Materials.CONTROL_UNIT, 0))
-    var stored_circuits := int(peer_cargo[sender].get(Materials.CIRCUIT, 0))
-    var allowed_units := mini(unit_have, stored_units if stored_units > 0 else unit_have)
-    var allowed_circuits := mini(circuit_have, stored_circuits if stored_circuits > 0 else circuit_have)
-    if allowed_units < p.ELECTRONICS_CONTROL_TARGET or allowed_circuits < p.ELECTRONICS_CIRCUIT_TARGET:
-        rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units[sender])
+    _ensure_peer_cargo(sender, cargo_before, units_before)
+    if _peer_has(sender, Materials.CONTROL_UNIT) < p.ELECTRONICS_CONTROL_TARGET \
+            or _peer_has(sender, Materials.CIRCUIT) < p.ELECTRONICS_CIRCUIT_TARGET:
+        _send_peer_cargo(sender)
         rpc_id(sender, "_crew_notice", "Electronics rejected: insufficient cargo")
         return
-    peer_cargo[sender][Materials.CONTROL_UNIT] = maxi(0, peer_cargo[sender].get(Materials.CONTROL_UNIT, 0) - p.ELECTRONICS_CONTROL_TARGET)
-    peer_cargo[sender][Materials.CIRCUIT] = maxi(0, peer_cargo[sender].get(Materials.CIRCUIT, 0) - p.ELECTRONICS_CIRCUIT_TARGET)
-    peer_cargo_units[sender] = maxi(0, peer_cargo_units.get(sender, 0) - p.ELECTRONICS_CONTROL_TARGET - p.ELECTRONICS_CIRCUIT_TARGET)
-    rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units[sender])
-    if units < p.ELECTRONICS_CONTROL_TARGET or circuits < p.ELECTRONICS_CIRCUIT_TARGET:
-        return
+    _deduct_peer_cargo(sender, Materials.CONTROL_UNIT, p.ELECTRONICS_CONTROL_TARGET)
+    _deduct_peer_cargo(sender, Materials.CIRCUIT, p.ELECTRONICS_CIRCUIT_TARGET)
     p.electronics_complete = true
     p.credits += p.ELECTRONICS_REWARD
     p.credits_earned += p.ELECTRONICS_REWARD
     p._update_progression_hud()
     p._flash("Crew electronics contract complete  +%d cr" % p.ELECTRONICS_REWARD)
+    _send_peer_cargo(sender)
     _sync_crew_state()
 
-func request_electronics_delivery(units: int, circuits: int, unit_have: int, circuit_have: int, cargo_before: Dictionary, units_before: int) -> void:
+func request_electronics_delivery(cargo_before: Dictionary, units_before: int) -> void:
     if is_client():
-        rpc_id(1, "_request_electronics_delivery", units, circuits, unit_have, circuit_have, cargo_before, units_before)
+        rpc_id(1, "_request_electronics_delivery", cargo_before, units_before)
+
+@rpc("any_peer", "reliable")
+func _request_jettison(items: Dictionary, cargo_before: Dictionary, units_before: int) -> void:
+    if not is_host():
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "jettison", 200):
+        return
+    _ensure_peer_cargo(sender, cargo_before, units_before)
+    var removed := 0
+    for k in items:
+        var mat := int(k)
+        var qty := int(items[k])
+        if mat <= 0 or qty <= 0:
+            continue
+        var take := mini(qty, _peer_has(sender, mat))
+        if take <= 0:
+            continue
+        _deduct_peer_cargo(sender, mat, take)
+        removed += take
+    _send_peer_cargo(sender)
+    if removed <= 0:
+        rpc_id(sender, "_crew_notice", "Nothing to jettison")
+
+func request_jettison(items: Dictionary, cargo_before: Dictionary, units_before: int) -> void:
+    if is_client():
+        rpc_id(1, "_request_jettison", items, cargo_before, units_before)
 
 @rpc("authority", "reliable")
 func _crew_notice(text: String) -> void:
@@ -813,6 +889,13 @@ func _host_spawn_pickup(mat: int, units: int, pos: Vector3) -> void:
 func _request_pickup_spawn(mat: int, units: int, pos: Vector3) -> void:
     if not is_host():
         return
+    var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "pickup_spawn", 100):
+        return
+    if mat <= 0 or not Materials.NAMES.has(mat) or units <= 0 or units > 32:
+        return
+    if pos.distance_to(_peer_position(sender, pos)) > 25.0:
+        return
     _host_spawn_pickup(mat, units, pos)
 
 @rpc("authority", "reliable")
@@ -842,32 +925,43 @@ func collect_pickup_host(pk: Node, player: Node) -> bool:
         return true
     return false
 
-func request_pickup_collect(id: int) -> void:
+func request_pickup_collect(id: int, cargo_before: Dictionary, units_before: int) -> void:
     if is_client():
         var p := local_player()
         var pos: Vector3 = p.global_position if p != null else Vector3.ZERO
-        rpc_id(1, "_request_pickup_collect", id, pos)
+        rpc_id(1, "_request_pickup_collect", id, cargo_before, units_before, pos)
 
 @rpc("any_peer", "reliable")
-func _request_pickup_collect(id: int, client_pos: Vector3) -> void:
+func _request_pickup_collect(id: int, cargo_before: Dictionary, units_before: int, client_pos: Vector3) -> void:
     if not is_host() or not pickup_map.has(id):
         return
     var sender := multiplayer.get_remote_sender_id()
-    if not _rate_ok(sender, "pickup_collect", 100):
+    if not _rate_ok(sender, "pickup_collect", 50):
         return
     var pk = pickup_map[id]
-    if not is_instance_valid(pk) or pk.global_position.distance_to(client_pos) > 6.0:
+    if not is_instance_valid(pk) or pk.global_position.distance_to(_peer_position(sender, client_pos)) > 6.0:
+        return
+    _ensure_peer_cargo(sender, cargo_before, units_before)
+    var units: int = pk.units
+    if int(peer_cargo_units[sender]) + units > _cargo_cap():
+        _send_peer_cargo(sender)
+        rpc_id(sender, "_crew_notice", "Cargo full")
         return
     pickup_map.erase(id)
     var mat: int = pk.material_id
-    var units: int = pk.units
     pk.queue_free()
     rpc("_pickup_removed", id)
-    if peer_cargo.has(sender):
-        peer_cargo[sender][mat] = peer_cargo[sender].get(mat, 0) + units
-        peer_cargo_units[sender] = peer_cargo_units.get(sender, 0) + units
-        rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units[sender])
+    peer_cargo[sender][mat] = _peer_has(sender, mat) + units
+    peer_cargo_units[sender] = int(peer_cargo_units[sender]) + units
+    _send_peer_cargo(sender)
     rpc_id(sender, "_receive_pickup", mat, units)
+
+func release_pickup(id: int) -> void:
+    if id <= 0 or not pickup_map.has(id):
+        return
+    pickup_map.erase(id)
+    if is_host() and is_inside_tree() and not multiplayer.get_peers().is_empty():
+        rpc("_pickup_removed", id)
 
 @rpc("authority", "reliable")
 func _pickup_removed(id: int) -> void:
@@ -880,15 +974,8 @@ func _pickup_removed(id: int) -> void:
 @rpc("authority", "reliable")
 func _receive_pickup(mat: int, units: int) -> void:
     var p := local_player()
-    if p == null:
-        return
-    var space: int = p.CARGO_CAP - p.cargo_units
-    var add := mini(units, space)
-    if add > 0:
-        p.cargo[mat] = p.cargo.get(mat, 0) + add
-        p.cargo_units += add
-        p._update_cargo_label()
-        p._flash("+%d %s" % [add, p._mat_name(mat)])
+    if p != null:
+        p._flash("+%d %s" % [units, Materials.name_of(mat)])
 
 # ---- charges ------------------------------------------------------------
 func register_charge(c: Node) -> void:
@@ -914,7 +1001,7 @@ func _request_place_charge(pos: Vector3, client_pos: Vector3) -> void:
     if not _rate_ok(sender, "place_charge", 150):
         return
     var p := local_player()
-    if p == null or p.charges <= 0 or pos.distance_to(client_pos) > 10.0:
+    if p == null or p.charges <= 0 or pos.distance_to(_peer_position(sender, client_pos)) > 10.0:
         return
     p.charges -= 1
     p._update_progression_hud()
@@ -1066,7 +1153,7 @@ func _request_machine_place(mtype: String, xf: Transform3D, client_pos: Vector3)
     if p.credits < cost:
         rpc_id(sender, "_crew_notice", "Crew bank needs %d cr for %s" % [cost, mtype])
         return
-    if xf.origin.distance_to(client_pos) > 14.0:
+    if xf.origin.distance_to(_peer_position(sender, client_pos)) > 14.0:
         rpc_id(sender, "_crew_notice", "Build request out of range")
         return
     p.credits -= cost
@@ -1078,10 +1165,11 @@ func _request_machine_place(mtype: String, xf: Transform3D, client_pos: Vector3)
 func _request_machine_remove(net_id: int, client_pos: Vector3) -> void:
     if not is_host() or not machine_map.has(net_id):
         return
-    if not _rate_ok(multiplayer.get_remote_sender_id(), "remove_machine", 300):
+    var sender := multiplayer.get_remote_sender_id()
+    if not _rate_ok(sender, "remove_machine", 300):
         return
     var m = machine_map[net_id]
-    if not is_instance_valid(m) or m.global_position.distance_to(client_pos) > 14.0:
+    if not is_instance_valid(m) or m.global_position.distance_to(_peer_position(sender, client_pos)) > 14.0:
         return
     var mtype := str(m.get("machine_type")) if is_instance_valid(m) else "furnace"
     var refund := int(MachineRegistry.COSTS.get(mtype, 0) * 0.5)
@@ -1089,6 +1177,8 @@ func _request_machine_remove(net_id: int, client_pos: Vector3) -> void:
     if p != null:
         p.credits += refund
         p._update_progression_hud()
+        if p.terminal_open:
+            p._refresh_terminal()
     _remove_machine_by_id(net_id)
     rpc("_machine_removed", net_id)
     _sync_crew_state()
@@ -1191,11 +1281,11 @@ func request_machine_deposit(net_id: int, deposits: Dictionary, cargo_before: Di
         var pos: Vector3 = p.global_position if p != null else Vector3.ZERO
         rpc_id(1, "_request_machine_deposit", net_id, deposits, cargo_before, units_before, pos)
 
-func request_machine_collect(net_id: int, space: int) -> void:
+func request_machine_collect(net_id: int, space: int, cargo_before: Dictionary, units_before: int) -> void:
     if is_client():
         var p := local_player()
         var pos: Vector3 = p.global_position if p != null else Vector3.ZERO
-        rpc_id(1, "_request_machine_collect", net_id, space, pos)
+        rpc_id(1, "_request_machine_collect", net_id, space, cargo_before, units_before, pos)
 
 @rpc("any_peer", "reliable")
 func _request_machine_deposit(net_id: int, deposits: Dictionary, cargo_before: Dictionary, units_before: int, client_pos: Vector3) -> void:
@@ -1205,44 +1295,63 @@ func _request_machine_deposit(net_id: int, deposits: Dictionary, cargo_before: D
     if not _rate_ok(sender, "machine_deposit", 150):
         return
     var m = machine_map[net_id]
-    if not is_instance_valid(m) or not m.has_method("add_input") or m.global_position.distance_to(client_pos) > 8.0:
+    var origin := _peer_position(sender, client_pos)
+    if not is_instance_valid(m) or not m.has_method("add_input") \
+            or m.global_position.distance_to(origin) > 8.0:
         return
-    var before := _int_keys(cargo_before)
-    if peer_cargo.has(sender):
-        for mat in deposits:
-            var stored := int(peer_cargo[sender].get(int(mat), 0))
-            var have := mini(int(before.get(int(mat), 0)), stored if stored > 0 else int(before.get(int(mat), 0)))
-            if int(deposits[mat]) > have:
-                rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units.get(sender, 0))
-                rpc_id(sender, "_crew_notice", "Deposit rejected: insufficient cargo")
+    if deposits.size() > 32:
+        return
+    var total := 0
+    for k in deposits:
+        var mat := int(k)
+        var qty := int(deposits[k])
+        if mat <= 0 or qty <= 0:
+            return
+        total += qty
+    if total <= 0 or total > _cargo_cap():
+        return
+    _ensure_peer_cargo(sender, cargo_before, units_before)
+    for k in deposits:
+        if int(deposits[k]) > _peer_has(sender, int(k)):
+            _send_peer_cargo(sender)
+            rpc_id(sender, "_crew_notice", "Deposit rejected: insufficient cargo")
+            return
+    if m.has_method("accepts"):
+        for k in deposits:
+            if not m.accepts(int(k)):
+                _send_peer_cargo(sender)
+                rpc_id(sender, "_crew_notice", "Deposit rejected: wrong material")
                 return
-    if not peer_cargo.has(sender):
-        peer_cargo[sender] = before.duplicate()
-        peer_cargo_units[sender] = int(units_before)
-    var moved := 0
-    for mat in deposits:
-        moved += int(deposits[mat])
-        peer_cargo[sender][int(mat)] = int(peer_cargo[sender].get(int(mat), 0)) - int(deposits[mat])
-        if peer_cargo[sender].get(int(mat), 0) <= 0:
-            peer_cargo[sender].erase(int(mat))
-    peer_cargo_units[sender] = maxi(0, peer_cargo_units.get(sender, 0) - moved)
-    for mat in deposits:
-        m.add_input(int(mat), int(deposits[mat]))
-    rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units[sender])
+    for k in deposits:
+        var mat := int(k)
+        var qty := int(deposits[k])
+        _deduct_peer_cargo(sender, mat, qty)
+        m.add_input(mat, qty)
+    _send_peer_cargo(sender)
     _broadcast_machine_states()
 
 @rpc("any_peer", "reliable")
-func _request_machine_collect(net_id: int, space: int, client_pos: Vector3) -> void:
+func _request_machine_collect(net_id: int, space: int, cargo_before: Dictionary, units_before: int, client_pos: Vector3) -> void:
     if not is_host() or not machine_map.has(net_id):
         return
     var sender := multiplayer.get_remote_sender_id()
     if not _rate_ok(sender, "machine_collect", 150):
         return
     var m = machine_map[net_id]
-    if not is_instance_valid(m) or not m.has_method("pull_one") or m.global_position.distance_to(client_pos) > 8.0:
+    var origin := _peer_position(sender, client_pos)
+    if not is_instance_valid(m) or not m.has_method("pull_one") \
+            or m.global_position.distance_to(origin) > 8.0:
+        return
+    _ensure_peer_cargo(sender, cargo_before, units_before)
+    var capacity := _cargo_cap() - int(peer_cargo_units[sender])
+    if capacity <= 0:
+        _send_peer_cargo(sender)
+        rpc_id(sender, "_crew_notice", "Cargo full")
+        return
+    var left := clampi(space, 0, capacity)
+    if left <= 0:
         return
     var taken := {}
-    var left: int = space
     while left > 0:
         var mat: int = m.pull_one()
         if mat < 0:
@@ -1250,11 +1359,13 @@ func _request_machine_collect(net_id: int, space: int, client_pos: Vector3) -> v
         taken[mat] = taken.get(mat, 0) + 1
         left -= 1
     if not taken.is_empty():
-        if peer_cargo.has(sender):
-            for mat in taken:
-                peer_cargo[sender][int(mat)] = peer_cargo[sender].get(int(mat), 0) + int(taken[mat])
-            peer_cargo_units[sender] = peer_cargo_units.get(sender, 0) + int(taken.values().reduce(func(a, b): return a + b, 0))
-            rpc_id(sender, "_peer_cargo", peer_cargo[sender], peer_cargo_units[sender])
+        var moved := 0
+        for mat in taken:
+            var qty := int(taken[mat])
+            peer_cargo[sender][int(mat)] = _peer_has(sender, int(mat)) + qty
+            moved += qty
+        peer_cargo_units[sender] = int(peer_cargo_units[sender]) + moved
+        _send_peer_cargo(sender)
         rpc_id(sender, "_receive_items", taken)
     _broadcast_machine_states()
 
@@ -1265,17 +1376,17 @@ func _receive_items(items: Dictionary) -> void:
         return
     p._flash("Received %d items from host" % items.size())
 
-func _int_keys(d: Dictionary) -> Dictionary:
-    var out := {}
-    for k in d:
-        out[int(k)] = int(d[k])
-    return out
-
 @rpc("authority", "reliable")
 func _peer_cargo(cargo: Dictionary, units: int) -> void:
     var p := local_player()
     if p == null:
         return
-    p.cargo = _int_keys(cargo)
-    p.cargo_units = int(units)
+    var clean := _clamp_cargo(cargo)
+    var total := 0
+    for mat in clean:
+        total += int(clean[mat])
+    p.cargo = clean
+    p.cargo_units = mini(int(units), mini(total, int(p.CARGO_CAP)))
     p._update_cargo_label()
+    if p.terminal_open:
+        p._refresh_terminal()

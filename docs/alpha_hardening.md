@@ -12,12 +12,13 @@ The shared crew bank is now authoritative for credit-affecting actions:
 
 | Action | Client behavior | Host authority |
 |---|---|---|
-| Sell processed cargo | Deducts cargo, sends `_request_sell(mat, amount)` | Rate-limits, clamps amount to 1–200, validates sellable material, adds credits, syncs crew state |
+| Sell processed cargo | Deducts cargo, sends `_request_sell(mat, amount, cargo_snapshot)` | Rate-limits, clamps amount to host-known cargo (max 200), validates sellable material, adds credits, corrects cargo, syncs crew state |
 | Buy demolition charge | Sends request | Checks credits, deducts cost, increments crew charges, syncs |
 | Upgrade drill | Sends request | Checks credits/level cap, deducts cost, upgrades crew drill, syncs |
 | Place charge | Sends position + validation point | Checks crew charges and range, decrements, creates charge, syncs |
 | Build machine | Request (cost/range) | Checks shared bank cost and 14 m range, deducts/refunds, spawns/removes |
-| Charter / Cold Forge / Electronics delivery | Request + local cargo deduction | Validates targets/state, awards shared credits, syncs contracts |
+| Charter / Cold Forge / Electronics delivery | Request + local cargo deduction | Validates host-known cargo and contract state, awards shared credits once, corrects cargo, syncs contracts |
+| Jettison / vent rock | Request + local cargo deduction | Removes only host-known cargo, corrects cargo, no credits |
 
 Crew state now synchronizes:
 
@@ -34,20 +35,22 @@ Host-side checks added:
 
 | Request | Validation |
 |---|---|
-| Voxel edit batch | ≤512 entries, each within 16 m of sender, ≤50 batches/s |
-| Machine placement | known type, shared-bank cost, ≤14 m from sender, ≤5/s |
-| Machine dismantle | known net id, ≤14 m, ≤3/s |
-| Machine deposit | machine within 8 m, ≤6/s |
-| Machine collect | machine within 8 m, ≤6/s |
-| Pickup collect | pickup within 6 m, ≤10/s |
+| Voxel edit batch | ≤512 entries, each within 16 m of host-known sender position, ≤50 batches/s; rejected entries rolled back on the client |
+| Machine placement | known type, shared-bank cost, ≤14 m, ≤5/s |
+| Machine dismantle | known net id, ≤14 m, ≤3/s, 50% refund |
+| Machine deposit | ≤32 entries, positive materials/quantities only, total ≤ cargo cap, each ≤ host-known cargo, machine accepts material, ≤8 m, ≤6/s |
+| Machine collect | requested space clamped to remaining cargo capacity, ≤8 m, ≤6/s |
+| Pickup spawn | known material, 1–32 units, ≤25 m, ≤10/s |
+| Pickup collect | pickup within 6 m, cargo-space guard, ≤20/s |
 | Charge placement | crew charges >0, ≤10 m, ≤6/s |
 | Charge detonation | ≤2/s |
-| Sell | known sellable material, clamp 1–200, ≤10/s |
+| Sell | host-known material/cargo only, clamp 1–200, ≤10/s |
+| Jettison | host-known material/cargo only, ≤5/s |
 | Buy charge | cost/credits, ≤4/s |
 | Drill upgrade | cost/level cap, ≤2/s |
-| Contract deliveries | targets/state, ≤2/s (charter) / ≤1/s (forge/electronics) |
+| Contract deliveries | host-known cargo + state, ≤2/s (charter) / ≤1/s (forge/electronics) |
 
-**Known boundary:** selling still trusts the client’s reported quantity after clamp/rate-limit; host-authoritative cargo is A3.4/Beta work. Pickup/charge/machine positions are validated against the sender’s reported player position.
+**Known boundary:** the host’s cargo mirror starts from the client’s first cargo snapshot, and player positions come from client transform updates. A modified client can still lie about its cargo before the first snapshot or spoof movement. Full server-side movement/inventory simulation remains Beta work. Range checks prefer the host-known remote-player position over the per-request fallback.
 
 ## 3. Save hardening
 
@@ -72,18 +75,24 @@ Host-side checks added:
 | Crew charge placement | client request decremented crew charges to 1 and placed a charge on both peers |
 | Shared build cost | earlier crusher test deducted 60 cr on host/client |
 | Atomic save | second save created backup; corrupted main loaded backup successfully |
-| Host-authoritative cargo | peer cargo snapshots, sell/deposit/collect validation, host-side updates, correction sync |
+| Host-authoritative cargo | peer cargo snapshots, sell/deposit/collect/jettison/contract validation, host-side updates, correction sync |
+| Jettison sync | client jettison 3→1 ingots mirrored by host correction |
+| Contract single-count | 6 beams produced exactly `delivered=6` and one +400 cr reward |
+| Payload abuse | negative deposit rejected; oversized collect clamped to cargo capacity |
+| Reconnect | client auto-reconnected to a restarted host and resumed the crew session |
+| Claim actions | claim unlock and travel both disabled while online |
+| Startup ownership | `ClaimManager` now creates the initial claim; `WorldSetup` duplication removed |
 | Dedicated CLI | headless `--host=7803` started host |
-| Existing regression | content 7 recipes, balance 44/44, docs 27 files, unit tests 8/8 |
+| Existing regression | content 7 recipes, balance 44/44, docs 28 files, unit tests 8/8 |
 
 ---
 
 ## 6. Remaining hardening / Alpha gate
 
-- Host-authoritative cargo/inventory (terminal sell quantity and machine deposits currently trust clamped client payloads).
-- Client rollback when the host rejects an edit, plus edit conflict reconciliation.
-- Interest management for multiple claims/asteroids and 4-player bandwidth soak.
-- Host migration, reconnect/resume, and save transfer.
-- Long-run performance soak (50+ machines, 1000 belt items, 4 clients).
-- Full terminal/purchase permission model and rate-limit telemetry.
+- Full host-authoritative movement and inventory generation (first cargo snapshot and transform updates are still client-supplied).
+- Interest management at sector scale and a 4-client bandwidth/50-machine soak.
+- Host migration and save transfer (automatic reconnect/resume is implemented; migrating host authority is not).
+- Permissions/anti-cheat telemetry and richer rejection feedback.
 - Content sweep toward 3 sectors / 50 machines / 120 recipes for the Alpha gate.
+
+See `docs/code_audit.md` for the structure review, fixed defects, and larger refactor recommendations.

@@ -409,8 +409,9 @@ save_<id>/
 - A3.2 adds host-authoritative shared pickups (spawn/collect RPCs) and charge beacons (host placement/detonation), plus 4 Hz belt item-position replication for client visuals.
 - A3.3 adds host-owned crew bank/contract state sync, host-validated machine cost/range for client builds, client visual animation (`VisualAnimator`), and 16 m/512-edit validation for client voxel batches.
 - Alpha Phase 5 adds copper/silicon ore thresholds/compositions and Rust vertex colors (`industeroids_native_v4.dll`), three data-driven electronics processors, and build-page selection.
-- Hardening adds host-authoritative crew buys/upgrades/charges/sells, range/rate limits for edits/builds/interactions, atomic save+backup recovery, and `--host`/`--join` CLI bootstrapping.
-- Remaining: full host-authoritative cargo verification, interest management, host migration, 4-client soak.
+- Hardening adds host-authoritative crew buys/upgrades/charges/sells and jettison, a host cargo mirror for deposits/collects/pickups/contracts, range/rate limits for edits/builds/interactions, client edit rollback, automatic reconnect/resume, atomic save+backup recovery, and `--host`/`--join` CLI bootstrapping.
+- `ClaimManager` now owns initial-claim creation; `WorldSetup` was removed.
+- Remaining: full server-side inventory/movement, interest management at sector scale, host migration/save transfer, 4-client soak.
 
 ### 12.2 Replication
 | Data | Rate | Method |

@@ -93,7 +93,9 @@
 | Electronics contract | 2 control units + 6 circuits → 1200 cr | `player.gd` | After Cold Forge |
 | Claim compositions | Cinder 13/8/7.5/6.7; Rustline 20/3.6/28/3.6; Glass 4/14/3.6/25 | `claims.gd`, `voxel_world.gd` | Fe/Ice/Cu/Si % |
 | Crew wallet authority | host-owned; requests for buy/upgrade/charge/sell | `network_manager.gd` | Sell clamps 1–200 |
-| Peer cargo authority | snapshots, sell/deposit/collect validation | `network_manager.gd` | Host stores/updates peer cargo |
+| Peer cargo authority | clamped snapshots, sell/deposit/collect/jettison/contract validation | `network_manager.gd` | First snapshot is trusted; host updates after |
+| Co-op errors | rejected edit → 3 s ack timeout → client rollback; connect timeout 8 s; 5 reconnect attempts | `network_manager.gd` | Reliable RPC channel |
+| Pickup validation | 1–32 units, 25 m spawn, 6 m collect, ≤20/s | `network_manager.gd` | Material must exist in `Materials.NAMES` |
 | Save recovery | temp → backup → main; backup fallback | `save_manager.gd` | Atomic rename |
 | Co-op rate limits | edits 50/s; build 5/s; interactions 6–10/s; contracts 1–2/s | `network_manager.gd` | Basic token-bucket timing |
 

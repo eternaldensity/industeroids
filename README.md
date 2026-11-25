@@ -19,13 +19,14 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Alpha Phase 3:** [`docs/alpha_a3.md`](docs/alpha_a3.md) — host/join co-op (`C`), shared world edits/machines, remote players
 - **Alpha Phase 4:** [`docs/alpha_a4.md`](docs/alpha_a4.md) — machine art kit, procedural audio, VFX, welcome/onboarding polish
 - **Alpha Phase 5:** [`docs/alpha_a5.md`](docs/alpha_a5.md) — copper/silicon electronics chain, new claims, build pagination, electronics contract
-- **Alpha hardening (current):** [`docs/alpha_hardening.md`](docs/alpha_hardening.md) — authoritative crew economy, request validation, atomic saves, headless host
+- **Alpha hardening:** [`docs/alpha_hardening.md`](docs/alpha_hardening.md) — authoritative crew economy, request validation, atomic saves, headless host
+- **Code quality audit (current):** [`docs/code_audit.md`](docs/code_audit.md) — fixed defects, structure review, repository hygiene, remaining refactors
 
 ## Repository map
 
 | Path | Contents |
 |---|---|
-| `game/` | Playable Godot 4.7.2 vertical slice (player, voxel world, shader scanner, 6 machines, manifest, terminal, save v2) |
+| `game/` | Playable Godot 4.7.2 Alpha (player, voxel world, shader scanner, 13 machines, manifest, terminal, claim board, co-op, save v3) |
 | `rust/` | Native Rust GDExtension (`VoxelMesher` air-only greedy mesher via `godot-rust` / `gdext`) |
 | `docs/research/` | Market landscape, teardowns, synthesis, data benchmarks |
 | `docs/spec/` | The game specification (chapters 00–11, references; v0.2 aligned with vertical slice) |
@@ -55,6 +56,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 16 — Alpha Phase 3.3: shared crew bank/contracts, client visuals, co-op validation
 - [x] Stage 17 — Alpha Phase 5: copper/silicon electronics chain, new claim profiles, build pages, electronics contract
 - [x] Stage 18 — Alpha hardening: host-authoritative crew economy, request validation/rate limits, atomic saves/backups, dedicated host CLI
+- [x] Stage 19 — Code quality and structure audit: contract/pickup/cargo fixes, reconnect state machine, claim ownership cleanup, registry deduplication, repo hygiene
 
 ## Quick start for tools
 

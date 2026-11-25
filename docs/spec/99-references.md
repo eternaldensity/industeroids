@@ -121,6 +121,7 @@
 | D25 | Add copper/silicon before exotic tiers | A four-ore economy and three-stage electronics chain broadens the factory without adding a new sector yet; cap/wafer/wire/circuit/control gives T2–T3 content | 04, 08, 11 |
 | D26 | Harden authority/saves before Alpha content sweep | Host-owned crew economy, range/rate validation, atomic save backups, and headless host reduce the cost of later 4-player/content scale | 07, 09, 10 |
 | D27 | Host-side peer cargo corrections for co-op actions | Peer cargo snapshots and host corrections make sells/deposits/collects authoritative enough for A3 hardening; full cargo authority and rollback remain later | 07, 09, 10 |
+| D28 | Audit and harden before content scale | Fixing contract/pickup/deposit exploits, making reconnect real, and removing duplicate startup/registry code lowers risk before the 3-sector/50-machine/120-recipe sweep | 07, 09, 10, 99 |
 
 ---
 

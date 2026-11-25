@@ -9,6 +9,28 @@ const COSTS := {
     "wire_mill": 70, "circuit_assembler": 110, "control_assembler": 160,
 }
 
+const ORDER: Array[String] = [
+    "furnace", "mining_rig", "belt", "storage", "generator",
+    "fabricator", "crusher", "arc_furnace", "assembler", "sinter_press",
+    "wire_mill", "circuit_assembler", "control_assembler",
+]
+
+const SIZES := {
+    "furnace": Vector3(2, 2, 2),
+    "mining_rig": Vector3(2, 2, 2),
+    "belt": Vector3(0.6, 0.2, 4.0),
+    "storage": Vector3(1, 1, 1),
+    "generator": Vector3(2, 2, 2),
+    "fabricator": Vector3(2, 1.6, 2),
+    "crusher": Vector3(2, 1.8, 2),
+    "arc_furnace": Vector3(2, 2, 2),
+    "assembler": Vector3(2, 1.8, 2),
+    "sinter_press": Vector3(2, 1.6, 2),
+    "wire_mill": Vector3(2, 1.8, 2),
+    "circuit_assembler": Vector3(2, 1.8, 2),
+    "control_assembler": Vector3(2, 2, 2),
+}
+
 const SCENES := {
     "furnace": "res://game/factory/furnace.gd",
     "fabricator": "res://game/factory/fabricator.gd",

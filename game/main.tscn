@@ -1,11 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://game/player/player.tscn" id="1"]
-[ext_resource type="Script" path="res://game/world/voxel_world.gd" id="2"]
-[ext_resource type="Script" path="res://game/factory/furnace.gd" id="3"]
-[ext_resource type="Script" path="res://game/factory/belt.gd" id="4"]
 [ext_resource type="Script" path="res://game/ui/machine_panel.gd" id="5"]
-[ext_resource type="Script" path="res://game/world/world_setup.gd" id="6"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_horizon_color = Color(0.55, 0.65, 0.75, 1)
@@ -36,19 +32,10 @@ light_color = Color(1.0, 0.96, 0.9, 1)
 light_energy = 2.0
 shadow_enabled = true
 
-[node name="Asteroid" type="Node3D" parent="."]
-script = ExtResource("2")
-radius_m = 18.0
-seed = 12345
-
 [node name="Player" parent="." instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 32)
-
-[node name="WorldSetup" type="Node" parent="."]
-script = ExtResource("6")
 
 [node name="MachinePanel" type="Node3D" parent="."]
 script = ExtResource("5")
 
 [node name="HUD" type="CanvasLayer" parent="."]
-

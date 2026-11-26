@@ -107,6 +107,7 @@ func snapshot_current(player: Node) -> void:
     state["quartz_threshold"] = float(ast.quartz_threshold)
     state["carbon_threshold"] = float(ast.carbon_threshold)
     state["regolith_depth"] = float(ast.regolith_depth)
+    state["archetype"] = str(ast.archetype)
     state["edits"] = ast.get_edit_entries()
     state["machines"] = _collect_machines()
     state["composition"] = ast.get_composition()
@@ -172,6 +173,7 @@ func _spawn_claim(id: String, player: Node) -> void:
     ast.quartz_threshold = float(state.get("quartz_threshold", def.get("quartz_threshold", 2.0)))
     ast.carbon_threshold = float(state.get("carbon_threshold", def.get("carbon_threshold", 2.0)))
     ast.regolith_depth = float(state.get("regolith_depth", def.get("regolith_depth", 1.5)))
+    ast.archetype = str(state.get("archetype", def.get("archetype", "stony")))
     ast.claim_name = str(def.get("name", id))
     parent.add_child(ast)
 
@@ -194,6 +196,7 @@ func _spawn_claim(id: String, player: Node) -> void:
         state["quartz_threshold"] = ast.quartz_threshold
         state["carbon_threshold"] = ast.carbon_threshold
         state["regolith_depth"] = ast.regolith_depth
+        state["archetype"] = ast.archetype
         states[id] = state
         spawn_pos = _build_landing_beacon(ast, parent, state)
     else:

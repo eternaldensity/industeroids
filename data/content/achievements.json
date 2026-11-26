@@ -1,19 +1,230 @@
 {
   "version": 1,
   "achievements": {
-    "first_ore": {"name": "First Cut", "description": "Deposit your first ore.", "check": "ores_deposited", "target": 1},
-    "first_sale": {"name": "Assayer", "description": "Earn your first credits.", "check": "credits_earned", "target": 1},
-    "charter": {"name": "Charter Fulfilled", "description": "Complete the starter charter.", "check": "contract_complete"},
-    "cold_forge": {"name": "Cold Forge", "description": "Complete the Cold Forge contract.", "check": "forge_complete"},
-    "electronics": {"name": "Signal Chain", "description": "Complete the Electronics contract.", "check": "electronics_complete"},
-    "alloy": {"name": "Alloyed", "description": "Complete the Alloy contract.", "check": "alloy_complete"},
-    "systems": {"name": "Systems Online", "description": "Complete the Systems contract.", "check": "systems_complete"},
-    "builder_10": {"name": "Industrialist", "description": "Place 10 machines.", "check": "placed_machines", "target": 10},
-    "builder_50": {"name": "Factory Floor", "description": "Place 50 machines.", "check": "placed_machines", "target": 50},
-    "rich_5000": {"name": "Crew Bank", "description": "Bank 5,000 credits.", "check": "credits", "target": 5000},
-    "rich_25000": {"name": "Charter Magnate", "description": "Bank 25,000 credits.", "check": "credits", "target": 25000},
-    "drill_mk3": {"name": "Deep Cut", "description": "Upgrade the drill to Mk III.", "check": "drill_level", "target": 3},
-    "cargo_full": {"name": "Heavy Hauler", "description": "Fill the cargo hold.", "check": "cargo_units", "target": 200},
-    "all_claims": {"name": "Sector Surveyor", "description": "Unlock every claim.", "check": "unlocked_claims", "target": 7}
+    "first_ore": {
+      "name": "First Cut",
+      "description": "Deposit your first ore.",
+      "check": "ores_deposited",
+      "target": 1
+    },
+    "first_sale": {
+      "name": "Assayer",
+      "description": "Earn your first credits.",
+      "check": "credits_earned",
+      "target": 1
+    },
+    "charter": {
+      "name": "Charter Fulfilled",
+      "description": "Complete the starter charter.",
+      "check": "contract_complete"
+    },
+    "cold_forge": {
+      "name": "Cold Forge",
+      "description": "Complete the Cold Forge contract.",
+      "check": "forge_complete"
+    },
+    "electronics": {
+      "name": "Signal Chain",
+      "description": "Complete the Electronics contract.",
+      "check": "electronics_complete"
+    },
+    "alloy": {
+      "name": "Alloyed",
+      "description": "Complete the Alloy contract.",
+      "check": "alloy_complete"
+    },
+    "systems": {
+      "name": "Systems Online",
+      "description": "Complete the Systems contract.",
+      "check": "systems_complete"
+    },
+    "builder_10": {
+      "name": "Industrialist",
+      "description": "Place 10 machines.",
+      "check": "placed_machines",
+      "target": 10
+    },
+    "builder_50": {
+      "name": "Factory Floor",
+      "description": "Place 50 machines.",
+      "check": "placed_machines",
+      "target": 50
+    },
+    "rich_5000": {
+      "name": "Crew Bank",
+      "description": "Bank 5,000 credits.",
+      "check": "credits",
+      "target": 5000
+    },
+    "rich_25000": {
+      "name": "Charter Magnate",
+      "description": "Bank 25,000 credits.",
+      "check": "credits",
+      "target": 25000
+    },
+    "drill_mk3": {
+      "name": "Deep Cut",
+      "description": "Upgrade the drill to Mk III.",
+      "check": "drill_level",
+      "target": 3
+    },
+    "cargo_full": {
+      "name": "Heavy Hauler",
+      "description": "Fill the cargo hold.",
+      "check": "cargo_units",
+      "target": 200
+    },
+    "all_claims": {
+      "name": "Sector Surveyor",
+      "description": "Unlock every claim.",
+      "check": "unlocked_claims",
+      "target": 7
+    },
+    "ore_100": {
+      "name": "Ore Hauler",
+      "description": "Deposit 100 units of ore.",
+      "check": "ores_deposited",
+      "target": 100
+    },
+    "ore_1000": {
+      "name": "Belt Feeder",
+      "description": "Deposit 1,000 units of ore.",
+      "check": "ores_deposited",
+      "target": 1000
+    },
+    "earned_1000": {
+      "name": "First Payday",
+      "description": "Earn 1,000 credits.",
+      "check": "credits_earned",
+      "target": 1000
+    },
+    "earned_10000": {
+      "name": "Charter Contractor",
+      "description": "Earn 10,000 credits.",
+      "check": "credits_earned",
+      "target": 10000
+    },
+    "earned_50000": {
+      "name": "Industrial Magnate",
+      "description": "Earn 50,000 credits.",
+      "check": "credits_earned",
+      "target": 50000
+    },
+    "builder_25": {
+      "name": "Assembly Line",
+      "description": "Place 25 machines.",
+      "check": "placed_machines",
+      "target": 25
+    },
+    "builder_100": {
+      "name": "Megafactory",
+      "description": "Place 100 machines.",
+      "check": "placed_machines",
+      "target": 100
+    },
+    "drill_mk2": {
+      "name": "Deeper Cut",
+      "description": "Upgrade the drill to Mk II.",
+      "check": "drill_level",
+      "target": 2
+    },
+    "cargo_10_types": {
+      "name": "Diversified",
+      "description": "Carry 10 different materials.",
+      "check": "cargo_types",
+      "target": 10
+    },
+    "machine_10_types": {
+      "name": "Toolsmith",
+      "description": "Build 10 different machine types.",
+      "check": "machine_types",
+      "target": 10
+    },
+    "machine_20_types": {
+      "name": "Plant Manager",
+      "description": "Build 20 different machine types.",
+      "check": "machine_types",
+      "target": 20
+    },
+    "tech_1": {
+      "name": "First Research",
+      "description": "Research your first technology.",
+      "check": "techs",
+      "target": 1
+    },
+    "tech_5": {
+      "name": "Research Program",
+      "description": "Research 5 technologies.",
+      "check": "techs",
+      "target": 5
+    },
+    "tech_10": {
+      "name": "R&D Department",
+      "description": "Research 10 technologies.",
+      "check": "techs",
+      "target": 10
+    },
+    "tech_all": {
+      "name": "Technologist",
+      "description": "Research every technology.",
+      "check": "techs",
+      "target": 38
+    },
+    "contract_1": {
+      "name": "Contractor",
+      "description": "Complete a template contract.",
+      "check": "contracts_done",
+      "target": 1
+    },
+    "contract_10": {
+      "name": "Contract Broker",
+      "description": "Complete 10 template contracts.",
+      "check": "contracts_done",
+      "target": 10
+    },
+    "contract_25": {
+      "name": "Charter Agent",
+      "description": "Complete 25 template contracts.",
+      "check": "contracts_done",
+      "target": 25
+    },
+    "contract_alloy": {
+      "name": "Alloyed Charter",
+      "description": "Complete the Alloy contract.",
+      "check": "alloy_complete"
+    },
+    "contract_systems": {
+      "name": "Systems Charter",
+      "description": "Complete the Systems contract.",
+      "check": "systems_complete"
+    },
+    "contract_research": {
+      "name": "Research Charter",
+      "description": "Complete the Research contract.",
+      "check": "research_complete"
+    },
+    "contract_energy": {
+      "name": "Energy Charter",
+      "description": "Complete the Energy contract.",
+      "check": "energy_complete"
+    },
+    "claims_4": {
+      "name": "Claim Jumper",
+      "description": "Unlock 4 claims.",
+      "check": "unlocked_claims",
+      "target": 4
+    },
+    "cargo_full_200": {
+      "name": "Loaded to the Brim",
+      "description": "Fill the 200-unit cargo hold.",
+      "check": "cargo_units",
+      "target": 200
+    },
+    "rich_100000": {
+      "name": "Sector Bank",
+      "description": "Bank 100,000 credits.",
+      "check": "credits",
+      "target": 100000
+    }
   }
 }

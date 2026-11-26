@@ -93,6 +93,9 @@
 | Electronics contract | 2 control units + 6 circuits → 1200 cr | `player.gd` | After Cold Forge |
 | Items / materials | 150 | `materials.gd` | incl. 4 ore types + 12 T3/T4 systems |
 | Contracts | 42 (7 story + 35 templates) | `contract_manager.gd` | `L` board |
+| Techs | 38 | `techs.json` | all 75 machines covered |
+| Achievements | 39 | `achievements.json` | 14 base + 25 advanced |
+| Archetypes | 6 (cinder, metallic, icy, stony, carbonaceous, hollow) | `claims.gd`, `voxel_world.gd` | hollow carves a void core |
 | Claim compositions | 7 sectors: Cinder, Rustline, Glass, Storm, Abyssal, Nickel Belt, Carbon Deep | `claims.gd`, `voxel_world.gd` | Fe/Ice/Cu/Si/Ni/Al/Quartz/C % |
 | Recipes | 245 data-driven | `data/content/recipes.json` | content_check.py |
 | Crew wallet authority | host-owned; requests for buy/upgrade/charge/sell | `network_manager.gd` | Sell clamps 1–200 |

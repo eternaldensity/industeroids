@@ -55,6 +55,29 @@ func _condition_met(def: Dictionary, player: Node) -> bool:
         "unlocked_claims":
             var cm := get_node_or_null("/root/ClaimManager")
             return cm != null and cm.unlocked.size() >= int(target)
+        "techs":
+            var tt := get_node_or_null("/root/TechTree")
+            return tt != null and tt.unlocked.size() >= int(target)
+        "contracts_done":
+            var cman := get_node_or_null("/root/ContractManager")
+            if cman == null:
+                return false
+            var total := 0
+            for k in cman.completed:
+                total += int(cman.completed[k])
+            return total >= int(target)
+        "cargo_types":
+            var n := 0
+            for mat in player.cargo:
+                if int(player.cargo[mat]) > 0:
+                    n += 1
+            return n >= int(target)
+        "machine_types":
+            var kinds := {}
+            for m in get_tree().get_nodes_in_group("machine"):
+                if m.get("machine_type") != null:
+                    kinds[str(m.machine_type)] = true
+            return kinds.size() >= int(target)
         _:
             if not (key in player):
                 return false

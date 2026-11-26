@@ -4,7 +4,7 @@
 
 ## Tech tree
 
-- `data/content/techs.json` defines 12 techs with costs in research data / science packs, prerequisites, and machine unlocks.
+- `data/content/techs.json` defines 38 techs with costs in research data / science packs, prerequisites, and machine unlocks.
 - `TechTree` autoload gates the build list: only machines unlocked by researched techs are buildable.
 - `J` opens the Research panel; research consumes cargo and persists through save/load.
 - Research is single-player/offline for now; co-op uses the host's tech state in the session snapshot.
@@ -15,7 +15,7 @@
 
 ## Achievements
 
-- `data/content/achievements.json` defines 13 achievements (ore, sale, contracts, builders, bank, drill, cargo, claims).
+- `data/content/achievements.json` defines 39 achievements (ore, sales, contracts, builders, bank, drill, cargo, claims, techs, machine types).
 - `Achievements` autoload checks state twice per second, fires a HUD toast, and persists unlocks.
 - Save/load carries the unlocked set.
 
@@ -41,7 +41,7 @@
 - Materials: **150** (launch target reached).
 - Machines: **75** (Beta target reached).
 - Recipes: **310** (target 245).
-- Sectors: 7.
+- Sectors: **8** with 6 asteroid archetypes (cinder, metallic, icy, stony, carbonaceous, hollow).
 - Contracts: **42** (7 story + 35 data-driven template contracts via the `L` board).
 
 ## Verified

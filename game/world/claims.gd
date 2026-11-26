@@ -6,11 +6,12 @@ extends RefCounted
 #   lower ice_threshold   -> more ice veins
 #   regolith_depth        -> thicker soft surface skin
 
-const ORDER: Array[String] = ["cinder_shelf", "rustline_vein", "glass_cryo", "storm_rim", "abyssal_node", "nickel_belt", "carbon_deep"]
+const ORDER: Array[String] = ["cinder_shelf", "rustline_vein", "glass_cryo", "storm_rim", "abyssal_node", "nickel_belt", "carbon_deep", "hollow_shell"]
 
 const CLAIMS := {
     "cinder_shelf": {
         "name": "Cinder Shelf 7",
+        "archetype": "cinder",
         "sector": "Cinder Shoal",
         "seed": 12345,
         "radius": 18.0,
@@ -26,6 +27,7 @@ const CLAIMS := {
     },
     "rustline_vein": {
         "name": "Rustline Vein",
+        "archetype": "metallic",
         "sector": "Rustline",
         "seed": 54321,
         "radius": 22.0,
@@ -41,6 +43,7 @@ const CLAIMS := {
     },
     "glass_cryo": {
         "name": "Glass Cryo Pocket",
+        "archetype": "icy",
         "sector": "Glass Belt",
         "seed": 98765,
         "radius": 20.0,
@@ -56,6 +59,7 @@ const CLAIMS := {
     },
     "storm_rim": {
         "name": "Storm Rim",
+        "archetype": "stony",
         "sector": "Storm Belt",
         "seed": 24680,
         "radius": 24.0,
@@ -71,6 +75,7 @@ const CLAIMS := {
     },
     "abyssal_node": {
         "name": "Abyssal Node",
+        "archetype": "carbonaceous",
         "sector": "Abyss",
         "seed": 13579,
         "radius": 14.0,
@@ -86,6 +91,7 @@ const CLAIMS := {
     },
     "nickel_belt": {
         "name": "Nickel Belt",
+        "archetype": "metallic",
         "sector": "Nickel Reach",
         "seed": 11223,
         "radius": 21.0,
@@ -105,6 +111,7 @@ const CLAIMS := {
     },
     "carbon_deep": {
         "name": "Carbon Deep",
+        "archetype": "carbonaceous",
         "sector": "Carbon Veil",
         "seed": 44556,
         "radius": 17.0,
@@ -121,6 +128,26 @@ const CLAIMS := {
         "unlock_cost": 550,
         "tag": "Carbon · carbon/quartz-rich",
         "description": "A sooty carbon-rich shard. Carbon and quartz drive polymers and glass.",
+    },
+    "hollow_shell": {
+        "name": "Hollow Shell",
+        "archetype": "hollow",
+        "sector": "Hollow Reach",
+        "seed": 77889,
+        "radius": 23.0,
+        "density": 2.4,
+        "iron_threshold": 0.9,
+        "ice_threshold": 1.0,
+        "copper_threshold": 1.0,
+        "silicon_threshold": 1.1,
+        "nickel_threshold": 1.2,
+        "bauxite_threshold": 1.3,
+        "quartz_threshold": 1.2,
+        "carbon_threshold": 1.1,
+        "regolith_depth": 1.1,
+        "unlock_cost": 700,
+        "tag": "Hollow · void core, rich shell",
+        "description": "A hollowed shell asteroid. A void core leaves a rich outer shell for low-mass hauling.",
     },
 }
 

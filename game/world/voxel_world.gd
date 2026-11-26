@@ -46,6 +46,7 @@ const FACE_VERTS: Array = [
 @export var carbon_threshold: float = 2.0
 @export var regolith_depth: float = 1.5
 @export var claim_name: String = "Claim"
+@export var archetype: String = "stony"
 
 var mass_t: float = 0.0
 var spin_rpm: float = 0.5
@@ -164,8 +165,10 @@ func _generate() -> void:
                 var d2 := wx*wx + wy*wy + wz*wz
                 if d2 > r2:
                     continue
-                var mat := MAT_BASALT
                 var depth := radius_m - sqrt(d2)
+                if archetype == "hollow" and depth > radius_m * 0.45:
+                    continue
+                var mat := MAT_BASALT
                 if depth < regolith_depth:
                     mat = MAT_REGOLITH
                 # coherent ore veins (wavy planes) rather than random speckles

@@ -154,7 +154,7 @@ func refresh() -> void:
         var name_label: Label = row["name"]
         name_label.text = str(def.get("name", id))
         var tag_label: Label = row["tag"]
-        tag_label.text = "%s  ·  %s" % [def.get("sector", "?"), def.get("tag", "")]
+        tag_label.text = "%s  ·  %s  ·  %s" % [def.get("sector", "?"), def.get("archetype", "stony"), def.get("tag", "")]
         var desc_label: Label = row["desc"]
         desc_label.text = str(def.get("description", ""))
         var status := ""

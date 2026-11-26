@@ -23,6 +23,8 @@ const RECONNECT_DELAY_S: float = 2.5
 const CONNECT_TIMEOUT_MS: int = 8000
 const MAX_PROXY_SPEED_MPS: float = 30.0
 const INTEREST_RADIUS_M: float = 120.0
+const MIGRATE_DISCOVERY_PORT: int = 7890
+const MIGRATE_BROADCAST_INTERVAL: float = 1.0
 const EDIT_ACK_TIMEOUT_MS: int = 3000
 const MAX_EDIT_BATCH: int = 512
 
@@ -124,10 +126,13 @@ func host_game(p: int = DEFAULT_PORT) -> bool:
     multiplayer.multiplayer_peer = peer
     mode = "host"
     peer_id = 1
-    _am_backup = false
     _last_session_snapshot = {}
-    _backup_peer_id = 0
     _migration_last_ms = 0
+    _migrate_pending_snap = {}
+    _migrate_delay_timer = 0.0
+    _migrate_attempted = false
+    _migration_priority = 0
+    _migration_priority_counter = 0
     _set_status("Hosting on port %d" % port)
     _manual_disconnect = false
     _last_crew_sig.clear()
@@ -158,8 +163,11 @@ func disconnect_network() -> void:
     _manual_disconnect = true
     _reconnect_ip = ""
     _reconnect_attempts = 0
-    _am_backup = false
     _last_session_snapshot = {}
+    _migrate_pending_snap = {}
+    _migrate_delay_timer = 0.0
+    _migrate_attempted = false
+    _migration_priority = 0
     _reset_session()
     _set_status("Offline")
     players_changed.emit(0)
@@ -180,7 +188,6 @@ func _reset_session(clear_peer: bool = true) -> void:
     validation.peer_rate.clear()
     _last_crew_sig.clear()
     _connect_deadline_ms = 0
-    _am_backup = false
     mode = "offline"
     if clear_peer:
         multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -198,6 +205,10 @@ func _on_connected_to_server() -> void:
     _reconnect_attempts = 0
     _connect_deadline_ms = 0
     _manual_disconnect = false
+    _migrate_pending_snap = {}
+    _migrate_delay_timer = 0.0
+    _migrate_attempted = false
+    _migration_priority = 0
     _set_status("Connected — loading host claim…")
     rpc_id(1, "_hello")
 
@@ -216,17 +227,20 @@ func _on_server_disconnected() -> void:
     var mp := multiplayer.multiplayer_peer
     if mp != null and mp.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
         return  # stale signal from a peer we already replaced
-    var was_backup := _am_backup
     var snap := _last_session_snapshot.duplicate(true)
+    var my_peer_id := peer_id
     _reset_session(false)
     if _manual_disconnect:
         _set_status("Host disconnected")
         return
-    if was_backup and not snap.is_empty():
-        # Become the new host
-        _am_backup = false
-        _last_session_snapshot = {}
-        call_deferred("_migrate_to_host", snap)
+    if not snap.is_empty():
+        # Schedule migration attempt after a delay based on peer id (lowest first)
+        var delay := float(_migration_priority + 1) * 2.0
+        if delay < 2.0:
+            delay = 2.0
+        _migrate_delay_timer = delay
+        _migrate_pending_snap = snap
+        _set_status("Host disconnected — waiting to migrate…")
         return
     if _last_join_ip.is_empty():
         _set_status("Host disconnected")
@@ -235,10 +249,15 @@ func _on_server_disconnected() -> void:
     _reconnect_port = port
     _reconnect_attempts = 0
     _reconnect_timer = 1.0
+    _start_migrate_listener()
     _set_status("Host disconnected — reconnecting…")
 
 func _on_peer_connected(id: int) -> void:
+    if _migrate_broadcasting:
+        _stop_migrate_broadcast()
     if is_host():
+        _migration_priority_counter += 1
+        rpc_id(id, "_migration_priority_assigned", _migration_priority_counter)
         _ensure_remote(id)
         for other in multiplayer.get_peers():
             if other != id:
@@ -317,17 +336,12 @@ func _peer_joined(id: int) -> void:
     _refresh_players_signal()
 
 @rpc("authority", "reliable")
-func _backup_designated() -> void:
-    _am_backup = true
-    print("MIGRATE: this client is the backup host")
-
-@rpc("authority", "reliable")
-func _backup_revoked() -> void:
-    _am_backup = false
-
-@rpc("authority", "reliable")
 func _session_snapshot(snap: Dictionary) -> void:
     _last_session_snapshot = snap.duplicate(true)
+
+@rpc("authority", "reliable")
+func _migration_priority_assigned(priority: int) -> void:
+    _migration_priority = priority
 
 
 @rpc("authority", "reliable")
@@ -380,35 +394,18 @@ func _make_join_snapshot(host_player: Node) -> Dictionary:
         "claims": {cm.current_id: state},
     }
 
-func _update_backup_designation() -> void:
-    if not is_host():
-        return
-    var candidates := multiplayer.get_peers()
-    var new_backup := 0
-    for id in candidates:
-        if new_backup == 0 or id < new_backup:
-            new_backup = id
-    if new_backup == _backup_peer_id:
-        return
-    # Revoke old backup
-    if _backup_peer_id > 0 and multiplayer.get_peers().has(_backup_peer_id):
-        rpc_id(_backup_peer_id, "_backup_revoked")
-    _backup_peer_id = new_backup
-    if new_backup > 0:
-        rpc_id(new_backup, "_backup_designated")
-
-func _migrate_to_host(snap: Dictionary) -> void:
-    # Find a local IP for the migrated host
+func _try_migrate_host(snap: Dictionary) -> void:
     var local_ip := "127.0.0.1"
     for ip in IP.get_local_addresses():
         if ip != "127.0.0.1" and not ip.begins_with("fe80") and not ip.contains(":"):
             local_ip = ip
             break
-    # Load snapshot into ClaimManager
+    bound_asteroid = null
+    pending_edits.clear()
+    _pending_edit_batches.clear()
     var cm := get_node_or_null("/root/ClaimManager")
     if cm != null and snap.has("claims"):
         cm.load_save_state(snap, local_player())
-    # Apply crew state
     var crew: Dictionary = snap.get("crew", {})
     var p := local_player()
     if p != null and not crew.is_empty():
@@ -423,15 +420,88 @@ func _migrate_to_host(snap: Dictionary) -> void:
         p.forge_complete = bool(crew.get("forge", p.forge_complete))
         p.electronics_complete = bool(crew.get("electronics", p.electronics_complete))
         p._update_progression_hud()
-    # Start hosting
     if host_game(port):
-        print("MIGRATED_HOST ip=%s port=%d — other clients: join %s:%d" % [local_ip, port, local_ip, port])
+        _start_migrate_broadcast(local_ip, port)
+        print("MIGRATED_HOST ip=%s port=%d" % [local_ip, port])
+    elif host_game(DEFAULT_PORT):
+        _start_migrate_broadcast(local_ip, DEFAULT_PORT)
+        print("MIGRATED_HOST ip=%s port=%d" % [local_ip, DEFAULT_PORT])
     else:
-        # Try default port
-        if host_game(DEFAULT_PORT):
-            print("MIGRATED_HOST ip=%s port=%d — other clients: join %s:%d" % [local_ip, DEFAULT_PORT, local_ip, DEFAULT_PORT])
+        # Could not host; listen for another migrated host
+        _start_migrate_listener()
+        _set_status("Host lost — listening for migrated host…")
+
+func _start_migrate_broadcast(ip: String, port: int) -> void:
+    _migrate_target_ip = ip
+    _migrate_target_port = port
+    _migrate_broadcasting = true
+    _migrate_broadcast_timer = 0.0
+    if _udp_peer == null:
+        _udp_peer = PacketPeerUDP.new()
+    _udp_peer.set_broadcast_enabled(true)
+    _udp_peer.bind(MIGRATE_DISCOVERY_PORT)
+
+func _stop_migrate_broadcast() -> void:
+    _migrate_broadcasting = false
+    if _udp_peer != null:
+        _udp_peer.close()
+        _udp_peer = null
+
+func _start_migrate_listener() -> void:
+    if _udp_peer != null:
+        return
+    _udp_peer = PacketPeerUDP.new()
+    _udp_peer.set_broadcast_enabled(true)
+    var err := _udp_peer.bind(MIGRATE_DISCOVERY_PORT)
+    if err != OK:
+        _udp_peer = null
+        return
+    _migrate_listen_timer = 0.0
+
+func _stop_migrate_listener() -> void:
+    if _udp_peer != null and not _migrate_broadcasting:
+        _udp_peer.close()
+        _udp_peer = null
 
 func _service_reconnect(delta: float) -> void:
+    # Migration attempt (client side)
+    if not _migrate_pending_snap.is_empty() and not _migrate_attempted:
+        _migrate_delay_timer -= delta
+        if _migrate_delay_timer <= 0.0:
+            _migrate_attempted = true
+            var snap := _migrate_pending_snap.duplicate(true)
+            _migrate_pending_snap = {}
+            # Try to become host
+            call_deferred("_try_migrate_host", snap)
+            return
+    # UDP migration broadcast (host side)
+    if _migrate_broadcasting and _udp_peer != null:
+        _migrate_broadcast_timer -= delta
+        if _migrate_broadcast_timer <= 0.0:
+            _migrate_broadcast_timer = MIGRATE_BROADCAST_INTERVAL
+            var msg := "MIGRATE %s %d" % [_migrate_target_ip, _migrate_target_port]
+            _udp_peer.set_dest_address("255.255.255.255", MIGRATE_DISCOVERY_PORT)
+            _udp_peer.put_packet(msg.to_utf8_buffer())
+    # UDP migration listen (client side)
+    if _udp_peer != null and not _migrate_broadcasting and not _manual_disconnect:
+        _migrate_listen_timer -= delta
+        if _migrate_listen_timer <= 0.0:
+            _migrate_listen_timer = 0.5
+            while _udp_peer.get_available_packet_count() > 0:
+                var pkt := _udp_peer.get_packet()
+                var text := pkt.get_string_from_utf8()
+                if text.begins_with("MIGRATE "):
+                    var parts := text.split(" ", false)
+                    if parts.size() >= 3:
+                        var new_ip := parts[1]
+                        var new_port := int(parts[2])
+                        _stop_migrate_listener()
+                        _reconnect_ip = new_ip
+                        _reconnect_port = new_port
+                        _reconnect_attempts = 0
+                        _reconnect_timer = 0.5
+                        _set_status("Migrated host found — reconnecting…")
+                        return
     if _manual_disconnect or _reconnect_ip.is_empty():
         return
     if _reconnect_attempts >= MAX_RECONNECT_ATTEMPTS:
@@ -478,40 +548,36 @@ func _process(delta: float) -> void:
         if _state_timer >= 0.25:
             _state_timer = 0.0
             _broadcast_machine_states()
-        _update_backup_designation()
-        if _am_backup == false and _backup_peer_id == peer_id:
-            pass
-        # Send session snapshot to backup every 10 s
-        if _backup_peer_id > 0 and multiplayer.get_peers().has(_backup_peer_id):
-            var now_ms := Time.get_ticks_msec()
-            if _migration_last_ms == 0 or now_ms - _migration_last_ms >= 10000:
-                _migration_last_ms = now_ms
-                var snap := _make_join_snapshot(local_player())
-                # Include crew state in snapshot
-                var p := local_player()
-                if p != null:
-                    snap["crew"] = {
-                        "credits": p.credits, "earned": p.credits_earned,
-                        "charges": p.charges, "drill_level": p.drill_level,
-                        "drill_power": p.drill_power, "drill_range": p.drill_range,
-                        "delivered": p.contract_delivered, "complete": p.contract_complete,
-                        "forge": p.forge_complete, "electronics": p.electronics_complete,
-                    }
-                rpc_id(_backup_peer_id, "_session_snapshot", snap)
+        # Send session snapshot to ALL clients every 10 s
+        var now_ms := Time.get_ticks_msec()
+        if _migration_last_ms == 0 or now_ms - _migration_last_ms >= 10000:
+            _migration_last_ms = now_ms
+            var snap := _make_join_snapshot(local_player())
+            var p := local_player()
+            if p != null:
+                snap["crew"] = {
+                    "credits": p.credits, "earned": p.credits_earned,
+                    "charges": p.charges, "drill_level": p.drill_level,
+                    "drill_power": p.drill_power, "drill_range": p.drill_range,
+                    "delivered": p.contract_delivered, "complete": p.contract_complete,
+                    "forge": p.forge_complete, "electronics": p.electronics_complete,
+                }
+            if not multiplayer.get_peers().is_empty():
+                rpc("_session_snapshot", snap)
         if multiplayer.get_peers().size() > 0:
-            var now_ms := Time.get_ticks_msec()
+            var now_ms2 := Time.get_ticks_msec()
             if _net_stats_last_ms == 0:
-                _net_stats_last_ms = now_ms
-            if now_ms - _net_stats_last_ms >= 5000:
+                _net_stats_last_ms = now_ms2
+            if now_ms2 - _net_stats_last_ms >= 5000:
                 var peers := multiplayer.get_peers().size()
                 print("NETSTAT peers=%d calls_5s=%d states_5s=%d avg_states_per_call=%.1f" % [
                     peers, _net_stats_calls, _net_stats_states,
                     float(_net_stats_states) / maxf(float(_net_stats_calls), 1.0)])
                 _net_stats_calls = 0
                 _net_stats_states = 0
-                _net_stats_last_ms = now_ms
-            if _rejection_counts.size() > 0 and now_ms - _telemetry_last_ms >= 30000:
-                _telemetry_last_ms = now_ms
+                _net_stats_last_ms = now_ms2
+            if _rejection_counts.size() > 0 and now_ms2 - _telemetry_last_ms >= 30000:
+                _telemetry_last_ms = now_ms2
                 print("TELEMETRY rejections=%s" % str(_rejection_counts))
     _crew_timer += delta
     if _crew_timer >= 0.20:
@@ -694,10 +760,19 @@ var _rejection_counts: Dictionary = {}
 var _telemetry_last_ms: int = 0
 var _peer_last_pos: Dictionary = {}
 var _peer_last_time: Dictionary = {}
+var _udp_peer: PacketPeerUDP = null
+var _migrate_listen_timer: float = 0.0
+var _migrate_broadcast_timer: float = 0.0
+var _migrate_broadcasting: bool = false
+var _migrate_target_ip: String = ""
+var _migrate_pending_snap: Dictionary = {}
+var _migration_priority: int = 0
+var _migration_priority_counter: int = 0
+var _migrate_delay_timer: float = 0.0
+var _migrate_attempted: bool = false
+var _migrate_target_port: int = 0
 var _net_stats_calls: int = 0
 var _last_session_snapshot: Dictionary = {}
-var _am_backup: bool = false
-var _backup_peer_id: int = 0
 var _migration_last_ms: int = 0
 var _net_stats_states: int = 0
 var _net_stats_last_ms: int = 0

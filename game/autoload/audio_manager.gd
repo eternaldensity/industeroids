@@ -104,13 +104,14 @@ func _scan_machines() -> void:
             m.add_child(p)
             p.play()
             machine_loops[m] = {"player": p, "kind": kind, "key": key}
-    for m in machine_loops.keys():
+    for m in machine_loops.keys().duplicate():
         if not is_instance_valid(m):
             machine_loops.erase(m)
 
 func _update_machine_loops(delta: float) -> void:
-    for m in machine_loops:
+    for m in machine_loops.keys().duplicate():
         if not is_instance_valid(m):
+            machine_loops.erase(m)
             continue
         var info: Dictionary = machine_loops[m]
         var p: AudioStreamPlayer3D = info["player"]
@@ -193,7 +194,9 @@ func _exit_tree() -> void:
         ambience.stop()
     if drill_player != null:
         drill_player.stop()
-    for m in machine_loops:
+    for m in machine_loops.keys().duplicate():
+        if not is_instance_valid(m):
+            continue
         var info: Dictionary = machine_loops[m]
         var p: AudioStreamPlayer3D = info.get("player")
         if is_instance_valid(p):

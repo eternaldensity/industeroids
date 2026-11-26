@@ -55,7 +55,7 @@ func _create_claim_board_ui_inner() -> void:
     var head := HBoxContainer.new()
     vb.add_child(head)
     var title := Label.new()
-    title.text = "BELT CLAIM BOARD"
+    title.text = tr("UI_CLAIM_BOARD")
     title.add_theme_font_size_override("font_size", 22)
     title.add_theme_color_override("font_color", Color(0.95, 0.78, 0.35))
     head.add_child(title)
@@ -177,13 +177,13 @@ func refresh() -> void:
         status_label.text = status
         var action: Button = row["action"]
         if info["current"]:
-            action.text = "CURRENT"
+            action.text = tr("UI_CURRENT")
             action.disabled = true
         elif not info["unlocked"]:
-            action.text = "Unlock %d cr" % int(def.get("unlock_cost", 0))
+            action.text = "%s %d cr" % [tr("UI_UNLOCK"), int(def.get("unlock_cost", 0))]
             action.disabled = false
         else:
-            action.text = "Travel"
+            action.text = tr("UI_TRAVEL")
             action.disabled = false
         var row_panel: PanelContainer = row["row"]
         row_panel.modulate = Color(1, 1, 1, 1) if info["unlocked"] or info["current"] else Color(0.7, 0.72, 0.75, 0.75)

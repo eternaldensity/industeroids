@@ -49,7 +49,7 @@ func _create_coop_ui_inner() -> void:
     vb.add_theme_constant_override("separation", 10)
     player.coop_ui.add_child(vb)
     var title := Label.new()
-    title.text = "CO-OP SESSION"
+    title.text = tr("UI_CREW")
     title.add_theme_font_size_override("font_size", 22)
     title.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0))
     vb.add_child(title)
@@ -83,22 +83,22 @@ func _create_coop_ui_inner() -> void:
     buttons.add_theme_constant_override("separation", 8)
     vb.add_child(buttons)
     player.coop_host_button = Button.new()
-    player.coop_host_button.text = "Host"
+    player.coop_host_button.text = tr("UI_HOST")
     player.coop_host_button.custom_minimum_size = Vector2(100, 34)
     player.coop_host_button.pressed.connect(player._on_host_pressed)
     buttons.add_child(player.coop_host_button)
     player.coop_join_button = Button.new()
-    player.coop_join_button.text = "Join"
+    player.coop_join_button.text = tr("UI_JOIN")
     player.coop_join_button.custom_minimum_size = Vector2(100, 34)
     player.coop_join_button.pressed.connect(player._on_join_pressed)
     buttons.add_child(player.coop_join_button)
     player.coop_leave_button = Button.new()
-    player.coop_leave_button.text = "Leave"
+    player.coop_leave_button.text = tr("UI_LEAVE")
     player.coop_leave_button.custom_minimum_size = Vector2(100, 34)
     player.coop_leave_button.pressed.connect(player._on_leave_pressed)
     buttons.add_child(player.coop_leave_button)
     var close := Button.new()
-    close.text = "Close (C)"
+    close.text = tr("UI_CLOSE")
     close.custom_minimum_size = Vector2(100, 34)
     close.pressed.connect(player._close_coop_panel)
     buttons.add_child(close)

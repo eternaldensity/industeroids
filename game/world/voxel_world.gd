@@ -152,6 +152,60 @@ func set_voxel(vx: int, vy: int, vz: int, mat: int) -> void:
     if not _generating and not _suppress_sync:
         voxel_changed.emit(vx, vy, vz, mat, old)
 
+func _in_vug(p: Vector3, v: Dictionary) -> bool:
+    var d: Vector3 = p - v["c"]
+    match str(v["shape"]):
+        "ellipsoid":
+            var sc: Vector3 = v["scale"]
+            d = Vector3(d.x / sc.x, d.y / sc.y, d.z / sc.z)
+            return d.length() < float(v["r"])
+        "tube":
+            var rr: float = sqrt(d.x * d.x + d.z * d.z)
+            return rr < float(v["r"]) and absf(d.y) < float(v["len"])
+        "cluster":
+            var r: float = float(v["r"])
+            return d.length() < r or d.distance_to(Vector3(r * 1.2, 0, 0)) < r * 0.8 \
+                or d.distance_to(Vector3(-r * 1.2, 0, 0)) < r * 0.8
+        "geode":
+            return false  # geode is a shell only
+        _:
+            return d.length() < float(v["r"])
+
+func _in_vug_shell(p: Vector3, v: Dictionary) -> bool:
+    var d: Vector3 = p - v["c"]
+    var r: float = float(v["r"])
+    match str(v["shape"]):
+        "ellipsoid":
+            var sc: Vector3 = v["scale"]
+            var e := Vector3(d.x / sc.x, d.y / sc.y, d.z / sc.z)
+            return e.length() >= r and e.length() < r + 1.2
+        "tube":
+            var rr: float = sqrt(d.x * d.x + d.z * d.z)
+            return rr >= r and rr < r + 1.2 and absf(d.y) < float(v["len"])
+        "geode":
+            var dg: float = d.length()
+            return dg >= r * 0.75 and dg < r
+        "cluster":
+            return false
+        _:
+            var dd: float = d.length()
+            return dd >= r and dd < r + 1.2
+
+const VUG_TEMPLATES: Array[Dictionary] = [
+    {"shape": "sphere", "rmin": 1.8, "rmax": 3.8},
+    {"shape": "ellipsoid", "rmin": 1.6, "rmax": 3.4, "scale": Vector3(1.6, 1.0, 1.0)},
+    {"shape": "ellipsoid", "rmin": 1.6, "rmax": 3.4, "scale": Vector3(1.0, 1.8, 1.0)},
+    {"shape": "ellipsoid", "rmin": 1.6, "rmax": 3.4, "scale": Vector3(1.0, 1.0, 1.8)},
+    {"shape": "tube", "rmin": 1.2, "rmax": 2.2, "len": 4.0},
+    {"shape": "tube", "rmin": 1.2, "rmax": 2.2, "len": 6.0},
+    {"shape": "cluster", "rmin": 1.0, "rmax": 2.0},
+    {"shape": "geode", "rmin": 2.2, "rmax": 4.2},
+    {"shape": "cavity", "rmin": 2.5, "rmax": 5.0},
+    {"shape": "pocket", "rmin": 1.4, "rmax": 2.6},
+    {"shape": "sphere", "rmin": 2.2, "rmax": 4.6},
+    {"shape": "geode", "rmin": 2.8, "rmax": 5.0},
+]
+
 func _make_vugs() -> Array:
     var out := []
     if vug_count <= 0:
@@ -160,15 +214,19 @@ func _make_vugs() -> Array:
     rng.seed = seed + 9001
     var ores := [MAT_IRON, 11, 18, 20, 21]
     for i in range(vug_count):
+        var t: Dictionary = VUG_TEMPLATES[rng.randi() % VUG_TEMPLATES.size()]
         var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)).normalized()
         var dist := rng.randf_range(radius_m * 0.15, radius_m * 0.55)
-        var r := rng.randf_range(1.8, 3.8)
+        var r := rng.randf_range(float(t["rmin"]), float(t["rmax"]))
         if dist + r > radius_m - 3.0:
             r = maxf(1.0, radius_m - 3.0 - dist)
         out.append({
             "c": dir * dist,
             "r": r,
             "ore": ores[rng.randi() % ores.size()],
+            "shape": str(t["shape"]),
+            "scale": t.get("scale", Vector3.ONE),
+            "len": float(t.get("len", r)),
         })
     return out
 
@@ -220,12 +278,10 @@ func _generate() -> void:
                     mat = 21
                 # Authored vug pockets: hollow interior lined with an ore
                 for v in vugs:
-                    var dv: Vector3 = Vector3(wx, wy, wz) - v["c"]
-                    var dd: float = dv.length()
-                    if dd < v["r"]:
+                    if _in_vug(Vector3(wx, wy, wz), v):
                         mat = MAT_AIR
                         break
-                    elif dd < v["r"] + 1.2:
+                    if _in_vug_shell(Vector3(wx, wy, wz), v):
                         mat = v["ore"]
                 set_voxel(vx, vy, vz, mat)
     _generating = false

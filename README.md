@@ -32,7 +32,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 | `docs/spec/` | The game specification (chapters 00–11, references; v0.2 aligned with vertical slice) |
 | `tools/wiki/` | Python MediaWiki extraction and analysis tools |
 | `tools/market/` | Steam/SteamSpy market snapshot tool |
-| `tests/` | Wikitext/recipe parser tests |
+| `tests/` | Wikitext/recipe parser tests, GDScript smoke tests, co-op/soak harnesses |
 | `data/` | Derived, attributed datasets (raw caches gitignored) |
 
 ## Status
@@ -58,6 +58,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 18 — Alpha hardening: host-authoritative crew economy, request validation/rate limits, atomic saves/backups, dedicated host CLI
 - [x] Stage 19 — Code quality and structure audit: contract/pickup/cargo fixes, reconnect state machine, claim ownership cleanup, registry deduplication, repo hygiene
 - [x] Stage 20 — Recommendations 1–3: cargo validation extraction, smoke harness, movement/cargo authority
+- [x] Stage 21 — Content production: 51 materials, 39 machines, 59 recipes, 7 claim sectors
 
 ## Quick start for tools
 

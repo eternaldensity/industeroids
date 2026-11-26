@@ -6,7 +6,7 @@ extends RefCounted
 #   lower ice_threshold   -> more ice veins
 #   regolith_depth        -> thicker soft surface skin
 
-const ORDER: Array[String] = ["cinder_shelf", "rustline_vein", "glass_cryo", "storm_rim", "abyssal_node"]
+const ORDER: Array[String] = ["cinder_shelf", "rustline_vein", "glass_cryo", "storm_rim", "abyssal_node", "nickel_belt", "carbon_deep"]
 
 const CLAIMS := {
     "cinder_shelf": {
@@ -83,6 +83,44 @@ const CLAIMS := {
         "unlock_cost": 600,
         "tag": "Deep-core · silicon-rich, dense, small",
         "description": "A compact dense node. Silicon-heavy, iron-poor, with a thin crust and high mass.",
+    },
+    "nickel_belt": {
+        "name": "Nickel Belt",
+        "sector": "Nickel Reach",
+        "seed": 11223,
+        "radius": 21.0,
+        "density": 3.0,
+        "iron_threshold": 1.4,
+        "ice_threshold": 1.7,
+        "copper_threshold": 1.5,
+        "silicon_threshold": 1.6,
+        "nickel_threshold": 0.5,
+        "bauxite_threshold": 1.2,
+        "quartz_threshold": 1.8,
+        "carbon_threshold": 1.9,
+        "regolith_depth": 1.0,
+        "unlock_cost": 500,
+        "tag": "Alloy · nickel/aluminum-rich",
+        "description": "A metal-rich belt fragment. Nickel and bauxite seams feed alloy production.",
+    },
+    "carbon_deep": {
+        "name": "Carbon Deep",
+        "sector": "Carbon Veil",
+        "seed": 44556,
+        "radius": 17.0,
+        "density": 2.2,
+        "iron_threshold": 1.8,
+        "ice_threshold": 1.2,
+        "copper_threshold": 1.9,
+        "silicon_threshold": 1.4,
+        "nickel_threshold": 1.9,
+        "bauxite_threshold": 1.9,
+        "quartz_threshold": 1.3,
+        "carbon_threshold": 0.4,
+        "regolith_depth": 1.8,
+        "unlock_cost": 550,
+        "tag": "Carbon · carbon/quartz-rich",
+        "description": "A sooty carbon-rich shard. Carbon and quartz drive polymers and glass.",
     },
 }
 

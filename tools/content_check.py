@@ -25,8 +25,20 @@ KNOWN_MATERIALS = {
     "iron_concentrate", "machine_frame", "regolith_brick",
     "copper_ore", "silicon_ore", "copper_ingot", "silicon_wafer",
     "copper_wire", "circuit", "control_unit",
+    "nickel_ore", "bauxite", "quartz", "carbon", "nickel_ingot",
+    "aluminum_ingot", "glass", "carbon_powder", "polymer", "water",
+    "oxygen", "acid", "plate", "pipe", "rod", "sheet", "gear",
+    "bearing", "motor", "battery", "sensor", "servo", "computer",
+    "radiator_panel", "solar_cell", "heat_pipe", "tank", "drill_head",
+    "mining_head", "fabricator_head", "ship_engine", "thruster",
+    "ai_core", "reactor_core",
 }
-KNOWN_MACHINES = {"crusher", "arc_furnace", "assembler", "sinter_press", "wire_mill", "circuit_assembler", "control_assembler"}
+KNOWN_MACHINES = {"crusher", "arc_furnace", "assembler", "sinter_press", "wire_mill", "circuit_assembler", "control_assembler",
+    "glass_kiln", "polymerizer", "electrolyzer", "leach_unit", "plate_roller", "pipe_drawer", "rod_mill", "sheet_roller",
+    "gear_cutter", "bearing_press", "motor_assembler", "battery_assembler", "sensor_assembler", "servo_assembler",
+    "computer_assembler", "radiator_assembler", "solar_assembler", "heat_pipe_press", "tank_fabricator",
+    "drill_head_fabricator", "mining_head_fabricator", "fabricator_head_fabricator", "thruster_assembler",
+    "ship_engine_assembler", "ai_core_assembler", "reactor_assembler"}
 
 
 def main() -> int:

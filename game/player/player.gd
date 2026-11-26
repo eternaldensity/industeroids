@@ -35,8 +35,28 @@ const MAT_WIRE: int = 15
 const MAT_CIRCUIT: int = 16
 const MAT_CONTROL_UNIT: int = 17
 const CARGO_CAP: int = 200
-const INVENTORY_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_FRAME, MAT_CONCENTRATE, MAT_BRICK, MAT_COPPER_INGOT, MAT_WAFER, MAT_WIRE, MAT_CIRCUIT, MAT_CONTROL_UNIT, MAT_IRON, MAT_ICE, MAT_COPPER_ORE, MAT_SILICON_ORE, MAT_BASALT, MAT_REGOLITH]
-const SELLABLE_MATS: Array[int] = [MAT_INGOT, MAT_STEEL, MAT_BEAM, MAT_CONCENTRATE, MAT_FRAME, MAT_BRICK, MAT_COPPER_INGOT, MAT_WAFER, MAT_WIRE, MAT_CIRCUIT, MAT_CONTROL_UNIT]
+const INVENTORY_MATS: Array[int] = [
+    Materials.INGOT, Materials.STEEL, Materials.BEAM, Materials.FRAME, Materials.CONCENTRATE, Materials.BRICK,
+    Materials.COPPER_INGOT, Materials.NICKEL_INGOT, Materials.ALUMINUM_INGOT, Materials.GLASS, Materials.POLYMER,
+    Materials.CARBON_POWDER, Materials.WATER, Materials.OXYGEN, Materials.ACID, Materials.WAFER, Materials.WIRE,
+    Materials.CIRCUIT, Materials.CONTROL_UNIT, Materials.PLATE, Materials.PIPE, Materials.ROD, Materials.SHEET,
+    Materials.GEAR, Materials.BEARING, Materials.MOTOR, Materials.BATTERY, Materials.SENSOR, Materials.SERVO,
+    Materials.COMPUTER, Materials.RADIATOR_PANEL, Materials.SOLAR_CELL, Materials.HEAT_PIPE, Materials.TANK,
+    Materials.DRILL_HEAD, Materials.MINING_HEAD, Materials.FABRICATOR_HEAD, Materials.SHIP_ENGINE, Materials.THRUSTER,
+    Materials.AI_CORE, Materials.REACTOR_CORE,
+    Materials.IRON, Materials.ICE, Materials.COPPER_ORE, Materials.SILICON_ORE, Materials.NICKEL_ORE,
+    Materials.BAUXITE, Materials.QUARTZ, Materials.CARBON, Materials.BASALT, Materials.REGOLITH,
+]
+const SELLABLE_MATS: Array[int] = [
+    Materials.INGOT, Materials.STEEL, Materials.BEAM, Materials.CONCENTRATE, Materials.FRAME, Materials.BRICK,
+    Materials.COPPER_INGOT, Materials.NICKEL_INGOT, Materials.ALUMINUM_INGOT, Materials.GLASS, Materials.POLYMER,
+    Materials.CARBON_POWDER, Materials.WATER, Materials.OXYGEN, Materials.ACID, Materials.WAFER, Materials.WIRE,
+    Materials.CIRCUIT, Materials.CONTROL_UNIT, Materials.PLATE, Materials.PIPE, Materials.ROD, Materials.SHEET,
+    Materials.GEAR, Materials.BEARING, Materials.MOTOR, Materials.BATTERY, Materials.SENSOR, Materials.SERVO,
+    Materials.COMPUTER, Materials.RADIATOR_PANEL, Materials.SOLAR_CELL, Materials.HEAT_PIPE, Materials.TANK,
+    Materials.DRILL_HEAD, Materials.MINING_HEAD, Materials.FABRICATOR_HEAD, Materials.SHIP_ENGINE, Materials.THRUSTER,
+    Materials.AI_CORE, Materials.REACTOR_CORE,
+]
 const CONTRACT_TARGET: int = 6
 const CONTRACT_REWARD: int = 400
 const FORGE_FRAME_TARGET: int = 4

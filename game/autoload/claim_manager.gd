@@ -102,6 +102,10 @@ func snapshot_current(player: Node) -> void:
     state["ice_threshold"] = float(ast.ice_threshold)
     state["copper_threshold"] = float(ast.copper_threshold)
     state["silicon_threshold"] = float(ast.silicon_threshold)
+    state["nickel_threshold"] = float(ast.nickel_threshold)
+    state["bauxite_threshold"] = float(ast.bauxite_threshold)
+    state["quartz_threshold"] = float(ast.quartz_threshold)
+    state["carbon_threshold"] = float(ast.carbon_threshold)
     state["regolith_depth"] = float(ast.regolith_depth)
     state["edits"] = ast.get_edit_entries()
     state["machines"] = _collect_machines()
@@ -163,6 +167,10 @@ func _spawn_claim(id: String, player: Node) -> void:
     ast.ice_threshold = float(state.get("ice_threshold", def.get("ice_threshold", 1.5)))
     ast.copper_threshold = float(state.get("copper_threshold", def.get("copper_threshold", 1.6)))
     ast.silicon_threshold = float(state.get("silicon_threshold", def.get("silicon_threshold", 1.9)))
+    ast.nickel_threshold = float(state.get("nickel_threshold", def.get("nickel_threshold", 2.0)))
+    ast.bauxite_threshold = float(state.get("bauxite_threshold", def.get("bauxite_threshold", 2.0)))
+    ast.quartz_threshold = float(state.get("quartz_threshold", def.get("quartz_threshold", 2.0)))
+    ast.carbon_threshold = float(state.get("carbon_threshold", def.get("carbon_threshold", 2.0)))
     ast.regolith_depth = float(state.get("regolith_depth", def.get("regolith_depth", 1.5)))
     ast.claim_name = str(def.get("name", id))
     parent.add_child(ast)
@@ -181,6 +189,10 @@ func _spawn_claim(id: String, player: Node) -> void:
         state["ice_threshold"] = ast.ice_threshold
         state["copper_threshold"] = ast.copper_threshold
         state["silicon_threshold"] = ast.silicon_threshold
+        state["nickel_threshold"] = ast.nickel_threshold
+        state["bauxite_threshold"] = ast.bauxite_threshold
+        state["quartz_threshold"] = ast.quartz_threshold
+        state["carbon_threshold"] = ast.carbon_threshold
         state["regolith_depth"] = ast.regolith_depth
         states[id] = state
         spawn_pos = _build_landing_beacon(ast, parent, state)

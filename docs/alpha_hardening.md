@@ -83,7 +83,7 @@ Host-side checks added:
 | Claim actions | claim unlock and travel both disabled while online |
 | Startup ownership | `ClaimManager` now creates the initial claim; `WorldSetup` duplication removed |
 | Dedicated CLI | headless `--host=7803` started host |
-| Existing regression | content 22 recipes, 5 claims, balance 44/44, docs 28 files, unit tests 8/8 |
+| Existing regression | content 59 recipes, 7 claims, balance 44/44, docs 28 files, unit tests 8/8 |
 
 ---
 

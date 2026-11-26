@@ -256,17 +256,18 @@
       "machine": "control_assembler"
     },
     "assemble_sensor": {
-      "name": "Sensor Array",
-      "time_s": 3.0,
+      "name": "Assemble Sensor",
+      "time_s": 2.5,
       "inputs": {
-        "circuit": 3,
-        "copper_wire": 4
+        "glass": 2,
+        "circuit": 1,
+        "copper_wire": 2
       },
       "outputs": {
-        "control_unit": 1
+        "sensor": 2
       },
-      "power_kw": 90,
-      "machine": "control_assembler"
+      "power_kw": 50,
+      "machine": "sensor_assembler"
     },
     "frame_reinforced": {
       "name": "Reinforced Frame",
@@ -280,6 +281,498 @@
       },
       "power_kw": 50,
       "machine": "assembler"
+    },
+    "smelt_nickel": {
+      "name": "Nickel Smelt",
+      "time_s": 3.0,
+      "inputs": {
+        "nickel_ore": 10,
+        "ice": 2
+      },
+      "outputs": {
+        "nickel_ingot": 8
+      },
+      "power_kw": 110,
+      "machine": "arc_furnace"
+    },
+    "smelt_aluminum": {
+      "name": "Aluminum Smelt",
+      "time_s": 3.0,
+      "inputs": {
+        "bauxite": 10,
+        "ice": 2
+      },
+      "outputs": {
+        "aluminum_ingot": 8
+      },
+      "power_kw": 110,
+      "machine": "arc_furnace"
+    },
+    "melt_glass": {
+      "name": "Glass Melt",
+      "time_s": 2.5,
+      "inputs": {
+        "quartz": 6,
+        "ice": 2
+      },
+      "outputs": {
+        "glass": 6
+      },
+      "power_kw": 45,
+      "machine": "glass_kiln"
+    },
+    "polymerize": {
+      "name": "Polymerize",
+      "time_s": 2.5,
+      "inputs": {
+        "carbon": 4,
+        "ice": 2
+      },
+      "outputs": {
+        "polymer": 4
+      },
+      "power_kw": 35,
+      "machine": "polymerizer"
+    },
+    "electrolyze_water": {
+      "name": "Electrolyze Water",
+      "time_s": 2.0,
+      "inputs": {
+        "water": 4
+      },
+      "outputs": {
+        "oxygen": 3,
+        "acid": 1
+      },
+      "power_kw": 50,
+      "machine": "electrolyzer"
+    },
+    "leach_nickel": {
+      "name": "Acid Leach",
+      "time_s": 3.0,
+      "inputs": {
+        "nickel_ore": 8,
+        "acid": 2
+      },
+      "outputs": {
+        "nickel_ingot": 6
+      },
+      "power_kw": 60,
+      "machine": "leach_unit"
+    },
+    "roll_plate": {
+      "name": "Roll Plate",
+      "time_s": 2.0,
+      "inputs": {
+        "steel": 2
+      },
+      "outputs": {
+        "plate": 2
+      },
+      "power_kw": 30,
+      "machine": "plate_roller"
+    },
+    "draw_pipe": {
+      "name": "Draw Pipe",
+      "time_s": 2.0,
+      "inputs": {
+        "steel": 2
+      },
+      "outputs": {
+        "pipe": 2
+      },
+      "power_kw": 30,
+      "machine": "pipe_drawer"
+    },
+    "mill_rod": {
+      "name": "Mill Rod",
+      "time_s": 2.0,
+      "inputs": {
+        "steel": 2
+      },
+      "outputs": {
+        "rod": 2
+      },
+      "power_kw": 30,
+      "machine": "rod_mill"
+    },
+    "roll_sheet": {
+      "name": "Roll Sheet",
+      "time_s": 2.0,
+      "inputs": {
+        "aluminum_ingot": 2
+      },
+      "outputs": {
+        "sheet": 2
+      },
+      "power_kw": 30,
+      "machine": "sheet_roller"
+    },
+    "cut_gear": {
+      "name": "Cut Gear",
+      "time_s": 2.5,
+      "inputs": {
+        "steel": 1,
+        "plate": 1
+      },
+      "outputs": {
+        "gear": 2
+      },
+      "power_kw": 35,
+      "machine": "gear_cutter"
+    },
+    "press_bearing": {
+      "name": "Press Bearing",
+      "time_s": 2.5,
+      "inputs": {
+        "steel": 1,
+        "gear": 1
+      },
+      "outputs": {
+        "bearing": 2
+      },
+      "power_kw": 35,
+      "machine": "bearing_press"
+    },
+    "assemble_motor": {
+      "name": "Assemble Motor",
+      "time_s": 3.0,
+      "inputs": {
+        "gear": 2,
+        "bearing": 2,
+        "copper_wire": 4
+      },
+      "outputs": {
+        "motor": 1
+      },
+      "power_kw": 60,
+      "machine": "motor_assembler"
+    },
+    "assemble_battery": {
+      "name": "Assemble Battery",
+      "time_s": 3.0,
+      "inputs": {
+        "acid": 2,
+        "plate": 2,
+        "circuit": 1
+      },
+      "outputs": {
+        "battery": 2
+      },
+      "power_kw": 55,
+      "machine": "battery_assembler"
+    },
+    "assemble_servo": {
+      "name": "Assemble Servo",
+      "time_s": 3.0,
+      "inputs": {
+        "motor": 1,
+        "sensor": 1,
+        "gear": 2
+      },
+      "outputs": {
+        "servo": 1
+      },
+      "power_kw": 70,
+      "machine": "servo_assembler"
+    },
+    "assemble_computer": {
+      "name": "Assemble Computer",
+      "time_s": 4.0,
+      "inputs": {
+        "circuit": 2,
+        "sensor": 1,
+        "servo": 1
+      },
+      "outputs": {
+        "computer": 1
+      },
+      "power_kw": 90,
+      "machine": "computer_assembler"
+    },
+    "assemble_radiator": {
+      "name": "Assemble Radiator",
+      "time_s": 3.0,
+      "inputs": {
+        "aluminum_ingot": 2,
+        "pipe": 2,
+        "sheet": 1
+      },
+      "outputs": {
+        "radiator_panel": 1
+      },
+      "power_kw": 60,
+      "machine": "radiator_assembler"
+    },
+    "assemble_solar": {
+      "name": "Assemble Solar Cell",
+      "time_s": 3.0,
+      "inputs": {
+        "glass": 2,
+        "silicon_wafer": 2,
+        "copper_wire": 2
+      },
+      "outputs": {
+        "solar_cell": 1
+      },
+      "power_kw": 65,
+      "machine": "solar_assembler"
+    },
+    "press_heat_pipe": {
+      "name": "Press Heat Pipe",
+      "time_s": 2.5,
+      "inputs": {
+        "pipe": 2,
+        "water": 1
+      },
+      "outputs": {
+        "heat_pipe": 2
+      },
+      "power_kw": 45,
+      "machine": "heat_pipe_press"
+    },
+    "fabricate_tank": {
+      "name": "Fabricate Tank",
+      "time_s": 3.5,
+      "inputs": {
+        "aluminum_ingot": 2,
+        "plate": 2,
+        "pipe": 1
+      },
+      "outputs": {
+        "tank": 1
+      },
+      "power_kw": 70,
+      "machine": "tank_fabricator"
+    },
+    "fabricate_drill_head": {
+      "name": "Fabricate Drill Head",
+      "time_s": 4.0,
+      "inputs": {
+        "steel": 2,
+        "gear": 2,
+        "motor": 1
+      },
+      "outputs": {
+        "drill_head": 1
+      },
+      "power_kw": 85,
+      "machine": "drill_head_fabricator"
+    },
+    "fabricate_mining_head": {
+      "name": "Fabricate Mining Head",
+      "time_s": 5.0,
+      "inputs": {
+        "drill_head": 1,
+        "motor": 2,
+        "circuit": 2
+      },
+      "outputs": {
+        "mining_head": 1
+      },
+      "power_kw": 110,
+      "machine": "mining_head_fabricator"
+    },
+    "fabricate_fabricator_head": {
+      "name": "Fabricate Fabricator Head",
+      "time_s": 5.5,
+      "inputs": {
+        "mining_head": 1,
+        "circuit": 3,
+        "servo": 2
+      },
+      "outputs": {
+        "fabricator_head": 1
+      },
+      "power_kw": 130,
+      "machine": "fabricator_head_fabricator"
+    },
+    "assemble_thruster": {
+      "name": "Assemble Thruster",
+      "time_s": 4.0,
+      "inputs": {
+        "pipe": 2,
+        "motor": 1,
+        "tank": 1
+      },
+      "outputs": {
+        "thruster": 1
+      },
+      "power_kw": 100,
+      "machine": "thruster_assembler"
+    },
+    "assemble_ship_engine": {
+      "name": "Assemble Ship Engine",
+      "time_s": 6.0,
+      "inputs": {
+        "reactor_core": 1,
+        "motor": 2,
+        "tank": 1
+      },
+      "outputs": {
+        "ship_engine": 1
+      },
+      "power_kw": 200,
+      "machine": "ship_engine_assembler"
+    },
+    "assemble_ai_core": {
+      "name": "Assemble AI Core",
+      "time_s": 6.0,
+      "inputs": {
+        "computer": 2,
+        "sensor": 2,
+        "control_unit": 1
+      },
+      "outputs": {
+        "ai_core": 1
+      },
+      "power_kw": 180,
+      "machine": "ai_core_assembler"
+    },
+    "assemble_reactor_core": {
+      "name": "Assemble Reactor Core",
+      "time_s": 7.0,
+      "inputs": {
+        "ai_core": 1,
+        "battery": 2,
+        "heat_pipe": 2
+      },
+      "outputs": {
+        "reactor_core": 1
+      },
+      "power_kw": 220,
+      "machine": "reactor_assembler"
+    },
+    "crush_nickel": {
+      "name": "Nickel Crushing",
+      "time_s": 2.0,
+      "inputs": {
+        "nickel_ore": 10
+      },
+      "outputs": {
+        "nickel_ore": 6,
+        "carbon_powder": 1
+      },
+      "power_kw": 18,
+      "machine": "crusher"
+    },
+    "crush_quartz": {
+      "name": "Quartz Crushing",
+      "time_s": 2.0,
+      "inputs": {
+        "quartz": 10
+      },
+      "outputs": {
+        "carbon_powder": 2
+      },
+      "power_kw": 18,
+      "machine": "crusher"
+    },
+    "sinter_ceramic": {
+      "name": "Sinter Ceramic",
+      "time_s": 2.5,
+      "inputs": {
+        "regolith": 6,
+        "water": 1
+      },
+      "outputs": {
+        "regolith_brick": 3
+      },
+      "power_kw": 25,
+      "machine": "sinter_press"
+    },
+    "arc_stainless": {
+      "name": "Stainless Steel",
+      "time_s": 4.0,
+      "inputs": {
+        "steel": 6,
+        "nickel_ingot": 2,
+        "carbon_powder": 1
+      },
+      "outputs": {
+        "steel": 10
+      },
+      "power_kw": 140,
+      "machine": "arc_furnace"
+    },
+    "arc_aluminum": {
+      "name": "Aluminum Alloy",
+      "time_s": 4.0,
+      "inputs": {
+        "aluminum_ingot": 6,
+        "copper_ingot": 2
+      },
+      "outputs": {
+        "aluminum_ingot": 10
+      },
+      "power_kw": 130,
+      "machine": "arc_furnace"
+    },
+    "wire_aluminum": {
+      "name": "Aluminum Wire",
+      "time_s": 2.0,
+      "inputs": {
+        "aluminum_ingot": 4
+      },
+      "outputs": {
+        "copper_wire": 4
+      },
+      "power_kw": 35,
+      "machine": "wire_mill"
+    },
+    "print_sensor_board": {
+      "name": "Sensor Board",
+      "time_s": 3.0,
+      "inputs": {
+        "copper_wire": 6,
+        "silicon_wafer": 2,
+        "glass": 1
+      },
+      "outputs": {
+        "circuit": 4
+      },
+      "power_kw": 85,
+      "machine": "circuit_assembler"
+    },
+    "assemble_control_heavy": {
+      "name": "Heavy Control",
+      "time_s": 5.0,
+      "inputs": {
+        "circuit": 6,
+        "steel": 4,
+        "sensor": 2
+      },
+      "outputs": {
+        "control_unit": 2
+      },
+      "power_kw": 140,
+      "machine": "control_assembler"
+    },
+    "sinter_insulation": {
+      "name": "Sinter Insulation",
+      "time_s": 2.5,
+      "inputs": {
+        "carbon": 4,
+        "regolith": 4
+      },
+      "outputs": {
+        "regolith_brick": 3
+      },
+      "power_kw": 28,
+      "machine": "sinter_press"
+    },
+    "roll_alloy_plate": {
+      "name": "Alloy Plate",
+      "time_s": 3.0,
+      "inputs": {
+        "aluminum_ingot": 2,
+        "steel": 2
+      },
+      "outputs": {
+        "plate": 3
+      },
+      "power_kw": 45,
+      "machine": "plate_roller"
     }
   }
 }

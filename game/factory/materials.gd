@@ -22,6 +22,40 @@ const WAFER: int = 14
 const WIRE: int = 15
 const CIRCUIT: int = 16
 const CONTROL_UNIT: int = 17
+const NICKEL_ORE: int = 18
+const BAUXITE: int = 19
+const QUARTZ: int = 20
+const CARBON: int = 21
+const NICKEL_INGOT: int = 22
+const ALUMINUM_INGOT: int = 23
+const GLASS: int = 24
+const CARBON_POWDER: int = 25
+const POLYMER: int = 26
+const WATER: int = 27
+const OXYGEN: int = 28
+const ACID: int = 29
+const PLATE: int = 30
+const PIPE: int = 31
+const ROD: int = 32
+const SHEET: int = 33
+const GEAR: int = 34
+const BEARING: int = 35
+const MOTOR: int = 36
+const BATTERY: int = 37
+const SENSOR: int = 38
+const SERVO: int = 39
+const COMPUTER: int = 40
+const RADIATOR_PANEL: int = 41
+const SOLAR_CELL: int = 42
+const HEAT_PIPE: int = 43
+const TANK: int = 44
+const DRILL_HEAD: int = 45
+const MINING_HEAD: int = 46
+const FABRICATOR_HEAD: int = 47
+const SHIP_ENGINE: int = 48
+const THRUSTER: int = 49
+const AI_CORE: int = 50
+const REACTOR_CORE: int = 51
 
 const NAMES := {
     AIR: "air",
@@ -42,6 +76,40 @@ const NAMES := {
     WIRE: "copper wire",
     CIRCUIT: "circuit",
     CONTROL_UNIT: "control unit",
+    NICKEL_ORE: "nickel ore",
+    BAUXITE: "bauxite",
+    QUARTZ: "quartz",
+    CARBON: "carbon",
+    NICKEL_INGOT: "nickel ingot",
+    ALUMINUM_INGOT: "aluminum ingot",
+    GLASS: "glass",
+    CARBON_POWDER: "carbon powder",
+    POLYMER: "polymer",
+    WATER: "water",
+    OXYGEN: "oxygen",
+    ACID: "acid",
+    PLATE: "steel plate",
+    PIPE: "pipe",
+    ROD: "rod",
+    SHEET: "sheet",
+    GEAR: "gear",
+    BEARING: "bearing",
+    MOTOR: "motor",
+    BATTERY: "battery",
+    SENSOR: "sensor",
+    SERVO: "servo",
+    COMPUTER: "computer",
+    RADIATOR_PANEL: "radiator panel",
+    SOLAR_CELL: "solar cell",
+    HEAT_PIPE: "heat pipe",
+    TANK: "tank",
+    DRILL_HEAD: "drill head",
+    MINING_HEAD: "mining head",
+    FABRICATOR_HEAD: "fabricator head",
+    SHIP_ENGINE: "ship engine",
+    THRUSTER: "thruster",
+    AI_CORE: "AI core",
+    REACTOR_CORE: "reactor core",
 }
 
 const COLORS := {
@@ -62,6 +130,40 @@ const COLORS := {
     WIRE: Color(0.92, 0.58, 0.26),
     CIRCUIT: Color(0.20, 0.68, 0.36),
     CONTROL_UNIT: Color(0.58, 0.46, 0.88),
+    NICKEL_ORE: Color(0.55, 0.58, 0.62),
+    BAUXITE: Color(0.78, 0.62, 0.48),
+    QUARTZ: Color(0.88, 0.90, 0.96),
+    CARBON: Color(0.22, 0.22, 0.24),
+    NICKEL_INGOT: Color(0.72, 0.76, 0.80),
+    ALUMINUM_INGOT: Color(0.82, 0.85, 0.88),
+    GLASS: Color(0.70, 0.85, 0.92),
+    CARBON_POWDER: Color(0.18, 0.18, 0.20),
+    POLYMER: Color(0.45, 0.55, 0.65),
+    WATER: Color(0.25, 0.50, 0.85),
+    OXYGEN: Color(0.80, 0.90, 1.00),
+    ACID: Color(0.70, 0.85, 0.25),
+    PLATE: Color(0.60, 0.66, 0.74),
+    PIPE: Color(0.50, 0.56, 0.64),
+    ROD: Color(0.55, 0.60, 0.67),
+    SHEET: Color(0.64, 0.70, 0.78),
+    GEAR: Color(0.48, 0.52, 0.58),
+    BEARING: Color(0.66, 0.68, 0.72),
+    MOTOR: Color(0.52, 0.44, 0.38),
+    BATTERY: Color(0.30, 0.65, 0.40),
+    SENSOR: Color(0.35, 0.70, 0.85),
+    SERVO: Color(0.60, 0.50, 0.40),
+    COMPUTER: Color(0.30, 0.55, 0.75),
+    RADIATOR_PANEL: Color(0.70, 0.74, 0.80),
+    SOLAR_CELL: Color(0.18, 0.30, 0.55),
+    HEAT_PIPE: Color(0.72, 0.55, 0.40),
+    TANK: Color(0.55, 0.60, 0.55),
+    DRILL_HEAD: Color(0.50, 0.45, 0.40),
+    MINING_HEAD: Color(0.55, 0.48, 0.42),
+    FABRICATOR_HEAD: Color(0.45, 0.55, 0.65),
+    SHIP_ENGINE: Color(0.40, 0.42, 0.48),
+    THRUSTER: Color(0.45, 0.47, 0.52),
+    AI_CORE: Color(0.60, 0.35, 0.85),
+    REACTOR_CORE: Color(0.90, 0.45, 0.20),
 }
 
 const DESCRIPTIONS := {
@@ -82,6 +184,40 @@ const DESCRIPTIONS := {
     WIRE: "Copper conductor. The backbone of every circuit.",
     CIRCUIT: "A printed control board. Feeds sensors and control units.",
     CONTROL_UNIT: "A complete control package. High-value electronics cargo.",
+    NICKEL_ORE: "Nickel-bearing rock. Smelts into nickel ingots for alloys.",
+    BAUXITE: "Aluminum ore. Refines into aluminum ingots for light structures.",
+    QUARTZ: "Crystalline silicate. Melts into glass.",
+    CARBON: "Carbon-rich rock. Burns, reduces, and polymerizes.",
+    NICKEL_INGOT: "Refined nickel. Used in stainless steel and batteries.",
+    ALUMINUM_INGOT: "Light metal. Used in plates, sheets, and tanks.",
+    GLASS: "Transparent silicate. Used in sensors and radiators.",
+    CARBON_POWDER: "Powdered carbon. Feedstock for polymers and acid.",
+    POLYMER: "Synthetic polymer. Used in seals, servos, and insulation.",
+    WATER: "Volatile water. Electrolyzes into oxygen and acid.",
+    OXYGEN: "Stored oxygen. Life support and oxidizer.",
+    ACID: "Industrial acid. Leaches ore and etches circuits.",
+    PLATE: "Rolled steel plate. Structural component.",
+    PIPE: "Drawn pipe. Fluid and heat transport.",
+    ROD: "Drawn rod. Axles and struts.",
+    SHEET: "Rolled sheet. Panels and hulls.",
+    GEAR: "Cut gear. Motor and drivetrain component.",
+    BEARING: "Precision bearing. Rotor and servo component.",
+    MOTOR: "Electric motor. Drives belts, rigs, and servos.",
+    BATTERY: "Battery cell. Buffers power.",
+    SENSOR: "Sensor package. Feeds computers and scanners.",
+    SERVO: "Servo actuator. Robotics component.",
+    COMPUTER: "Computer board. Controls systems.",
+    RADIATOR_PANEL: "Radiator panel. Rejects heat.",
+    SOLAR_CELL: "Solar cell. Generates power.",
+    HEAT_PIPE: "Heat pipe. Moves heat between systems.",
+    TANK: "Pressure tank. Stores fluids and gases.",
+    DRILL_HEAD: "Drill head. Hand drill and rig component.",
+    MINING_HEAD: "Mining head. Rig component.",
+    FABRICATOR_HEAD: "Fabricator head. Assembler component.",
+    SHIP_ENGINE: "Ship engine. Main propulsion.",
+    THRUSTER: "Maneuvering thruster. RCS component.",
+    AI_CORE: "AI core. High-value control system.",
+    REACTOR_CORE: "Reactor core. High-energy power system.",
 }
 
 # Terminal sell price per unit. Ore is deliberately not sellable raw: the
@@ -98,6 +234,36 @@ const SELL_PRICE := {
     WIRE: 6,
     CIRCUIT: 25,
     CONTROL_UNIT: 120,
+    NICKEL_INGOT: 7,
+    ALUMINUM_INGOT: 6,
+    GLASS: 4,
+    CARBON_POWDER: 2,
+    POLYMER: 8,
+    WATER: 1,
+    OXYGEN: 2,
+    ACID: 5,
+    PLATE: 14,
+    PIPE: 12,
+    ROD: 12,
+    SHEET: 16,
+    GEAR: 20,
+    BEARING: 18,
+    MOTOR: 45,
+    BATTERY: 30,
+    SENSOR: 35,
+    SERVO: 32,
+    COMPUTER: 90,
+    RADIATOR_PANEL: 40,
+    SOLAR_CELL: 55,
+    HEAT_PIPE: 25,
+    TANK: 60,
+    DRILL_HEAD: 70,
+    MINING_HEAD: 80,
+    FABRICATOR_HEAD: 100,
+    SHIP_ENGINE: 260,
+    THRUSTER: 120,
+    AI_CORE: 320,
+    REACTOR_CORE: 400,
 }
 
 static func name_of(mat: int) -> String:
@@ -113,4 +279,4 @@ static func description_of(mat: int) -> String:
     return DESCRIPTIONS.get(mat, "Cargo material.")
 
 static func is_ore(mat: int) -> bool:
-    return mat == IRON or mat == ICE or mat == COPPER_ORE or mat == SILICON_ORE
+    return mat == IRON or mat == ICE or mat == COPPER_ORE or mat == SILICON_ORE or mat == NICKEL_ORE or mat == BAUXITE or mat == QUARTZ or mat == CARBON

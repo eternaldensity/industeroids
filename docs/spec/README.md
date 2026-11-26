@@ -47,7 +47,7 @@ Research inputs are in `../research/`; derived data is in `../../data/`.
 | Player cargo | 100–200 u capacity; 7-material Suit Cargo Manifest (`I`) with rock jettison |
 | Items | 120–170 (target 150) |
 | Machines | 60–90 (target 75) |
-| Recipes | 200–280 (target 245); playable Alpha tier: 7 |
+| Recipes | 200–280 (target 245); playable Alpha tier: 59 |
 | Playable Alpha Phase 1 | 10 machines, 10 materials, 4 data processors, 2 contracts |
 | Playable Alpha Phase 2 | 3 persistent claim profiles, Claim Board (`M`), per-claim save state |
 | Playable Alpha Phase 3 | host/join co-op (`C`), remote players, shared voxel edits/machines, shared pickups/charges, belt visuals |

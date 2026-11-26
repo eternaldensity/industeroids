@@ -214,6 +214,10 @@ impl VoxelMesher {
                             4 => Color::from_rgb(0.52, 0.48, 0.42), // regolith
                             11 => Color::from_rgb(0.22, 0.70, 0.48), // copper ore
                             12 => Color::from_rgb(0.82, 0.82, 0.56), // silicon ore
+                            18 => Color::from_rgb(0.55, 0.58, 0.62), // nickel ore
+                            19 => Color::from_rgb(0.78, 0.62, 0.48), // bauxite
+                            20 => Color::from_rgb(0.88, 0.90, 0.96), // quartz
+                            21 => Color::from_rgb(0.22, 0.22, 0.24), // carbon
                             _ => Color::from_rgb(0.45, 0.38, 0.32),
                         };
                         for ci in 0..4 {

@@ -189,11 +189,16 @@ func _create() -> void:
     manifest.add_theme_color_override("font_color", Color(0.5, 0.62, 0.72))
     vb.add_child(manifest)
 
+    var scroll := ScrollContainer.new()
+    scroll.custom_minimum_size = Vector2(0, 360)
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    vb.add_child(scroll)
     var grid := GridContainer.new()
     grid.columns = 3
+    grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     grid.add_theme_constant_override("h_separation", 8)
     grid.add_theme_constant_override("v_separation", 8)
-    vb.add_child(grid)
+    scroll.add_child(grid)
     for mat in player.INVENTORY_MATS:
         grid.add_child(_make_inventory_slot(mat))
 

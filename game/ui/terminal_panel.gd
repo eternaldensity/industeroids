@@ -64,8 +64,15 @@ func _create_terminal_ui() -> void:
     sell_header.add_theme_font_size_override("font_size", 12)
     sell_header.add_theme_color_override("font_color", Color(0.5, 0.7, 0.8))
     vb.add_child(sell_header)
+    var scroll := ScrollContainer.new()
+    scroll.custom_minimum_size = Vector2(0, 250)
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    vb.add_child(scroll)
+    var sell_list := VBoxContainer.new()
+    sell_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(sell_list)
     for mat in player.SELLABLE_MATS:
-        vb.add_child(_make_terminal_sell_row(mat))
+        sell_list.add_child(_make_terminal_sell_row(mat))
     var buy_note := Label.new()
     buy_note.text = "Raw ore and rock have no buyer. Use the suit manifest (I) to jettison rock."
     buy_note.add_theme_font_size_override("font_size", 11)

@@ -34,7 +34,10 @@ KNOWN_MATERIALS = {
     "ai_core", "reactor_core", "drone_frame", "drone_brain", "nav_computer",
     "comms_array", "shield_emitter", "defense_turret", "hab_panel",
     "medbay_module", "solar_array", "fusion_core", "quantum_processor",
-    "antimatter_cell", "research_data", "science_pack",
+    "antimatter_cell", "research_data", "science_pack", "ceramic", "insulation",
+    "lubricant", "coolant", "explosive", "propellant", "fuel_cell", "magnet",
+    "capacitor", "resistor", "transistor", "microchip", "processor", "memory_module",
+    "power_regulator", "cooling_tower", "heat_sink", "structural_truss",
 }
 KNOWN_MACHINES = {"crusher", "arc_furnace", "assembler", "sinter_press", "wire_mill", "circuit_assembler", "control_assembler",
     "glass_kiln", "polymerizer", "electrolyzer", "leach_unit", "plate_roller", "pipe_drawer", "rod_mill", "sheet_roller",

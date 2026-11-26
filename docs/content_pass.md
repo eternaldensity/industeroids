@@ -5,7 +5,7 @@
 
 ## Materials
 
-- 18 → **65 materials**.
+- 18 → **83 materials**.
 - New ores: nickel ore (18), bauxite (19), quartz (20), carbon (21); each has a voxel vein pass, Rust/GDScript color, and claim thresholds.
 - New processed tiers: nickel/aluminum ingots, glass, carbon powder, polymer, water, oxygen, acid.
 - New components: plate, pipe, rod, sheet, gear, bearing, motor, battery.

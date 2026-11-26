@@ -2,7 +2,7 @@ extends "res://game/factory/processor.gd"
 
 func _ready() -> void:
     machine_type = "foundry"
-    recipe_id = "cast_plate"
+    recipe_ids = ["cast_plate", "cast_truss", "cast_heatsink"]
     power_kw = 60.0
     accent_color = Color(0.55, 0.4, 0.3)
     body_size = Vector3(2.0, 2.0, 2.0)

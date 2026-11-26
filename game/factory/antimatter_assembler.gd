@@ -2,7 +2,7 @@ extends "res://game/factory/processor.gd"
 
 func _ready() -> void:
     machine_type = "antimatter_assembler"
-    recipe_id = "assemble_antimatter"
+    recipe_ids = ["assemble_antimatter", "antimatter_heavy", "antimatter_light"]
     power_kw = 280.0
     accent_color = Color(0.9, 0.25, 0.75)
     body_size = Vector3(2.0, 2.0, 2.0)

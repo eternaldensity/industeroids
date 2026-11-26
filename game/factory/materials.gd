@@ -72,6 +72,25 @@ const ANTIMATTER_CELL: int = 63
 const RESEARCH_DATA: int = 64
 const SCIENCE_PACK: int = 65
 
+const CERAMIC: int = 66
+const INSULATION: int = 67
+const LUBRICANT: int = 68
+const COOLANT: int = 69
+const EXPLOSIVE: int = 70
+const PROPELLANT: int = 71
+const FUEL_CELL: int = 72
+const MAGNET: int = 73
+const CAPACITOR: int = 74
+const RESISTOR: int = 75
+const TRANSISTOR: int = 76
+const MICROCHIP: int = 77
+const PROCESSOR: int = 78
+const MEMORY_MODULE: int = 79
+const POWER_REGULATOR: int = 80
+const COOLING_TOWER: int = 81
+const HEAT_SINK: int = 82
+const STRUCTURAL_TRUSS: int = 83
+
 const NAMES := {
     AIR: "air",
     BASALT: "basalt",
@@ -139,6 +158,24 @@ const NAMES := {
     ANTIMATTER_CELL: "antimatter cell",
     RESEARCH_DATA: "research data",
     SCIENCE_PACK: "science pack",
+    CERAMIC: "ceramic",
+    INSULATION: "insulation",
+    LUBRICANT: "lubricant",
+    COOLANT: "coolant",
+    EXPLOSIVE: "explosive",
+    PROPELLANT: "propellant",
+    FUEL_CELL: "fuel cell",
+    MAGNET: "magnet",
+    CAPACITOR: "capacitor",
+    RESISTOR: "resistor",
+    TRANSISTOR: "transistor",
+    MICROCHIP: "microchip",
+    PROCESSOR: "processor",
+    MEMORY_MODULE: "memory module",
+    POWER_REGULATOR: "power regulator",
+    COOLING_TOWER: "cooling tower",
+    HEAT_SINK: "heat sink",
+    STRUCTURAL_TRUSS: "structural truss",
 }
 
 const COLORS := {
@@ -207,6 +244,24 @@ const COLORS := {
     ANTIMATTER_CELL: Color(0.90, 0.25, 0.75),
     RESEARCH_DATA: Color(0.30, 0.80, 0.90),
     SCIENCE_PACK: Color(0.80, 0.90, 0.35),
+    CERAMIC: Color(0.78, 0.64, 0.46),
+    INSULATION: Color(0.60, 0.66, 0.58),
+    LUBRICANT: Color(0.82, 0.72, 0.30),
+    COOLANT: Color(0.35, 0.70, 0.85),
+    EXPLOSIVE: Color(0.85, 0.35, 0.20),
+    PROPELLANT: Color(0.55, 0.45, 0.35),
+    FUEL_CELL: Color(0.40, 0.80, 0.45),
+    MAGNET: Color(0.55, 0.60, 0.70),
+    CAPACITOR: Color(0.45, 0.55, 0.85),
+    RESISTOR: Color(0.65, 0.50, 0.40),
+    TRANSISTOR: Color(0.40, 0.65, 0.55),
+    MICROCHIP: Color(0.25, 0.55, 0.35),
+    PROCESSOR: Color(0.55, 0.35, 0.75),
+    MEMORY_MODULE: Color(0.45, 0.40, 0.70),
+    POWER_REGULATOR: Color(0.60, 0.55, 0.30),
+    COOLING_TOWER: Color(0.55, 0.70, 0.75),
+    HEAT_SINK: Color(0.70, 0.62, 0.55),
+    STRUCTURAL_TRUSS: Color(0.62, 0.58, 0.52),
 }
 
 const DESCRIPTIONS := {
@@ -275,6 +330,24 @@ const DESCRIPTIONS := {
     ANTIMATTER_CELL: "Antimatter cell. The densest power source.",
     RESEARCH_DATA: "Research data. Advances the tech tree.",
     SCIENCE_PACK: "Science pack. Unlocks advanced technologies.",
+    CERAMIC: "Fired ceramic. Heat-resistant components.",
+    INSULATION: "Insulation. Protects systems from heat and current.",
+    LUBRICANT: "Lubricant. Keeps bearings and servos moving.",
+    COOLANT: "Coolant. Moves heat out of reactors.",
+    EXPLOSIVE: "Explosive charge. Mining and demolition.",
+    PROPELLANT: "Propellant. Thruster fuel.",
+    FUEL_CELL: "Fuel cell. Compact power.",
+    MAGNET: "Magnet. Motors and separators.",
+    CAPACITOR: "Capacitor. Power buffering.",
+    RESISTOR: "Resistor. Circuit component.",
+    TRANSISTOR: "Transistor. Logic component.",
+    MICROCHIP: "Microchip. Integrated logic.",
+    PROCESSOR: "Processor. Advanced computation.",
+    MEMORY_MODULE: "Memory module. Data storage.",
+    POWER_REGULATOR: "Power regulator. Stabilizes reactor output.",
+    COOLING_TOWER: "Cooling tower. Rejects reactor heat.",
+    HEAT_SINK: "Heat sink. Passive thermal mass.",
+    STRUCTURAL_TRUSS: "Structural truss. Habitat and ship frames.",
 }
 
 # Terminal sell price per unit. Ore is deliberately not sellable raw: the
@@ -335,6 +408,24 @@ const SELL_PRICE := {
     ANTIMATTER_CELL: 1200,
     RESEARCH_DATA: 150,
     SCIENCE_PACK: 320,
+    CERAMIC: 12,
+    INSULATION: 8,
+    LUBRICANT: 10,
+    COOLANT: 10,
+    EXPLOSIVE: 18,
+    PROPELLANT: 22,
+    FUEL_CELL: 35,
+    MAGNET: 25,
+    CAPACITOR: 28,
+    RESISTOR: 12,
+    TRANSISTOR: 20,
+    MICROCHIP: 55,
+    PROCESSOR: 75,
+    MEMORY_MODULE: 60,
+    POWER_REGULATOR: 80,
+    COOLING_TOWER: 90,
+    HEAT_SINK: 40,
+    STRUCTURAL_TRUSS: 24,
 }
 
 static func name_of(mat: int) -> String:

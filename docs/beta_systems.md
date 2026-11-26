@@ -28,16 +28,16 @@
 
 ## Content
 
-- Materials: **65**.
+- Materials: **83**.
 - Machines: **75** (Beta target reached).
-- Recipes: **167** (target 245).
+- Recipes: **245** (target 245).
 - Sectors: 7.
 - Contracts: 5.
 
 ## Verified
 
 - Godot headless boot: clean.
-- Content check: 167 recipes OK.
+- Content check: 245 recipes OK.
 - Locale check: 9 locales, 20 keys OK.
 - Balance: 44/44; unit tests 8/8.
 - Single-player `SINGLEPLAYER_OK`; co-op `COOP_SMOKE_OK`; soak `SOAK_OK`.

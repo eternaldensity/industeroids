@@ -2234,6 +2234,1059 @@
       },
       "power_kw": 80,
       "machine": "comms_foundry"
+    },
+    "sort_iron": {
+      "name": "Sort Iron",
+      "time_s": 2.0,
+      "inputs": {
+        "iron_ore": 10
+      },
+      "outputs": {
+        "iron_concentrate": 6,
+        "nickel_ore": 1
+      },
+      "power_kw": 80,
+      "machine": "sorter"
+    },
+    "sort_copper": {
+      "name": "Sort Copper",
+      "time_s": 2.0,
+      "inputs": {
+        "copper_ore": 10
+      },
+      "outputs": {
+        "copper_ore": 6,
+        "quartz": 1
+      },
+      "power_kw": 80,
+      "machine": "sorter"
+    },
+    "separate_nickel": {
+      "name": "Separate Nickel",
+      "time_s": 3.0,
+      "inputs": {
+        "nickel_ore": 10
+      },
+      "outputs": {
+        "nickel_ingot": 4,
+        "iron_concentrate": 2
+      },
+      "power_kw": 80,
+      "machine": "magnetic_separator"
+    },
+    "separate_quartz": {
+      "name": "Separate Quartz",
+      "time_s": 3.0,
+      "inputs": {
+        "quartz": 10
+      },
+      "outputs": {
+        "quartz": 6,
+        "silicon_ore": 2
+      },
+      "power_kw": 80,
+      "machine": "magnetic_separator"
+    },
+    "centrifuge_water": {
+      "name": "Centrifuge Water",
+      "time_s": 2.5,
+      "inputs": {
+        "water": 10
+      },
+      "outputs": {
+        "oxygen": 5,
+        "acid": 2
+      },
+      "power_kw": 80,
+      "machine": "centrifuge"
+    },
+    "centrifuge_carbon": {
+      "name": "Centrifuge Carbon",
+      "time_s": 2.5,
+      "inputs": {
+        "carbon": 10
+      },
+      "outputs": {
+        "carbon_powder": 5,
+        "carbon": 2
+      },
+      "power_kw": 80,
+      "machine": "centrifuge"
+    },
+    "synthesize_lubricant": {
+      "name": "Synthesize Lubricant",
+      "time_s": 3.0,
+      "inputs": {
+        "carbon_powder": 4,
+        "water": 2
+      },
+      "outputs": {
+        "lubricant": 4
+      },
+      "power_kw": 80,
+      "machine": "chemical_reactor"
+    },
+    "synthesize_explosive": {
+      "name": "Synthesize Explosive",
+      "time_s": 3.5,
+      "inputs": {
+        "carbon_powder": 3,
+        "acid": 2
+      },
+      "outputs": {
+        "explosive": 2
+      },
+      "power_kw": 80,
+      "machine": "chemical_reactor"
+    },
+    "grow_microchip": {
+      "name": "Grow Microchip",
+      "time_s": 4.0,
+      "inputs": {
+        "silicon_ore": 4,
+        "carbon": 1
+      },
+      "outputs": {
+        "microchip": 1
+      },
+      "power_kw": 80,
+      "machine": "crystal_grower"
+    },
+    "grow_crystal": {
+      "name": "Grow Crystal",
+      "time_s": 4.0,
+      "inputs": {
+        "quartz": 6,
+        "carbon": 1
+      },
+      "outputs": {
+        "silicon_wafer": 5
+      },
+      "power_kw": 80,
+      "machine": "crystal_grower"
+    },
+    "cast_truss": {
+      "name": "Cast Truss",
+      "time_s": 3.5,
+      "inputs": {
+        "steel": 6
+      },
+      "outputs": {
+        "structural_truss": 2
+      },
+      "power_kw": 80,
+      "machine": "foundry"
+    },
+    "cast_heatsink": {
+      "name": "Cast Heat Sink",
+      "time_s": 3.0,
+      "inputs": {
+        "aluminum_ingot": 4
+      },
+      "outputs": {
+        "heat_sink": 2
+      },
+      "power_kw": 80,
+      "machine": "foundry"
+    },
+    "dock_frame": {
+      "name": "Dock Frame",
+      "time_s": 4.0,
+      "inputs": {
+        "aluminum_ingot": 2,
+        "plate": 2,
+        "motor": 1
+      },
+      "outputs": {
+        "drone_frame": 2
+      },
+      "power_kw": 80,
+      "machine": "drone_dock"
+    },
+    "dock_brain": {
+      "name": "Dock Brain",
+      "time_s": 4.0,
+      "inputs": {
+        "computer": 1,
+        "sensor": 2,
+        "circuit": 2
+      },
+      "outputs": {
+        "drone_brain": 2
+      },
+      "power_kw": 80,
+      "machine": "drone_dock"
+    },
+    "bay_nav": {
+      "name": "Bay Nav",
+      "time_s": 4.5,
+      "inputs": {
+        "drone_brain": 1,
+        "sensor": 2,
+        "circuit": 2
+      },
+      "outputs": {
+        "nav_computer": 1
+      },
+      "power_kw": 80,
+      "machine": "assembly_bay"
+    },
+    "bay_comms": {
+      "name": "Bay Comms",
+      "time_s": 4.5,
+      "inputs": {
+        "drone_brain": 1,
+        "sensor": 2,
+        "copper_wire": 4
+      },
+      "outputs": {
+        "comms_array": 1
+      },
+      "power_kw": 80,
+      "machine": "assembly_bay"
+    },
+    "nav_heavy": {
+      "name": "Heavy Nav",
+      "time_s": 5.0,
+      "inputs": {
+        "computer": 2,
+        "sensor": 3,
+        "circuit": 4
+      },
+      "outputs": {
+        "nav_computer": 2
+      },
+      "power_kw": 80,
+      "machine": "nav_assembler"
+    },
+    "nav_light": {
+      "name": "Light Nav",
+      "time_s": 4.0,
+      "inputs": {
+        "computer": 1,
+        "sensor": 1,
+        "circuit": 2
+      },
+      "outputs": {
+        "nav_computer": 1
+      },
+      "power_kw": 80,
+      "machine": "nav_assembler"
+    },
+    "comms_heavy": {
+      "name": "Heavy Comms",
+      "time_s": 5.0,
+      "inputs": {
+        "sensor": 3,
+        "copper_wire": 8,
+        "circuit": 3
+      },
+      "outputs": {
+        "comms_array": 2
+      },
+      "power_kw": 80,
+      "machine": "comms_assembler"
+    },
+    "comms_light": {
+      "name": "Light Comms",
+      "time_s": 4.0,
+      "inputs": {
+        "sensor": 1,
+        "copper_wire": 4,
+        "circuit": 1
+      },
+      "outputs": {
+        "comms_array": 1
+      },
+      "power_kw": 80,
+      "machine": "comms_assembler"
+    },
+    "shield_heavy": {
+      "name": "Heavy Shield",
+      "time_s": 5.5,
+      "inputs": {
+        "battery": 3,
+        "heat_pipe": 3,
+        "circuit": 4
+      },
+      "outputs": {
+        "shield_emitter": 2
+      },
+      "power_kw": 80,
+      "machine": "shield_assembler"
+    },
+    "shield_light": {
+      "name": "Light Shield",
+      "time_s": 4.5,
+      "inputs": {
+        "battery": 1,
+        "heat_pipe": 1,
+        "circuit": 2
+      },
+      "outputs": {
+        "shield_emitter": 1
+      },
+      "power_kw": 80,
+      "machine": "shield_assembler"
+    },
+    "turret_heavy": {
+      "name": "Heavy Turret",
+      "time_s": 5.5,
+      "inputs": {
+        "motor": 3,
+        "sensor": 2,
+        "plate": 6
+      },
+      "outputs": {
+        "defense_turret": 2
+      },
+      "power_kw": 80,
+      "machine": "turret_assembler"
+    },
+    "turret_light": {
+      "name": "Light Turret",
+      "time_s": 4.5,
+      "inputs": {
+        "motor": 1,
+        "sensor": 1,
+        "plate": 2
+      },
+      "outputs": {
+        "defense_turret": 1
+      },
+      "power_kw": 80,
+      "machine": "turret_assembler"
+    },
+    "hab_heavy": {
+      "name": "Heavy Hab",
+      "time_s": 4.5,
+      "inputs": {
+        "aluminum_ingot": 4,
+        "glass": 4,
+        "polymer": 4
+      },
+      "outputs": {
+        "hab_panel": 4
+      },
+      "power_kw": 80,
+      "machine": "hab_assembler"
+    },
+    "hab_light": {
+      "name": "Light Hab",
+      "time_s": 3.5,
+      "inputs": {
+        "aluminum_ingot": 2,
+        "glass": 2,
+        "polymer": 2
+      },
+      "outputs": {
+        "hab_panel": 2
+      },
+      "power_kw": 80,
+      "machine": "hab_assembler"
+    },
+    "medbay_heavy": {
+      "name": "Heavy Medbay",
+      "time_s": 5.5,
+      "inputs": {
+        "sensor": 3,
+        "tank": 2,
+        "computer": 2
+      },
+      "outputs": {
+        "medbay_module": 2
+      },
+      "power_kw": 80,
+      "machine": "medbay_assembler"
+    },
+    "medbay_light": {
+      "name": "Light Medbay",
+      "time_s": 4.5,
+      "inputs": {
+        "sensor": 1,
+        "tank": 1,
+        "computer": 1
+      },
+      "outputs": {
+        "medbay_module": 1
+      },
+      "power_kw": 80,
+      "machine": "medbay_assembler"
+    },
+    "solar_heavy": {
+      "name": "Heavy Solar",
+      "time_s": 5.0,
+      "inputs": {
+        "solar_cell": 6,
+        "aluminum_ingot": 4,
+        "plate": 2
+      },
+      "outputs": {
+        "solar_array": 2
+      },
+      "power_kw": 80,
+      "machine": "solar_array_assembler"
+    },
+    "solar_light": {
+      "name": "Light Solar",
+      "time_s": 4.0,
+      "inputs": {
+        "solar_cell": 2,
+        "aluminum_ingot": 1,
+        "plate": 1
+      },
+      "outputs": {
+        "solar_array": 1
+      },
+      "power_kw": 80,
+      "machine": "solar_array_assembler"
+    },
+    "fusion_heavy": {
+      "name": "Heavy Fusion",
+      "time_s": 7.0,
+      "inputs": {
+        "reactor_core": 2,
+        "ai_core": 2,
+        "battery": 6
+      },
+      "outputs": {
+        "fusion_core": 2
+      },
+      "power_kw": 80,
+      "machine": "fusion_assembler"
+    },
+    "fusion_light": {
+      "name": "Light Fusion",
+      "time_s": 6.0,
+      "inputs": {
+        "reactor_core": 1,
+        "ai_core": 1,
+        "battery": 3
+      },
+      "outputs": {
+        "fusion_core": 1
+      },
+      "power_kw": 80,
+      "machine": "fusion_assembler"
+    },
+    "quantum_heavy": {
+      "name": "Heavy Quantum",
+      "time_s": 7.0,
+      "inputs": {
+        "ai_core": 2,
+        "computer": 4,
+        "silicon_wafer": 8
+      },
+      "outputs": {
+        "quantum_processor": 2
+      },
+      "power_kw": 80,
+      "machine": "quantum_assembler"
+    },
+    "quantum_light": {
+      "name": "Light Quantum",
+      "time_s": 6.0,
+      "inputs": {
+        "ai_core": 1,
+        "computer": 2,
+        "silicon_wafer": 4
+      },
+      "outputs": {
+        "quantum_processor": 1
+      },
+      "power_kw": 80,
+      "machine": "quantum_assembler"
+    },
+    "antimatter_heavy": {
+      "name": "Heavy Antimatter",
+      "time_s": 8.5,
+      "inputs": {
+        "fusion_core": 2,
+        "quantum_processor": 2,
+        "tank": 4
+      },
+      "outputs": {
+        "antimatter_cell": 2
+      },
+      "power_kw": 80,
+      "machine": "antimatter_assembler"
+    },
+    "antimatter_light": {
+      "name": "Light Antimatter",
+      "time_s": 7.5,
+      "inputs": {
+        "fusion_core": 1,
+        "quantum_processor": 1,
+        "tank": 2
+      },
+      "outputs": {
+        "antimatter_cell": 1
+      },
+      "power_kw": 80,
+      "machine": "antimatter_assembler"
+    },
+    "refine_magnet": {
+      "name": "Refine Magnet",
+      "time_s": 3.0,
+      "inputs": {
+        "iron_ore": 10,
+        "carbon": 2
+      },
+      "outputs": {
+        "magnet": 2
+      },
+      "power_kw": 80,
+      "machine": "refinery"
+    },
+    "refine_lubricant": {
+      "name": "Refine Lubricant",
+      "time_s": 3.0,
+      "inputs": {
+        "carbon": 4,
+        "water": 2
+      },
+      "outputs": {
+        "lubricant": 4
+      },
+      "power_kw": 80,
+      "machine": "refinery"
+    },
+    "refine_coolant": {
+      "name": "Refine Coolant",
+      "time_s": 3.0,
+      "inputs": {
+        "water": 4,
+        "acid": 1
+      },
+      "outputs": {
+        "coolant": 4
+      },
+      "power_kw": 80,
+      "machine": "refinery"
+    },
+    "electro_microchip": {
+      "name": "Electro Microchip",
+      "time_s": 4.0,
+      "inputs": {
+        "silicon_wafer": 4,
+        "copper_wire": 4,
+        "acid": 2
+      },
+      "outputs": {
+        "microchip": 1
+      },
+      "power_kw": 80,
+      "machine": "electrorefinery"
+    },
+    "electro_capacitor": {
+      "name": "Electro Capacitor",
+      "time_s": 3.0,
+      "inputs": {
+        "aluminum_ingot": 2,
+        "acid": 1
+      },
+      "outputs": {
+        "capacitor": 2
+      },
+      "power_kw": 80,
+      "machine": "electrorefinery"
+    },
+    "electro_transistor": {
+      "name": "Electro Transistor",
+      "time_s": 3.0,
+      "inputs": {
+        "silicon_wafer": 2,
+        "copper_wire": 2
+      },
+      "outputs": {
+        "transistor": 3
+      },
+      "power_kw": 80,
+      "machine": "electrorefinery"
+    },
+    "alloy_truss": {
+      "name": "Alloy Truss",
+      "time_s": 4.0,
+      "inputs": {
+        "steel": 6,
+        "plate": 2
+      },
+      "outputs": {
+        "structural_truss": 2
+      },
+      "power_kw": 80,
+      "machine": "alloy_forge"
+    },
+    "alloy_heatsink": {
+      "name": "Alloy Heat Sink",
+      "time_s": 4.0,
+      "inputs": {
+        "aluminum_ingot": 4,
+        "copper_ingot": 2
+      },
+      "outputs": {
+        "heat_sink": 2
+      },
+      "power_kw": 80,
+      "machine": "alloy_forge"
+    },
+    "alloy_regulator": {
+      "name": "Alloy Regulator",
+      "time_s": 4.5,
+      "inputs": {
+        "steel": 4,
+        "copper_ingot": 2,
+        "circuit": 1
+      },
+      "outputs": {
+        "power_regulator": 1
+      },
+      "power_kw": 80,
+      "machine": "alloy_forge"
+    },
+    "kiln_ceramic": {
+      "name": "Kiln Ceramic",
+      "time_s": 3.0,
+      "inputs": {
+        "regolith": 6,
+        "carbon": 2
+      },
+      "outputs": {
+        "ceramic": 3
+      },
+      "power_kw": 80,
+      "machine": "ceramic_kiln"
+    },
+    "kiln_insulation": {
+      "name": "Kiln Insulation",
+      "time_s": 3.0,
+      "inputs": {
+        "ceramic": 2,
+        "polymer": 2
+      },
+      "outputs": {
+        "insulation": 3
+      },
+      "power_kw": 80,
+      "machine": "ceramic_kiln"
+    },
+    "kiln_cooling": {
+      "name": "Kiln Cooling Tower",
+      "time_s": 3.5,
+      "inputs": {
+        "ceramic": 2,
+        "pipe": 1
+      },
+      "outputs": {
+        "cooling_tower": 1
+      },
+      "power_kw": 80,
+      "machine": "ceramic_kiln"
+    },
+    "glass_sensor": {
+      "name": "Glass Sensor",
+      "time_s": 3.0,
+      "inputs": {
+        "glass": 4,
+        "silicon_wafer": 2
+      },
+      "outputs": {
+        "sensor": 1
+      },
+      "power_kw": 80,
+      "machine": "glassblower"
+    },
+    "glass_insulation": {
+      "name": "Glass Insulation",
+      "time_s": 2.5,
+      "inputs": {
+        "glass": 4,
+        "polymer": 2
+      },
+      "outputs": {
+        "insulation": 2
+      },
+      "power_kw": 80,
+      "machine": "glassblower"
+    },
+    "draw_magnet": {
+      "name": "Draw Magnet",
+      "time_s": 3.0,
+      "inputs": {
+        "copper_ingot": 4,
+        "iron_ingot": 2
+      },
+      "outputs": {
+        "magnet": 2
+      },
+      "power_kw": 80,
+      "machine": "wire_drawer"
+    },
+    "draw_capacitor": {
+      "name": "Draw Capacitor",
+      "time_s": 2.5,
+      "inputs": {
+        "aluminum_ingot": 3,
+        "copper_ingot": 2
+      },
+      "outputs": {
+        "capacitor": 2
+      },
+      "power_kw": 80,
+      "machine": "wire_drawer"
+    },
+    "etch_microchip": {
+      "name": "Etch Microchip",
+      "time_s": 3.5,
+      "inputs": {
+        "circuit": 2,
+        "silicon_wafer": 2,
+        "acid": 1
+      },
+      "outputs": {
+        "microchip": 1
+      },
+      "power_kw": 80,
+      "machine": "circuit_etcher"
+    },
+    "etch_resistor": {
+      "name": "Etch Resistor",
+      "time_s": 2.5,
+      "inputs": {
+        "copper_wire": 2,
+        "carbon_powder": 1
+      },
+      "outputs": {
+        "resistor": 4
+      },
+      "power_kw": 80,
+      "machine": "circuit_etcher"
+    },
+    "etch_transistor": {
+      "name": "Etch Transistor",
+      "time_s": 3.0,
+      "inputs": {
+        "silicon_wafer": 2,
+        "copper_wire": 2,
+        "acid": 1
+      },
+      "outputs": {
+        "transistor": 2
+      },
+      "power_kw": 80,
+      "machine": "circuit_etcher"
+    },
+    "print_microchip": {
+      "name": "Print Microchip",
+      "time_s": 4.0,
+      "inputs": {
+        "copper_wire": 8,
+        "silicon_wafer": 4,
+        "acid": 1
+      },
+      "outputs": {
+        "microchip": 2
+      },
+      "power_kw": 80,
+      "machine": "circuit_assembler"
+    },
+    "print_memory": {
+      "name": "Print Memory",
+      "time_s": 3.5,
+      "inputs": {
+        "microchip": 2,
+        "circuit": 2
+      },
+      "outputs": {
+        "memory_module": 1
+      },
+      "power_kw": 80,
+      "machine": "circuit_assembler"
+    },
+    "print_processor": {
+      "name": "Print Processor",
+      "time_s": 4.5,
+      "inputs": {
+        "microchip": 3,
+        "circuit": 2,
+        "glass": 1
+      },
+      "outputs": {
+        "processor": 1
+      },
+      "power_kw": 80,
+      "machine": "circuit_assembler"
+    },
+    "control_regulator": {
+      "name": "Control Regulator",
+      "time_s": 4.0,
+      "inputs": {
+        "control_unit": 1,
+        "capacitor": 2,
+        "steel": 2
+      },
+      "outputs": {
+        "power_regulator": 1
+      },
+      "power_kw": 80,
+      "machine": "control_assembler"
+    },
+    "control_heavy2": {
+      "name": "Heavy Control",
+      "time_s": 4.5,
+      "inputs": {
+        "circuit": 5,
+        "sensor": 1,
+        "steel": 3
+      },
+      "outputs": {
+        "control_unit": 2
+      },
+      "power_kw": 80,
+      "machine": "control_assembler"
+    },
+    "fabricate_memory": {
+      "name": "Fabricate Memory",
+      "time_s": 4.0,
+      "inputs": {
+        "microchip": 2,
+        "circuit": 3
+      },
+      "outputs": {
+        "memory_module": 1
+      },
+      "power_kw": 80,
+      "machine": "control_fabricator"
+    },
+    "fabricate_processor2": {
+      "name": "Fabricate Processor",
+      "time_s": 4.5,
+      "inputs": {
+        "processor": 1,
+        "memory_module": 1,
+        "circuit": 2
+      },
+      "outputs": {
+        "computer": 1
+      },
+      "power_kw": 80,
+      "machine": "control_fabricator"
+    },
+    "motor_heavy": {
+      "name": "Heavy Motor",
+      "time_s": 3.5,
+      "inputs": {
+        "gear": 2,
+        "bearing": 2,
+        "copper_wire": 6
+      },
+      "outputs": {
+        "motor": 2
+      },
+      "power_kw": 80,
+      "machine": "motor_assembler"
+    },
+    "motor_fuel": {
+      "name": "Fuel Cell Assembly",
+      "time_s": 3.5,
+      "inputs": {
+        "battery": 1,
+        "acid": 1,
+        "tank": 1
+      },
+      "outputs": {
+        "fuel_cell": 2
+      },
+      "power_kw": 80,
+      "machine": "motor_assembler"
+    },
+    "battery_heavy": {
+      "name": "Heavy Battery",
+      "time_s": 3.5,
+      "inputs": {
+        "acid": 2,
+        "plate": 2,
+        "capacitor": 1
+      },
+      "outputs": {
+        "battery": 2
+      },
+      "power_kw": 80,
+      "machine": "battery_assembler"
+    },
+    "battery_capacitor": {
+      "name": "Capacitor Bank",
+      "time_s": 3.0,
+      "inputs": {
+        "aluminum_ingot": 2,
+        "acid": 1
+      },
+      "outputs": {
+        "capacitor": 2
+      },
+      "power_kw": 80,
+      "machine": "battery_assembler"
+    },
+    "sensor_heavy": {
+      "name": "Heavy Sensor",
+      "time_s": 3.0,
+      "inputs": {
+        "glass": 2,
+        "circuit": 1,
+        "copper_wire": 2
+      },
+      "outputs": {
+        "sensor": 2
+      },
+      "power_kw": 80,
+      "machine": "sensor_assembler"
+    },
+    "sensor_magnet": {
+      "name": "Magnetic Sensor",
+      "time_s": 3.0,
+      "inputs": {
+        "magnet": 1,
+        "circuit": 2
+      },
+      "outputs": {
+        "sensor": 1
+      },
+      "power_kw": 80,
+      "machine": "sensor_assembler"
+    },
+    "servo_heavy": {
+      "name": "Heavy Servo",
+      "time_s": 3.5,
+      "inputs": {
+        "motor": 1,
+        "sensor": 1,
+        "gear": 2
+      },
+      "outputs": {
+        "servo": 2
+      },
+      "power_kw": 80,
+      "machine": "servo_assembler"
+    },
+    "servo_lubricated": {
+      "name": "Lubricated Servo",
+      "time_s": 3.0,
+      "inputs": {
+        "servo": 1,
+        "lubricant": 1
+      },
+      "outputs": {
+        "servo": 2
+      },
+      "power_kw": 80,
+      "machine": "servo_assembler"
+    },
+    "computer_heavy": {
+      "name": "Heavy Computer",
+      "time_s": 4.0,
+      "inputs": {
+        "circuit": 3,
+        "sensor": 1,
+        "servo": 1
+      },
+      "outputs": {
+        "computer": 2
+      },
+      "power_kw": 80,
+      "machine": "computer_assembler"
+    },
+    "computer_processor": {
+      "name": "Processor Computer",
+      "time_s": 4.5,
+      "inputs": {
+        "processor": 1,
+        "memory_module": 1,
+        "circuit": 3
+      },
+      "outputs": {
+        "computer": 1
+      },
+      "power_kw": 80,
+      "machine": "computer_assembler"
+    },
+    "crush_iron2": {
+      "name": "Bulk Crushing",
+      "time_s": 3.0,
+      "inputs": {
+        "iron_ore": 20
+      },
+      "outputs": {
+        "iron_concentrate": 18
+      },
+      "power_kw": 100,
+      "machine": "crusher"
+    },
+    "arc_steel2": {
+      "name": "Bulk Arc Steel",
+      "time_s": 5.0,
+      "inputs": {
+        "iron_concentrate": 20,
+        "ice": 10
+      },
+      "outputs": {
+        "steel": 26
+      },
+      "power_kw": 100,
+      "machine": "arc_furnace"
+    },
+    "assemble_frame2": {
+      "name": "Bulk Frame",
+      "time_s": 4.0,
+      "inputs": {
+        "steel": 8,
+        "iron_ingot": 4
+      },
+      "outputs": {
+        "machine_frame": 2
+      },
+      "power_kw": 100,
+      "machine": "assembler"
+    },
+    "sinter_brick2": {
+      "name": "Bulk Brick",
+      "time_s": 3.0,
+      "inputs": {
+        "basalt": 8,
+        "regolith": 8
+      },
+      "outputs": {
+        "regolith_brick": 5
+      },
+      "power_kw": 100,
+      "machine": "sinter_press"
+    },
+    "print_circuit2": {
+      "name": "Bulk Circuit",
+      "time_s": 4.0,
+      "inputs": {
+        "copper_wire": 10,
+        "silicon_wafer": 6,
+        "acid": 1
+      },
+      "outputs": {
+        "circuit": 8
+      },
+      "power_kw": 100,
+      "machine": "circuit_assembler"
+    },
+    "assemble_control3": {
+      "name": "Bulk Control",
+      "time_s": 5.0,
+      "inputs": {
+        "circuit": 8,
+        "steel": 4,
+        "sensor": 2
+      },
+      "outputs": {
+        "control_unit": 3
+      },
+      "power_kw": 100,
+      "machine": "control_assembler"
     }
   }
 }

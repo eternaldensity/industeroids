@@ -2,7 +2,7 @@ extends "res://game/factory/processor.gd"
 
 func _ready() -> void:
     machine_type = "computer_assembler"
-    recipe_id = "assemble_computer"
+    recipe_ids = ["assemble_computer", "computer_heavy", "computer_processor"]
     power_kw = 90.0
     accent_color = Color(0.3, 0.55, 0.75)
     body_size = Vector3(2.0, 2.0, 2.0)

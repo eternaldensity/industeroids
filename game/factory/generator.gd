@@ -2,12 +2,19 @@ extends Node3D
 
 const MachineKit = preload("res://game/factory/machine_kit.gd")
 
-# Generator: supplies power to machines within a radius (no cable network yet).
+# Generator: supplies power to machines within a radius (expanded by power_radius tech).
 
 var machine_type: String = "generator"
 var is_starter: bool = false
 var power_output: float = 120.0
 var radius: float = 16.0
+var processing: bool = true
+var powered: bool = true
+var rotor: Node3D
+var secondary_rotor: Node3D
+var status_light: MeshInstance3D
+var label: Label3D
+var _anim_time: float = 0.0
 
 func _ready() -> void:
     add_to_group("generator")
@@ -21,28 +28,35 @@ func _ready() -> void:
     mat.roughness = 0.6
     mesh.material_override = mat
     add_child(mesh)
-    var lamp := MeshInstance3D.new()
-    var orb := SphereMesh.new()
-    orb.radius = 0.25
-    orb.height = 0.5
-    lamp.mesh = orb
-    var lmat := StandardMaterial3D.new()
-    lmat.albedo_color = Color(0.2, 0.9, 1.0)
-    lmat.emission_enabled = true
-    lmat.emission = Color(0.2, 0.9, 1.0)
-    lmat.emission_energy_multiplier = 1.2
-    lamp.material_override = lmat
-    lamp.position = Vector3(0, 1.1, 0)
-    add_child(lamp)
-    var label := Label3D.new()
+
+    MachineKit.add_base(self, Vector3(2, 2, 2), Color(0.14, 0.16, 0.19))
+    MachineKit.add_bolts(self, Vector3(2, 2, 2))
+    MachineKit.add_stripes(self, Vector3(2, 2, 2))
+    status_light = MachineKit.add_status_light(self, Vector3(2, 2, 2), Color(0.2, 0.9, 1.0))
+    var parts := MachineKit.decorate_processor(self, "reactor_assembler", Vector3(2, 2, 2), Color(0.2, 0.85, 1.0))
+    if parts.has("rotor"):
+        rotor = parts["rotor"]
+    if parts.has("secondary_rotor"):
+        secondary_rotor = parts["secondary_rotor"]
+
+    label = Label3D.new()
     label.text = ("Starter Generator\n120 kW" if is_starter else "Generator\n120 kW")
-    label.position = Vector3(0, 1.6, 0)
+    label.position = Vector3(0, 2.15, 0)
     label.font_size = 26
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
 
+func _process(delta: float) -> void:
+    _anim_time += delta
+    MachineKit.animate_machine(self, delta, _anim_time)
+    if label != null:
+        var title := "Starter Generator" if is_starter else "Generator"
+        label.text = "%s\n%.0f kW" % [title, get_power()]
+
 func get_power() -> float:
-    return power_output
+    var tt := get_node_or_null("/root/TechTree")
+    var bonus := float(tt.get_bonus("power_output")) if (tt != null and tt.has_method("get_bonus")) else 0.0
+    return power_output + bonus
 
 func serialize() -> Dictionary:
     return {}

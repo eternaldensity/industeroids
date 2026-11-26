@@ -21,7 +21,8 @@
         "circuit_assembler",
         "control_assembler"
       ],
-      "auto": true
+      "auto": true,
+      "category": "metallurgy"
     },
     "metallurgy": {
       "name": "Metallurgy",
@@ -33,7 +34,11 @@
       "unlocks": [
         "refinery",
         "electrorefinery"
-      ]
+      ],
+      "category": "metallurgy",
+      "bonus": {
+        "machine_speed": 0.03
+      }
     },
     "alloys": {
       "name": "Alloy Forging",
@@ -47,7 +52,11 @@
       "unlocks": [
         "alloy_forge",
         "foundry"
-      ]
+      ],
+      "category": "metallurgy",
+      "bonus": {
+        "machine_speed": 0.03
+      }
     },
     "ceramics": {
       "name": "Ceramics & Glass",
@@ -60,7 +69,11 @@
         "ceramic_kiln",
         "glassblower",
         "glass_kiln"
-      ]
+      ],
+      "category": "metallurgy",
+      "bonus": {
+        "blast_radius": 0.15
+      }
     },
     "wiring": {
       "name": "Wiring",
@@ -74,7 +87,11 @@
       "unlocks": [
         "wire_drawer",
         "circuit_etcher"
-      ]
+      ],
+      "category": "electronics",
+      "bonus": {
+        "sell_bonus": 0.02
+      }
     },
     "control": {
       "name": "Control Systems",
@@ -88,7 +105,11 @@
       "unlocks": [
         "control_fabricator",
         "sorter"
-      ]
+      ],
+      "category": "electronics",
+      "bonus": {
+        "sell_bonus": 0.03
+      }
     },
     "separation": {
       "name": "Separation",
@@ -102,7 +123,11 @@
       "unlocks": [
         "magnetic_separator",
         "centrifuge"
-      ]
+      ],
+      "category": "automation",
+      "bonus": {
+        "drill_power": 0.04
+      }
     },
     "chemistry": {
       "name": "Chemistry",
@@ -116,7 +141,11 @@
       "unlocks": [
         "chemical_reactor",
         "leach_unit"
-      ]
+      ],
+      "category": "metallurgy",
+      "bonus": {
+        "machine_speed": 0.03
+      }
     },
     "electrolysis": {
       "name": "Electrolysis",
@@ -129,7 +158,11 @@
       ],
       "unlocks": [
         "electrolyzer"
-      ]
+      ],
+      "category": "metallurgy",
+      "bonus": {
+        "jetpack_efficiency": 0.05
+      }
     },
     "polymer": {
       "name": "Polymers",
@@ -142,7 +175,11 @@
       ],
       "unlocks": [
         "polymerizer"
-      ]
+      ],
+      "category": "metallurgy",
+      "bonus": {
+        "cargo_cap": 5.0
+      }
     },
     "crystal": {
       "name": "Crystal Growth",
@@ -155,7 +192,11 @@
       ],
       "unlocks": [
         "crystal_grower"
-      ]
+      ],
+      "category": "electronics",
+      "bonus": {
+        "sell_bonus": 0.03
+      }
     },
     "rolling": {
       "name": "Rolling Mills",
@@ -171,7 +212,11 @@
         "pipe_drawer",
         "rod_mill",
         "sheet_roller"
-      ]
+      ],
+      "category": "automation",
+      "bonus": {
+        "belt_speed": 0.05
+      }
     },
     "machining": {
       "name": "Machining",
@@ -185,7 +230,11 @@
       "unlocks": [
         "gear_cutter",
         "bearing_press"
-      ]
+      ],
+      "category": "automation",
+      "bonus": {
+        "machine_speed": 0.04
+      }
     },
     "motors": {
       "name": "Motors & Power",
@@ -199,7 +248,11 @@
       "unlocks": [
         "motor_assembler",
         "battery_assembler"
-      ]
+      ],
+      "category": "automation",
+      "bonus": {
+        "belt_speed": 0.05
+      }
     },
     "sensors": {
       "name": "Sensors & Servos",
@@ -213,7 +266,11 @@
       "unlocks": [
         "sensor_assembler",
         "servo_assembler"
-      ]
+      ],
+      "category": "electronics",
+      "bonus": {
+        "drill_range": 0.25
+      }
     },
     "computers": {
       "name": "Computers",
@@ -227,7 +284,11 @@
       ],
       "unlocks": [
         "computer_assembler"
-      ]
+      ],
+      "category": "electronics",
+      "bonus": {
+        "research_speed": 0.06
+      }
     },
     "thermal": {
       "name": "Thermal Systems",
@@ -241,7 +302,11 @@
       "unlocks": [
         "radiator_assembler",
         "heat_pipe_press"
-      ]
+      ],
+      "category": "power",
+      "bonus": {
+        "power_output": 10.0
+      }
     },
     "solar": {
       "name": "Solar Power",
@@ -257,7 +322,12 @@
         "solar_assembler",
         "solar_array_assembler",
         "solar_foundry"
-      ]
+      ],
+      "category": "power",
+      "bonus": {
+        "power_radius": 1.0,
+        "power_output": 15.0
+      }
     },
     "tanks": {
       "name": "Pressure Vessels",
@@ -270,7 +340,11 @@
       ],
       "unlocks": [
         "tank_fabricator"
-      ]
+      ],
+      "category": "automation",
+      "bonus": {
+        "cargo_cap": 8.0
+      }
     },
     "drilling": {
       "name": "Drilling Systems",
@@ -284,7 +358,11 @@
       "unlocks": [
         "drill_head_fabricator",
         "mining_head_fabricator"
-      ]
+      ],
+      "category": "automation",
+      "bonus": {
+        "drill_power": 0.08
+      }
     },
     "fabrication": {
       "name": "Fabrication Systems",
@@ -297,7 +375,11 @@
       ],
       "unlocks": [
         "fabricator_head_fabricator"
-      ]
+      ],
+      "category": "automation",
+      "bonus": {
+        "machine_speed": 0.05
+      }
     },
     "thrusters": {
       "name": "Thrusters",
@@ -311,7 +393,11 @@
       ],
       "unlocks": [
         "thruster_assembler"
-      ]
+      ],
+      "category": "aerospace",
+      "bonus": {
+        "jetpack_efficiency": 0.1
+      }
     },
     "engines": {
       "name": "Engines",
@@ -325,7 +411,11 @@
       "unlocks": [
         "ship_engine_assembler",
         "shipyard"
-      ]
+      ],
+      "category": "aerospace",
+      "bonus": {
+        "jetpack_efficiency": 0.12
+      }
     },
     "ai": {
       "name": "AI Cores",
@@ -338,7 +428,11 @@
       ],
       "unlocks": [
         "ai_core_assembler"
-      ]
+      ],
+      "category": "electronics",
+      "bonus": {
+        "research_speed": 0.1
+      }
     },
     "reactors": {
       "name": "Reactors",
@@ -353,7 +447,12 @@
       "unlocks": [
         "reactor_assembler",
         "reactor_foundry"
-      ]
+      ],
+      "category": "power",
+      "bonus": {
+        "power_radius": 2.0,
+        "power_output": 25.0
+      }
     },
     "fusion": {
       "name": "Fusion",
@@ -366,7 +465,12 @@
       ],
       "unlocks": [
         "fusion_assembler"
-      ]
+      ],
+      "category": "power",
+      "bonus": {
+        "power_radius": 2.5,
+        "power_output": 40.0
+      }
     },
     "quantum": {
       "name": "Quantum Systems",
@@ -381,7 +485,12 @@
       "unlocks": [
         "quantum_assembler",
         "quantum_lab"
-      ]
+      ],
+      "category": "quantum",
+      "bonus": {
+        "research_speed": 0.15,
+        "machine_speed": 0.06
+      }
     },
     "antimatter": {
       "name": "Antimatter",
@@ -394,7 +503,12 @@
       ],
       "unlocks": [
         "antimatter_assembler"
-      ]
+      ],
+      "category": "quantum",
+      "bonus": {
+        "power_output": 60.0,
+        "blast_radius": 0.4
+      }
     },
     "drones": {
       "name": "Drone Docks",
@@ -408,7 +522,11 @@
       "unlocks": [
         "drone_dock",
         "assembly_bay"
-      ]
+      ],
+      "category": "robotics",
+      "bonus": {
+        "belt_speed": 0.06
+      }
     },
     "drone_systems": {
       "name": "Drone Systems",
@@ -421,7 +539,11 @@
       ],
       "unlocks": [
         "drone_assembler"
-      ]
+      ],
+      "category": "robotics",
+      "bonus": {
+        "cargo_cap": 10.0
+      }
     },
     "nav": {
       "name": "Navigation",
@@ -435,7 +557,11 @@
       "unlocks": [
         "nav_assembler",
         "comms_assembler"
-      ]
+      ],
+      "category": "aerospace",
+      "bonus": {
+        "drill_range": 0.3
+      }
     },
     "comms": {
       "name": "Comms Foundry",
@@ -448,7 +574,11 @@
       ],
       "unlocks": [
         "comms_foundry"
-      ]
+      ],
+      "category": "electronics",
+      "bonus": {
+        "contract_reward": 0.05
+      }
     },
     "shields": {
       "name": "Shields",
@@ -461,7 +591,11 @@
       ],
       "unlocks": [
         "shield_assembler"
-      ]
+      ],
+      "category": "aerospace",
+      "bonus": {
+        "jetpack_efficiency": 0.08
+      }
     },
     "turrets": {
       "name": "Turrets",
@@ -475,7 +609,11 @@
       "unlocks": [
         "turret_assembler",
         "turret_foundry"
-      ]
+      ],
+      "category": "aerospace",
+      "bonus": {
+        "blast_radius": 0.25
+      }
     },
     "habitation": {
       "name": "Habitation",
@@ -489,7 +627,11 @@
       "unlocks": [
         "hab_assembler",
         "station_assembler"
-      ]
+      ],
+      "category": "aerospace",
+      "bonus": {
+        "cargo_cap": 10.0
+      }
     },
     "medbay": {
       "name": "Medbay",
@@ -503,7 +645,11 @@
       ],
       "unlocks": [
         "medbay_assembler"
-      ]
+      ],
+      "category": "aerospace",
+      "bonus": {
+        "jetpack_efficiency": 0.08
+      }
     },
     "life_support": {
       "name": "Life Support",
@@ -517,7 +663,11 @@
       ],
       "unlocks": [
         "life_support_assembler"
-      ]
+      ],
+      "category": "aerospace",
+      "bonus": {
+        "jetpack_efficiency": 0.1
+      }
     },
     "research": {
       "name": "Research Lab",
@@ -531,11 +681,16 @@
       ],
       "unlocks": [
         "research_lab"
-      ]
+      ],
+      "category": "quantum",
+      "bonus": {
+        "research_speed": 0.12
+      }
     },
     "mining_1": {
-      "name": "Mining Efficiency I",
-      "description": "Drill power +5%. (tier 1)",
+      "name": "Mining Harmonics I",
+      "category": "automation",
+      "description": "Hand drill and mining rig speed +5%. (Tier I)",
       "cost": {
         "research_data": 2
       },
@@ -546,8 +701,9 @@
       }
     },
     "mining_2": {
-      "name": "Mining Efficiency II",
-      "description": "Drill power +5%. (tier 2)",
+      "name": "Mining Harmonics II",
+      "category": "automation",
+      "description": "Hand drill and mining rig speed +5%. (Tier II)",
       "cost": {
         "research_data": 4
       },
@@ -556,27 +712,32 @@
       ],
       "unlocks": [],
       "bonus": {
-        "drill_power": 0.1
+        "drill_power": 0.05
       }
     },
     "mining_3": {
-      "name": "Mining Efficiency III",
-      "description": "Drill power +5%. (tier 3)",
+      "name": "Mining Harmonics III",
+      "category": "automation",
+      "description": "Hand drill and mining rig speed +5%. (Tier III)",
       "cost": {
+        "research_data": 3,
         "science_pack": 1
       },
       "prereqs": [
-        "mining_2"
+        "mining_2",
+        "drilling"
       ],
       "unlocks": [],
       "bonus": {
-        "drill_power": 0.15
+        "drill_power": 0.05
       }
     },
     "mining_4": {
-      "name": "Mining Efficiency IV",
-      "description": "Drill power +5%. (tier 4)",
+      "name": "Mining Harmonics IV",
+      "category": "automation",
+      "description": "Hand drill and mining rig speed +5%. (Tier IV)",
       "cost": {
+        "research_data": 4,
         "science_pack": 2
       },
       "prereqs": [
@@ -584,68 +745,74 @@
       ],
       "unlocks": [],
       "bonus": {
-        "drill_power": 0.2
+        "drill_power": 0.05
       }
     },
     "mining_5": {
-      "name": "Mining Efficiency V",
-      "description": "Drill power +5%. (tier 5)",
+      "name": "Mining Harmonics V",
+      "category": "automation",
+      "description": "Hand drill and mining rig speed +5%. (Tier V)",
       "cost": {
-        "science_pack": 6
+        "science_pack": 5
       },
       "prereqs": [
         "mining_4"
       ],
       "unlocks": [],
       "bonus": {
-        "drill_power": 0.25
+        "drill_power": 0.05
       }
     },
     "mining_6": {
-      "name": "Mining Efficiency VI",
-      "description": "Drill power +5%. (tier 6)",
+      "name": "Mining Harmonics VI",
+      "category": "automation",
+      "description": "Hand drill and mining rig speed +5%. (Tier VI)",
       "cost": {
-        "science_pack": 8
+        "science_pack": 7
       },
       "prereqs": [
-        "mining_5"
+        "mining_5",
+        "ai"
       ],
       "unlocks": [],
       "bonus": {
-        "drill_power": 0.3
+        "drill_power": 0.05
       }
     },
     "mining_7": {
-      "name": "Mining Efficiency VII",
-      "description": "Drill power +5%. (tier 7)",
+      "name": "Mining Harmonics VII",
+      "category": "automation",
+      "description": "Hand drill and mining rig speed +5%. (Tier VII)",
       "cost": {
-        "science_pack": 10
+        "science_pack": 9
       },
       "prereqs": [
         "mining_6"
       ],
       "unlocks": [],
       "bonus": {
-        "drill_power": 0.35
+        "drill_power": 0.05
       }
     },
     "mining_8": {
-      "name": "Mining Efficiency VIII",
-      "description": "Drill power +5%. (tier 8)",
+      "name": "Mining Harmonics VIII",
+      "category": "automation",
+      "description": "Hand drill and mining rig speed +5%. (Tier VIII)",
       "cost": {
-        "science_pack": 12
+        "science_pack": 11
       },
       "prereqs": [
         "mining_7"
       ],
       "unlocks": [],
       "bonus": {
-        "drill_power": 0.4
+        "drill_power": 0.05
       }
     },
     "industry_1": {
-      "name": "Industrial Automation I",
-      "description": "Machine speed +4%. (tier 1)",
+      "name": "Factory Overclock I",
+      "category": "automation",
+      "description": "Smelting and processor speed +4%. (Tier I)",
       "cost": {
         "research_data": 2
       },
@@ -656,8 +823,9 @@
       }
     },
     "industry_2": {
-      "name": "Industrial Automation II",
-      "description": "Machine speed +4%. (tier 2)",
+      "name": "Factory Overclock II",
+      "category": "automation",
+      "description": "Smelting and processor speed +4%. (Tier II)",
       "cost": {
         "research_data": 4
       },
@@ -666,27 +834,32 @@
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.08
+        "machine_speed": 0.04
       }
     },
     "industry_3": {
-      "name": "Industrial Automation III",
-      "description": "Machine speed +4%. (tier 3)",
+      "name": "Factory Overclock III",
+      "category": "automation",
+      "description": "Smelting and processor speed +4%. (Tier III)",
       "cost": {
+        "research_data": 3,
         "science_pack": 1
       },
       "prereqs": [
-        "industry_2"
+        "industry_2",
+        "rolling"
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.12
+        "machine_speed": 0.04
       }
     },
     "industry_4": {
-      "name": "Industrial Automation IV",
-      "description": "Machine speed +4%. (tier 4)",
+      "name": "Factory Overclock IV",
+      "category": "automation",
+      "description": "Smelting and processor speed +4%. (Tier IV)",
       "cost": {
+        "research_data": 4,
         "science_pack": 2
       },
       "prereqs": [
@@ -694,80 +867,87 @@
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.16
+        "machine_speed": 0.04
       }
     },
     "industry_5": {
-      "name": "Industrial Automation V",
-      "description": "Machine speed +4%. (tier 5)",
+      "name": "Factory Overclock V",
+      "category": "automation",
+      "description": "Smelting and processor speed +4%. (Tier V)",
       "cost": {
-        "science_pack": 6
+        "science_pack": 5
       },
       "prereqs": [
         "industry_4"
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.2
+        "machine_speed": 0.04
       }
     },
     "industry_6": {
-      "name": "Industrial Automation VI",
-      "description": "Machine speed +4%. (tier 6)",
+      "name": "Factory Overclock VI",
+      "category": "automation",
+      "description": "Smelting and processor speed +4%. (Tier VI)",
       "cost": {
-        "science_pack": 8
+        "science_pack": 7
       },
       "prereqs": [
-        "industry_5"
+        "industry_5",
+        "fabrication"
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.24
+        "machine_speed": 0.04
       }
     },
     "industry_7": {
-      "name": "Industrial Automation VII",
-      "description": "Machine speed +4%. (tier 7)",
+      "name": "Factory Overclock VII",
+      "category": "automation",
+      "description": "Smelting and processor speed +4%. (Tier VII)",
       "cost": {
-        "science_pack": 10
+        "science_pack": 9
       },
       "prereqs": [
         "industry_6"
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.28
+        "machine_speed": 0.04
       }
     },
     "industry_8": {
-      "name": "Industrial Automation VIII",
-      "description": "Machine speed +4%. (tier 8)",
+      "name": "Factory Overclock VIII",
+      "category": "automation",
+      "description": "Smelting and processor speed +4%. (Tier VIII)",
       "cost": {
-        "science_pack": 12
+        "science_pack": 11
       },
       "prereqs": [
         "industry_7"
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.32
+        "machine_speed": 0.04
       }
     },
     "electronics_1": {
-      "name": "Electronics Yield I",
-      "description": "Sell price +2%. (tier 1)",
+      "name": "Assay Calibration I",
+      "category": "electronics",
+      "description": "Terminal market sell value +3%. (Tier I)",
       "cost": {
         "research_data": 2
       },
       "prereqs": [],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.02
+        "sell_bonus": 0.03
       }
     },
     "electronics_2": {
-      "name": "Electronics Yield II",
-      "description": "Sell price +2%. (tier 2)",
+      "name": "Assay Calibration II",
+      "category": "electronics",
+      "description": "Terminal market sell value +3%. (Tier II)",
       "cost": {
         "research_data": 4
       },
@@ -776,27 +956,32 @@
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.04
+        "sell_bonus": 0.03
       }
     },
     "electronics_3": {
-      "name": "Electronics Yield III",
-      "description": "Sell price +2%. (tier 3)",
+      "name": "Assay Calibration III",
+      "category": "electronics",
+      "description": "Terminal market sell value +3%. (Tier III)",
       "cost": {
+        "research_data": 3,
         "science_pack": 1
       },
       "prereqs": [
-        "electronics_2"
+        "electronics_2",
+        "wiring"
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.06
+        "sell_bonus": 0.03
       }
     },
     "electronics_4": {
-      "name": "Electronics Yield IV",
-      "description": "Sell price +2%. (tier 4)",
+      "name": "Assay Calibration IV",
+      "category": "electronics",
+      "description": "Terminal market sell value +3%. (Tier IV)",
       "cost": {
+        "research_data": 4,
         "science_pack": 2
       },
       "prereqs": [
@@ -804,80 +989,88 @@
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.08
+        "sell_bonus": 0.03
       }
     },
     "electronics_5": {
-      "name": "Electronics Yield V",
-      "description": "Sell price +2%. (tier 5)",
+      "name": "Assay Calibration V",
+      "category": "electronics",
+      "description": "Terminal market sell value +3%. (Tier V)",
       "cost": {
-        "science_pack": 6
+        "science_pack": 5
       },
       "prereqs": [
         "electronics_4"
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.1
+        "sell_bonus": 0.03
       }
     },
     "electronics_6": {
-      "name": "Electronics Yield VI",
-      "description": "Sell price +2%. (tier 6)",
+      "name": "Assay Calibration VI",
+      "category": "electronics",
+      "description": "Terminal market sell value +3%. (Tier VI)",
       "cost": {
-        "science_pack": 8
+        "science_pack": 7
       },
       "prereqs": [
-        "electronics_5"
+        "electronics_5",
+        "computers"
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.12
+        "sell_bonus": 0.03
       }
     },
     "electronics_7": {
-      "name": "Electronics Yield VII",
-      "description": "Sell price +2%. (tier 7)",
+      "name": "Assay Calibration VII",
+      "category": "electronics",
+      "description": "Terminal market sell value +3%. (Tier VII)",
       "cost": {
-        "science_pack": 10
+        "science_pack": 9
       },
       "prereqs": [
         "electronics_6"
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.14
+        "sell_bonus": 0.03
       }
     },
     "electronics_8": {
-      "name": "Electronics Yield VIII",
-      "description": "Sell price +2%. (tier 8)",
+      "name": "Assay Calibration VIII",
+      "category": "electronics",
+      "description": "Terminal market sell value +3%. (Tier VIII)",
       "cost": {
-        "science_pack": 12
+        "science_pack": 11
       },
       "prereqs": [
         "electronics_7"
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.16
+        "sell_bonus": 0.03
       }
     },
     "logistics_1": {
-      "name": "Cargo Logistics I",
-      "description": "Cargo capacity +4 units. (tier 1)",
+      "name": "Cargo & Belt Logistics I",
+      "category": "automation",
+      "description": "Suit cargo +6 u and belt speed +5%. (Tier I)",
       "cost": {
         "research_data": 2
       },
       "prereqs": [],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 4.0
+        "cargo_cap": 6.0,
+        "belt_speed": 0.05
       }
     },
     "logistics_2": {
-      "name": "Cargo Logistics II",
-      "description": "Cargo capacity +4 units. (tier 2)",
+      "name": "Cargo & Belt Logistics II",
+      "category": "automation",
+      "description": "Suit cargo +6 u and belt speed +5%. (Tier II)",
       "cost": {
         "research_data": 4
       },
@@ -886,27 +1079,34 @@
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 8.0
+        "cargo_cap": 6.0,
+        "belt_speed": 0.05
       }
     },
     "logistics_3": {
-      "name": "Cargo Logistics III",
-      "description": "Cargo capacity +4 units. (tier 3)",
+      "name": "Cargo & Belt Logistics III",
+      "category": "automation",
+      "description": "Suit cargo +6 u and belt speed +5%. (Tier III)",
       "cost": {
+        "research_data": 3,
         "science_pack": 1
       },
       "prereqs": [
-        "logistics_2"
+        "logistics_2",
+        "rolling"
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 12.0
+        "cargo_cap": 6.0,
+        "belt_speed": 0.05
       }
     },
     "logistics_4": {
-      "name": "Cargo Logistics IV",
-      "description": "Cargo capacity +4 units. (tier 4)",
+      "name": "Cargo & Belt Logistics IV",
+      "category": "automation",
+      "description": "Suit cargo +6 u and belt speed +5%. (Tier IV)",
       "cost": {
+        "research_data": 4,
         "science_pack": 2
       },
       "prereqs": [
@@ -914,80 +1114,93 @@
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 16.0
+        "cargo_cap": 6.0,
+        "belt_speed": 0.05
       }
     },
     "logistics_5": {
-      "name": "Cargo Logistics V",
-      "description": "Cargo capacity +4 units. (tier 5)",
+      "name": "Cargo & Belt Logistics V",
+      "category": "automation",
+      "description": "Suit cargo +6 u and belt speed +5%. (Tier V)",
       "cost": {
-        "science_pack": 6
+        "science_pack": 5
       },
       "prereqs": [
         "logistics_4"
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 20.0
+        "cargo_cap": 6.0,
+        "belt_speed": 0.05
       }
     },
     "logistics_6": {
-      "name": "Cargo Logistics VI",
-      "description": "Cargo capacity +4 units. (tier 6)",
+      "name": "Cargo & Belt Logistics VI",
+      "category": "automation",
+      "description": "Suit cargo +6 u and belt speed +5%. (Tier VI)",
       "cost": {
-        "science_pack": 8
+        "science_pack": 7
       },
       "prereqs": [
-        "logistics_5"
+        "logistics_5",
+        "drones"
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 24.0
+        "cargo_cap": 6.0,
+        "belt_speed": 0.05
       }
     },
     "logistics_7": {
-      "name": "Cargo Logistics VII",
-      "description": "Cargo capacity +4 units. (tier 7)",
+      "name": "Cargo & Belt Logistics VII",
+      "category": "automation",
+      "description": "Suit cargo +6 u and belt speed +5%. (Tier VII)",
       "cost": {
-        "science_pack": 10
+        "science_pack": 9
       },
       "prereqs": [
         "logistics_6"
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 28.0
+        "cargo_cap": 6.0,
+        "belt_speed": 0.05
       }
     },
     "logistics_8": {
-      "name": "Cargo Logistics VIII",
-      "description": "Cargo capacity +4 units. (tier 8)",
+      "name": "Cargo & Belt Logistics VIII",
+      "category": "automation",
+      "description": "Suit cargo +6 u and belt speed +5%. (Tier VIII)",
       "cost": {
-        "science_pack": 12
+        "science_pack": 11
       },
       "prereqs": [
         "logistics_7"
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 32.0
+        "cargo_cap": 6.0,
+        "belt_speed": 0.05
       }
     },
     "power_1": {
-      "name": "Power Grid I",
-      "description": "Machine speed +2%. (tier 1)",
+      "name": "Field Grid Harmonics I",
+      "category": "power",
+      "description": "Generator radius +1.0 m and output +12 kW. (Tier I)",
       "cost": {
         "research_data": 2
       },
       "prereqs": [],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.02
+        "power_radius": 1.0,
+        "power_output": 12.0
       }
     },
     "power_2": {
-      "name": "Power Grid II",
-      "description": "Machine speed +2%. (tier 2)",
+      "name": "Field Grid Harmonics II",
+      "category": "power",
+      "description": "Generator radius +1.0 m and output +12 kW. (Tier II)",
       "cost": {
         "research_data": 4
       },
@@ -996,27 +1209,34 @@
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.04
+        "power_radius": 1.0,
+        "power_output": 12.0
       }
     },
     "power_3": {
-      "name": "Power Grid III",
-      "description": "Machine speed +2%. (tier 3)",
+      "name": "Field Grid Harmonics III",
+      "category": "power",
+      "description": "Generator radius +1.0 m and output +12 kW. (Tier III)",
       "cost": {
+        "research_data": 3,
         "science_pack": 1
       },
       "prereqs": [
-        "power_2"
+        "power_2",
+        "thermal"
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.06
+        "power_radius": 1.0,
+        "power_output": 12.0
       }
     },
     "power_4": {
-      "name": "Power Grid IV",
-      "description": "Machine speed +2%. (tier 4)",
+      "name": "Field Grid Harmonics IV",
+      "category": "power",
+      "description": "Generator radius +1.0 m and output +12 kW. (Tier IV)",
       "cost": {
+        "research_data": 4,
         "science_pack": 2
       },
       "prereqs": [
@@ -1024,80 +1244,93 @@
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.08
+        "power_radius": 1.0,
+        "power_output": 12.0
       }
     },
     "power_5": {
-      "name": "Power Grid V",
-      "description": "Machine speed +2%. (tier 5)",
+      "name": "Field Grid Harmonics V",
+      "category": "power",
+      "description": "Generator radius +1.0 m and output +12 kW. (Tier V)",
       "cost": {
-        "science_pack": 6
+        "science_pack": 5
       },
       "prereqs": [
         "power_4"
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.1
+        "power_radius": 1.0,
+        "power_output": 12.0
       }
     },
     "power_6": {
-      "name": "Power Grid VI",
-      "description": "Machine speed +2%. (tier 6)",
+      "name": "Field Grid Harmonics VI",
+      "category": "power",
+      "description": "Generator radius +1.0 m and output +12 kW. (Tier VI)",
       "cost": {
-        "science_pack": 8
+        "science_pack": 7
       },
       "prereqs": [
-        "power_5"
+        "power_5",
+        "reactors"
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.12
+        "power_radius": 1.0,
+        "power_output": 12.0
       }
     },
     "power_7": {
-      "name": "Power Grid VII",
-      "description": "Machine speed +2%. (tier 7)",
+      "name": "Field Grid Harmonics VII",
+      "category": "power",
+      "description": "Generator radius +1.0 m and output +12 kW. (Tier VII)",
       "cost": {
-        "science_pack": 10
+        "science_pack": 9
       },
       "prereqs": [
         "power_6"
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.14
+        "power_radius": 1.0,
+        "power_output": 12.0
       }
     },
     "power_8": {
-      "name": "Power Grid VIII",
-      "description": "Machine speed +2%. (tier 8)",
+      "name": "Field Grid Harmonics VIII",
+      "category": "power",
+      "description": "Generator radius +1.0 m and output +12 kW. (Tier VIII)",
       "cost": {
-        "science_pack": 12
+        "science_pack": 11
       },
       "prereqs": [
         "power_7"
       ],
       "unlocks": [],
       "bonus": {
-        "machine_speed": 0.16
+        "power_radius": 1.0,
+        "power_output": 12.0
       }
     },
     "habitation_1": {
-      "name": "Habitation Systems I",
-      "description": "Cargo capacity +2 units. (tier 1)",
+      "name": "EVA Thruster Tuning I",
+      "category": "aerospace",
+      "description": "Jetpack efficiency +6% and suit cargo +4 u. (Tier I)",
       "cost": {
         "research_data": 2
       },
       "prereqs": [],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 2.0
+        "jetpack_efficiency": 0.06,
+        "cargo_cap": 4.0
       }
     },
     "habitation_2": {
-      "name": "Habitation Systems II",
-      "description": "Cargo capacity +2 units. (tier 2)",
+      "name": "EVA Thruster Tuning II",
+      "category": "aerospace",
+      "description": "Jetpack efficiency +6% and suit cargo +4 u. (Tier II)",
       "cost": {
         "research_data": 4
       },
@@ -1106,27 +1339,34 @@
       ],
       "unlocks": [],
       "bonus": {
+        "jetpack_efficiency": 0.06,
         "cargo_cap": 4.0
       }
     },
     "habitation_3": {
-      "name": "Habitation Systems III",
-      "description": "Cargo capacity +2 units. (tier 3)",
+      "name": "EVA Thruster Tuning III",
+      "category": "aerospace",
+      "description": "Jetpack efficiency +6% and suit cargo +4 u. (Tier III)",
       "cost": {
+        "research_data": 3,
         "science_pack": 1
       },
       "prereqs": [
-        "habitation_2"
+        "habitation_2",
+        "electrolysis"
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 6.0
+        "jetpack_efficiency": 0.06,
+        "cargo_cap": 4.0
       }
     },
     "habitation_4": {
-      "name": "Habitation Systems IV",
-      "description": "Cargo capacity +2 units. (tier 4)",
+      "name": "EVA Thruster Tuning IV",
+      "category": "aerospace",
+      "description": "Jetpack efficiency +6% and suit cargo +4 u. (Tier IV)",
       "cost": {
+        "research_data": 4,
         "science_pack": 2
       },
       "prereqs": [
@@ -1134,80 +1374,93 @@
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 8.0
+        "jetpack_efficiency": 0.06,
+        "cargo_cap": 4.0
       }
     },
     "habitation_5": {
-      "name": "Habitation Systems V",
-      "description": "Cargo capacity +2 units. (tier 5)",
+      "name": "EVA Thruster Tuning V",
+      "category": "aerospace",
+      "description": "Jetpack efficiency +6% and suit cargo +4 u. (Tier V)",
       "cost": {
-        "science_pack": 6
+        "science_pack": 5
       },
       "prereqs": [
         "habitation_4"
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 10.0
+        "jetpack_efficiency": 0.06,
+        "cargo_cap": 4.0
       }
     },
     "habitation_6": {
-      "name": "Habitation Systems VI",
-      "description": "Cargo capacity +2 units. (tier 6)",
+      "name": "EVA Thruster Tuning VI",
+      "category": "aerospace",
+      "description": "Jetpack efficiency +6% and suit cargo +4 u. (Tier VI)",
       "cost": {
-        "science_pack": 8
+        "science_pack": 7
       },
       "prereqs": [
-        "habitation_5"
+        "habitation_5",
+        "habitation"
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 12.0
+        "jetpack_efficiency": 0.06,
+        "cargo_cap": 4.0
       }
     },
     "habitation_7": {
-      "name": "Habitation Systems VII",
-      "description": "Cargo capacity +2 units. (tier 7)",
+      "name": "EVA Thruster Tuning VII",
+      "category": "aerospace",
+      "description": "Jetpack efficiency +6% and suit cargo +4 u. (Tier VII)",
       "cost": {
-        "science_pack": 10
+        "science_pack": 9
       },
       "prereqs": [
         "habitation_6"
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 14.0
+        "jetpack_efficiency": 0.06,
+        "cargo_cap": 4.0
       }
     },
     "habitation_8": {
-      "name": "Habitation Systems VIII",
-      "description": "Cargo capacity +2 units. (tier 8)",
+      "name": "EVA Thruster Tuning VIII",
+      "category": "aerospace",
+      "description": "Jetpack efficiency +6% and suit cargo +4 u. (Tier VIII)",
       "cost": {
-        "science_pack": 12
+        "science_pack": 11
       },
       "prereqs": [
         "habitation_7"
       ],
       "unlocks": [],
       "bonus": {
-        "cargo_cap": 16.0
+        "jetpack_efficiency": 0.06,
+        "cargo_cap": 4.0
       }
     },
     "research_1": {
-      "name": "Research Methods I",
-      "description": "Research efficiency +5%. (tier 1)",
+      "name": "Laboratory Methodology I",
+      "category": "quantum",
+      "description": "Research lab speed +8% and contract payouts +3%. (Tier I)",
       "cost": {
         "research_data": 2
       },
       "prereqs": [],
       "unlocks": [],
       "bonus": {
-        "research_bonus": 0.05
+        "research_speed": 0.08,
+        "contract_reward": 0.03
       }
     },
     "research_2": {
-      "name": "Research Methods II",
-      "description": "Research efficiency +5%. (tier 2)",
+      "name": "Laboratory Methodology II",
+      "category": "quantum",
+      "description": "Research lab speed +8% and contract payouts +3%. (Tier II)",
       "cost": {
         "research_data": 4
       },
@@ -1216,27 +1469,34 @@
       ],
       "unlocks": [],
       "bonus": {
-        "research_bonus": 0.1
+        "research_speed": 0.08,
+        "contract_reward": 0.03
       }
     },
     "research_3": {
-      "name": "Research Methods III",
-      "description": "Research efficiency +5%. (tier 3)",
+      "name": "Laboratory Methodology III",
+      "category": "quantum",
+      "description": "Research lab speed +8% and contract payouts +3%. (Tier III)",
       "cost": {
+        "research_data": 3,
         "science_pack": 1
       },
       "prereqs": [
-        "research_2"
+        "research_2",
+        "control"
       ],
       "unlocks": [],
       "bonus": {
-        "research_bonus": 0.15
+        "research_speed": 0.08,
+        "contract_reward": 0.03
       }
     },
     "research_4": {
-      "name": "Research Methods IV",
-      "description": "Research efficiency +5%. (tier 4)",
+      "name": "Laboratory Methodology IV",
+      "category": "quantum",
+      "description": "Research lab speed +8% and contract payouts +3%. (Tier IV)",
       "cost": {
+        "research_data": 4,
         "science_pack": 2
       },
       "prereqs": [
@@ -1244,80 +1504,92 @@
       ],
       "unlocks": [],
       "bonus": {
-        "research_bonus": 0.2
+        "research_speed": 0.08,
+        "contract_reward": 0.03
       }
     },
     "research_5": {
-      "name": "Research Methods V",
-      "description": "Research efficiency +5%. (tier 5)",
+      "name": "Laboratory Methodology V",
+      "category": "quantum",
+      "description": "Research lab speed +8% and contract payouts +3%. (Tier V)",
       "cost": {
-        "science_pack": 6
+        "science_pack": 5
       },
       "prereqs": [
         "research_4"
       ],
       "unlocks": [],
       "bonus": {
-        "research_bonus": 0.25
+        "research_speed": 0.08,
+        "contract_reward": 0.03
       }
     },
     "research_6": {
-      "name": "Research Methods VI",
-      "description": "Research efficiency +5%. (tier 6)",
+      "name": "Laboratory Methodology VI",
+      "category": "quantum",
+      "description": "Research lab speed +8% and contract payouts +3%. (Tier VI)",
       "cost": {
-        "science_pack": 8
+        "science_pack": 7
       },
       "prereqs": [
-        "research_5"
+        "research_5",
+        "research"
       ],
       "unlocks": [],
       "bonus": {
-        "research_bonus": 0.3
+        "research_speed": 0.08,
+        "contract_reward": 0.03
       }
     },
     "research_7": {
-      "name": "Research Methods VII",
-      "description": "Research efficiency +5%. (tier 7)",
+      "name": "Laboratory Methodology VII",
+      "category": "quantum",
+      "description": "Research lab speed +8% and contract payouts +3%. (Tier VII)",
       "cost": {
-        "science_pack": 10
+        "science_pack": 9
       },
       "prereqs": [
         "research_6"
       ],
       "unlocks": [],
       "bonus": {
-        "research_bonus": 0.35
+        "research_speed": 0.08,
+        "contract_reward": 0.03
       }
     },
     "research_8": {
-      "name": "Research Methods VIII",
-      "description": "Research efficiency +5%. (tier 8)",
+      "name": "Laboratory Methodology VIII",
+      "category": "quantum",
+      "description": "Research lab speed +8% and contract payouts +3%. (Tier VIII)",
       "cost": {
-        "science_pack": 12
+        "science_pack": 11
       },
       "prereqs": [
         "research_7"
       ],
       "unlocks": [],
       "bonus": {
-        "research_bonus": 0.4
+        "research_speed": 0.08,
+        "contract_reward": 0.03
       }
     },
     "exploration_1": {
-      "name": "Exploration I",
-      "description": "Drill range +0.1 m. (tier 1)",
+      "name": "Deep-Core Optics I",
+      "category": "electronics",
+      "description": "Drill and scanner reach +0.25 m. (Tier I)",
       "cost": {
         "research_data": 2
       },
       "prereqs": [],
       "unlocks": [],
       "bonus": {
-        "drill_range": 0.1
+        "drill_range": 0.25
       }
     },
     "exploration_2": {
-      "name": "Exploration II",
-      "description": "Drill range +0.1 m. (tier 2)",
+      "name": "Deep-Core Optics II",
+      "category": "electronics",
+      "description": "Drill and scanner reach +0.25 m. (Tier II)",
       "cost": {
         "research_data": 4
       },
@@ -1326,27 +1598,32 @@
       ],
       "unlocks": [],
       "bonus": {
-        "drill_range": 0.2
+        "drill_range": 0.25
       }
     },
     "exploration_3": {
-      "name": "Exploration III",
-      "description": "Drill range +0.1 m. (tier 3)",
+      "name": "Deep-Core Optics III",
+      "category": "electronics",
+      "description": "Drill and scanner reach +0.25 m. (Tier III)",
       "cost": {
+        "research_data": 3,
         "science_pack": 1
       },
       "prereqs": [
-        "exploration_2"
+        "exploration_2",
+        "ceramics"
       ],
       "unlocks": [],
       "bonus": {
-        "drill_range": 0.3
+        "drill_range": 0.25
       }
     },
     "exploration_4": {
-      "name": "Exploration IV",
-      "description": "Drill range +0.1 m. (tier 4)",
+      "name": "Deep-Core Optics IV",
+      "category": "electronics",
+      "description": "Drill and scanner reach +0.25 m. (Tier IV)",
       "cost": {
+        "research_data": 4,
         "science_pack": 2
       },
       "prereqs": [
@@ -1354,80 +1631,87 @@
       ],
       "unlocks": [],
       "bonus": {
-        "drill_range": 0.4
+        "drill_range": 0.25
       }
     },
     "exploration_5": {
-      "name": "Exploration V",
-      "description": "Drill range +0.1 m. (tier 5)",
+      "name": "Deep-Core Optics V",
+      "category": "electronics",
+      "description": "Drill and scanner reach +0.25 m. (Tier V)",
       "cost": {
-        "science_pack": 6
+        "science_pack": 5
       },
       "prereqs": [
         "exploration_4"
       ],
       "unlocks": [],
       "bonus": {
-        "drill_range": 0.5
+        "drill_range": 0.25
       }
     },
     "exploration_6": {
-      "name": "Exploration VI",
-      "description": "Drill range +0.1 m. (tier 6)",
+      "name": "Deep-Core Optics VI",
+      "category": "electronics",
+      "description": "Drill and scanner reach +0.25 m. (Tier VI)",
       "cost": {
-        "science_pack": 8
+        "science_pack": 7
       },
       "prereqs": [
-        "exploration_5"
+        "exploration_5",
+        "sensors"
       ],
       "unlocks": [],
       "bonus": {
-        "drill_range": 0.6
+        "drill_range": 0.25
       }
     },
     "exploration_7": {
-      "name": "Exploration VII",
-      "description": "Drill range +0.1 m. (tier 7)",
+      "name": "Deep-Core Optics VII",
+      "category": "electronics",
+      "description": "Drill and scanner reach +0.25 m. (Tier VII)",
       "cost": {
-        "science_pack": 10
+        "science_pack": 9
       },
       "prereqs": [
         "exploration_6"
       ],
       "unlocks": [],
       "bonus": {
-        "drill_range": 0.7
+        "drill_range": 0.25
       }
     },
     "exploration_8": {
-      "name": "Exploration VIII",
-      "description": "Drill range +0.1 m. (tier 8)",
+      "name": "Deep-Core Optics VIII",
+      "category": "electronics",
+      "description": "Drill and scanner reach +0.25 m. (Tier VIII)",
       "cost": {
-        "science_pack": 12
+        "science_pack": 11
       },
       "prereqs": [
         "exploration_7"
       ],
       "unlocks": [],
       "bonus": {
-        "drill_range": 0.8
+        "drill_range": 0.25
       }
     },
     "combat_1": {
-      "name": "Combat Systems I",
-      "description": "Sell price +1%. (tier 1)",
+      "name": "Shaped-Charge Ordnance I",
+      "category": "metallurgy",
+      "description": "Demolition charge blast radius +0.20 m. (Tier I)",
       "cost": {
         "research_data": 2
       },
       "prereqs": [],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.01
+        "blast_radius": 0.2
       }
     },
     "combat_2": {
-      "name": "Combat Systems II",
-      "description": "Sell price +1%. (tier 2)",
+      "name": "Shaped-Charge Ordnance II",
+      "category": "metallurgy",
+      "description": "Demolition charge blast radius +0.20 m. (Tier II)",
       "cost": {
         "research_data": 4
       },
@@ -1436,27 +1720,32 @@
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.02
+        "blast_radius": 0.2
       }
     },
     "combat_3": {
-      "name": "Combat Systems III",
-      "description": "Sell price +1%. (tier 3)",
+      "name": "Shaped-Charge Ordnance III",
+      "category": "metallurgy",
+      "description": "Demolition charge blast radius +0.20 m. (Tier III)",
       "cost": {
+        "research_data": 3,
         "science_pack": 1
       },
       "prereqs": [
-        "combat_2"
+        "combat_2",
+        "chemistry"
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.03
+        "blast_radius": 0.2
       }
     },
     "combat_4": {
-      "name": "Combat Systems IV",
-      "description": "Sell price +1%. (tier 4)",
+      "name": "Shaped-Charge Ordnance IV",
+      "category": "metallurgy",
+      "description": "Demolition charge blast radius +0.20 m. (Tier IV)",
       "cost": {
+        "research_data": 4,
         "science_pack": 2
       },
       "prereqs": [
@@ -1464,63 +1753,68 @@
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.04
+        "blast_radius": 0.2
       }
     },
     "combat_5": {
-      "name": "Combat Systems V",
-      "description": "Sell price +1%. (tier 5)",
+      "name": "Shaped-Charge Ordnance V",
+      "category": "metallurgy",
+      "description": "Demolition charge blast radius +0.20 m. (Tier V)",
       "cost": {
-        "science_pack": 6
+        "science_pack": 5
       },
       "prereqs": [
         "combat_4"
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.05
+        "blast_radius": 0.2
       }
     },
     "combat_6": {
-      "name": "Combat Systems VI",
-      "description": "Sell price +1%. (tier 6)",
+      "name": "Shaped-Charge Ordnance VI",
+      "category": "metallurgy",
+      "description": "Demolition charge blast radius +0.20 m. (Tier VI)",
       "cost": {
-        "science_pack": 8
+        "science_pack": 7
       },
       "prereqs": [
-        "combat_5"
+        "combat_5",
+        "turrets"
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.06
+        "blast_radius": 0.2
       }
     },
     "combat_7": {
-      "name": "Combat Systems VII",
-      "description": "Sell price +1%. (tier 7)",
+      "name": "Shaped-Charge Ordnance VII",
+      "category": "metallurgy",
+      "description": "Demolition charge blast radius +0.20 m. (Tier VII)",
       "cost": {
-        "science_pack": 10
+        "science_pack": 9
       },
       "prereqs": [
         "combat_6"
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.07
+        "blast_radius": 0.2
       }
     },
     "combat_8": {
-      "name": "Combat Systems VIII",
-      "description": "Sell price +1%. (tier 8)",
+      "name": "Shaped-Charge Ordnance VIII",
+      "category": "metallurgy",
+      "description": "Demolition charge blast radius +0.20 m. (Tier VIII)",
       "cost": {
-        "science_pack": 12
+        "science_pack": 11
       },
       "prereqs": [
         "combat_7"
       ],
       "unlocks": [],
       "bonus": {
-        "sell_bonus": 0.08
+        "blast_radius": 0.2
       }
     }
   }

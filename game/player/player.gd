@@ -14,6 +14,7 @@ const ClaimBoardPanelScript = preload("res://game/ui/claim_board_panel.gd")
 const CoopPanelScript = preload("res://game/ui/coop_panel.gd")
 const AchievementsPanelScript = preload("res://game/ui/achievements_panel.gd")
 const ContractPanelScript = preload("res://game/ui/contract_panel.gd")
+const ToolViewmodelScript = preload("res://game/player/tool_viewmodel.gd")
 const VFX = preload("res://game/world/vfx.gd")
 
 const WALK_SPEED: float = 3.6
@@ -125,6 +126,7 @@ var achievements_panel: AchievementsPanelScript
 var contract_panel: ContractPanelScript
 var contract_open: bool = false
 var achievements_open: bool = false
+var tool_viewmodel: ToolViewmodelScript = null
 var tech_open: bool = false
 var inventory_open: bool = false
 var terminal_sell_rows: Dictionary = {}
@@ -251,6 +253,10 @@ func _ready() -> void:
     _update_scan_hud()
     _update_drill_bar()
     _create_hologram()
+    if camera != null:
+        tool_viewmodel = ToolViewmodelScript.new()
+        tool_viewmodel.setup(self)
+        camera.add_child(tool_viewmodel)
     terminal_panel = TerminalPanelScript.new(self)
     terminal_panel.setup()
     tech_panel = TechPanelScript.new(self)
@@ -333,6 +339,8 @@ func _input(event: InputEvent) -> void:
         body_basis = body_basis.rotated(up, -event.relative.x * MOUSE_SENS).orthonormalized()
         pitch -= event.relative.y * MOUSE_SENS
         pitch = clampf(pitch, -1.35, 1.35)
+        if tool_viewmodel != null:
+            tool_viewmodel.add_look_sway(event.relative.x, event.relative.y)
 
 # Rebind the player to a newly loaded claim asteroid.
 func bind_asteroid(ast: Node, pristine_mass: float = -1.0) -> void:
@@ -437,11 +445,12 @@ func _physics_process(delta: float) -> void:
         thrust += 1.0
     if not ui_open and Input.is_action_pressed("jetpack_down") and jetpack_fuel > 0.0:
         thrust -= 1.0
+    var eff_jet := jetpack_efficiency()
     if thrust != 0.0:
-        velocity += up * thrust * JETPACK_THRUST * delta
-        jetpack_fuel -= 10.0 * delta
+        velocity += up * thrust * JETPACK_THRUST * (1.0 + eff_jet * 0.25) * delta
+        jetpack_fuel -= (10.0 / (1.0 + eff_jet)) * delta
     else:
-        jetpack_fuel = minf(100.0, jetpack_fuel + 6.0 * delta)
+        jetpack_fuel = minf(100.0, jetpack_fuel + 6.0 * (1.0 + eff_jet * 0.5) * delta)
 
     velocity = velocity.limit_length(20.0)
 
@@ -783,12 +792,13 @@ func _update_hologram() -> void:
     var mat: StandardMaterial3D = hologram.material_override as StandardMaterial3D
     if mat != null:
         var cost: int = MACHINE_COSTS.get(selected_machine, 0)
+        var alpha := 0.38 + 0.14 * sin(float(Time.get_ticks_msec()) * 0.008)
         if not hologram_valid:
-            mat.albedo_color = Color(0.9, 0.2, 0.2, 0.45)
+            mat.albedo_color = Color(0.9, 0.2, 0.2, alpha)
         elif credits < cost:
-            mat.albedo_color = Color(1.0, 0.55, 0.15, 0.45)
+            mat.albedo_color = Color(1.0, 0.55, 0.15, alpha)
         else:
-            mat.albedo_color = Color(0.2, 0.9, 0.3, 0.45)
+            mat.albedo_color = Color(0.2, 0.9, 0.3, alpha)
 
 func _place_machine() -> void:
     if hologram == null or not hologram.visible or not hologram_valid:
@@ -831,6 +841,8 @@ func _place_machine() -> void:
     credits -= cost
     _update_progression_hud()
     _flash("Placed %s  (-%d cr)" % [selected_machine, cost])
+    if tool_viewmodel != null:
+        tool_viewmodel.trigger_kick(0.9)
     placed_machines.append(machine)
     if net != null and net.is_host():
         net.register_machine(machine)
@@ -840,6 +852,8 @@ func _update_drill(delta: float) -> void:
     if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
+        if tool_viewmodel != null:
+            tool_viewmodel.set_drill_beam(false)
         if audio != null:
             audio.set_drill(false)
         return
@@ -847,6 +861,8 @@ func _update_drill(delta: float) -> void:
         if drill_progress > 0.0:
             drill_progress = 0.0
             _update_drill_bar()
+        if tool_viewmodel != null:
+            tool_viewmodel.set_drill_beam(false)
         if audio != null:
             audio.set_drill(false)
         return
@@ -856,6 +872,8 @@ func _update_drill(delta: float) -> void:
     if hit.is_empty():
         drill_progress = 0.0
         _update_drill_bar()
+        if tool_viewmodel != null:
+            tool_viewmodel.set_drill_beam(false)
         if audio != null:
             audio.set_drill(false)
         return
@@ -865,6 +883,8 @@ func _update_drill(delta: float) -> void:
         drill_progress = 0.0
     var mat: int = asteroid.get_voxel(v.x, v.y, v.z)
     var hardness: float = asteroid.hardness_of(mat)
+    if tool_viewmodel != null:
+        tool_viewmodel.set_drill_beam(true, hit["position"], Materials.color_of(mat))
     if audio != null:
         audio.set_drill(true, hardness)
     drill_progress += (effective_drill_power() / hardness) * delta
@@ -872,6 +892,8 @@ func _update_drill(delta: float) -> void:
     if drill_progress >= 1.0:
         drill_progress = 0.0
         drill_target = Vector3i(9999, 9999, 9999)
+        if tool_viewmodel != null:
+            tool_viewmodel.trigger_kick(1.1)
         _break_voxel(v, mat)
 
 func _break_voxel(v: Vector3i, mat: int) -> void:
@@ -980,19 +1002,22 @@ func _detonate_charges_host() -> void:
         var pos: Vector3 = c.global_position
         var spin_before: float = asteroid.get_spin_rpm()
         var t0 := Time.get_ticks_msec()
-        var removed: int = asteroid.drill_sphere(pos, CHARGE_BLAST)
+        var blast_r := effective_blast_radius()
+        var removed: int = asteroid.drill_sphere(pos, blast_r)
         var dt := Time.get_ticks_msec() - t0
         if audio != null:
             audio.play_explosion(pos)
-        VFX.blast(asteroid, pos, CHARGE_BLAST)
+        VFX.blast(asteroid, pos, blast_r)
         var net_fx := _network()
         if net_fx != null and net_fx.is_host():
-            net_fx.broadcast_blast_fx(pos, CHARGE_BLAST)
+            net_fx.broadcast_blast_fx(pos, blast_r)
         if removed > 0:
             _scatter_drops(pos, asteroid.last_removed_materials)
             _update_hud()
             _flash_mass(removed, dt, spin_before)
         c.queue_free()
+    if tool_viewmodel != null:
+        tool_viewmodel.trigger_kick(1.4)
 
 func _scatter_drops(pos: Vector3, materials: Dictionary) -> void:
     for mat in materials:
@@ -1037,6 +1062,14 @@ func effective_drill_range() -> float:
 func sell_multiplier() -> float:
     var t := _tech()
     return 1.0 + (t.get_bonus("sell_bonus") if t != null else 0.0)
+
+func effective_blast_radius() -> float:
+    var t := _tech()
+    return CHARGE_BLAST + (t.get_bonus("blast_radius") if t != null else 0.0)
+
+func jetpack_efficiency() -> float:
+    var t := _tech()
+    return t.get_bonus("jetpack_efficiency") if t != null else 0.0
 
 func _buildable_machines() -> Array:
     var tt := get_node_or_null("/root/TechTree")

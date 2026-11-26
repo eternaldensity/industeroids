@@ -34,8 +34,13 @@ var _tick_accum: float = 0.0
 
 var mesh_instance: MeshInstance3D
 var glow_mesh: MeshInstance3D
-var rotor: MeshInstance3D
+var status_light: MeshInstance3D
+var rotor: Node3D
+var secondary_rotor: Node3D
+var reciprocator: Node3D
+var oscillator: Node3D
 var label: Label3D
+var _anim_time: float = 0.0
 
 func _ready() -> void:
     add_to_group("machine")
@@ -74,43 +79,42 @@ func _ready() -> void:
     glow_mesh.position = Vector3(0, 0, body_size.z * 0.5 + 0.03)
     add_child(glow_mesh)
 
-    if has_rotor:
-        rotor = MeshInstance3D.new()
-        var cyl := CylinderMesh.new()
-        cyl.top_radius = 0.6
-        cyl.bottom_radius = 0.6
-        cyl.height = 0.16
-        rotor.mesh = cyl
-        var rmat := StandardMaterial3D.new()
-        rmat.albedo_color = accent_color.lightened(0.25)
-        rmat.roughness = 0.3
-        rmat.metallic = 0.7
-        rotor.material_override = rmat
-        rotor.position = Vector3(0, body_size.y * 0.5 + 0.12, 0)
-        add_child(rotor)
-
     label = Label3D.new()
-    label.position = Vector3(0, body_size.y * 0.5 + 0.75, 0)
+    label.position = Vector3(0, body_size.y * 0.5 + 1.15, 0)
     label.font_size = 24
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
     MachineKit.add_base(self, body_size, accent_color.darkened(0.6))
     MachineKit.add_bolts(self, body_size)
     MachineKit.add_stripes(self, body_size)
-    MachineKit.add_status_light(self, body_size, accent_color)
+    status_light = MachineKit.add_status_light(self, body_size, accent_color)
     MachineKit.add_vent(self, body_size, Vector3(0, 0.15, body_size.z * 0.5 + 0.03))
-    match machine_type:
-        "crusher":
-            MachineKit.add_hopper(self, body_size, accent_color.darkened(0.15))
-            MachineKit.add_pipe(self, Vector3(-0.72, -0.2, -0.65), 0.10, 0.8, Color(0.3, 0.32, 0.36))
-        "arc_furnace":
-            MachineKit.add_pipe(self, Vector3(-0.48, body_size.y * 0.5 + 0.35, 0), 0.16, 0.8, Color(0.9, 0.35, 0.10))
-            MachineKit.add_pipe(self, Vector3(0.48, body_size.y * 0.5 + 0.35, 0), 0.16, 0.8, Color(0.9, 0.35, 0.10))
-            MachineKit.add_pipe(self, Vector3(-0.80, 0.2, -0.55), 0.10, 0.9, Color(0.3, 0.32, 0.36))
-        "assembler":
-            MachineKit.add_side_arms(self, body_size, accent_color)
-        "sinter_press":
-            MachineKit.add_ram(self, body_size, accent_color.darkened(0.2))
+    var parts := MachineKit.decorate_processor(self, machine_type, body_size, accent_color)
+    if parts.has("rotor"):
+        if rotor != null:
+            rotor.visible = false
+        rotor = parts["rotor"]
+    elif has_rotor and rotor == null:
+        var disk := MeshInstance3D.new()
+        var cyl := CylinderMesh.new()
+        cyl.top_radius = 0.6
+        cyl.bottom_radius = 0.6
+        cyl.height = 0.16
+        disk.mesh = cyl
+        var rmat := StandardMaterial3D.new()
+        rmat.albedo_color = accent_color.lightened(0.25)
+        rmat.roughness = 0.3
+        rmat.metallic = 0.7
+        disk.material_override = rmat
+        disk.position = Vector3(0, body_size.y * 0.5 + 0.12, 0)
+        add_child(disk)
+        rotor = disk
+    if parts.has("secondary_rotor"):
+        secondary_rotor = parts["secondary_rotor"]
+    if parts.has("reciprocator"):
+        reciprocator = parts["reciprocator"]
+    if parts.has("oscillator"):
+        oscillator = parts["oscillator"]
     _update_label()
 
 func accepted_materials() -> Array:
@@ -156,11 +160,14 @@ func get_input_items() -> Dictionary:
     return input_items.duplicate()
 
 func get_recipe_summary() -> String:
-    if active_recipe.is_empty():
+    var target: Dictionary = active_recipe if not active_recipe.is_empty() else recipe
+    if target.is_empty():
         return "idle"
-    return "%s -> %s" % [_fmt(active_recipe.get("inputs", {})), _fmt(active_recipe.get("outputs", {}))]
+    var extra := ("  (+%d alt)" % (recipes.size() - 1)) if recipes.size() > 1 else ""
+    return "%s -> %s%s" % [_fmt(target.get("inputs", {})), _fmt(target.get("outputs", {})), extra]
 
 func _process(delta: float) -> void:
+    _anim_time += delta
     powered = MachinePower.has_power(self, global_position, POWER_RADIUS)
     _tick_accum += delta
     var tick_dt := 1.0 / TICK_RATE
@@ -168,14 +175,7 @@ func _process(delta: float) -> void:
         _tick_accum -= tick_dt
         if powered:
             _tick(tick_dt)
-    if rotor != null:
-        rotor.rotate_y(delta * (rotor_speed if processing else 0.2))
-    if glow_mesh != null and glow_mesh.material_override is StandardMaterial3D:
-        var em: StandardMaterial3D = glow_mesh.material_override
-        var energy := 0.5
-        if processing:
-            energy += 1.5 * progress
-        em.emission_energy_multiplier = energy
+    MachineKit.animate_machine(self, delta, _anim_time)
     _update_label()
 
 func _tick(tick_dt: float) -> void:
@@ -199,6 +199,8 @@ func _tick(tick_dt: float) -> void:
     var tt := get_node_or_null("/root/TechTree")
     if tt != null:
         speed += tt.get_bonus("machine_speed")
+        if machine_type == "research_lab" or machine_type == "quantum_lab":
+            speed += tt.get_bonus("research_speed") + tt.get_bonus("research_bonus")
     progress += tick_dt * speed / float(active_recipe["time_s"])
     if progress < 1.0:
         return

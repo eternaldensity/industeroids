@@ -24,6 +24,14 @@
 - `data/content/contracts.json` defines 35 template contracts.
 - `L` opens the contract board; delivery consumes cargo and awards credits; state persists.
 
+## Art and viewmodels
+
+- `tools/gen_models.py` generates 14 Blender 5.3 `.glb` assets: first-person multi-tool viewmodel, EVA prospector, and 12 modular machine mechanism toppers.
+- `game/factory/model_loader.gd` caches and instantiates GLBs at runtime via `GLTFDocument` (no .import dependency).
+- `MachineKit.decorate_processor` binds Blender mechanism sub-nodes (`Rotor`, `SecondaryRotor`, `Reciprocator`, `Oscillator`) to all 75 processors.
+- `ToolViewmodel` adds idle breathing, stride bob, mouse sway, jetpack lag, drill spin/percussion, scanner fold-out, build projector, and cutting beam FX.
+- `RemotePlayer` uses the EVA suit model with stride animation.
+
 ## Localization pipeline
 
 - `data/localization/en.csv` plus 8 language CSVs (de, fr, es, pt, ru, zh, ja, ko) with key parity.

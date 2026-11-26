@@ -86,21 +86,27 @@ func _ready() -> void:
     add_child(label)
 
 func _process(delta: float) -> void:
+    var speed_mult := 1.0
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null and tt.has_method("get_bonus"):
+        speed_mult += float(tt.get_bonus("belt_speed"))
+    var eff_interval := spawn_interval / maxf(speed_mult, 0.25)
     # pull from an adjacent machine at the belt rate
     spawn_timer += delta
-    while spawn_timer >= spawn_interval:
-        spawn_timer -= spawn_interval
+    while spawn_timer >= eff_interval:
+        spawn_timer -= eff_interval
         if not _try_pull_from_machine():
             break
 
     # move items
-    var item_speed: float = 2.0
+    var item_speed: float = 2.0 * speed_mult
     var to_remove: Array[int] = []
     for i in range(items.size()):
         var item: Dictionary = items[i]
         item.pos += item_speed * delta
         var mesh: MeshInstance3D = item.mesh
         mesh.position = start_pos + direction * item.pos
+        mesh.rotation.y += delta * 0.9
         if item.pos >= length:
             to_remove.append(i)
     for i in range(to_remove.size() - 1, -1, -1):

@@ -22,8 +22,11 @@ var powered: bool = true
 var _tick_accum: float = 0.0
 
 var mesh_instance: MeshInstance3D
-var rotor: MeshInstance3D
+var rotor: Node3D
+var oscillator: Node3D
+var status_light: MeshInstance3D
 var label: Label3D
+var _anim_time: float = 0.0
 
 func _ready() -> void:
     add_to_group("fabricator")
@@ -39,31 +42,21 @@ func _ready() -> void:
     mesh_instance.material_override = mat
     add_child(mesh_instance)
 
-    rotor = MeshInstance3D.new()
-    var cyl := CylinderMesh.new()
-    cyl.top_radius = 0.65
-    cyl.bottom_radius = 0.65
-    cyl.height = 0.18
-    rotor.mesh = cyl
-    var rmat := StandardMaterial3D.new()
-    rmat.albedo_color = Color(0.85, 0.7, 0.3)
-    rmat.roughness = 0.35
-    rmat.metallic = 0.6
-    rotor.material_override = rmat
-    rotor.position = Vector3(0, 0.9, 0)
-    add_child(rotor)
-
     label = Label3D.new()
-    label.position = Vector3(0, 1.6, 0)
+    label.position = Vector3(0, 1.85, 0)
     label.font_size = 26
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
     MachineKit.add_base(self, Vector3(2, 1.6, 2), Color(0.15, 0.16, 0.18))
     MachineKit.add_bolts(self, Vector3(2, 1.6, 2))
     MachineKit.add_stripes(self, Vector3(2, 1.6, 2))
-    MachineKit.add_status_light(self, Vector3(2, 1.6, 2), Color(0.3, 0.9, 0.75))
+    status_light = MachineKit.add_status_light(self, Vector3(2, 1.6, 2), Color(0.3, 0.9, 0.75))
     MachineKit.add_pipe(self, Vector3(-0.8, 0.45, -0.5), 0.09, 0.7, Color(0.30, 0.32, 0.36))
-    MachineKit.add_side_arms(self, Vector3(2, 1.6, 2), Color(0.3, 0.9, 0.75))
+    var parts := MachineKit.decorate_processor(self, "fabricator", Vector3(2, 1.6, 2), Color(0.3, 0.9, 0.75))
+    if parts.has("rotor"):
+        rotor = parts["rotor"]
+    if parts.has("oscillator"):
+        oscillator = parts["oscillator"]
     _update_label()
 
 func accepted_materials() -> Array:
@@ -101,6 +94,7 @@ func get_input_items() -> Dictionary:
     return input_items.duplicate()
 
 func _process(delta: float) -> void:
+    _anim_time += delta
     powered = MachinePower.has_power(self, global_position, POWER_RADIUS)
     _tick_accum += delta
     var tick_dt := 1.0 / TICK_RATE
@@ -108,8 +102,7 @@ func _process(delta: float) -> void:
         _tick_accum -= tick_dt
         if powered:
             _tick(tick_dt)
-    if rotor != null:
-        rotor.rotate_y(delta * (2.4 if processing else 0.2))
+    MachineKit.animate_machine(self, delta, _anim_time)
     _update_label()
 
 func _tick(tick_dt: float) -> void:
@@ -121,7 +114,11 @@ func _tick(tick_dt: float) -> void:
     if not processing:
         processing = true
         progress = 0.0
-    progress += tick_dt / RECIPE_TIME
+    var speed := 1.0
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null and tt.has_method("get_bonus"):
+        speed += float(tt.get_bonus("machine_speed"))
+    progress += (tick_dt * speed) / RECIPE_TIME
     if progress < 1.0:
         return
     progress = 0.0

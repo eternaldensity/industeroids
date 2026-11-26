@@ -328,6 +328,9 @@ func _welcome(ids: Array, snapshot: Dictionary, host_pos: Vector3, host_basis: B
     var cm := get_node_or_null("/root/ClaimManager")
     if cm != null and not snapshot.is_empty():
         cm.load_save_state(snapshot, local_player())
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null and snapshot.get("techs") is Array:
+        tt.load_state(snapshot["techs"])
     if remotes.has(1):
         remotes[1].set_remote_transform(host_pos, host_basis)
     on_claim_loaded(get_tree().get_first_node_in_group("asteroid"))
@@ -402,10 +405,12 @@ func _make_join_snapshot(host_player: Node) -> Dictionary:
     if host_player != null:
         var hp: Vector3 = host_player.global_position
         state["player_pos"] = [hp.x + 2.0, hp.y + 1.5, hp.z + 2.0]
+    var tt := get_node_or_null("/root/TechTree")
     return {
         "current_claim": cm.current_id,
         "unlocked_claims": cm.unlocked.duplicate(true),
         "claims": {cm.current_id: state},
+        "techs": tt.get_state() if tt != null else [],
     }
 
 func _try_migrate_host(snap: Dictionary) -> void:
@@ -420,6 +425,9 @@ func _try_migrate_host(snap: Dictionary) -> void:
     var cm := get_node_or_null("/root/ClaimManager")
     if cm != null and snap.has("claims"):
         cm.load_save_state(snap, local_player())
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null and snap.get("techs") is Array:
+        tt.load_state(snap["techs"])
     var crew: Dictionary = snap.get("crew", {})
     var p := local_player()
     if p != null and not crew.is_empty():
@@ -1234,6 +1242,61 @@ func _request_energy_delivery(cargo_before: Dictionary, units_before: int) -> vo
 func request_energy_delivery(cargo_before: Dictionary, units_before: int) -> void:
     if is_client():
         rpc_id(1, "_request_energy_delivery", cargo_before, units_before)
+
+func broadcast_tech_state() -> void:
+    if not is_host() or multiplayer.get_peers().is_empty():
+        return
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null:
+        rpc("_tech_state", tt.get_state())
+
+@rpc("authority", "reliable")
+func _tech_state(ids: Array) -> void:
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null:
+        tt.load_state(ids)
+    var p := local_player()
+    if p != null:
+        p._update_cargo_label()
+        if "tech_panel" in p and p.tech_panel != null and p.tech_panel.open:
+            p.tech_panel.refresh()
+
+func request_research(tech_id: String, cargo_before: Dictionary, units_before: int) -> void:
+    if is_client():
+        rpc_id(1, "_request_research", tech_id, cargo_before, units_before)
+
+@rpc("any_peer", "reliable")
+func _request_research(tech_id: String, cargo_before: Dictionary, units_before: int) -> void:
+    if not is_host():
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    if not validation.rate_ok(sender, "research_tech", 300):
+        return
+    var tt := get_node_or_null("/root/TechTree")
+    if tt == null or not tt.techs.has(tech_id) or tt.is_unlocked(tech_id) or not tt.prereqs_met(tech_id):
+        if peer_cargo.has(sender):
+            _send_peer_cargo(sender)
+        return
+    validation.ensure_peer_cargo(peer_cargo, peer_cargo_units, sender, cargo_before, units_before, _cargo_cap())
+    var t: Dictionary = tt.techs[tech_id]
+    var cost: Dictionary = t.get("cost", {})
+    for key in cost:
+        var mat := Materials.RESEARCH_DATA if str(key) == "research_data" else Materials.SCIENCE_PACK
+        if validation.peer_has(peer_cargo, sender, mat) < int(cost[key]):
+            _send_peer_cargo(sender)
+            _log_rejection(sender, "research_tech", "insufficient cargo")
+            rpc_id(sender, "_crew_notice", "Research rejected: insufficient cargo")
+            return
+    for key in cost:
+        var mat := Materials.RESEARCH_DATA if str(key) == "research_data" else Materials.SCIENCE_PACK
+        validation.deduct(peer_cargo, peer_cargo_units, sender, mat, int(cost[key]))
+    tt.unlocked[tech_id] = true
+    var p := local_player()
+    if p != null:
+        p._update_cargo_label()
+        p._flash("Crew researched: %s" % t.get("name", tech_id))
+    _send_peer_cargo(sender)
+    broadcast_tech_state()
 
 @rpc("any_peer", "reliable")
 func _request_jettison(items: Dictionary, cargo_before: Dictionary, units_before: int) -> void:

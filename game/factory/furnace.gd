@@ -147,7 +147,11 @@ func _tick(tick_dt: float) -> void:
     if not processing:
         processing = true
         progress = 0.0
-    progress += tick_dt / RECIPE_TIME
+    var speed := 1.0
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null and tt.has_method("get_bonus"):
+        speed += float(tt.get_bonus("machine_speed"))
+    progress += (tick_dt * speed) / RECIPE_TIME
     if progress < 1.0:
         return
     progress = 0.0

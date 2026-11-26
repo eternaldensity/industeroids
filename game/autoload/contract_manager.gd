@@ -55,6 +55,9 @@ func deliver(id: String, player: Node) -> bool:
             player.cargo.erase(mat)
         player.cargo_units -= qty
     var reward := int(c.get("reward", 0))
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null and tt.has_method("get_bonus"):
+        reward = int(round(reward * (1.0 + float(tt.get_bonus("contract_reward")))))
     player.credits += reward
     player.credits_earned += reward
     completed[id] = int(completed.get(id, 0)) + 1

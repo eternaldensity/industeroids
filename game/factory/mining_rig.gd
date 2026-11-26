@@ -13,10 +13,13 @@ var mine_rate: float = 1.0  # voxels per second
 var output: Dictionary = {}  # material id -> units
 
 var _timer: float = 0.0
+var _anim_time: float = 0.0
 var asteroid: Node = null
 var label: Label3D
 var drill_mesh: MeshInstance3D
+var status_light: MeshInstance3D
 var powered: bool = false
+var processing: bool = false
 
 func _ready() -> void:
     add_to_group("mining_rig")
@@ -52,17 +55,24 @@ func _ready() -> void:
     MachineKit.add_base(self, Vector3(2, 2, 2), Color(0.15, 0.16, 0.18))
     MachineKit.add_bolts(self, Vector3(2, 2, 2))
     MachineKit.add_stripes(self, Vector3(2, 2, 2))
-    MachineKit.add_status_light(self, Vector3(2, 2, 2), Color(1.0, 0.72, 0.2))
+    status_light = MachineKit.add_status_light(self, Vector3(2, 2, 2), Color(1.0, 0.72, 0.2))
     MachineKit.add_pipe(self, Vector3(-0.78, -0.1, 0.0), 0.09, 1.2, Color(0.32, 0.34, 0.38))
     MachineKit.add_pipe(self, Vector3(0.78, -0.1, 0.0), 0.09, 1.2, Color(0.32, 0.34, 0.38))
 
 func _process(delta: float) -> void:
+    _anim_time += delta
     powered = _has_power()
+    processing = powered
+    MachineKit.animate_machine(self, delta, _anim_time)
     if not powered:
         _update_label("no power")
         return
+    var eff_rate := mine_rate
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null and tt.has_method("get_bonus"):
+        eff_rate *= 1.0 + float(tt.get_bonus("drill_power")) * 0.5
     _timer += delta
-    if _timer >= 1.0 / mine_rate:
+    if _timer >= 1.0 / maxf(eff_rate, 0.1):
         _timer = 0.0
         _mine_one()
     _update_label("mining")

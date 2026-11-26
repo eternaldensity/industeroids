@@ -42,5 +42,5 @@
 
 ## Remaining
 
-- Rust DLL rebuild to pick up the new ore colors (lib.rs updated; Windows target build in progress).
+- Rust DLL rebuilt as `rust/bin/industeroids_native_v5.dll` with the new ore colors; `industeroids.gdextension` updated.
 - More recipes/machines toward the 75/245 Beta target, plus contracts, techs, and localization.

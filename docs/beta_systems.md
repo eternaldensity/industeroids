@@ -40,14 +40,14 @@
 
 - Materials: **150** (launch target reached).
 - Machines: **75** (Beta target reached).
-- Recipes: **245** (target 245).
+- Recipes: **310** (target 245).
 - Sectors: 7.
 - Contracts: **42** (7 story + 35 data-driven template contracts via the `L` board).
 
 ## Verified
 
 - Godot headless boot: clean.
-- Content check: 245 recipes OK.
+- Content check: 310 recipes OK.
 - Locale check: 9 locales, 20 keys OK.
 - Balance: 44/44; unit tests 8/8.
 - Single-player `SINGLEPLAYER_OK`; co-op `COOP_SMOKE_OK`; soak `SOAK_OK`.

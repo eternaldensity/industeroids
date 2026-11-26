@@ -2,7 +2,7 @@ extends "res://game/factory/processor.gd"
 
 func _ready() -> void:
     machine_type = "fabricator_head_fabricator"
-    recipe_id = "fabricate_fabricator_head"
+    recipe_ids = ["fabricate_fabricator_head", "make_fab_module"]
     power_kw = 130.0
     accent_color = Color(0.45, 0.55, 0.65)
     body_size = Vector3(2.0, 2.0, 2.0)

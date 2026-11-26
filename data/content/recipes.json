@@ -3287,6 +3287,902 @@
       },
       "power_kw": 100,
       "machine": "control_assembler"
+    },
+    "make_scanner": {
+      "name": "Scanner Array",
+      "time_s": 4.0,
+      "inputs": {
+        "glass": 2,
+        "sensor": 2,
+        "circuit": 2
+      },
+      "outputs": {
+        "scanner_array": 1
+      },
+      "power_kw": 100,
+      "machine": "sensor_assembler"
+    },
+    "make_rig_module": {
+      "name": "Drill Rig Module",
+      "time_s": 5.0,
+      "inputs": {
+        "drill_head": 2,
+        "motor": 2,
+        "machine_frame": 1
+      },
+      "outputs": {
+        "drill_rig_module": 1
+      },
+      "power_kw": 100,
+      "machine": "mining_head_fabricator"
+    },
+    "make_fab_module": {
+      "name": "Fabricator Module",
+      "time_s": 5.0,
+      "inputs": {
+        "fabricator_head": 1,
+        "machine_frame": 1,
+        "circuit": 2
+      },
+      "outputs": {
+        "fabricator_module": 1
+      },
+      "power_kw": 100,
+      "machine": "fabricator_head_fabricator"
+    },
+    "make_refinery_module": {
+      "name": "Refinery Module",
+      "time_s": 4.5,
+      "inputs": {
+        "plate": 4,
+        "pipe": 2,
+        "motor": 1
+      },
+      "outputs": {
+        "refinery_module": 1
+      },
+      "power_kw": 100,
+      "machine": "alloy_forge"
+    },
+    "make_foundry_module": {
+      "name": "Foundry Module",
+      "time_s": 4.5,
+      "inputs": {
+        "plate": 4,
+        "heat_sink": 2,
+        "pipe": 2
+      },
+      "outputs": {
+        "foundry_module": 1
+      },
+      "power_kw": 100,
+      "machine": "alloy_forge"
+    },
+    "make_nickel_alloy": {
+      "name": "Nickel Alloy",
+      "time_s": 3.0,
+      "inputs": {
+        "nickel_ingot": 4,
+        "steel": 2
+      },
+      "outputs": {
+        "nickel_alloy": 3
+      },
+      "power_kw": 100,
+      "machine": "alloy_forge"
+    },
+    "make_titanium_alloy": {
+      "name": "Titanium Alloy",
+      "time_s": 3.5,
+      "inputs": {
+        "aluminum_ingot": 4,
+        "steel": 2,
+        "carbon": 1
+      },
+      "outputs": {
+        "titanium_alloy": 3
+      },
+      "power_kw": 100,
+      "machine": "alloy_forge"
+    },
+    "make_shipyard_module": {
+      "name": "Shipyard Module",
+      "time_s": 6.0,
+      "inputs": {
+        "machine_frame": 2,
+        "plate": 4,
+        "computer": 1
+      },
+      "outputs": {
+        "shipyard_module": 1
+      },
+      "power_kw": 100,
+      "machine": "station_assembler"
+    },
+    "make_hab_ring": {
+      "name": "Hab Ring",
+      "time_s": 5.5,
+      "inputs": {
+        "hab_panel": 4,
+        "structural_truss": 2,
+        "glass": 4
+      },
+      "outputs": {
+        "hab_ring": 1
+      },
+      "power_kw": 100,
+      "machine": "station_assembler"
+    },
+    "make_station_kit": {
+      "name": "Station Kit",
+      "time_s": 8.0,
+      "inputs": {
+        "hab_ring": 1,
+        "reactor_module": 1,
+        "life_support_module": 1
+      },
+      "outputs": {
+        "station_kit": 1
+      },
+      "power_kw": 100,
+      "machine": "station_assembler"
+    },
+    "make_research_module": {
+      "name": "Research Module",
+      "time_s": 5.0,
+      "inputs": {
+        "research_data": 2,
+        "computer": 2,
+        "sensor": 2
+      },
+      "outputs": {
+        "research_module": 1
+      },
+      "power_kw": 100,
+      "machine": "station_assembler"
+    },
+    "make_orbital_tether": {
+      "name": "Orbital Tether",
+      "time_s": 7.0,
+      "inputs": {
+        "structural_truss": 4,
+        "pipe": 4,
+        "copper_wire": 8
+      },
+      "outputs": {
+        "orbital_tether": 1
+      },
+      "power_kw": 100,
+      "machine": "station_assembler"
+    },
+    "make_charter_beacon": {
+      "name": "Charter Beacon",
+      "time_s": 4.0,
+      "inputs": {
+        "research_data": 1,
+        "computer": 1,
+        "circuit": 2
+      },
+      "outputs": {
+        "charter_beacon": 1
+      },
+      "power_kw": 100,
+      "machine": "station_assembler"
+    },
+    "make_reactor_module": {
+      "name": "Reactor Module",
+      "time_s": 6.0,
+      "inputs": {
+        "reactor_core": 1,
+        "plate": 4,
+        "pipe": 2
+      },
+      "outputs": {
+        "reactor_module": 1
+      },
+      "power_kw": 100,
+      "machine": "reactor_foundry"
+    },
+    "make_ship_reactor": {
+      "name": "Ship Reactor",
+      "time_s": 6.5,
+      "inputs": {
+        "reactor_core": 1,
+        "power_regulator": 1,
+        "cooling_tower": 1
+      },
+      "outputs": {
+        "ship_reactor": 1
+      },
+      "power_kw": 100,
+      "machine": "reactor_foundry"
+    },
+    "make_shield_module": {
+      "name": "Shield Module",
+      "time_s": 6.0,
+      "inputs": {
+        "shield_emitter": 1,
+        "plate": 2,
+        "circuit": 2
+      },
+      "outputs": {
+        "shield_module": 1
+      },
+      "power_kw": 100,
+      "machine": "turret_foundry"
+    },
+    "make_weapon_module": {
+      "name": "Weapon Module",
+      "time_s": 6.0,
+      "inputs": {
+        "defense_turret": 1,
+        "motor": 2,
+        "sensor": 1
+      },
+      "outputs": {
+        "weapon_module": 1
+      },
+      "power_kw": 100,
+      "machine": "turret_foundry"
+    },
+    "make_ship_shield": {
+      "name": "Ship Shield",
+      "time_s": 5.5,
+      "inputs": {
+        "shield_emitter": 1,
+        "battery": 2,
+        "circuit": 2
+      },
+      "outputs": {
+        "ship_shield": 1
+      },
+      "power_kw": 100,
+      "machine": "turret_foundry"
+    },
+    "make_ship_weapon": {
+      "name": "Ship Weapon",
+      "time_s": 6.0,
+      "inputs": {
+        "defense_turret": 1,
+        "weapon_module": 1,
+        "sensor": 1
+      },
+      "outputs": {
+        "ship_weapon": 1
+      },
+      "power_kw": 100,
+      "machine": "turret_foundry"
+    },
+    "make_mass_driver": {
+      "name": "Mass Driver",
+      "time_s": 6.0,
+      "inputs": {
+        "plate": 6,
+        "motor": 2,
+        "explosive": 2
+      },
+      "outputs": {
+        "mass_driver": 1
+      },
+      "power_kw": 100,
+      "machine": "turret_foundry"
+    },
+    "make_cargo_module": {
+      "name": "Cargo Module",
+      "time_s": 5.0,
+      "inputs": {
+        "tank": 2,
+        "plate": 2,
+        "machine_frame": 1
+      },
+      "outputs": {
+        "cargo_module": 1
+      },
+      "power_kw": 100,
+      "machine": "shipyard"
+    },
+    "make_engine_module": {
+      "name": "Engine Module",
+      "time_s": 6.0,
+      "inputs": {
+        "ship_engine": 1,
+        "thruster": 2,
+        "machine_frame": 1
+      },
+      "outputs": {
+        "engine_module": 1
+      },
+      "power_kw": 100,
+      "machine": "shipyard"
+    },
+    "make_ship_kit": {
+      "name": "Ship Kit",
+      "time_s": 8.0,
+      "inputs": {
+        "ship_hull": 2,
+        "engine_module": 1,
+        "nav_module": 1
+      },
+      "outputs": {
+        "ship_kit": 1
+      },
+      "power_kw": 100,
+      "machine": "shipyard"
+    },
+    "make_hauler_kit": {
+      "name": "Hauler Kit",
+      "time_s": 8.0,
+      "inputs": {
+        "cargo_module": 2,
+        "engine_module": 1,
+        "ship_hull": 2
+      },
+      "outputs": {
+        "hauler_kit": 1
+      },
+      "power_kw": 100,
+      "machine": "shipyard"
+    },
+    "make_tug_kit": {
+      "name": "Tug Kit",
+      "time_s": 7.0,
+      "inputs": {
+        "engine_module": 1,
+        "thruster_module": 2,
+        "ship_hull": 1
+      },
+      "outputs": {
+        "tug_kit": 1
+      },
+      "power_kw": 100,
+      "machine": "shipyard"
+    },
+    "make_ship_hull": {
+      "name": "Ship Hull",
+      "time_s": 5.0,
+      "inputs": {
+        "plate": 6,
+        "structural_truss": 2,
+        "sheet": 4
+      },
+      "outputs": {
+        "ship_hull": 2
+      },
+      "power_kw": 100,
+      "machine": "shipyard"
+    },
+    "make_ship_cockpit": {
+      "name": "Ship Cockpit",
+      "time_s": 4.5,
+      "inputs": {
+        "glass": 2,
+        "computer": 1,
+        "plate": 2
+      },
+      "outputs": {
+        "ship_cockpit": 1
+      },
+      "power_kw": 100,
+      "machine": "shipyard"
+    },
+    "make_ship_cargo": {
+      "name": "Ship Cargo Bay",
+      "time_s": 5.0,
+      "inputs": {
+        "cargo_module": 1,
+        "plate": 2,
+        "tank": 1
+      },
+      "outputs": {
+        "ship_cargo_bay": 1
+      },
+      "power_kw": 100,
+      "machine": "shipyard"
+    },
+    "make_ship_fuel": {
+      "name": "Ship Fuel Tank",
+      "time_s": 4.5,
+      "inputs": {
+        "tank": 2,
+        "pipe": 2,
+        "plate": 2
+      },
+      "outputs": {
+        "ship_fuel_tank": 1
+      },
+      "power_kw": 100,
+      "machine": "shipyard"
+    },
+    "make_thruster_module": {
+      "name": "Thruster Module",
+      "time_s": 4.5,
+      "inputs": {
+        "thruster": 1,
+        "pipe": 2,
+        "motor": 1
+      },
+      "outputs": {
+        "thruster_module": 1
+      },
+      "power_kw": 100,
+      "machine": "thruster_assembler"
+    },
+    "make_nav_module": {
+      "name": "Nav Module",
+      "time_s": 5.0,
+      "inputs": {
+        "nav_computer": 1,
+        "computer": 2,
+        "sensor": 1
+      },
+      "outputs": {
+        "nav_module": 1
+      },
+      "power_kw": 100,
+      "machine": "nav_assembler"
+    },
+    "make_comms_module": {
+      "name": "Comms Module",
+      "time_s": 5.0,
+      "inputs": {
+        "comms_array": 1,
+        "computer": 1,
+        "sensor": 1
+      },
+      "outputs": {
+        "comms_module": 1
+      },
+      "power_kw": 100,
+      "machine": "comms_assembler"
+    },
+    "make_ship_sensor": {
+      "name": "Ship Sensor",
+      "time_s": 4.5,
+      "inputs": {
+        "sensor": 2,
+        "computer": 1,
+        "glass": 2
+      },
+      "outputs": {
+        "ship_sensor": 1
+      },
+      "power_kw": 100,
+      "machine": "comms_assembler"
+    },
+    "make_ship_computer": {
+      "name": "Ship Computer",
+      "time_s": 5.0,
+      "inputs": {
+        "computer": 2,
+        "nav_module": 1,
+        "memory_module": 2
+      },
+      "outputs": {
+        "ship_computer": 1
+      },
+      "power_kw": 100,
+      "machine": "comms_assembler"
+    },
+    "make_life_module": {
+      "name": "Life Support Module",
+      "time_s": 5.0,
+      "inputs": {
+        "oxygen": 4,
+        "tank": 1,
+        "computer": 1
+      },
+      "outputs": {
+        "life_support_module": 1
+      },
+      "power_kw": 100,
+      "machine": "life_support_assembler"
+    },
+    "make_he3": {
+      "name": "He-3 Canister",
+      "time_s": 3.5,
+      "inputs": {
+        "oxygen": 2,
+        "tank": 1,
+        "coolant": 1
+      },
+      "outputs": {
+        "he_3_canister": 2
+      },
+      "power_kw": 100,
+      "machine": "life_support_assembler"
+    },
+    "make_cryo": {
+      "name": "Cryo Unit",
+      "time_s": 4.0,
+      "inputs": {
+        "tank": 1,
+        "coolant": 2,
+        "computer": 1
+      },
+      "outputs": {
+        "cryo_unit": 1
+      },
+      "power_kw": 100,
+      "machine": "life_support_assembler"
+    },
+    "make_quantum_module": {
+      "name": "Quantum Module",
+      "time_s": 7.0,
+      "inputs": {
+        "quantum_processor": 1,
+        "ai_core": 1,
+        "memory_module": 2
+      },
+      "outputs": {
+        "quantum_module": 1
+      },
+      "power_kw": 100,
+      "machine": "quantum_assembler"
+    },
+    "make_quantum_chip": {
+      "name": "Quantum Chip",
+      "time_s": 4.0,
+      "inputs": {
+        "quantum_processor": 1,
+        "microchip": 2
+      },
+      "outputs": {
+        "quantum_chip": 2
+      },
+      "power_kw": 100,
+      "machine": "quantum_assembler"
+    },
+    "make_exotic_lattice": {
+      "name": "Exotic Lattice",
+      "time_s": 6.0,
+      "inputs": {
+        "quantum_processor": 1,
+        "silicon_wafer": 8
+      },
+      "outputs": {
+        "exotic_lattice": 1
+      },
+      "power_kw": 100,
+      "machine": "quantum_assembler"
+    },
+    "make_precursor_key": {
+      "name": "Precursor Key",
+      "time_s": 7.0,
+      "inputs": {
+        "quantum_processor": 1,
+        "ai_core": 1,
+        "research_data": 2
+      },
+      "outputs": {
+        "precursor_key": 1
+      },
+      "power_kw": 100,
+      "machine": "quantum_assembler"
+    },
+    "make_precursor_interface": {
+      "name": "Precursor Interface",
+      "time_s": 8.0,
+      "inputs": {
+        "precursor_key": 1,
+        "quantum_processor": 1,
+        "computer": 2
+      },
+      "outputs": {
+        "precursor_interface": 1
+      },
+      "power_kw": 100,
+      "machine": "quantum_assembler"
+    },
+    "make_antimatter_module": {
+      "name": "Antimatter Module",
+      "time_s": 8.0,
+      "inputs": {
+        "antimatter_cell": 1,
+        "quantum_processor": 1,
+        "tank": 2
+      },
+      "outputs": {
+        "antimatter_module": 1
+      },
+      "power_kw": 100,
+      "machine": "antimatter_assembler"
+    },
+    "make_antimatter_containment": {
+      "name": "Antimatter Containment",
+      "time_s": 8.0,
+      "inputs": {
+        "antimatter_cell": 1,
+        "tank": 1,
+        "shield_emitter": 1
+      },
+      "outputs": {
+        "antimatter_containment": 1
+      },
+      "power_kw": 100,
+      "machine": "antimatter_assembler"
+    },
+    "make_fusion_pellet": {
+      "name": "Fusion Fuel Pellet",
+      "time_s": 4.0,
+      "inputs": {
+        "fusion_core": 1,
+        "oxygen": 2
+      },
+      "outputs": {
+        "fusion_fuel_pellet": 2
+      },
+      "power_kw": 100,
+      "machine": "fusion_assembler"
+    },
+    "make_fusion_reactor": {
+      "name": "Fusion Reactor",
+      "time_s": 8.0,
+      "inputs": {
+        "fusion_core": 1,
+        "reactor_module": 1,
+        "cooling_tower": 1
+      },
+      "outputs": {
+        "fusion_reactor": 1
+      },
+      "power_kw": 100,
+      "machine": "fusion_assembler"
+    },
+    "make_rare_earth": {
+      "name": "Rare Earth Concentrate",
+      "time_s": 3.0,
+      "inputs": {
+        "quartz": 8,
+        "acid": 1
+      },
+      "outputs": {
+        "rare_earth_concentrate": 2
+      },
+      "power_kw": 100,
+      "machine": "leach_unit"
+    },
+    "make_uranium": {
+      "name": "Uranium Fuel",
+      "time_s": 4.0,
+      "inputs": {
+        "carbon": 4,
+        "acid": 2,
+        "plate": 1
+      },
+      "outputs": {
+        "uranium_fuel": 2
+      },
+      "power_kw": 100,
+      "machine": "chemical_reactor"
+    },
+    "make_plastic": {
+      "name": "Plastic",
+      "time_s": 2.5,
+      "inputs": {
+        "polymer": 4,
+        "carbon_powder": 1
+      },
+      "outputs": {
+        "plastic": 4
+      },
+      "power_kw": 100,
+      "machine": "chemical_reactor"
+    },
+    "make_rubber": {
+      "name": "Rubber",
+      "time_s": 2.5,
+      "inputs": {
+        "polymer": 3,
+        "carbon": 2
+      },
+      "outputs": {
+        "rubber": 3
+      },
+      "power_kw": 100,
+      "machine": "chemical_reactor"
+    },
+    "make_gold": {
+      "name": "Refine Gold",
+      "time_s": 4.0,
+      "inputs": {
+        "copper_ingot": 4,
+        "acid": 2
+      },
+      "outputs": {
+        "gold": 1
+      },
+      "power_kw": 100,
+      "machine": "electrorefinery"
+    },
+    "make_platinum": {
+      "name": "Refine Platinum",
+      "time_s": 4.0,
+      "inputs": {
+        "nickel_ingot": 4,
+        "acid": 2
+      },
+      "outputs": {
+        "platinum": 1
+      },
+      "power_kw": 100,
+      "machine": "electrorefinery"
+    },
+    "cast_stainless": {
+      "name": "Stainless Steel",
+      "time_s": 4.0,
+      "inputs": {
+        "steel": 6,
+        "nickel_ingot": 2,
+        "carbon": 1
+      },
+      "outputs": {
+        "stainless_steel": 6
+      },
+      "power_kw": 100,
+      "machine": "foundry"
+    },
+    "make_concrete": {
+      "name": "Concrete",
+      "time_s": 3.0,
+      "inputs": {
+        "regolith": 8,
+        "water": 2
+      },
+      "outputs": {
+        "concrete": 4
+      },
+      "power_kw": 100,
+      "machine": "ceramic_kiln"
+    },
+    "make_rad_shield": {
+      "name": "Radiation Shield",
+      "time_s": 3.5,
+      "inputs": {
+        "plate": 2,
+        "ceramic": 2
+      },
+      "outputs": {
+        "radiation_shield": 1
+      },
+      "power_kw": 100,
+      "machine": "ceramic_kiln"
+    },
+    "make_glass_panel": {
+      "name": "Glass Panel",
+      "time_s": 2.5,
+      "inputs": {
+        "glass": 4,
+        "sheet": 1
+      },
+      "outputs": {
+        "glass_panel": 2
+      },
+      "power_kw": 100,
+      "machine": "glassblower"
+    },
+    "make_heat_exchanger": {
+      "name": "Heat Exchanger",
+      "time_s": 3.0,
+      "inputs": {
+        "pipe": 2,
+        "heat_sink": 1
+      },
+      "outputs": {
+        "heat_exchanger": 1
+      },
+      "power_kw": 100,
+      "machine": "heat_pipe_press"
+    },
+    "make_pressure_door": {
+      "name": "Pressure Door",
+      "time_s": 3.0,
+      "inputs": {
+        "plate": 1,
+        "polymer": 1,
+        "motor": 1
+      },
+      "outputs": {
+        "pressure_door": 2
+      },
+      "power_kw": 100,
+      "machine": "assembler"
+    },
+    "make_battery_bank": {
+      "name": "Battery Bank",
+      "time_s": 4.0,
+      "inputs": {
+        "battery": 2,
+        "plate": 1
+      },
+      "outputs": {
+        "battery_bank": 1
+      },
+      "power_kw": 100,
+      "machine": "battery_assembler"
+    },
+    "make_ship_engine2": {
+      "name": "Ship Engine Mk II",
+      "time_s": 7.0,
+      "inputs": {
+        "ship_engine": 1,
+        "thruster_module": 2,
+        "power_regulator": 1
+      },
+      "outputs": {
+        "ship_engine_mk_ii": 1
+      },
+      "power_kw": 100,
+      "machine": "ship_engine_assembler"
+    },
+    "make_ship_engine3": {
+      "name": "Ship Engine Mk III",
+      "time_s": 8.0,
+      "inputs": {
+        "ship_engine_mk_ii": 1,
+        "fusion_core": 1,
+        "quantum_chip": 1
+      },
+      "outputs": {
+        "ship_engine_mk_iii": 1
+      },
+      "power_kw": 100,
+      "machine": "ship_engine_assembler"
+    },
+    "make_drone_kit": {
+      "name": "Drone Kit",
+      "time_s": 4.0,
+      "inputs": {
+        "drone_frame": 1,
+        "drone_brain": 1,
+        "battery": 1
+      },
+      "outputs": {
+        "drone_kit": 1
+      },
+      "power_kw": 100,
+      "machine": "drone_dock"
+    },
+    "make_swarm": {
+      "name": "Swarm Controller",
+      "time_s": 5.0,
+      "inputs": {
+        "drone_brain": 2,
+        "computer": 1,
+        "comms_array": 1
+      },
+      "outputs": {
+        "swarm_controller": 1
+      },
+      "power_kw": 100,
+      "machine": "drone_assembler"
+    },
+    "make_nano": {
+      "name": "Nano Assembler",
+      "time_s": 6.0,
+      "inputs": {
+        "microchip": 4,
+        "servo": 2,
+        "computer": 1
+      },
+      "outputs": {
+        "nano_assembler": 1
+      },
+      "power_kw": 100,
+      "machine": "assembly_bay"
+    },
+    "make_metamaterial": {
+      "name": "Metamaterial Panel",
+      "time_s": 5.0,
+      "inputs": {
+        "glass": 4,
+        "polymer": 2,
+        "quantum_processor": 1
+      },
+      "outputs": {
+        "metamaterial_panel": 1
+      },
+      "power_kw": 100,
+      "machine": "solar_foundry"
     }
   }
 }

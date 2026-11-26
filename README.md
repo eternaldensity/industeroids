@@ -61,7 +61,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 20 — Recommendations 1–3: cargo validation extraction, smoke harness, movement/cargo authority
 - [x] Stage 21 — Content production: 51 materials, 39 machines, 59 recipes, 7 claim sectors
 - [x] Stage 22 — Content expansion: 63 materials, 57 machines, 77 recipes, 5 contracts
-- [x] Stage 23 — Beta systems: tech tree, achievements, localization pipeline, claim/co-op panel extraction, 75 machines / 245 recipes
+- [x] Stage 23 — Beta systems: tech tree, achievements, localization pipeline, claim/co-op panel extraction, 75 machines / 310 recipes
 
 ## Quick start for tools
 

@@ -41,7 +41,7 @@
 | Orbital depot | 12 slots; 50,000 u/slot; 500 kW | 05 | Endgame |
 | Claim classes | D 2k–4k u; C 8k–20k; B 30k–80k; A 100k–200k | 02, 06 | Finite |
 | Campaign | 40–80 h; 8 charters; 6 sectors | 00, 01, 06, 08 | 3 endings |
-| Content | 150 items; 75 machines; 245 recipes; 110 techs | 04, 08 | Envelope |
+| Content | 150 items; 75 machines; 310 recipes; 110 techs | 04, 08 | Envelope |
 | Co-op | 1–4 players | 00, 07, 09 | Host authority |
 | Engine | Godot 4.5+ (validated on Godot 4.7.2) with Rust GDExtension (`gdext` 0.5.6; C++ fallback) | 09, 10 | Forward+ |
 | Perf | 1080p60 min; 1440p60 rec; 800p40–60 Deck | 09, 10 | Budgets |

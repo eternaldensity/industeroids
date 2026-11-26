@@ -31,6 +31,8 @@ NetworkManager="*res://game/autoload/network_manager.gd"
 VisualAnimator="*res://game/autoload/visual_animator.gd"
 SaveManager="*res://game/autoload/save_manager.gd"
 Tutorial="*res://game/autoload/tutorial.gd"
+Achievements="*res://game/autoload/achievements.gd"
+TechTree="*res://game/autoload/tech_tree.gd"
 
 [display]
 

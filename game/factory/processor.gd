@@ -14,6 +14,9 @@ const POWER_RADIUS: float = 16.0
 
 var machine_type: String = "processor"
 var recipe_id: String = ""
+var recipe_ids: Array[String] = []
+var recipes: Array[Dictionary] = []
+var active_recipe: Dictionary = {}
 var power_kw: float = 20.0
 var accent_color: Color = Color(0.4, 0.7, 0.9)
 var body_size: Vector3 = Vector3(2, 2, 2)
@@ -37,9 +40,15 @@ var label: Label3D
 func _ready() -> void:
     add_to_group("machine")
     add_to_group(machine_type)
-    recipe = ContentDB.get_recipe(recipe_id)
-    if recipe.is_empty():
-        push_error("%s: missing recipe '%s'" % [machine_type, recipe_id])
+    if recipe_ids.is_empty() and not recipe_id.is_empty():
+        recipe_ids = [recipe_id]
+    for rid in recipe_ids:
+        var r := ContentDB.get_recipe(rid)
+        if r.is_empty():
+            push_error("%s: missing recipe '%s'" % [machine_type, rid])
+        else:
+            recipes.append(r)
+    recipe = recipes[0] if not recipes.is_empty() else {}
 
     mesh_instance = MeshInstance3D.new()
     var box := BoxMesh.new()
@@ -105,10 +114,18 @@ func _ready() -> void:
     _update_label()
 
 func accepted_materials() -> Array:
-    return recipe.get("inputs", {}).keys()
+    var out := []
+    for r in recipes:
+        for mat in r.get("inputs", {}):
+            if not out.has(mat):
+                out.append(mat)
+    return out
 
 func accepts(mat: int) -> bool:
-    return recipe.get("inputs", {}).has(mat)
+    for r in recipes:
+        if r.get("inputs", {}).has(mat):
+            return true
+    return false
 
 func add_input(mat: int, amount: int = 1) -> bool:
     if not accepts(mat) or amount <= 0:
@@ -139,7 +156,9 @@ func get_input_items() -> Dictionary:
     return input_items.duplicate()
 
 func get_recipe_summary() -> String:
-    return ContentDB.recipe_summary(recipe_id)
+    if active_recipe.is_empty():
+        return "idle"
+    return "%s -> %s" % [_fmt(active_recipe.get("inputs", {})), _fmt(active_recipe.get("outputs", {}))]
 
 func _process(delta: float) -> void:
     powered = MachinePower.has_power(self, global_position, POWER_RADIUS)
@@ -160,25 +179,38 @@ func _process(delta: float) -> void:
     _update_label()
 
 func _tick(tick_dt: float) -> void:
-    if recipe.is_empty():
+    if recipes.is_empty():
         return
-    for mat in recipe["inputs"]:
-        if input_items.get(mat, 0) < recipe["inputs"][mat]:
-            processing = false
-            progress = 0.0
-            return
+    # Keep the active recipe if it can still run; otherwise pick the first satisfiable one.
+    if active_recipe.is_empty() or not _can_run(active_recipe):
+        active_recipe = {}
+        for r in recipes:
+            if _can_run(r):
+                active_recipe = r
+                break
+    if active_recipe.is_empty():
+        processing = false
+        progress = 0.0
+        return
     if not processing:
         processing = true
         progress = 0.0
-    progress += tick_dt / float(recipe["time_s"])
+    progress += tick_dt / float(active_recipe["time_s"])
     if progress < 1.0:
         return
     progress = 0.0
-    for mat in recipe["inputs"]:
-        input_items[mat] = input_items.get(mat, 0) - recipe["inputs"][mat]
-    for mat in recipe["outputs"]:
-        output_items[mat] = output_items.get(mat, 0) + recipe["outputs"][mat]
+    for mat in active_recipe["inputs"]:
+        input_items[mat] = input_items.get(mat, 0) - active_recipe["inputs"][mat]
+    for mat in active_recipe["outputs"]:
+        output_items[mat] = output_items.get(mat, 0) + active_recipe["outputs"][mat]
     processing = false
+    active_recipe = {}
+
+func _can_run(r: Dictionary) -> bool:
+    for mat in r.get("inputs", {}):
+        if input_items.get(mat, 0) < r["inputs"][mat]:
+            return false
+    return true
 
 func _update_label() -> void:
     if label == null:

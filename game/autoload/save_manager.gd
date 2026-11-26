@@ -37,6 +37,12 @@ func save_game(_asteroid: Node, player: Node) -> void:
     var tutorial := get_node_or_null("/root/Tutorial")
     if tutorial != null:
         data["tutorial_step"] = tutorial.current_step
+    var ach := get_node_or_null("/root/Achievements")
+    if ach != null:
+        data["achievements"] = ach.get_state()
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null:
+        data["techs"] = tt.get_state()
     var file := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
     if file == null:
         print("Save failed: cannot open temp file")
@@ -128,6 +134,12 @@ func load_game(_asteroid: Node, player: Node) -> bool:
     if tutorial != null and data.has("tutorial_step"):
         tutorial.current_step = int(data["tutorial_step"])
         tutorial._update_label()
+    var ach := get_node_or_null("/root/Achievements")
+    if ach != null and data.get("achievements") is Array:
+        ach.load_state(data["achievements"])
+    var tt := get_node_or_null("/root/TechTree")
+    if tt != null and data.get("techs") is Array:
+        tt.load_state(data["techs"])
     print("Loaded: version %d, current=%s" % [int(data.get("version", 2)), cm.current_id])
     return true
 

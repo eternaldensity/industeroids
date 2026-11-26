@@ -20,6 +20,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Alpha Phase 4:** [`docs/alpha_a4.md`](docs/alpha_a4.md) — machine art kit, procedural audio, VFX, welcome/onboarding polish
 - **Alpha Phase 5:** [`docs/alpha_a5.md`](docs/alpha_a5.md) — copper/silicon electronics chain, new claims, build pagination, electronics contract
 - **Alpha hardening:** [`docs/alpha_hardening.md`](docs/alpha_hardening.md) — authoritative crew economy, request validation, atomic saves, headless host
+- **Beta systems:** [`docs/beta_systems.md`](docs/beta_systems.md) — tech tree, achievements, localization, UI extraction
 - **Code quality audit (current):** [`docs/code_audit.md`](docs/code_audit.md) — fixed defects, structure review, repository hygiene, remaining refactors
 
 ## Repository map
@@ -60,6 +61,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 20 — Recommendations 1–3: cargo validation extraction, smoke harness, movement/cargo authority
 - [x] Stage 21 — Content production: 51 materials, 39 machines, 59 recipes, 7 claim sectors
 - [x] Stage 22 — Content expansion: 63 materials, 57 machines, 77 recipes, 5 contracts
+- [x] Stage 23 — Beta systems: tech tree, achievements, localization pipeline, claim/co-op panel extraction, 75 machines / 131 recipes
 
 ## Quick start for tools
 

@@ -34,7 +34,7 @@ KNOWN_MATERIALS = {
     "ai_core", "reactor_core", "drone_frame", "drone_brain", "nav_computer",
     "comms_array", "shield_emitter", "defense_turret", "hab_panel",
     "medbay_module", "solar_array", "fusion_core", "quantum_processor",
-    "antimatter_cell",
+    "antimatter_cell", "research_data", "science_pack",
 }
 KNOWN_MACHINES = {"crusher", "arc_furnace", "assembler", "sinter_press", "wire_mill", "circuit_assembler", "control_assembler",
     "glass_kiln", "polymerizer", "electrolyzer", "leach_unit", "plate_roller", "pipe_drawer", "rod_mill", "sheet_roller",
@@ -45,7 +45,11 @@ KNOWN_MACHINES = {"crusher", "arc_furnace", "assembler", "sinter_press", "wire_m
     "sorter", "magnetic_separator", "centrifuge", "chemical_reactor", "crystal_grower", "foundry",
     "drone_dock", "assembly_bay", "nav_assembler", "comms_assembler", "shield_assembler", "turret_assembler",
     "hab_assembler", "medbay_assembler", "solar_array_assembler", "fusion_assembler", "quantum_assembler",
-    "antimatter_assembler"}
+    "antimatter_assembler",
+    "refinery", "electrorefinery", "alloy_forge", "ceramic_kiln", "glassblower", "wire_drawer",
+    "circuit_etcher", "control_fabricator", "drone_assembler", "shipyard", "station_assembler",
+    "life_support_assembler", "research_lab", "quantum_lab", "solar_foundry", "reactor_foundry",
+    "turret_foundry", "comms_foundry"}
 
 
 def main() -> int:

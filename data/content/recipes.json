@@ -866,18 +866,18 @@
       "machine": "drone_dock"
     },
     "assemble_drone_brain": {
-      "name": "Assembly Bay",
-      "time_s": 5.0,
+      "name": "Assemble Drone Brain",
+      "time_s": 5.5,
       "inputs": {
+        "drone_frame": 1,
         "computer": 1,
-        "sensor": 2,
-        "circuit": 2
+        "sensor": 2
       },
       "outputs": {
         "drone_brain": 1
       },
-      "power_kw": 120,
-      "machine": "assembly_bay"
+      "power_kw": 130,
+      "machine": "drone_assembler"
     },
     "assemble_nav_computer": {
       "name": "Nav Assembler",
@@ -894,18 +894,18 @@
       "machine": "nav_assembler"
     },
     "assemble_comms": {
-      "name": "Comms Assembler",
-      "time_s": 5.5,
+      "name": "Assemble Comms Array",
+      "time_s": 5.0,
       "inputs": {
+        "drone_brain": 1,
         "sensor": 2,
-        "copper_wire": 6,
-        "circuit": 2
+        "copper_wire": 4
       },
       "outputs": {
         "comms_array": 1
       },
       "power_kw": 130,
-      "machine": "comms_assembler"
+      "machine": "drone_assembler"
     },
     "assemble_shield": {
       "name": "Shield Assembler",
@@ -1018,6 +1018,737 @@
       },
       "power_kw": 280,
       "machine": "antimatter_assembler"
+    },
+    "refine_nickel": {
+      "name": "Refine Nickel",
+      "time_s": 3.0,
+      "inputs": {
+        "nickel_ore": 10,
+        "carbon": 2
+      },
+      "outputs": {
+        "nickel_ingot": 10
+      },
+      "power_kw": 90,
+      "machine": "refinery"
+    },
+    "refine_aluminum": {
+      "name": "Refine Aluminum",
+      "time_s": 3.0,
+      "inputs": {
+        "bauxite": 10,
+        "carbon": 2
+      },
+      "outputs": {
+        "aluminum_ingot": 10
+      },
+      "power_kw": 90,
+      "machine": "refinery"
+    },
+    "refine_copper": {
+      "name": "Refine Copper",
+      "time_s": 3.0,
+      "inputs": {
+        "copper_ore": 10,
+        "carbon": 1
+      },
+      "outputs": {
+        "copper_ingot": 10
+      },
+      "power_kw": 90,
+      "machine": "refinery"
+    },
+    "refine_iron": {
+      "name": "Refine Iron",
+      "time_s": 3.0,
+      "inputs": {
+        "iron_ore": 10,
+        "carbon": 1
+      },
+      "outputs": {
+        "iron_ingot": 10
+      },
+      "power_kw": 90,
+      "machine": "refinery"
+    },
+    "electro_nickel": {
+      "name": "Electro Nickel",
+      "time_s": 2.5,
+      "inputs": {
+        "nickel_ingot": 4,
+        "acid": 1
+      },
+      "outputs": {
+        "nickel_ingot": 6
+      },
+      "power_kw": 100,
+      "machine": "electrorefinery"
+    },
+    "electro_copper": {
+      "name": "Electro Copper",
+      "time_s": 2.5,
+      "inputs": {
+        "copper_ingot": 4,
+        "acid": 1
+      },
+      "outputs": {
+        "copper_ingot": 6
+      },
+      "power_kw": 100,
+      "machine": "electrorefinery"
+    },
+    "electro_wafer": {
+      "name": "Electro Wafer",
+      "time_s": 2.5,
+      "inputs": {
+        "silicon_wafer": 4,
+        "acid": 1
+      },
+      "outputs": {
+        "silicon_wafer": 6
+      },
+      "power_kw": 100,
+      "machine": "electrorefinery"
+    },
+    "alloy_stainless": {
+      "name": "Stainless Plate",
+      "time_s": 4.0,
+      "inputs": {
+        "steel": 6,
+        "nickel_ingot": 2,
+        "carbon": 1
+      },
+      "outputs": {
+        "plate": 8
+      },
+      "power_kw": 120,
+      "machine": "alloy_forge"
+    },
+    "alloy_duralumin": {
+      "name": "Duralumin Sheet",
+      "time_s": 4.0,
+      "inputs": {
+        "aluminum_ingot": 6,
+        "copper_ingot": 2
+      },
+      "outputs": {
+        "sheet": 8
+      },
+      "power_kw": 120,
+      "machine": "alloy_forge"
+    },
+    "alloy_marine": {
+      "name": "Marine Plate",
+      "time_s": 4.0,
+      "inputs": {
+        "steel": 4,
+        "aluminum_ingot": 2,
+        "nickel_ingot": 2
+      },
+      "outputs": {
+        "plate": 6
+      },
+      "power_kw": 120,
+      "machine": "alloy_forge"
+    },
+    "alloy_super": {
+      "name": "Superalloy Plate",
+      "time_s": 5.0,
+      "inputs": {
+        "steel": 4,
+        "nickel_ingot": 3,
+        "carbon": 2
+      },
+      "outputs": {
+        "plate": 10
+      },
+      "power_kw": 120,
+      "machine": "alloy_forge"
+    },
+    "fire_brick": {
+      "name": "Fire Brick",
+      "time_s": 2.5,
+      "inputs": {
+        "regolith": 8,
+        "water": 1
+      },
+      "outputs": {
+        "regolith_brick": 4
+      },
+      "power_kw": 60,
+      "machine": "ceramic_kiln"
+    },
+    "ceramic_plate": {
+      "name": "Ceramic Plate",
+      "time_s": 3.0,
+      "inputs": {
+        "regolith": 6,
+        "carbon": 2
+      },
+      "outputs": {
+        "plate": 3
+      },
+      "power_kw": 60,
+      "machine": "ceramic_kiln"
+    },
+    "ceramic_insulator": {
+      "name": "Ceramic Insulator",
+      "time_s": 2.5,
+      "inputs": {
+        "regolith": 4,
+        "polymer": 2
+      },
+      "outputs": {
+        "regolith_brick": 3
+      },
+      "power_kw": 60,
+      "machine": "ceramic_kiln"
+    },
+    "blow_glass": {
+      "name": "Blow Glass",
+      "time_s": 2.0,
+      "inputs": {
+        "quartz": 6,
+        "carbon": 1
+      },
+      "outputs": {
+        "glass": 8
+      },
+      "power_kw": 60,
+      "machine": "glassblower"
+    },
+    "fiberglass": {
+      "name": "Fiberglass Sheet",
+      "time_s": 3.0,
+      "inputs": {
+        "glass": 4,
+        "polymer": 2
+      },
+      "outputs": {
+        "sheet": 3
+      },
+      "power_kw": 60,
+      "machine": "glassblower"
+    },
+    "lens_polish": {
+      "name": "Polished Lens",
+      "time_s": 2.5,
+      "inputs": {
+        "glass": 4,
+        "silicon_wafer": 1
+      },
+      "outputs": {
+        "glass": 6
+      },
+      "power_kw": 60,
+      "machine": "glassblower"
+    },
+    "draw_copper_wire": {
+      "name": "Draw Copper Wire",
+      "time_s": 2.0,
+      "inputs": {
+        "copper_ingot": 8
+      },
+      "outputs": {
+        "copper_wire": 10
+      },
+      "power_kw": 55,
+      "machine": "wire_drawer"
+    },
+    "draw_aluminum_wire": {
+      "name": "Draw Aluminum Wire",
+      "time_s": 2.0,
+      "inputs": {
+        "aluminum_ingot": 6
+      },
+      "outputs": {
+        "copper_wire": 6
+      },
+      "power_kw": 55,
+      "machine": "wire_drawer"
+    },
+    "draw_fine_wire": {
+      "name": "Draw Fine Wire",
+      "time_s": 2.0,
+      "inputs": {
+        "copper_ingot": 4,
+        "nickel_ingot": 1
+      },
+      "outputs": {
+        "copper_wire": 6
+      },
+      "power_kw": 55,
+      "machine": "wire_drawer"
+    },
+    "etch_circuit": {
+      "name": "Etch Circuit",
+      "time_s": 3.0,
+      "inputs": {
+        "copper_wire": 8,
+        "silicon_wafer": 4,
+        "acid": 1
+      },
+      "outputs": {
+        "circuit": 6
+      },
+      "power_kw": 90,
+      "machine": "circuit_etcher"
+    },
+    "etch_control": {
+      "name": "Etch Control",
+      "time_s": 3.5,
+      "inputs": {
+        "circuit": 4,
+        "sensor": 1,
+        "steel": 2
+      },
+      "outputs": {
+        "control_unit": 2
+      },
+      "power_kw": 90,
+      "machine": "circuit_etcher"
+    },
+    "etch_computer": {
+      "name": "Etch Computer",
+      "time_s": 4.0,
+      "inputs": {
+        "circuit": 6,
+        "sensor": 2,
+        "servo": 1
+      },
+      "outputs": {
+        "computer": 1
+      },
+      "power_kw": 90,
+      "machine": "circuit_etcher"
+    },
+    "fabricate_control": {
+      "name": "Fabricate Control",
+      "time_s": 3.5,
+      "inputs": {
+        "circuit": 6,
+        "steel": 3
+      },
+      "outputs": {
+        "control_unit": 3
+      },
+      "power_kw": 110,
+      "machine": "control_fabricator"
+    },
+    "fabricate_computer": {
+      "name": "Fabricate Computer",
+      "time_s": 4.0,
+      "inputs": {
+        "circuit": 8,
+        "sensor": 2
+      },
+      "outputs": {
+        "computer": 2
+      },
+      "power_kw": 110,
+      "machine": "control_fabricator"
+    },
+    "fabricate_ai": {
+      "name": "Fabricate AI Core",
+      "time_s": 5.5,
+      "inputs": {
+        "computer": 2,
+        "control_unit": 2,
+        "sensor": 2
+      },
+      "outputs": {
+        "ai_core": 1
+      },
+      "power_kw": 110,
+      "machine": "control_fabricator"
+    },
+    "assemble_nav": {
+      "name": "Assemble Nav Computer",
+      "time_s": 5.0,
+      "inputs": {
+        "drone_brain": 1,
+        "sensor": 2,
+        "circuit": 2
+      },
+      "outputs": {
+        "nav_computer": 1
+      },
+      "power_kw": 130,
+      "machine": "drone_assembler"
+    },
+    "build_thruster": {
+      "name": "Build Thruster",
+      "time_s": 4.0,
+      "inputs": {
+        "pipe": 2,
+        "motor": 2,
+        "tank": 1
+      },
+      "outputs": {
+        "thruster": 1
+      },
+      "power_kw": 180,
+      "machine": "shipyard"
+    },
+    "build_ship_engine": {
+      "name": "Build Ship Engine",
+      "time_s": 6.0,
+      "inputs": {
+        "reactor_core": 1,
+        "motor": 3,
+        "tank": 2
+      },
+      "outputs": {
+        "ship_engine": 1
+      },
+      "power_kw": 180,
+      "machine": "shipyard"
+    },
+    "build_ship_frame": {
+      "name": "Build Ship Frame",
+      "time_s": 5.0,
+      "inputs": {
+        "plate": 6,
+        "sheet": 4,
+        "motor": 2
+      },
+      "outputs": {
+        "drone_frame": 2
+      },
+      "power_kw": 180,
+      "machine": "shipyard"
+    },
+    "assemble_hab2": {
+      "name": "Assemble Hab Panels",
+      "time_s": 4.0,
+      "inputs": {
+        "hab_panel": 2,
+        "plate": 2,
+        "polymer": 2
+      },
+      "outputs": {
+        "hab_panel": 4
+      },
+      "power_kw": 160,
+      "machine": "station_assembler"
+    },
+    "assemble_medbay2": {
+      "name": "Assemble Medbay",
+      "time_s": 5.0,
+      "inputs": {
+        "medbay_module": 1,
+        "tank": 2,
+        "computer": 1
+      },
+      "outputs": {
+        "medbay_module": 2
+      },
+      "power_kw": 160,
+      "machine": "station_assembler"
+    },
+    "assemble_lab": {
+      "name": "Assemble Research Lab",
+      "time_s": 6.0,
+      "inputs": {
+        "research_data": 2,
+        "computer": 2,
+        "sensor": 2
+      },
+      "outputs": {
+        "research_data": 4
+      },
+      "power_kw": 160,
+      "machine": "station_assembler"
+    },
+    "make_oxygen": {
+      "name": "Generate Oxygen",
+      "time_s": 2.5,
+      "inputs": {
+        "water": 6,
+        "acid": 1
+      },
+      "outputs": {
+        "oxygen": 6
+      },
+      "power_kw": 100,
+      "machine": "life_support_assembler"
+    },
+    "make_water": {
+      "name": "Melt Water",
+      "time_s": 2.0,
+      "inputs": {
+        "ice": 8
+      },
+      "outputs": {
+        "water": 6
+      },
+      "power_kw": 100,
+      "machine": "life_support_assembler"
+    },
+    "make_tank": {
+      "name": "Assemble Tank",
+      "time_s": 4.0,
+      "inputs": {
+        "tank": 1,
+        "oxygen": 4,
+        "water": 2
+      },
+      "outputs": {
+        "tank": 2
+      },
+      "power_kw": 100,
+      "machine": "life_support_assembler"
+    },
+    "research_basic": {
+      "name": "Basic Research",
+      "time_s": 4.0,
+      "inputs": {
+        "circuit": 2,
+        "sensor": 2,
+        "glass": 2
+      },
+      "outputs": {
+        "research_data": 1
+      },
+      "power_kw": 150,
+      "machine": "research_lab"
+    },
+    "research_advanced": {
+      "name": "Advanced Research",
+      "time_s": 5.0,
+      "inputs": {
+        "research_data": 2,
+        "computer": 1,
+        "ai_core": 1
+      },
+      "outputs": {
+        "science_pack": 1
+      },
+      "power_kw": 150,
+      "machine": "research_lab"
+    },
+    "research_pack": {
+      "name": "Science Pack",
+      "time_s": 5.5,
+      "inputs": {
+        "science_pack": 2,
+        "computer": 2,
+        "circuit": 4
+      },
+      "outputs": {
+        "science_pack": 3
+      },
+      "power_kw": 150,
+      "machine": "research_lab"
+    },
+    "quantum_core": {
+      "name": "Quantum Core",
+      "time_s": 7.0,
+      "inputs": {
+        "ai_core": 2,
+        "silicon_wafer": 6,
+        "glass": 4
+      },
+      "outputs": {
+        "quantum_processor": 1
+      },
+      "power_kw": 240,
+      "machine": "quantum_lab"
+    },
+    "antimatter_cell2": {
+      "name": "Antimatter Cell",
+      "time_s": 8.0,
+      "inputs": {
+        "fusion_core": 1,
+        "quantum_processor": 1,
+        "tank": 2
+      },
+      "outputs": {
+        "antimatter_cell": 1
+      },
+      "power_kw": 240,
+      "machine": "quantum_lab"
+    },
+    "fusion_core2": {
+      "name": "Fusion Core",
+      "time_s": 7.5,
+      "inputs": {
+        "reactor_core": 2,
+        "ai_core": 1,
+        "battery": 4
+      },
+      "outputs": {
+        "fusion_core": 1
+      },
+      "power_kw": 240,
+      "machine": "quantum_lab"
+    },
+    "solar_array2": {
+      "name": "Solar Array",
+      "time_s": 5.0,
+      "inputs": {
+        "solar_cell": 4,
+        "sheet": 2,
+        "copper_wire": 4
+      },
+      "outputs": {
+        "solar_array": 1
+      },
+      "power_kw": 120,
+      "machine": "solar_foundry"
+    },
+    "solar_cell2": {
+      "name": "Solar Cell",
+      "time_s": 4.0,
+      "inputs": {
+        "silicon_wafer": 2,
+        "glass": 2,
+        "copper_wire": 2
+      },
+      "outputs": {
+        "solar_cell": 2
+      },
+      "power_kw": 120,
+      "machine": "solar_foundry"
+    },
+    "radiator2": {
+      "name": "Radiator Panel",
+      "time_s": 4.0,
+      "inputs": {
+        "aluminum_ingot": 2,
+        "pipe": 2,
+        "sheet": 2
+      },
+      "outputs": {
+        "radiator_panel": 1
+      },
+      "power_kw": 120,
+      "machine": "solar_foundry"
+    },
+    "reactor_core2": {
+      "name": "Reactor Core",
+      "time_s": 6.0,
+      "inputs": {
+        "ai_core": 1,
+        "battery": 4,
+        "heat_pipe": 2
+      },
+      "outputs": {
+        "reactor_core": 1
+      },
+      "power_kw": 220,
+      "machine": "reactor_foundry"
+    },
+    "fusion_core3": {
+      "name": "Fusion Core",
+      "time_s": 7.0,
+      "inputs": {
+        "reactor_core": 1,
+        "ai_core": 1,
+        "battery": 4
+      },
+      "outputs": {
+        "fusion_core": 1
+      },
+      "power_kw": 220,
+      "machine": "reactor_foundry"
+    },
+    "heat_pipe2": {
+      "name": "Heat Pipe",
+      "time_s": 3.0,
+      "inputs": {
+        "pipe": 3,
+        "water": 1
+      },
+      "outputs": {
+        "heat_pipe": 2
+      },
+      "power_kw": 220,
+      "machine": "reactor_foundry"
+    },
+    "turret2": {
+      "name": "Defense Turret",
+      "time_s": 6.0,
+      "inputs": {
+        "motor": 2,
+        "sensor": 2,
+        "plate": 4
+      },
+      "outputs": {
+        "defense_turret": 1
+      },
+      "power_kw": 180,
+      "machine": "turret_foundry"
+    },
+    "shield2": {
+      "name": "Shield Emitter",
+      "time_s": 6.0,
+      "inputs": {
+        "battery": 2,
+        "heat_pipe": 2,
+        "circuit": 3
+      },
+      "outputs": {
+        "shield_emitter": 1
+      },
+      "power_kw": 180,
+      "machine": "turret_foundry"
+    },
+    "point_defense": {
+      "name": "Point Defense",
+      "time_s": 6.5,
+      "inputs": {
+        "defense_turret": 1,
+        "sensor": 2,
+        "computer": 1
+      },
+      "outputs": {
+        "defense_turret": 2
+      },
+      "power_kw": 180,
+      "machine": "turret_foundry"
+    },
+    "comms2": {
+      "name": "Comms Array",
+      "time_s": 5.0,
+      "inputs": {
+        "sensor": 2,
+        "copper_wire": 6,
+        "circuit": 2
+      },
+      "outputs": {
+        "comms_array": 1
+      },
+      "power_kw": 160,
+      "machine": "comms_foundry"
+    },
+    "nav2": {
+      "name": "Nav Computer",
+      "time_s": 5.0,
+      "inputs": {
+        "computer": 2,
+        "sensor": 2,
+        "circuit": 3
+      },
+      "outputs": {
+        "nav_computer": 1
+      },
+      "power_kw": 160,
+      "machine": "comms_foundry"
+    },
+    "sensor_pack": {
+      "name": "Sensor Pack",
+      "time_s": 3.5,
+      "inputs": {
+        "glass": 2,
+        "circuit": 2,
+        "copper_wire": 2
+      },
+      "outputs": {
+        "sensor": 2
+      },
+      "power_kw": 160,
+      "machine": "comms_foundry"
     }
   }
 }

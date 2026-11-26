@@ -72,6 +72,8 @@ const MATERIAL_KEYS := {
     "fusion_core": Materials.FUSION_CORE,
     "quantum_processor": Materials.QUANTUM_PROCESSOR,
     "antimatter_cell": Materials.ANTIMATTER_CELL,
+    "research_data": Materials.RESEARCH_DATA,
+    "science_pack": Materials.SCIENCE_PACK,
 }
 
 var recipes: Dictionary = {}

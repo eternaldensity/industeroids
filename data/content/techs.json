@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "techs": {
+    "starter": {
+      "name": "Charter Starter",
+      "description": "Furnace, rig, belt, storage, generator, fabricator, crusher, arc furnace, assembler, sinter press, wire mill, circuit and control assemblers.",
+      "cost": {},
+      "prereqs": [],
+      "unlocks": ["furnace","mining_rig","belt","storage","generator","fabricator","crusher","arc_furnace","assembler","sinter_press","wire_mill","circuit_assembler","control_assembler"],
+      "auto": true
+    },
+    "metallurgy": {
+      "name": "Metallurgy",
+      "description": "Refineries, electrorefineries, alloy forge and foundry.",
+      "cost": {"research_data": 2},
+      "prereqs": [],
+      "unlocks": ["refinery","electrorefinery","alloy_forge","foundry"]
+    },
+    "ceramics": {
+      "name": "Ceramics & Glass",
+      "description": "Ceramic kiln and glassblower.",
+      "cost": {"research_data": 2},
+      "prereqs": [],
+      "unlocks": ["ceramic_kiln","glassblower"]
+    },
+    "wiring": {
+      "name": "Wiring & Control",
+      "description": "Wire drawer, circuit etcher and control fabricator.",
+      "cost": {"research_data": 3},
+      "prereqs": ["metallurgy"],
+      "unlocks": ["wire_drawer","circuit_etcher","control_fabricator"]
+    },
+    "automation": {
+      "name": "Automation",
+      "description": "Sorter, magnetic separator, centrifuge, chemical reactor and crystal grower.",
+      "cost": {"research_data": 4},
+      "prereqs": ["metallurgy"],
+      "unlocks": ["sorter","magnetic_separator","centrifuge","chemical_reactor","crystal_grower"]
+    },
+    "drone": {
+      "name": "Drone Systems",
+      "description": "Drone docks and assembly bays.",
+      "cost": {"science_pack": 3},
+      "prereqs": ["wiring","automation"],
+      "unlocks": ["drone_dock","assembly_bay","drone_assembler"]
+    },
+    "nav": {
+      "name": "Navigation & Comms",
+      "description": "Nav and comms assemblers and foundry.",
+      "cost": {"science_pack": 3},
+      "prereqs": ["drone"],
+      "unlocks": ["nav_assembler","comms_assembler","comms_foundry"]
+    },
+    "defense": {
+      "name": "Defense",
+      "description": "Shield and turret assembly.",
+      "cost": {"science_pack": 4},
+      "prereqs": ["nav"],
+      "unlocks": ["shield_assembler","turret_assembler","turret_foundry"]
+    },
+    "habitation": {
+      "name": "Habitation",
+      "description": "Hab panels, medbay and life support.",
+      "cost": {"science_pack": 4},
+      "prereqs": ["drone"],
+      "unlocks": ["hab_assembler","medbay_assembler","station_assembler","life_support_assembler"]
+    },
+    "energy": {
+      "name": "Energy Systems",
+      "description": "Solar arrays, reactor and fusion assembly.",
+      "cost": {"science_pack": 6},
+      "prereqs": ["wiring"],
+      "unlocks": ["solar_foundry","solar_array_assembler","reactor_foundry","fusion_assembler","reactor_assembler"]
+    },
+    "quantum": {
+      "name": "Quantum Systems",
+      "description": "Quantum lab and antimatter assembly.",
+      "cost": {"science_pack": 8},
+      "prereqs": ["energy","nav"],
+      "unlocks": ["quantum_lab","quantum_assembler","antimatter_assembler"]
+    },
+    "shipyard": {
+      "name": "Shipyard",
+      "description": "Ship and thruster assembly.",
+      "cost": {"science_pack": 6},
+      "prereqs": ["drone","energy"],
+      "unlocks": ["shipyard","ship_engine_assembler","thruster_assembler"]
+    }
+  }
+}

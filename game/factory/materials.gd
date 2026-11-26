@@ -69,6 +69,8 @@ const SOLAR_ARRAY: int = 60
 const FUSION_CORE: int = 61
 const QUANTUM_PROCESSOR: int = 62
 const ANTIMATTER_CELL: int = 63
+const RESEARCH_DATA: int = 64
+const SCIENCE_PACK: int = 65
 
 const NAMES := {
     AIR: "air",
@@ -135,6 +137,8 @@ const NAMES := {
     FUSION_CORE: "fusion core",
     QUANTUM_PROCESSOR: "quantum processor",
     ANTIMATTER_CELL: "antimatter cell",
+    RESEARCH_DATA: "research data",
+    SCIENCE_PACK: "science pack",
 }
 
 const COLORS := {
@@ -201,6 +205,8 @@ const COLORS := {
     FUSION_CORE: Color(0.95, 0.60, 0.20),
     QUANTUM_PROCESSOR: Color(0.65, 0.30, 0.90),
     ANTIMATTER_CELL: Color(0.90, 0.25, 0.75),
+    RESEARCH_DATA: Color(0.30, 0.80, 0.90),
+    SCIENCE_PACK: Color(0.80, 0.90, 0.35),
 }
 
 const DESCRIPTIONS := {
@@ -267,6 +273,8 @@ const DESCRIPTIONS := {
     FUSION_CORE: "Fusion core. High-energy ship and station power.",
     QUANTUM_PROCESSOR: "Quantum processor. Exotic computation.",
     ANTIMATTER_CELL: "Antimatter cell. The densest power source.",
+    RESEARCH_DATA: "Research data. Advances the tech tree.",
+    SCIENCE_PACK: "Science pack. Unlocks advanced technologies.",
 }
 
 # Terminal sell price per unit. Ore is deliberately not sellable raw: the
@@ -325,6 +333,8 @@ const SELL_PRICE := {
     FUSION_CORE: 900,
     QUANTUM_PROCESSOR: 760,
     ANTIMATTER_CELL: 1200,
+    RESEARCH_DATA: 150,
+    SCIENCE_PACK: 320,
 }
 
 static func name_of(mat: int) -> String:

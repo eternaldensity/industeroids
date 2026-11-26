@@ -9,6 +9,9 @@ const Materials = preload("res://game/factory/materials.gd")
 const MachineRegistry = preload("res://game/factory/machine_registry.gd")
 const InventoryPanelScript = preload("res://game/ui/inventory_panel.gd")
 const TerminalPanelScript = preload("res://game/ui/terminal_panel.gd")
+const TechPanelScript = preload("res://game/ui/tech_panel.gd")
+const ClaimBoardPanelScript = preload("res://game/ui/claim_board_panel.gd")
+const CoopPanelScript = preload("res://game/ui/coop_panel.gd")
 const VFX = preload("res://game/world/vfx.gd")
 
 const WALK_SPEED: float = 3.6
@@ -107,6 +110,10 @@ var terminal_contract_button: Button
 var terminal_forge_button: Button
 var inventory_panel: InventoryPanelScript
 var terminal_panel: TerminalPanelScript
+var tech_panel: TechPanelScript
+var claim_board_panel: ClaimBoardPanelScript
+var coop_panel: CoopPanelScript
+var tech_open: bool = false
 var inventory_open: bool = false
 var terminal_sell_rows: Dictionary = {}
 var claim_board_ui: PanelContainer
@@ -230,10 +237,14 @@ func _ready() -> void:
     _create_hologram()
     terminal_panel = TerminalPanelScript.new(self)
     terminal_panel.setup()
+    tech_panel = TechPanelScript.new(self)
+    tech_panel.setup()
     inventory_panel = InventoryPanelScript.new(self)
     inventory_panel.setup()
-    _create_claim_board_ui()
-    _create_coop_ui()
+    claim_board_panel = ClaimBoardPanelScript.new(self)
+    claim_board_panel.setup()
+    coop_panel = CoopPanelScript.new(self)
+    coop_panel.setup()
     welcome_panel = $HUD/WelcomePanel if has_node("HUD/WelcomePanel") else null
     if welcome_panel != null:
         welcome_panel.visible = true
@@ -373,7 +384,7 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var ui_open := inventory_open or terminal_open or claim_open or coop_open or welcome_open
+    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or welcome_open
     var input_dir := Vector2.ZERO
     if not ui_open:
         input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -465,14 +476,14 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open or welcome_open:
+    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open:
         interact_panel.visible = false
         return
     if build_mode:
         var cost: int = MACHINE_COSTS.get(selected_machine, 0)
         var affordable := credits >= cost
         var suffix := "" if affordable else "  ·  need %d more cr" % (cost - credits)
-        var pages := int(ceil(float(MACHINE_ORDER.size()) / BUILD_PAGE_SIZE))
+        var pages := int(ceil(float(_buildable_machines().size()) / BUILD_PAGE_SIZE))
         interact_label.text = "BUILD %s (%d cr)  ·  TAB page %d/%d  ·  1-9/0 select  ·  LMB place  ·  R rotate  ·  %d cr%s" % [
             selected_machine.to_upper(), cost, build_page + 1, pages, credits, suffix]
         interact_label.modulate = Color(0.6, 0.95, 0.7) if affordable else Color(1.0, 0.6, 0.45)
@@ -536,6 +547,10 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.keycode == KEY_M:
             _toggle_claim_board()
             return
+        if tech_open:
+            if event.keycode == KEY_ESCAPE or event.keycode == KEY_J:
+                _toggle_tech_panel()
+            return
         if claim_open:
             if event.keycode == KEY_ESCAPE:
                 _close_claim_board()
@@ -568,10 +583,12 @@ func _unhandled_input(event: InputEvent) -> void:
                 hologram_rotation = fmod(hologram_rotation + 90.0, 360.0)
                 return
             if event.keycode == KEY_TAB:
-                var pages := int(ceil(float(MACHINE_ORDER.size()) / BUILD_PAGE_SIZE))
-                build_page = (build_page + 1) % pages
+                var buildable := _buildable_machines()
+                var pages := int(ceil(float(buildable.size()) / BUILD_PAGE_SIZE))
+                build_page = (build_page + 1) % maxi(pages, 1)
                 machine_index = build_page * BUILD_PAGE_SIZE
-                selected_machine = MACHINE_ORDER[machine_index]
+                if machine_index < buildable.size():
+                    selected_machine = buildable[machine_index]
                 _update_hologram_size()
                 return
             var slot := -1
@@ -579,10 +596,11 @@ func _unhandled_input(event: InputEvent) -> void:
                 slot = event.keycode - KEY_1
             elif event.keycode == KEY_0:
                 slot = 9
+            var buildable := _buildable_machines()
             var idx := build_page * BUILD_PAGE_SIZE + slot if slot >= 0 else -1
-            if idx >= 0 and idx < MACHINE_ORDER.size():
+            if idx >= 0 and idx < buildable.size():
                 machine_index = idx
-                selected_machine = MACHINE_ORDER[idx]
+                selected_machine = buildable[idx]
                 _update_hologram_size()
                 return
         if event.keycode == KEY_F5:
@@ -618,6 +636,9 @@ func _unhandled_input(event: InputEvent) -> void:
         # T: open the trade/upgrade terminal if near one
         if event.keycode == KEY_T:
             _try_terminal()
+            return
+        if event.keycode == KEY_J:
+            _toggle_tech_panel()
             return
         # X: dismantle the aimed machine for a 50% refund
         if event.keycode == KEY_X:
@@ -782,7 +803,7 @@ func _place_machine() -> void:
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or asteroid == null:
+    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
         if audio != null:
@@ -964,184 +985,15 @@ func _claim_manager() -> Node:
 func _network() -> Node:
     return get_node_or_null("/root/NetworkManager")
 
-func _create_claim_board_ui() -> void:
-    var cm := _claim_manager()
-    if cm == null:
-        return
-    var canvas := CanvasLayer.new()
-    canvas.layer = 13
-    add_child(canvas)
-    var root := Control.new()
-    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    canvas.add_child(root)
-
-    claim_board_ui = PanelContainer.new()
-    claim_board_ui.anchor_left = 0.5
-    claim_board_ui.anchor_top = 0.5
-    claim_board_ui.anchor_right = 0.5
-    claim_board_ui.anchor_bottom = 0.5
-    claim_board_ui.offset_left = -400.0
-    claim_board_ui.offset_top = -270.0
-    claim_board_ui.offset_right = 400.0
-    claim_board_ui.offset_bottom = 270.0
-    var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.025, 0.04, 0.06, 0.985)
-    style.border_width_left = 2
-    style.border_width_top = 2
-    style.border_width_right = 2
-    style.border_width_bottom = 2
-    style.border_color = Color(0.85, 0.65, 0.25, 0.9)
-    style.corner_radius_top_left = 10
-    style.corner_radius_top_right = 10
-    style.corner_radius_bottom_left = 10
-    style.corner_radius_bottom_right = 10
-    style.content_margin_left = 20
-    style.content_margin_top = 16
-    style.content_margin_right = 20
-    style.content_margin_bottom = 16
-    claim_board_ui.add_theme_stylebox_override("panel", style)
-    root.add_child(claim_board_ui)
-
-    var vb := VBoxContainer.new()
-    vb.add_theme_constant_override("separation", 10)
-    claim_board_ui.add_child(vb)
-
-    var head := HBoxContainer.new()
-    vb.add_child(head)
-    var title := Label.new()
-    title.text = "BELT CLAIM BOARD"
-    title.add_theme_font_size_override("font_size", 22)
-    title.add_theme_color_override("font_color", Color(0.95, 0.78, 0.35))
-    head.add_child(title)
-    var spacer := Control.new()
-    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    head.add_child(spacer)
-    claim_credits_label = Label.new()
-    claim_credits_label.add_theme_font_size_override("font_size", 16)
-    claim_credits_label.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
-    head.add_child(claim_credits_label)
-
-    var subtitle := Label.new()
-    subtitle.text = "Persistent claims: voxel edits, machines, and your return point survive travel."
-    subtitle.add_theme_font_size_override("font_size", 12)
-    subtitle.add_theme_color_override("font_color", Color(0.55, 0.65, 0.75))
-    vb.add_child(subtitle)
-
-    for id in cm.get_order():
-        var row := PanelContainer.new()
-        var row_style := StyleBoxFlat.new()
-        row_style.bg_color = Color(0.05, 0.075, 0.105, 0.92)
-        row_style.border_width_left = 1
-        row_style.border_width_top = 1
-        row_style.border_width_right = 1
-        row_style.border_width_bottom = 1
-        row_style.border_color = Color(0.35, 0.45, 0.55, 0.5)
-        row_style.corner_radius_top_left = 6
-        row_style.corner_radius_top_right = 6
-        row_style.corner_radius_bottom_left = 6
-        row_style.corner_radius_bottom_right = 6
-        row_style.content_margin_left = 12
-        row_style.content_margin_top = 8
-        row_style.content_margin_right = 12
-        row_style.content_margin_bottom = 8
-        row.add_theme_stylebox_override("panel", row_style)
-        var hb := HBoxContainer.new()
-        hb.add_theme_constant_override("separation", 12)
-        row.add_child(hb)
-        var info := VBoxContainer.new()
-        info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        info.add_theme_constant_override("separation", 2)
-        hb.add_child(info)
-        var name_label := Label.new()
-        name_label.add_theme_font_size_override("font_size", 17)
-        name_label.add_theme_color_override("font_color", Color(0.85, 0.92, 1.0))
-        info.add_child(name_label)
-        var tag_label := Label.new()
-        tag_label.add_theme_font_size_override("font_size", 12)
-        tag_label.add_theme_color_override("font_color", Color(0.6, 0.75, 0.85))
-        info.add_child(tag_label)
-        var desc_label := Label.new()
-        desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        desc_label.add_theme_font_size_override("font_size", 12)
-        desc_label.add_theme_color_override("font_color", Color(0.55, 0.62, 0.7))
-        info.add_child(desc_label)
-        var status_label := Label.new()
-        status_label.add_theme_font_size_override("font_size", 12)
-        status_label.add_theme_color_override("font_color", Color(0.9, 0.78, 0.45))
-        info.add_child(status_label)
-        var action := Button.new()
-        action.custom_minimum_size = Vector2(150, 36)
-        action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-        action.pressed.connect(_on_claim_action.bind(id))
-        hb.add_child(action)
-        vb.add_child(row)
-        claim_rows[id] = {
-            "name": name_label,
-            "tag": tag_label,
-            "desc": desc_label,
-            "status": status_label,
-            "action": action,
-            "row": row,
-        }
-
-    var foot := Label.new()
-    foot.text = "M / Esc close  ·  Unlock a license, then travel. Each claim keeps its own rock, machines, and return point."
-    foot.add_theme_font_size_override("font_size", 12)
-    foot.add_theme_color_override("font_color", Color(0.5, 0.6, 0.68))
-    vb.add_child(foot)
-    claim_board_ui.visible = false
-    _refresh_claim_board()
-
-func _refresh_claim_board() -> void:
-    if claim_board_ui == null:
-        return
-    var cm := _claim_manager()
-    if cm == null:
-        return
-    claim_credits_label.text = "Credits: %d" % credits
-    for id in cm.get_order():
-        var row: Dictionary = claim_rows.get(id, {})
-        if row.is_empty():
-            continue
-        var info: Dictionary = cm.get_claim_info(id)
-        var def: Dictionary = info["def"]
-        var name_label: Label = row["name"]
-        name_label.text = str(def.get("name", id))
-        var tag_label: Label = row["tag"]
-        tag_label.text = "%s  ·  %s" % [def.get("sector", "?"), def.get("tag", "")]
-        var desc_label: Label = row["desc"]
-        desc_label.text = str(def.get("description", ""))
-        var status := ""
-        if info["current"]:
-            status = "CURRENT CLAIM"
-        elif info["visited"]:
-            status = "VISITED  ·  return point saved"
-        else:
-            status = "UNVISITED"
-        var comp: Dictionary = info["composition"]
-        if info["visited"] or info["current"]:
-            var iron := float(comp.get(2, comp.get("2", 0.0)))
-            var ice := float(comp.get(3, comp.get("3", 0.0)))
-            var copper := float(comp.get(11, comp.get("11", 0.0)))
-            var silicon := float(comp.get(12, comp.get("12", 0.0)))
-            status += "  ·  Fe %.1f%%  Ice %.1f%%  Cu %.1f%%  Si %.1f%%  ·  %.0f t" % [iron, ice, copper, silicon, info["mass_t"]]
-        if not info["unlocked"]:
-            status += "  ·  LICENSE LOCKED"
-        var status_label: Label = row["status"]
-        status_label.text = status
-        var action: Button = row["action"]
-        if info["current"]:
-            action.text = "CURRENT"
-            action.disabled = true
-        elif not info["unlocked"]:
-            action.text = "Unlock %d cr" % int(def.get("unlock_cost", 0))
-            action.disabled = false
-        else:
-            action.text = "Travel"
-            action.disabled = false
-        var row_panel: PanelContainer = row["row"]
-        row_panel.modulate = Color(1, 1, 1, 1) if info["unlocked"] or info["current"] else Color(0.7, 0.72, 0.75, 0.75)
+func _buildable_machines() -> Array:
+    var tt := get_node_or_null("/root/TechTree")
+    if tt == null:
+        return MACHINE_ORDER
+    var out := []
+    for m in MACHINE_ORDER:
+        if tt.is_machine_unlocked(m):
+            out.append(m)
+    return out
 
 func _toggle_claim_board() -> void:
     if claim_open:
@@ -1197,121 +1049,6 @@ func _on_claim_action(id: String) -> void:
         _close_claim_board()
     else:
         _flash("Cannot travel to %s" % id)
-
-func _create_coop_ui() -> void:
-    var canvas := CanvasLayer.new()
-    canvas.layer = 14
-    add_child(canvas)
-    var root := Control.new()
-    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    canvas.add_child(root)
-
-    coop_ui = PanelContainer.new()
-    coop_ui.anchor_left = 0.5
-    coop_ui.anchor_top = 0.5
-    coop_ui.anchor_right = 0.5
-    coop_ui.anchor_bottom = 0.5
-    coop_ui.offset_left = -290.0
-    coop_ui.offset_top = -170.0
-    coop_ui.offset_right = 290.0
-    coop_ui.offset_bottom = 170.0
-    var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.025, 0.04, 0.06, 0.985)
-    style.border_width_left = 2
-    style.border_width_top = 2
-    style.border_width_right = 2
-    style.border_width_bottom = 2
-    style.border_color = Color(0.35, 0.75, 0.95, 0.9)
-    style.corner_radius_top_left = 10
-    style.corner_radius_top_right = 10
-    style.corner_radius_bottom_left = 10
-    style.corner_radius_bottom_right = 10
-    style.content_margin_left = 18
-    style.content_margin_top = 14
-    style.content_margin_right = 18
-    style.content_margin_bottom = 14
-    coop_ui.add_theme_stylebox_override("panel", style)
-    root.add_child(coop_ui)
-
-    var vb := VBoxContainer.new()
-    vb.add_theme_constant_override("separation", 10)
-    coop_ui.add_child(vb)
-    var title := Label.new()
-    title.text = "CO-OP SESSION"
-    title.add_theme_font_size_override("font_size", 22)
-    title.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0))
-    vb.add_child(title)
-    coop_status_label = Label.new()
-    coop_status_label.add_theme_font_size_override("font_size", 15)
-    coop_status_label.add_theme_color_override("font_color", Color(0.9, 0.85, 0.55))
-    vb.add_child(coop_status_label)
-    var info := Label.new()
-    info.text = "Host a session or join a LAN/loopback host. World edits and machines are host-authoritative; players keep their own cargo and credits."
-    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    info.add_theme_font_size_override("font_size", 12)
-    info.add_theme_color_override("font_color", Color(0.55, 0.65, 0.75))
-    vb.add_child(info)
-    var ip_row := HBoxContainer.new()
-    ip_row.add_theme_constant_override("separation", 8)
-    vb.add_child(ip_row)
-    var ip_label := Label.new()
-    ip_label.text = "Host IP"
-    ip_label.custom_minimum_size = Vector2(70, 0)
-    ip_row.add_child(ip_label)
-    coop_ip = LineEdit.new()
-    coop_ip.text = "127.0.0.1"
-    coop_ip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    ip_row.add_child(coop_ip)
-    var port_label := Label.new()
-    port_label.text = "7777"
-    port_label.add_theme_color_override("font_color", Color(0.6, 0.7, 0.8))
-    ip_row.add_child(port_label)
-
-    var buttons := HBoxContainer.new()
-    buttons.add_theme_constant_override("separation", 8)
-    vb.add_child(buttons)
-    coop_host_button = Button.new()
-    coop_host_button.text = "Host"
-    coop_host_button.custom_minimum_size = Vector2(100, 34)
-    coop_host_button.pressed.connect(_on_host_pressed)
-    buttons.add_child(coop_host_button)
-    coop_join_button = Button.new()
-    coop_join_button.text = "Join"
-    coop_join_button.custom_minimum_size = Vector2(100, 34)
-    coop_join_button.pressed.connect(_on_join_pressed)
-    buttons.add_child(coop_join_button)
-    coop_leave_button = Button.new()
-    coop_leave_button.text = "Leave"
-    coop_leave_button.custom_minimum_size = Vector2(100, 34)
-    coop_leave_button.pressed.connect(_on_leave_pressed)
-    buttons.add_child(coop_leave_button)
-    var close := Button.new()
-    close.text = "Close (C)"
-    close.custom_minimum_size = Vector2(100, 34)
-    close.pressed.connect(_close_coop_panel)
-    buttons.add_child(close)
-    var foot := Label.new()
-    foot.text = "Remote players are shown as colored prospectors. Press C / Esc to close."
-    foot.add_theme_font_size_override("font_size", 12)
-    foot.add_theme_color_override("font_color", Color(0.5, 0.6, 0.68))
-    vb.add_child(foot)
-    coop_ui.visible = false
-    _refresh_coop_panel()
-
-func _refresh_coop_panel() -> void:
-    if coop_ui == null:
-        return
-    var net := _network()
-    if net == null:
-        coop_status_label.text = "Network manager unavailable"
-        return
-    coop_status_label.text = net.status
-    var online: bool = net.is_online()
-    coop_host_button.disabled = online
-    coop_join_button.disabled = online
-    coop_leave_button.disabled = not online
-    coop_ip.editable = not online
 
 func _toggle_coop_panel() -> void:
     if coop_open:
@@ -1378,6 +1115,19 @@ func _refresh_inventory() -> void:
     if inventory_panel != null:
         inventory_panel._refresh_inventory()
 
+func _toggle_tech_panel() -> void:
+    if tech_panel == null:
+        return
+    tech_open = not tech_open
+    if tech_open:
+        if inventory_panel != null:
+            inventory_panel._close_inventory()
+        if terminal_panel != null:
+            terminal_panel._close_terminal()
+        tech_panel.show_panel()
+    else:
+        tech_panel.close()
+
 func _toggle_inventory() -> void:
     if inventory_panel != null:
         inventory_panel._toggle_inventory()
@@ -1424,6 +1174,14 @@ func _try_terminal() -> void:
             _refresh_terminal()
             return
     _flash("No terminal nearby")
+
+func _refresh_claim_board() -> void:
+    if claim_board_panel != null:
+        claim_board_panel.refresh()
+
+func _refresh_coop_panel() -> void:
+    if coop_panel != null:
+        coop_panel.refresh()
 
 func _refresh_terminal() -> void:
     if terminal_info == null:

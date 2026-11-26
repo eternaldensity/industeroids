@@ -5,7 +5,7 @@
 
 ## Materials
 
-- 18 → **63 materials**.
+- 18 → **65 materials**.
 - New ores: nickel ore (18), bauxite (19), quartz (20), carbon (21); each has a voxel vein pass, Rust/GDScript color, and claim thresholds.
 - New processed tiers: nickel/aluminum ingots, glass, carbon powder, polymer, water, oxygen, acid.
 - New components: plate, pipe, rod, sheet, gear, bearing, motor, battery.
@@ -13,7 +13,7 @@
 
 ## Machines
 
-- 13 → **57 machine types**.
+- 13 → **75 machine types**.
 - New processor machines: Glass Kiln, Polymerizer, Electrolyzer, Leach Unit, Plate Roller, Pipe Drawer, Rod Mill, Sheet Roller, Gear Cutter, Bearing Press, Motor/Battery/Sensor/Servo/Computer Assemblers, Radiator/Solar Assemblers, Heat Pipe Press, Tank Fabricator, Drill/Mining/Fabricator Head Fabricators, Thruster/Ship Engine Assemblers, AI Core/Reactor Assemblers.
 - All use the shared `processor.gd` data pipeline and the canonical `MachineRegistry` tables.
 

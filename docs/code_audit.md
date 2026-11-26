@@ -106,6 +106,8 @@ Recommended splits, in order:
 - Remaining: ~98 recipes and additional machine types toward the 120-recipe/50-machine Alpha target; needs dedicated content design.
 
 ### Gap 2 — Host migration (partial)
+- Added UDP broadcast/listen discovery so non-backup clients auto-rejoin the migrated host.
+- Fixed audio_manager freed-instance errors during claim despawn.
 - Host periodically sends a full session snapshot to the designated backup client (lowest peer id).
 - Backup client auto-hosts with the snapshot on host disconnect, loading claim state and crew state.
 - Migrated host prints its address for manual rejoin by other clients.

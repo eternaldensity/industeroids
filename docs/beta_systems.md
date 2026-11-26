@@ -9,6 +9,10 @@
 - `J` opens the Research panel; research consumes cargo and persists through save/load.
 - Research is single-player/offline for now; co-op uses the host's tech state in the session snapshot.
 
+## Achievements UI
+
+- `K` opens the achievement list (14 entries, unlocked marked).
+
 ## Achievements
 
 - `data/content/achievements.json` defines 13 achievements (ore, sale, contracts, builders, bank, drill, cargo, claims).
@@ -32,7 +36,7 @@
 - Machines: **75** (Beta target reached).
 - Recipes: **245** (target 245).
 - Sectors: 7.
-- Contracts: 5.
+- Contracts: 7 (Charter, Cold Forge, Electronics, Alloy, Systems, Research, Energy).
 
 ## Verified
 

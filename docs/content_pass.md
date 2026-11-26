@@ -25,7 +25,7 @@
 
 ## Contracts
 
-- 3 → **5 contracts**: added **Alloy** (4 nickel + 4 aluminum + 4 plate → 1600 cr) and **Systems** (2 computers + 2 sensors + 2 servos → 2400 cr) after Electronics.
+- 3 → **7 contracts**: added **Alloy** (4 nickel + 4 aluminum + 4 plate → 1600 cr) and **Systems** (2 computers + 2 sensors + 2 servos → 2400 cr) after Electronics, plus **Research** (2 data + 2 science → 3200 cr) and **Energy** (2 solar arrays + 2 fusion cores → 4000 cr).
 - Tutorial extended to 12 steps.
 
 ## Sectors

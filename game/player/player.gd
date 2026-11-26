@@ -12,6 +12,7 @@ const TerminalPanelScript = preload("res://game/ui/terminal_panel.gd")
 const TechPanelScript = preload("res://game/ui/tech_panel.gd")
 const ClaimBoardPanelScript = preload("res://game/ui/claim_board_panel.gd")
 const CoopPanelScript = preload("res://game/ui/coop_panel.gd")
+const AchievementsPanelScript = preload("res://game/ui/achievements_panel.gd")
 const VFX = preload("res://game/world/vfx.gd")
 
 const WALK_SPEED: float = 3.6
@@ -82,6 +83,12 @@ const SYSTEMS_COMPUTER_TARGET: int = 2
 const SYSTEMS_SENSOR_TARGET: int = 2
 const SYSTEMS_SERVO_TARGET: int = 2
 const SYSTEMS_REWARD: int = 2400
+const RESEARCH_DATA_TARGET: int = 2
+const RESEARCH_SCIENCE_TARGET: int = 2
+const RESEARCH_REWARD: int = 3200
+const ENERGY_SOLAR_TARGET: int = 2
+const ENERGY_FUSION_TARGET: int = 2
+const ENERGY_REWARD: int = 4000
 const VOXEL_VOLUME: float = 1.0
 const CHARGE_BLAST: float = 4.0
 const CHARGE_COST: int = 10
@@ -113,6 +120,8 @@ var terminal_panel: TerminalPanelScript
 var tech_panel: TechPanelScript
 var claim_board_panel: ClaimBoardPanelScript
 var coop_panel: CoopPanelScript
+var achievements_panel: AchievementsPanelScript
+var achievements_open: bool = false
 var tech_open: bool = false
 var inventory_open: bool = false
 var terminal_sell_rows: Dictionary = {}
@@ -135,12 +144,16 @@ var electronics_label: Label
 var terminal_electronics_button: Button
 var terminal_alloy_button: Button
 var terminal_systems_button: Button
+var terminal_research_button: Button
+var terminal_energy_button: Button
 var contract_delivered: int = 0
 var contract_complete: bool = false
 var forge_complete: bool = false
 var electronics_complete: bool = false
 var alloy_complete: bool = false
 var systems_complete: bool = false
+var research_complete: bool = false
+var energy_complete: bool = false
 var ores_deposited: int = 0
 var terminal_open: bool = false
 var scan_strength: float = 0.0
@@ -245,6 +258,8 @@ func _ready() -> void:
     claim_board_panel.setup()
     coop_panel = CoopPanelScript.new(self)
     coop_panel.setup()
+    achievements_panel = AchievementsPanelScript.new(self)
+    achievements_panel.setup()
     welcome_panel = $HUD/WelcomePanel if has_node("HUD/WelcomePanel") else null
     if welcome_panel != null:
         welcome_panel.visible = true
@@ -384,7 +399,7 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or welcome_open
+    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or achievements_open or welcome_open
     var input_dir := Vector2.ZERO
     if not ui_open:
         input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -476,7 +491,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open:
+    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open:
         interact_panel.visible = false
         return
     if build_mode:
@@ -550,6 +565,10 @@ func _unhandled_input(event: InputEvent) -> void:
         if tech_open:
             if event.keycode == KEY_ESCAPE or event.keycode == KEY_J:
                 _toggle_tech_panel()
+            return
+        if achievements_open:
+            if event.keycode == KEY_ESCAPE or event.keycode == KEY_K:
+                _toggle_achievements_panel()
             return
         if claim_open:
             if event.keycode == KEY_ESCAPE:
@@ -639,6 +658,9 @@ func _unhandled_input(event: InputEvent) -> void:
             return
         if event.keycode == KEY_J:
             _toggle_tech_panel()
+            return
+        if event.keycode == KEY_K:
+            _toggle_achievements_panel()
             return
         # X: dismantle the aimed machine for a 50% refund
         if event.keycode == KEY_X:
@@ -803,7 +825,7 @@ func _place_machine() -> void:
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or asteroid == null:
+    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
         if audio != null:
@@ -1115,6 +1137,17 @@ func _refresh_inventory() -> void:
     if inventory_panel != null:
         inventory_panel._refresh_inventory()
 
+func _toggle_achievements_panel() -> void:
+    if achievements_panel == null:
+        return
+    achievements_open = not achievements_open
+    if achievements_open:
+        if tech_panel != null:
+            tech_panel.close()
+        achievements_panel.show_panel()
+    else:
+        achievements_panel.close()
+
 func _toggle_tech_panel() -> void:
     if tech_panel == null:
         return
@@ -1275,6 +1308,34 @@ func _refresh_terminal() -> void:
                 mini(sen, SYSTEMS_SENSOR_TARGET), SYSTEMS_SENSOR_TARGET,
                 mini(srv, SYSTEMS_SERVO_TARGET), SYSTEMS_SERVO_TARGET, SYSTEMS_REWARD]
             terminal_systems_button.disabled = cpu < SYSTEMS_COMPUTER_TARGET or sen < SYSTEMS_SENSOR_TARGET or srv < SYSTEMS_SERVO_TARGET
+    if terminal_research_button != null:
+        if not systems_complete:
+            terminal_research_button.text = "Research contract  (locked — finish Systems)"
+            terminal_research_button.disabled = true
+        elif research_complete:
+            terminal_research_button.text = "Research complete  (+%d cr paid)" % RESEARCH_REWARD
+            terminal_research_button.disabled = true
+        else:
+            var rd: int = int(cargo.get(Materials.RESEARCH_DATA, 0))
+            var sp: int = int(cargo.get(Materials.SCIENCE_PACK, 0))
+            terminal_research_button.text = "Research: %d/%d data · %d/%d science  (+%d cr)" % [
+                mini(rd, RESEARCH_DATA_TARGET), RESEARCH_DATA_TARGET,
+                mini(sp, RESEARCH_SCIENCE_TARGET), RESEARCH_SCIENCE_TARGET, RESEARCH_REWARD]
+            terminal_research_button.disabled = rd < RESEARCH_DATA_TARGET or sp < RESEARCH_SCIENCE_TARGET
+    if terminal_energy_button != null:
+        if not research_complete:
+            terminal_energy_button.text = "Energy contract  (locked — finish Research)"
+            terminal_energy_button.disabled = true
+        elif energy_complete:
+            terminal_energy_button.text = "Energy complete  (+%d cr paid)" % ENERGY_REWARD
+            terminal_energy_button.disabled = true
+        else:
+            var sa: int = int(cargo.get(Materials.SOLAR_ARRAY, 0))
+            var fc: int = int(cargo.get(Materials.FUSION_CORE, 0))
+            terminal_energy_button.text = "Energy: %d/%d solar arrays · %d/%d fusion cores  (+%d cr)" % [
+                mini(sa, ENERGY_SOLAR_TARGET), ENERGY_SOLAR_TARGET,
+                mini(fc, ENERGY_FUSION_TARGET), ENERGY_FUSION_TARGET, ENERGY_REWARD]
+            terminal_energy_button.disabled = sa < ENERGY_SOLAR_TARGET or fc < ENERGY_FUSION_TARGET
 
 func _on_deliver_forge_contract() -> void:
     if not contract_complete:
@@ -1442,6 +1503,75 @@ func _consume_systems() -> void:
         if cargo[mat] <= 0:
             cargo.erase(mat)
         cargo_units -= qty
+
+func _on_deliver_research_contract() -> void:
+    if not systems_complete:
+        _flash("Finish the Systems contract first")
+        return
+    if research_complete:
+        _flash("Research contract already complete")
+        return
+    var rd: int = int(cargo.get(Materials.RESEARCH_DATA, 0))
+    var sp: int = int(cargo.get(Materials.SCIENCE_PACK, 0))
+    if rd < RESEARCH_DATA_TARGET or sp < RESEARCH_SCIENCE_TARGET:
+        _flash("Need %d research data + %d science packs" % [RESEARCH_DATA_TARGET, RESEARCH_SCIENCE_TARGET])
+        return
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_research_delivery(cargo.duplicate(), cargo_units)
+        _consume_two(Materials.RESEARCH_DATA, RESEARCH_DATA_TARGET, Materials.SCIENCE_PACK, RESEARCH_SCIENCE_TARGET)
+        _update_cargo_label()
+        _flash("Delivered research to crew contract")
+        return
+    _consume_two(Materials.RESEARCH_DATA, RESEARCH_DATA_TARGET, Materials.SCIENCE_PACK, RESEARCH_SCIENCE_TARGET)
+    research_complete = true
+    credits += RESEARCH_REWARD
+    credits_earned += RESEARCH_REWARD
+    if audio != null:
+        audio.play_success()
+    _update_cargo_label()
+    _update_progression_hud()
+    _refresh_terminal()
+    _flash("RESEARCH CONTRACT COMPLETE  +%d cr" % RESEARCH_REWARD)
+
+func _on_deliver_energy_contract() -> void:
+    if not research_complete:
+        _flash("Finish the Research contract first")
+        return
+    if energy_complete:
+        _flash("Energy contract already complete")
+        return
+    var sa: int = int(cargo.get(Materials.SOLAR_ARRAY, 0))
+    var fc: int = int(cargo.get(Materials.FUSION_CORE, 0))
+    if sa < ENERGY_SOLAR_TARGET or fc < ENERGY_FUSION_TARGET:
+        _flash("Need %d solar arrays + %d fusion cores" % [ENERGY_SOLAR_TARGET, ENERGY_FUSION_TARGET])
+        return
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_energy_delivery(cargo.duplicate(), cargo_units)
+        _consume_two(Materials.SOLAR_ARRAY, ENERGY_SOLAR_TARGET, Materials.FUSION_CORE, ENERGY_FUSION_TARGET)
+        _update_cargo_label()
+        _flash("Delivered energy systems to crew contract")
+        return
+    _consume_two(Materials.SOLAR_ARRAY, ENERGY_SOLAR_TARGET, Materials.FUSION_CORE, ENERGY_FUSION_TARGET)
+    energy_complete = true
+    credits += ENERGY_REWARD
+    credits_earned += ENERGY_REWARD
+    if audio != null:
+        audio.play_success()
+    _update_cargo_label()
+    _update_progression_hud()
+    _refresh_terminal()
+    _flash("ENERGY CONTRACT COMPLETE  +%d cr" % ENERGY_REWARD)
+
+func _consume_two(mat_a: int, qty_a: int, mat_b: int, qty_b: int) -> void:
+    cargo[mat_a] = int(cargo.get(mat_a, 0)) - qty_a
+    if cargo[mat_a] <= 0:
+        cargo.erase(mat_a)
+    cargo[mat_b] = int(cargo.get(mat_b, 0)) - qty_b
+    if cargo[mat_b] <= 0:
+        cargo.erase(mat_b)
+    cargo_units -= qty_a + qty_b
 
 func _sell_units(mat: int, amount: int) -> void:
     var have: int = int(cargo.get(mat, 0))

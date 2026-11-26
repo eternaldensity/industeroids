@@ -2,7 +2,7 @@ extends "res://game/factory/processor.gd"
 
 func _ready() -> void:
     machine_type = "electrorefinery"
-    recipe_ids = ["electro_nickel", "electro_copper", "electro_wafer"]
+    recipe_ids = ["electro_nickel", "electro_copper", "electro_wafer", "electro_iron", "electro_gold"]
     power_kw = 100.0
     accent_color = Color(0.35, 0.55, 0.85)
     body_size = Vector3(2.0, 2.0, 2.0)

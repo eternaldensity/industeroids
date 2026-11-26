@@ -375,7 +375,7 @@ Budget: GPU particles + CPU debris caps; all camera shake/bob strictly respects 
 - **Shared machines:** net-id registry; host broadcasts placement/removal and serialized state at 4 Hz; clients freeze machine/belt simulation while connected. Client B-placement, X-dismantle, and E deposit/collect are host requests.
 - **A3.2:** host-authoritative shared pickups (spawn/collect) and charge beacons (placement/detonation); belt item positions replicate at 4 Hz for client visuals.
 - **Crew progression (A3.3):** shared host-owned crew bank and charter/Cold Forge state; individual cargo, tools, and suit.
-- **Remaining limits after hardening:** the host cargo mirror bootstraps from the client’s first snapshot and movement is client-reported; full server-side inventory/movement, interest management at sector scale, and host migration remain. Claim licenses/travel and F5/F9 are disabled online. Automatic reconnect/resume is implemented.
+- **Remaining limits after hardening:** the host cargo mirror bootstraps from the client’s first snapshot and movement is client-reported; full server-side inventory/movement and interest management at sector scale remain; host migration snapshot/backup is implemented. Claim licenses/travel and F5/F9 are disabled online. Automatic reconnect/resume is implemented.
 
 ### 10.0.1 A3.3 — Crew economy & client visuals
 - **Shared crew bank:** host-owned balance; client machine placement/removal is cost/range validated and paid/refunded from the crew balance; wallet changes sync.

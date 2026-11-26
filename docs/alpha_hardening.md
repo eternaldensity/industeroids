@@ -91,7 +91,7 @@ Host-side checks added:
 
 - Full host-authoritative movement and inventory generation (first cargo snapshot and transform updates are still client-supplied).
 - Interest management at sector scale (machine-state filtering and a 4-client/50-machine soak are implemented and verified).
-- Host migration and save transfer (automatic reconnect/resume is implemented; migrating host authority is not).
+- Host migration: backup client auto-hosts with session snapshot on host disconnect; manual rejoin for other clients. Save transfer follows reconnect.
 - Permissions/anti-cheat telemetry and richer rejection feedback.
 - Content sweep toward 3 sectors / 50 machines / 120 recipes for the Alpha gate.
 

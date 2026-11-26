@@ -105,6 +105,12 @@ Recommended splits, in order:
 - Expanded data-driven recipes from 7 to 22 (bulk/alternate recipes for crusher, arc furnace, sinter press, wire mill, circuit/control assemblers).
 - Remaining: ~98 recipes and additional machine types toward the 120-recipe/50-machine Alpha target; needs dedicated content design.
 
+### Gap 2 — Host migration (partial)
+- Host periodically sends a full session snapshot to the designated backup client (lowest peer id).
+- Backup client auto-hosts with the snapshot on host disconnect, loading claim state and crew state.
+- Migrated host prints its address for manual rejoin by other clients.
+- Limitation: non-backup clients must manually rejoin the migrated host; auto-rejoin to the new address is not yet implemented.
+
 ### R4 — Interest management and soak (done)
 - Machine state broadcasts already filtered to a 120 m per-peer radius; added `INTEREST_RADIUS_M` constant and periodic `NETSTAT` logging (peers, calls, states, avg states/call).
 - Added `tests/godot/test_soak_host.gd` + `test_soak_client.gd` and `tools/soak_smoke.py` running 1 host + 4 clients with 50 machines.

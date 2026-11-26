@@ -124,6 +124,10 @@ func host_game(p: int = DEFAULT_PORT) -> bool:
     multiplayer.multiplayer_peer = peer
     mode = "host"
     peer_id = 1
+    _am_backup = false
+    _last_session_snapshot = {}
+    _backup_peer_id = 0
+    _migration_last_ms = 0
     _set_status("Hosting on port %d" % port)
     _manual_disconnect = false
     _last_crew_sig.clear()
@@ -154,6 +158,8 @@ func disconnect_network() -> void:
     _manual_disconnect = true
     _reconnect_ip = ""
     _reconnect_attempts = 0
+    _am_backup = false
+    _last_session_snapshot = {}
     _reset_session()
     _set_status("Offline")
     players_changed.emit(0)
@@ -174,6 +180,7 @@ func _reset_session(clear_peer: bool = true) -> void:
     validation.peer_rate.clear()
     _last_crew_sig.clear()
     _connect_deadline_ms = 0
+    _am_backup = false
     mode = "offline"
     if clear_peer:
         multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -209,8 +216,19 @@ func _on_server_disconnected() -> void:
     var mp := multiplayer.multiplayer_peer
     if mp != null and mp.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
         return  # stale signal from a peer we already replaced
+    var was_backup := _am_backup
+    var snap := _last_session_snapshot.duplicate(true)
     _reset_session(false)
-    if _manual_disconnect or _last_join_ip.is_empty():
+    if _manual_disconnect:
+        _set_status("Host disconnected")
+        return
+    if was_backup and not snap.is_empty():
+        # Become the new host
+        _am_backup = false
+        _last_session_snapshot = {}
+        call_deferred("_migrate_to_host", snap)
+        return
+    if _last_join_ip.is_empty():
         _set_status("Host disconnected")
         return
     _reconnect_ip = _last_join_ip
@@ -299,6 +317,20 @@ func _peer_joined(id: int) -> void:
     _refresh_players_signal()
 
 @rpc("authority", "reliable")
+func _backup_designated() -> void:
+    _am_backup = true
+    print("MIGRATE: this client is the backup host")
+
+@rpc("authority", "reliable")
+func _backup_revoked() -> void:
+    _am_backup = false
+
+@rpc("authority", "reliable")
+func _session_snapshot(snap: Dictionary) -> void:
+    _last_session_snapshot = snap.duplicate(true)
+
+
+@rpc("authority", "reliable")
 func _peer_left(id: int) -> void:
     _remove_remote(id)
     _refresh_players_signal()
@@ -348,6 +380,57 @@ func _make_join_snapshot(host_player: Node) -> Dictionary:
         "claims": {cm.current_id: state},
     }
 
+func _update_backup_designation() -> void:
+    if not is_host():
+        return
+    var candidates := multiplayer.get_peers()
+    var new_backup := 0
+    for id in candidates:
+        if new_backup == 0 or id < new_backup:
+            new_backup = id
+    if new_backup == _backup_peer_id:
+        return
+    # Revoke old backup
+    if _backup_peer_id > 0 and multiplayer.get_peers().has(_backup_peer_id):
+        rpc_id(_backup_peer_id, "_backup_revoked")
+    _backup_peer_id = new_backup
+    if new_backup > 0:
+        rpc_id(new_backup, "_backup_designated")
+
+func _migrate_to_host(snap: Dictionary) -> void:
+    # Find a local IP for the migrated host
+    var local_ip := "127.0.0.1"
+    for ip in IP.get_local_addresses():
+        if ip != "127.0.0.1" and not ip.begins_with("fe80") and not ip.contains(":"):
+            local_ip = ip
+            break
+    # Load snapshot into ClaimManager
+    var cm := get_node_or_null("/root/ClaimManager")
+    if cm != null and snap.has("claims"):
+        cm.load_save_state(snap, local_player())
+    # Apply crew state
+    var crew: Dictionary = snap.get("crew", {})
+    var p := local_player()
+    if p != null and not crew.is_empty():
+        p.credits = int(crew.get("credits", p.credits))
+        p.credits_earned = int(crew.get("earned", p.credits_earned))
+        p.charges = int(crew.get("charges", p.charges))
+        p.drill_level = int(crew.get("drill_level", p.drill_level))
+        p.drill_power = float(crew.get("drill_power", p.drill_power))
+        p.drill_range = float(crew.get("drill_range", p.drill_range))
+        p.contract_delivered = int(crew.get("delivered", p.contract_delivered))
+        p.contract_complete = bool(crew.get("complete", p.contract_complete))
+        p.forge_complete = bool(crew.get("forge", p.forge_complete))
+        p.electronics_complete = bool(crew.get("electronics", p.electronics_complete))
+        p._update_progression_hud()
+    # Start hosting
+    if host_game(port):
+        print("MIGRATED_HOST ip=%s port=%d — other clients: join %s:%d" % [local_ip, port, local_ip, port])
+    else:
+        # Try default port
+        if host_game(DEFAULT_PORT):
+            print("MIGRATED_HOST ip=%s port=%d — other clients: join %s:%d" % [local_ip, DEFAULT_PORT, local_ip, DEFAULT_PORT])
+
 func _service_reconnect(delta: float) -> void:
     if _manual_disconnect or _reconnect_ip.is_empty():
         return
@@ -395,6 +478,26 @@ func _process(delta: float) -> void:
         if _state_timer >= 0.25:
             _state_timer = 0.0
             _broadcast_machine_states()
+        _update_backup_designation()
+        if _am_backup == false and _backup_peer_id == peer_id:
+            pass
+        # Send session snapshot to backup every 10 s
+        if _backup_peer_id > 0 and multiplayer.get_peers().has(_backup_peer_id):
+            var now_ms := Time.get_ticks_msec()
+            if _migration_last_ms == 0 or now_ms - _migration_last_ms >= 10000:
+                _migration_last_ms = now_ms
+                var snap := _make_join_snapshot(local_player())
+                # Include crew state in snapshot
+                var p := local_player()
+                if p != null:
+                    snap["crew"] = {
+                        "credits": p.credits, "earned": p.credits_earned,
+                        "charges": p.charges, "drill_level": p.drill_level,
+                        "drill_power": p.drill_power, "drill_range": p.drill_range,
+                        "delivered": p.contract_delivered, "complete": p.contract_complete,
+                        "forge": p.forge_complete, "electronics": p.electronics_complete,
+                    }
+                rpc_id(_backup_peer_id, "_session_snapshot", snap)
         if multiplayer.get_peers().size() > 0:
             var now_ms := Time.get_ticks_msec()
             if _net_stats_last_ms == 0:
@@ -407,6 +510,9 @@ func _process(delta: float) -> void:
                 _net_stats_calls = 0
                 _net_stats_states = 0
                 _net_stats_last_ms = now_ms
+            if _rejection_counts.size() > 0 and now_ms - _telemetry_last_ms >= 30000:
+                _telemetry_last_ms = now_ms
+                print("TELEMETRY rejections=%s" % str(_rejection_counts))
     _crew_timer += delta
     if _crew_timer >= 0.20:
         _crew_timer = 0.0
@@ -534,6 +640,8 @@ func _client_edits(edits: Array, client_pos: Vector3, batch_id: int) -> void:
         for other in multiplayer.get_peers():
             if other != sender:
                 rpc_id(other, "_remote_edits", valid)
+    if not rejected.is_empty():
+        _log_rejection(sender, "edit", "%d rejected" % rejected.size())
     rpc_id(sender, "_edit_ack", batch_id, rejected)
 
 @rpc("authority", "reliable")
@@ -582,11 +690,21 @@ func _remote_edits(edits: Array) -> void:
 
 # ---- shared crew bank / contracts --------------------------------------
 var validation := CoopValidationScript.new()
+var _rejection_counts: Dictionary = {}
+var _telemetry_last_ms: int = 0
 var _peer_last_pos: Dictionary = {}
 var _peer_last_time: Dictionary = {}
 var _net_stats_calls: int = 0
+var _last_session_snapshot: Dictionary = {}
+var _am_backup: bool = false
+var _backup_peer_id: int = 0
+var _migration_last_ms: int = 0
 var _net_stats_states: int = 0
 var _net_stats_last_ms: int = 0
+
+func _log_rejection(sender: int, action: String, reason: String) -> void:
+    _rejection_counts[action] = int(_rejection_counts.get(action, 0)) + 1
+    print("REJECT peer=%d action=%s reason=%s (total=%d)" % [sender, action, reason, _rejection_counts[action]])
 
 func _peer_position(peer: int, fallback: Vector3) -> Vector3:
     if remotes.has(peer) and is_instance_valid(remotes[peer]):
@@ -659,6 +777,7 @@ func _request_sell(mat: int, amount: int, cargo_before: Dictionary, units_before
     amount = clampi(amount, 0, mini(200, validation.peer_has(peer_cargo, sender, mat)))
     if amount <= 0:
         _send_peer_cargo(sender)
+        _log_rejection(sender, "sell", "no cargo")
         rpc_id(sender, "_crew_notice", "No %s to sell" % Materials.name_of(mat))
         return
     validation.deduct(peer_cargo, peer_cargo_units, sender, mat, amount)
@@ -738,6 +857,7 @@ func _request_charter_delivery(amount: int, cargo_before: Dictionary, units_befo
     amount = clampi(amount, 0, mini(remaining, validation.peer_has(peer_cargo, sender, Materials.BEAM)))
     if amount <= 0:
         _send_peer_cargo(sender)
+        _log_rejection(sender, "charter", "no beams")
         rpc_id(sender, "_crew_notice", "No steel beams to deliver")
         return
     validation.deduct(peer_cargo, peer_cargo_units, sender, Materials.BEAM, amount)
@@ -771,6 +891,7 @@ func _request_forge_delivery(cargo_before: Dictionary, units_before: int) -> voi
     if validation.peer_has(peer_cargo, sender, Materials.FRAME) < p.FORGE_FRAME_TARGET \
             or validation.peer_has(peer_cargo, sender, Materials.BEAM) < p.FORGE_BEAM_TARGET:
         _send_peer_cargo(sender)
+        _log_rejection(sender, "forge", "insufficient cargo")
         rpc_id(sender, "_crew_notice", "Forge rejected: insufficient cargo")
         return
     validation.deduct(peer_cargo, peer_cargo_units, sender, Materials.FRAME, p.FORGE_FRAME_TARGET)
@@ -803,6 +924,7 @@ func _request_electronics_delivery(cargo_before: Dictionary, units_before: int) 
     if validation.peer_has(peer_cargo, sender, Materials.CONTROL_UNIT) < p.ELECTRONICS_CONTROL_TARGET \
             or validation.peer_has(peer_cargo, sender, Materials.CIRCUIT) < p.ELECTRONICS_CIRCUIT_TARGET:
         _send_peer_cargo(sender)
+        _log_rejection(sender, "electronics", "insufficient cargo")
         rpc_id(sender, "_crew_notice", "Electronics rejected: insufficient cargo")
         return
     validation.deduct(peer_cargo, peer_cargo_units, sender, Materials.CONTROL_UNIT, p.ELECTRONICS_CONTROL_TARGET)
@@ -934,11 +1056,13 @@ func _request_pickup_collect(id: int, cargo_before: Dictionary, units_before: in
     if not is_instance_valid(pk) or pk.global_position.distance_to(_peer_position(sender, client_pos)) > 6.0:
         if peer_cargo.has(sender):
             _send_peer_cargo(sender)
+        _log_rejection(sender, "pickup_collect", "range")
         return
     validation.ensure_peer_cargo(peer_cargo, peer_cargo_units, sender, cargo_before, units_before, _cargo_cap())
     var units: int = pk.units
     if int(peer_cargo_units[sender]) + units > _cargo_cap():
         _send_peer_cargo(sender)
+        _log_rejection(sender, "collect", "cargo full")
         rpc_id(sender, "_crew_notice", "Cargo full")
         return
     pickup_map.erase(id)
@@ -999,6 +1123,10 @@ func _request_place_charge(pos: Vector3, client_pos: Vector3) -> void:
         return
     var p := local_player()
     if p == null or p.charges <= 0 or pos.distance_to(_peer_position(sender, client_pos)) > 10.0:
+        if p == null or p.charges <= 0:
+            _log_rejection(sender, "place_charge", "no charges")
+        else:
+            _log_rejection(sender, "place_charge", "range")
         return
     p.charges -= 1
     p._update_progression_hud()
@@ -1150,9 +1278,11 @@ func _request_machine_place(mtype: String, xf: Transform3D, client_pos: Vector3)
     if p == null:
         return
     if p.credits < cost:
+        _log_rejection(sender, "place_machine", "insufficient credits")
         rpc_id(sender, "_crew_notice", "Crew bank needs %d cr for %s" % [cost, mtype])
         return
     if xf.origin.distance_to(_peer_position(sender, client_pos)) > 14.0:
+        _log_rejection(sender, "place_machine", "range")
         rpc_id(sender, "_crew_notice", "Build request out of range")
         return
     p.credits -= cost
@@ -1317,12 +1447,14 @@ func _request_machine_deposit(net_id: int, deposits: Dictionary, cargo_before: D
     for k in deposits:
         if int(deposits[k]) > validation.peer_has(peer_cargo, sender, int(k)):
             _send_peer_cargo(sender)
+            _log_rejection(sender, "deposit", "insufficient cargo")
             rpc_id(sender, "_crew_notice", "Deposit rejected: insufficient cargo")
             return
     if m.has_method("accepts"):
         for k in deposits:
             if not m.accepts(int(k)):
                 _send_peer_cargo(sender)
+                _log_rejection(sender, "deposit", "wrong material")
                 rpc_id(sender, "_crew_notice", "Deposit rejected: wrong material")
                 return
     for k in deposits:
@@ -1351,6 +1483,7 @@ func _request_machine_collect(net_id: int, space: int, cargo_before: Dictionary,
     var capacity := _cargo_cap() - int(peer_cargo_units[sender])
     if capacity <= 0:
         _send_peer_cargo(sender)
+        _log_rejection(sender, "pickup_collect", "cargo full")
         rpc_id(sender, "_crew_notice", "Cargo full")
         return
     var left := clampi(space, 0, capacity)

@@ -188,6 +188,11 @@ func _reset_session(clear_peer: bool = true) -> void:
     validation.peer_rate.clear()
     _last_crew_sig.clear()
     _connect_deadline_ms = 0
+    _peer_last_pos.clear()
+    _peer_last_time.clear()
+    _peer_last_vel.clear()
+    _peer_last_sync_pos.clear()
+    _peer_move_history.clear()
     mode = "offline"
     if clear_peer:
         multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -270,6 +275,11 @@ func _on_peer_disconnected(id: int) -> void:
     peer_cargo.erase(id)
     peer_cargo_units.erase(id)
     validation.peer_rate.erase(id)
+    _peer_last_pos.erase(id)
+    _peer_last_time.erase(id)
+    _peer_last_vel.erase(id)
+    _peer_last_sync_pos.erase(id)
+    _peer_move_history.erase(id)
     if is_host():
         for other in multiplayer.get_peers():
             rpc_id(other, "_peer_left", id)

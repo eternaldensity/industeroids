@@ -1,0 +1,12 @@
+extends "res://game/factory/processor.gd"
+
+func _ready() -> void:
+    machine_type = "foundry"
+    recipe_id = "cast_plate"
+    power_kw = 60.0
+    accent_color = Color(0.55, 0.4, 0.3)
+    body_size = Vector3(2.0, 2.0, 2.0)
+    has_rotor = false
+    rotor_speed = 3.0
+    display_name = "Foundry"
+    super._ready()

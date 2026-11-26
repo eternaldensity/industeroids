@@ -31,14 +31,21 @@ KNOWN_MATERIALS = {
     "bearing", "motor", "battery", "sensor", "servo", "computer",
     "radiator_panel", "solar_cell", "heat_pipe", "tank", "drill_head",
     "mining_head", "fabricator_head", "ship_engine", "thruster",
-    "ai_core", "reactor_core",
+    "ai_core", "reactor_core", "drone_frame", "drone_brain", "nav_computer",
+    "comms_array", "shield_emitter", "defense_turret", "hab_panel",
+    "medbay_module", "solar_array", "fusion_core", "quantum_processor",
+    "antimatter_cell",
 }
 KNOWN_MACHINES = {"crusher", "arc_furnace", "assembler", "sinter_press", "wire_mill", "circuit_assembler", "control_assembler",
     "glass_kiln", "polymerizer", "electrolyzer", "leach_unit", "plate_roller", "pipe_drawer", "rod_mill", "sheet_roller",
     "gear_cutter", "bearing_press", "motor_assembler", "battery_assembler", "sensor_assembler", "servo_assembler",
     "computer_assembler", "radiator_assembler", "solar_assembler", "heat_pipe_press", "tank_fabricator",
     "drill_head_fabricator", "mining_head_fabricator", "fabricator_head_fabricator", "thruster_assembler",
-    "ship_engine_assembler", "ai_core_assembler", "reactor_assembler"}
+    "ship_engine_assembler", "ai_core_assembler", "reactor_assembler",
+    "sorter", "magnetic_separator", "centrifuge", "chemical_reactor", "crystal_grower", "foundry",
+    "drone_dock", "assembly_bay", "nav_assembler", "comms_assembler", "shield_assembler", "turret_assembler",
+    "hab_assembler", "medbay_assembler", "solar_array_assembler", "fusion_assembler", "quantum_assembler",
+    "antimatter_assembler"}
 
 
 def main() -> int:

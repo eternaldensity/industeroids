@@ -60,6 +60,18 @@ const MATERIAL_KEYS := {
     "thruster": Materials.THRUSTER,
     "ai_core": Materials.AI_CORE,
     "reactor_core": Materials.REACTOR_CORE,
+    "drone_frame": Materials.DRONE_FRAME,
+    "drone_brain": Materials.DRONE_BRAIN,
+    "nav_computer": Materials.NAV_COMPUTER,
+    "comms_array": Materials.COMMS_ARRAY,
+    "shield_emitter": Materials.SHIELD_EMITTER,
+    "defense_turret": Materials.DEFENSE_TURRET,
+    "hab_panel": Materials.HAB_PANEL,
+    "medbay_module": Materials.MEDBAY_MODULE,
+    "solar_array": Materials.SOLAR_ARRAY,
+    "fusion_core": Materials.FUSION_CORE,
+    "quantum_processor": Materials.QUANTUM_PROCESSOR,
+    "antimatter_cell": Materials.ANTIMATTER_CELL,
 }
 
 var recipes: Dictionary = {}

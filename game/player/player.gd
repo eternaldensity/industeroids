@@ -44,6 +44,9 @@ const INVENTORY_MATS: Array[int] = [
     Materials.COMPUTER, Materials.RADIATOR_PANEL, Materials.SOLAR_CELL, Materials.HEAT_PIPE, Materials.TANK,
     Materials.DRILL_HEAD, Materials.MINING_HEAD, Materials.FABRICATOR_HEAD, Materials.SHIP_ENGINE, Materials.THRUSTER,
     Materials.AI_CORE, Materials.REACTOR_CORE,
+    Materials.DRONE_FRAME, Materials.DRONE_BRAIN, Materials.NAV_COMPUTER, Materials.COMMS_ARRAY,
+    Materials.SHIELD_EMITTER, Materials.DEFENSE_TURRET, Materials.HAB_PANEL, Materials.MEDBAY_MODULE,
+    Materials.SOLAR_ARRAY, Materials.FUSION_CORE, Materials.QUANTUM_PROCESSOR, Materials.ANTIMATTER_CELL,
     Materials.IRON, Materials.ICE, Materials.COPPER_ORE, Materials.SILICON_ORE, Materials.NICKEL_ORE,
     Materials.BAUXITE, Materials.QUARTZ, Materials.CARBON, Materials.BASALT, Materials.REGOLITH,
 ]
@@ -56,6 +59,9 @@ const SELLABLE_MATS: Array[int] = [
     Materials.COMPUTER, Materials.RADIATOR_PANEL, Materials.SOLAR_CELL, Materials.HEAT_PIPE, Materials.TANK,
     Materials.DRILL_HEAD, Materials.MINING_HEAD, Materials.FABRICATOR_HEAD, Materials.SHIP_ENGINE, Materials.THRUSTER,
     Materials.AI_CORE, Materials.REACTOR_CORE,
+    Materials.DRONE_FRAME, Materials.DRONE_BRAIN, Materials.NAV_COMPUTER, Materials.COMMS_ARRAY,
+    Materials.SHIELD_EMITTER, Materials.DEFENSE_TURRET, Materials.HAB_PANEL, Materials.MEDBAY_MODULE,
+    Materials.SOLAR_ARRAY, Materials.FUSION_CORE, Materials.QUANTUM_PROCESSOR, Materials.ANTIMATTER_CELL,
 ]
 const CONTRACT_TARGET: int = 6
 const CONTRACT_REWARD: int = 400
@@ -65,6 +71,14 @@ const FORGE_REWARD: int = 900
 const ELECTRONICS_CONTROL_TARGET: int = 2
 const ELECTRONICS_CIRCUIT_TARGET: int = 6
 const ELECTRONICS_REWARD: int = 1200
+const ALLOY_NICKEL_TARGET: int = 4
+const ALLOY_ALUMINUM_TARGET: int = 4
+const ALLOY_PLATE_TARGET: int = 4
+const ALLOY_REWARD: int = 1600
+const SYSTEMS_COMPUTER_TARGET: int = 2
+const SYSTEMS_SENSOR_TARGET: int = 2
+const SYSTEMS_SERVO_TARGET: int = 2
+const SYSTEMS_REWARD: int = 2400
 const VOXEL_VOLUME: float = 1.0
 const CHARGE_BLAST: float = 4.0
 const CHARGE_COST: int = 10
@@ -112,10 +126,14 @@ var contract_label: Label
 var forge_label: Label
 var electronics_label: Label
 var terminal_electronics_button: Button
+var terminal_alloy_button: Button
+var terminal_systems_button: Button
 var contract_delivered: int = 0
 var contract_complete: bool = false
 var forge_complete: bool = false
 var electronics_complete: bool = false
+var alloy_complete: bool = false
+var systems_complete: bool = false
 var ores_deposited: int = 0
 var terminal_open: bool = false
 var scan_strength: float = 0.0
@@ -1467,6 +1485,38 @@ func _refresh_terminal() -> void:
                 mini(units, ELECTRONICS_CONTROL_TARGET), ELECTRONICS_CONTROL_TARGET,
                 mini(circuits, ELECTRONICS_CIRCUIT_TARGET), ELECTRONICS_CIRCUIT_TARGET, ELECTRONICS_REWARD]
             terminal_electronics_button.disabled = units < ELECTRONICS_CONTROL_TARGET or circuits < ELECTRONICS_CIRCUIT_TARGET
+    if terminal_alloy_button != null:
+        if not electronics_complete:
+            terminal_alloy_button.text = "Alloy contract  (locked — finish Electronics)"
+            terminal_alloy_button.disabled = true
+        elif alloy_complete:
+            terminal_alloy_button.text = "Alloy complete  (+%d cr paid)" % ALLOY_REWARD
+            terminal_alloy_button.disabled = true
+        else:
+            var ni: int = int(cargo.get(Materials.NICKEL_INGOT, 0))
+            var al: int = int(cargo.get(Materials.ALUMINUM_INGOT, 0))
+            var pl: int = int(cargo.get(Materials.PLATE, 0))
+            terminal_alloy_button.text = "Alloy: %d/%d nickel · %d/%d aluminum · %d/%d plate  (+%d cr)" % [
+                mini(ni, ALLOY_NICKEL_TARGET), ALLOY_NICKEL_TARGET,
+                mini(al, ALLOY_ALUMINUM_TARGET), ALLOY_ALUMINUM_TARGET,
+                mini(pl, ALLOY_PLATE_TARGET), ALLOY_PLATE_TARGET, ALLOY_REWARD]
+            terminal_alloy_button.disabled = ni < ALLOY_NICKEL_TARGET or al < ALLOY_ALUMINUM_TARGET or pl < ALLOY_PLATE_TARGET
+    if terminal_systems_button != null:
+        if not alloy_complete:
+            terminal_systems_button.text = "Systems contract  (locked — finish Alloy)"
+            terminal_systems_button.disabled = true
+        elif systems_complete:
+            terminal_systems_button.text = "Systems complete  (+%d cr paid)" % SYSTEMS_REWARD
+            terminal_systems_button.disabled = true
+        else:
+            var cpu: int = int(cargo.get(Materials.COMPUTER, 0))
+            var sen: int = int(cargo.get(Materials.SENSOR, 0))
+            var srv: int = int(cargo.get(Materials.SERVO, 0))
+            terminal_systems_button.text = "Systems: %d/%d computers · %d/%d sensors · %d/%d servos  (+%d cr)" % [
+                mini(cpu, SYSTEMS_COMPUTER_TARGET), SYSTEMS_COMPUTER_TARGET,
+                mini(sen, SYSTEMS_SENSOR_TARGET), SYSTEMS_SENSOR_TARGET,
+                mini(srv, SYSTEMS_SERVO_TARGET), SYSTEMS_SERVO_TARGET, SYSTEMS_REWARD]
+            terminal_systems_button.disabled = cpu < SYSTEMS_COMPUTER_TARGET or sen < SYSTEMS_SENSOR_TARGET or srv < SYSTEMS_SERVO_TARGET
 
 func _on_deliver_forge_contract() -> void:
     if not contract_complete:
@@ -1551,6 +1601,89 @@ func _on_deliver_electronics_contract() -> void:
     _update_progression_hud()
     _refresh_terminal()
     _flash("ELECTRONICS CONTRACT COMPLETE  +%d cr" % ELECTRONICS_REWARD)
+
+func _on_deliver_alloy_contract() -> void:
+    if not electronics_complete:
+        _flash("Finish the Electronics contract first")
+        return
+    if alloy_complete:
+        _flash("Alloy contract already complete")
+        return
+    var ni: int = int(cargo.get(Materials.NICKEL_INGOT, 0))
+    var al: int = int(cargo.get(Materials.ALUMINUM_INGOT, 0))
+    var pl: int = int(cargo.get(Materials.PLATE, 0))
+    if ni < ALLOY_NICKEL_TARGET or al < ALLOY_ALUMINUM_TARGET or pl < ALLOY_PLATE_TARGET:
+        _flash("Need %d nickel + %d aluminum + %d plate" % [ALLOY_NICKEL_TARGET, ALLOY_ALUMINUM_TARGET, ALLOY_PLATE_TARGET])
+        return
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_alloy_delivery(cargo.duplicate(), cargo_units)
+        _consume_alloy()
+        _update_cargo_label()
+        _flash("Delivered alloy to crew contract")
+        return
+    _consume_alloy()
+    alloy_complete = true
+    credits += ALLOY_REWARD
+    credits_earned += ALLOY_REWARD
+    if audio != null:
+        audio.play_success()
+    _update_cargo_label()
+    _update_progression_hud()
+    _refresh_terminal()
+    _flash("ALLOY CONTRACT COMPLETE  +%d cr" % ALLOY_REWARD)
+
+func _consume_alloy() -> void:
+    cargo[Materials.NICKEL_INGOT] = int(cargo.get(Materials.NICKEL_INGOT, 0)) - ALLOY_NICKEL_TARGET
+    if cargo[Materials.NICKEL_INGOT] <= 0:
+        cargo.erase(Materials.NICKEL_INGOT)
+    cargo[Materials.ALUMINUM_INGOT] = int(cargo.get(Materials.ALUMINUM_INGOT, 0)) - ALLOY_ALUMINUM_TARGET
+    if cargo[Materials.ALUMINUM_INGOT] <= 0:
+        cargo.erase(Materials.ALUMINUM_INGOT)
+    cargo[Materials.PLATE] = int(cargo.get(Materials.PLATE, 0)) - ALLOY_PLATE_TARGET
+    if cargo[Materials.PLATE] <= 0:
+        cargo.erase(Materials.PLATE)
+    cargo_units -= ALLOY_NICKEL_TARGET + ALLOY_ALUMINUM_TARGET + ALLOY_PLATE_TARGET
+
+func _on_deliver_systems_contract() -> void:
+    if not alloy_complete:
+        _flash("Finish the Alloy contract first")
+        return
+    if systems_complete:
+        _flash("Systems contract already complete")
+        return
+    var cpu: int = int(cargo.get(Materials.COMPUTER, 0))
+    var sen: int = int(cargo.get(Materials.SENSOR, 0))
+    var srv: int = int(cargo.get(Materials.SERVO, 0))
+    if cpu < SYSTEMS_COMPUTER_TARGET or sen < SYSTEMS_SENSOR_TARGET or srv < SYSTEMS_SERVO_TARGET:
+        _flash("Need %d computers + %d sensors + %d servos" % [SYSTEMS_COMPUTER_TARGET, SYSTEMS_SENSOR_TARGET, SYSTEMS_SERVO_TARGET])
+        return
+    var net := _network()
+    if net != null and net.is_client():
+        net.request_systems_delivery(cargo.duplicate(), cargo_units)
+        _consume_systems()
+        _update_cargo_label()
+        _flash("Delivered systems to crew contract")
+        return
+    _consume_systems()
+    systems_complete = true
+    credits += SYSTEMS_REWARD
+    credits_earned += SYSTEMS_REWARD
+    if audio != null:
+        audio.play_success()
+    _update_cargo_label()
+    _update_progression_hud()
+    _refresh_terminal()
+    _flash("SYSTEMS CONTRACT COMPLETE  +%d cr" % SYSTEMS_REWARD)
+
+func _consume_systems() -> void:
+    for pair in [[Materials.COMPUTER, SYSTEMS_COMPUTER_TARGET], [Materials.SENSOR, SYSTEMS_SENSOR_TARGET], [Materials.SERVO, SYSTEMS_SERVO_TARGET]]:
+        var mat: int = pair[0]
+        var qty: int = pair[1]
+        cargo[mat] = int(cargo.get(mat, 0)) - qty
+        if cargo[mat] <= 0:
+            cargo.erase(mat)
+        cargo_units -= qty
 
 func _sell_units(mat: int, amount: int) -> void:
     var have: int = int(cargo.get(mat, 0))

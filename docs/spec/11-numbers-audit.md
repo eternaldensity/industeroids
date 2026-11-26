@@ -92,7 +92,7 @@
 | Electronics chain | Furnace Cu/Si; Wire 300/min; Circuits 80/min; Control 15/min | `furnace.gd`, `processor.gd`, `recipes.json` | 7 data recipes |
 | Electronics contract | 2 control units + 6 circuits → 1200 cr | `player.gd` | After Cold Forge |
 | Claim compositions | 7 sectors: Cinder, Rustline, Glass, Storm, Abyssal, Nickel Belt, Carbon Deep | `claims.gd`, `voxel_world.gd` | Fe/Ice/Cu/Si/Ni/Al/Quartz/C % |
-| Recipes | 59 data-driven | `data/content/recipes.json` | content_check.py |
+| Recipes | 77 data-driven | `data/content/recipes.json` | content_check.py |
 | Crew wallet authority | host-owned; requests for buy/upgrade/charge/sell | `network_manager.gd` | Sell clamps 1–200 |
 | Peer cargo authority | clamped snapshots, sell/deposit/collect/jettison/contract validation | `network_manager.gd` | First snapshot is trusted; host updates after |
 | Co-op errors | rejected edit → 3 s ack timeout → client rollback; connect timeout 8 s; 5 reconnect attempts | `network_manager.gd` | Reliable RPC channel |

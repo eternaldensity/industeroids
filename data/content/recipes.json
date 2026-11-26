@@ -773,6 +773,251 @@
       },
       "power_kw": 45,
       "machine": "plate_roller"
+    },
+    "sort_regolith": {
+      "name": "Sorter",
+      "time_s": 2.5,
+      "inputs": {
+        "regolith": 10
+      },
+      "outputs": {
+        "carbon": 2,
+        "quartz": 1
+      },
+      "power_kw": 30,
+      "machine": "sorter"
+    },
+    "separate_iron": {
+      "name": "Magnetic Separator",
+      "time_s": 3.0,
+      "inputs": {
+        "iron_ore": 10
+      },
+      "outputs": {
+        "iron_concentrate": 7,
+        "carbon_powder": 1
+      },
+      "power_kw": 45,
+      "machine": "magnetic_separator"
+    },
+    "centrifuge_ice": {
+      "name": "Centrifuge",
+      "time_s": 3.0,
+      "inputs": {
+        "ice": 10
+      },
+      "outputs": {
+        "water": 6,
+        "oxygen": 2
+      },
+      "power_kw": 55,
+      "machine": "centrifuge"
+    },
+    "synthesize_polymer": {
+      "name": "Chemical Reactor",
+      "time_s": 3.5,
+      "inputs": {
+        "carbon_powder": 4,
+        "water": 2
+      },
+      "outputs": {
+        "polymer": 4
+      },
+      "power_kw": 70,
+      "machine": "chemical_reactor"
+    },
+    "grow_wafer": {
+      "name": "Crystal Grower",
+      "time_s": 4.0,
+      "inputs": {
+        "silicon_ore": 6,
+        "carbon": 1
+      },
+      "outputs": {
+        "silicon_wafer": 4
+      },
+      "power_kw": 75,
+      "machine": "crystal_grower"
+    },
+    "cast_plate": {
+      "name": "Foundry",
+      "time_s": 3.0,
+      "inputs": {
+        "steel": 4
+      },
+      "outputs": {
+        "plate": 4
+      },
+      "power_kw": 60,
+      "machine": "foundry"
+    },
+    "assemble_drone_frame": {
+      "name": "Drone Dock",
+      "time_s": 5.0,
+      "inputs": {
+        "aluminum_ingot": 2,
+        "plate": 2,
+        "motor": 1
+      },
+      "outputs": {
+        "drone_frame": 1
+      },
+      "power_kw": 110,
+      "machine": "drone_dock"
+    },
+    "assemble_drone_brain": {
+      "name": "Assembly Bay",
+      "time_s": 5.0,
+      "inputs": {
+        "computer": 1,
+        "sensor": 2,
+        "circuit": 2
+      },
+      "outputs": {
+        "drone_brain": 1
+      },
+      "power_kw": 120,
+      "machine": "assembly_bay"
+    },
+    "assemble_nav_computer": {
+      "name": "Nav Assembler",
+      "time_s": 5.5,
+      "inputs": {
+        "computer": 2,
+        "sensor": 2,
+        "circuit": 3
+      },
+      "outputs": {
+        "nav_computer": 1
+      },
+      "power_kw": 130,
+      "machine": "nav_assembler"
+    },
+    "assemble_comms": {
+      "name": "Comms Assembler",
+      "time_s": 5.5,
+      "inputs": {
+        "sensor": 2,
+        "copper_wire": 6,
+        "circuit": 2
+      },
+      "outputs": {
+        "comms_array": 1
+      },
+      "power_kw": 130,
+      "machine": "comms_assembler"
+    },
+    "assemble_shield": {
+      "name": "Shield Assembler",
+      "time_s": 6.0,
+      "inputs": {
+        "battery": 2,
+        "heat_pipe": 2,
+        "circuit": 3
+      },
+      "outputs": {
+        "shield_emitter": 1
+      },
+      "power_kw": 150,
+      "machine": "shield_assembler"
+    },
+    "assemble_turret": {
+      "name": "Turret Assembler",
+      "time_s": 6.0,
+      "inputs": {
+        "motor": 2,
+        "sensor": 1,
+        "plate": 4
+      },
+      "outputs": {
+        "defense_turret": 1
+      },
+      "power_kw": 160,
+      "machine": "turret_assembler"
+    },
+    "assemble_hab_panel": {
+      "name": "Hab Assembler",
+      "time_s": 4.0,
+      "inputs": {
+        "aluminum_ingot": 2,
+        "glass": 2,
+        "polymer": 2
+      },
+      "outputs": {
+        "hab_panel": 2
+      },
+      "power_kw": 80,
+      "machine": "hab_assembler"
+    },
+    "assemble_medbay": {
+      "name": "Medbay Assembler",
+      "time_s": 6.0,
+      "inputs": {
+        "sensor": 2,
+        "tank": 1,
+        "computer": 1
+      },
+      "outputs": {
+        "medbay_module": 1
+      },
+      "power_kw": 170,
+      "machine": "medbay_assembler"
+    },
+    "assemble_solar_array": {
+      "name": "Solar Array Assembler",
+      "time_s": 6.0,
+      "inputs": {
+        "solar_cell": 4,
+        "aluminum_ingot": 2,
+        "plate": 1
+      },
+      "outputs": {
+        "solar_array": 1
+      },
+      "power_kw": 150,
+      "machine": "solar_array_assembler"
+    },
+    "assemble_fusion_core": {
+      "name": "Fusion Assembler",
+      "time_s": 7.0,
+      "inputs": {
+        "reactor_core": 1,
+        "ai_core": 1,
+        "battery": 4
+      },
+      "outputs": {
+        "fusion_core": 1
+      },
+      "power_kw": 240,
+      "machine": "fusion_assembler"
+    },
+    "assemble_quantum": {
+      "name": "Quantum Assembler",
+      "time_s": 7.0,
+      "inputs": {
+        "ai_core": 1,
+        "computer": 2,
+        "silicon_wafer": 4
+      },
+      "outputs": {
+        "quantum_processor": 1
+      },
+      "power_kw": 230,
+      "machine": "quantum_assembler"
+    },
+    "assemble_antimatter": {
+      "name": "Antimatter Assembler",
+      "time_s": 8.0,
+      "inputs": {
+        "fusion_core": 1,
+        "quantum_processor": 1,
+        "tank": 2
+      },
+      "outputs": {
+        "antimatter_cell": 1
+      },
+      "power_kw": 280,
+      "machine": "antimatter_assembler"
     }
   }
 }

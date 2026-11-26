@@ -18,6 +18,8 @@ var steps: Array[Dictionary] = [
     {"text": "8. Deliver 6 steel beams at the terminal (T) to complete the charter.", "done": false},
     {"text": "9. Cold Forge: build a Crusher, Arc Furnace, and Assembler. Deliver 4 frames + 6 beams at the terminal.", "done": false},
     {"text": "10. Electronics: build Wire Mill, Circuit Assembler, and Control Assembler. Deliver 2 control units + 6 circuits.", "done": false},
+    {"text": "11. Alloy: smelt nickel and aluminum, roll plates, and deliver 4 nickel + 4 aluminum + 4 plate.", "done": false},
+    {"text": "12. Systems: assemble computers, sensors, and servos, then deliver 2 of each.", "done": false},
 ]
 
 var current_step: int = 0
@@ -84,6 +86,12 @@ func _check_step() -> void:
                 _advance()
         9:
             if player.electronics_complete:
+                _advance()
+        10:
+            if player.alloy_complete:
+                _advance()
+        11:
+            if player.systems_complete:
                 _advance()
 
 func _has_steel() -> bool:

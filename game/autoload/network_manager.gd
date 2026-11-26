@@ -311,7 +311,9 @@ func _hello() -> void:
         host_player.drill_level if host_player != null else 1,
         host_player.drill_power if host_player != null else 1.0,
         host_player.drill_range if host_player != null else 3.5,
-        host_player.credits_earned if host_player != null else 0)
+        host_player.credits_earned if host_player != null else 0,
+        host_player.alloy_complete if host_player != null else false,
+        host_player.systems_complete if host_player != null else false)
     for other in multiplayer.get_peers():
         if other != sender:
             rpc_id(other, "_peer_joined", sender)
@@ -429,6 +431,8 @@ func _try_migrate_host(snap: Dictionary) -> void:
         p.contract_complete = bool(crew.get("complete", p.contract_complete))
         p.forge_complete = bool(crew.get("forge", p.forge_complete))
         p.electronics_complete = bool(crew.get("electronics", p.electronics_complete))
+        p.alloy_complete = bool(crew.get("alloy", p.alloy_complete))
+        p.systems_complete = bool(crew.get("systems", p.systems_complete))
         p._update_progression_hud()
     if host_game(port):
         _start_migrate_broadcast(local_ip, port)
@@ -585,6 +589,7 @@ func _process(delta: float) -> void:
                     "drill_power": p.drill_power, "drill_range": p.drill_range,
                     "delivered": p.contract_delivered, "complete": p.contract_complete,
                     "forge": p.forge_complete, "electronics": p.electronics_complete,
+                    "alloy": p.alloy_complete, "systems": p.systems_complete,
                 }
             if not multiplayer.get_peers().is_empty():
                 rpc("_session_snapshot", snap)
@@ -873,17 +878,20 @@ func _sync_crew_state() -> void:
         return
     if is_host():
         var sig := [p.credits, p.contract_delivered, p.contract_complete, p.forge_complete,
-            p.electronics_complete, p.charges, p.drill_level, p.drill_power, p.drill_range, p.credits_earned]
+            p.electronics_complete, p.charges, p.drill_level, p.drill_power, p.drill_range, p.credits_earned,
+            p.alloy_complete, p.systems_complete]
         if sig != _last_crew_sig:
             _last_crew_sig = sig.duplicate()
             if not multiplayer.get_peers().is_empty():
                 rpc("_crew_state", p.credits, p.contract_delivered, p.contract_complete,
                     p.forge_complete, p.electronics_complete, p.charges,
-                    p.drill_level, p.drill_power, p.drill_range, p.credits_earned)
+                    p.drill_level, p.drill_power, p.drill_range, p.credits_earned,
+                    p.alloy_complete, p.systems_complete)
 
 @rpc("authority", "reliable")
 func _crew_state(credits: int, delivered: int, complete: bool, forge: bool, electronics: bool,
-        charges: int, drill_level: int, drill_power: float, drill_range: float, earned: int) -> void:
+        charges: int, drill_level: int, drill_power: float, drill_range: float, earned: int,
+        alloy: bool = false, systems: bool = false) -> void:
     var p := local_player()
     if p == null:
         return
@@ -897,6 +905,8 @@ func _crew_state(credits: int, delivered: int, complete: bool, forge: bool, elec
     p.drill_power = drill_power
     p.drill_range = drill_range
     p.credits_earned = earned
+    p.alloy_complete = alloy
+    p.systems_complete = systems
     p._update_progression_hud()
     if p.terminal_open:
         p._refresh_terminal()
@@ -1078,6 +1088,76 @@ func _request_electronics_delivery(cargo_before: Dictionary, units_before: int) 
 func request_electronics_delivery(cargo_before: Dictionary, units_before: int) -> void:
     if is_client():
         rpc_id(1, "_request_electronics_delivery", cargo_before, units_before)
+
+@rpc("any_peer", "reliable")
+func _request_alloy_delivery(cargo_before: Dictionary, units_before: int) -> void:
+    if not is_host():
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    if not validation.rate_ok(sender, "alloy", 1000):
+        return
+    var p := local_player()
+    if p == null or not p.electronics_complete or p.alloy_complete:
+        if peer_cargo.has(sender):
+            _send_peer_cargo(sender)
+        return
+    validation.ensure_peer_cargo(peer_cargo, peer_cargo_units, sender, cargo_before, units_before, _cargo_cap())
+    if validation.peer_has(peer_cargo, sender, Materials.NICKEL_INGOT) < p.ALLOY_NICKEL_TARGET \
+            or validation.peer_has(peer_cargo, sender, Materials.ALUMINUM_INGOT) < p.ALLOY_ALUMINUM_TARGET \
+            or validation.peer_has(peer_cargo, sender, Materials.PLATE) < p.ALLOY_PLATE_TARGET:
+        _send_peer_cargo(sender)
+        _log_rejection(sender, "alloy", "insufficient cargo")
+        rpc_id(sender, "_crew_notice", "Alloy rejected: insufficient cargo")
+        return
+    validation.deduct(peer_cargo, peer_cargo_units, sender, Materials.NICKEL_INGOT, p.ALLOY_NICKEL_TARGET)
+    validation.deduct(peer_cargo, peer_cargo_units, sender, Materials.ALUMINUM_INGOT, p.ALLOY_ALUMINUM_TARGET)
+    validation.deduct(peer_cargo, peer_cargo_units, sender, Materials.PLATE, p.ALLOY_PLATE_TARGET)
+    p.alloy_complete = true
+    p.credits += p.ALLOY_REWARD
+    p.credits_earned += p.ALLOY_REWARD
+    p._update_progression_hud()
+    p._flash("Crew alloy contract complete  +%d cr" % p.ALLOY_REWARD)
+    _send_peer_cargo(sender)
+    _sync_crew_state()
+
+func request_alloy_delivery(cargo_before: Dictionary, units_before: int) -> void:
+    if is_client():
+        rpc_id(1, "_request_alloy_delivery", cargo_before, units_before)
+
+@rpc("any_peer", "reliable")
+func _request_systems_delivery(cargo_before: Dictionary, units_before: int) -> void:
+    if not is_host():
+        return
+    var sender := multiplayer.get_remote_sender_id()
+    if not validation.rate_ok(sender, "systems", 1000):
+        return
+    var p := local_player()
+    if p == null or not p.alloy_complete or p.systems_complete:
+        if peer_cargo.has(sender):
+            _send_peer_cargo(sender)
+        return
+    validation.ensure_peer_cargo(peer_cargo, peer_cargo_units, sender, cargo_before, units_before, _cargo_cap())
+    if validation.peer_has(peer_cargo, sender, Materials.COMPUTER) < p.SYSTEMS_COMPUTER_TARGET \
+            or validation.peer_has(peer_cargo, sender, Materials.SENSOR) < p.SYSTEMS_SENSOR_TARGET \
+            or validation.peer_has(peer_cargo, sender, Materials.SERVO) < p.SYSTEMS_SERVO_TARGET:
+        _send_peer_cargo(sender)
+        _log_rejection(sender, "systems", "insufficient cargo")
+        rpc_id(sender, "_crew_notice", "Systems rejected: insufficient cargo")
+        return
+    validation.deduct(peer_cargo, peer_cargo_units, sender, Materials.COMPUTER, p.SYSTEMS_COMPUTER_TARGET)
+    validation.deduct(peer_cargo, peer_cargo_units, sender, Materials.SENSOR, p.SYSTEMS_SENSOR_TARGET)
+    validation.deduct(peer_cargo, peer_cargo_units, sender, Materials.SERVO, p.SYSTEMS_SERVO_TARGET)
+    p.systems_complete = true
+    p.credits += p.SYSTEMS_REWARD
+    p.credits_earned += p.SYSTEMS_REWARD
+    p._update_progression_hud()
+    p._flash("Crew systems contract complete  +%d cr" % p.SYSTEMS_REWARD)
+    _send_peer_cargo(sender)
+    _sync_crew_state()
+
+func request_systems_delivery(cargo_before: Dictionary, units_before: int) -> void:
+    if is_client():
+        rpc_id(1, "_request_systems_delivery", cargo_before, units_before)
 
 @rpc("any_peer", "reliable")
 func _request_jettison(items: Dictionary, cargo_before: Dictionary, units_before: int) -> void:

@@ -57,6 +57,19 @@ const THRUSTER: int = 49
 const AI_CORE: int = 50
 const REACTOR_CORE: int = 51
 
+const DRONE_FRAME: int = 52
+const DRONE_BRAIN: int = 53
+const NAV_COMPUTER: int = 54
+const COMMS_ARRAY: int = 55
+const SHIELD_EMITTER: int = 56
+const DEFENSE_TURRET: int = 57
+const HAB_PANEL: int = 58
+const MEDBAY_MODULE: int = 59
+const SOLAR_ARRAY: int = 60
+const FUSION_CORE: int = 61
+const QUANTUM_PROCESSOR: int = 62
+const ANTIMATTER_CELL: int = 63
+
 const NAMES := {
     AIR: "air",
     BASALT: "basalt",
@@ -110,6 +123,18 @@ const NAMES := {
     THRUSTER: "thruster",
     AI_CORE: "AI core",
     REACTOR_CORE: "reactor core",
+    DRONE_FRAME: "drone frame",
+    DRONE_BRAIN: "drone brain",
+    NAV_COMPUTER: "navigation computer",
+    COMMS_ARRAY: "comms array",
+    SHIELD_EMITTER: "shield emitter",
+    DEFENSE_TURRET: "defense turret",
+    HAB_PANEL: "hab panel",
+    MEDBAY_MODULE: "medbay module",
+    SOLAR_ARRAY: "solar array",
+    FUSION_CORE: "fusion core",
+    QUANTUM_PROCESSOR: "quantum processor",
+    ANTIMATTER_CELL: "antimatter cell",
 }
 
 const COLORS := {
@@ -164,6 +189,18 @@ const COLORS := {
     THRUSTER: Color(0.45, 0.47, 0.52),
     AI_CORE: Color(0.60, 0.35, 0.85),
     REACTOR_CORE: Color(0.90, 0.45, 0.20),
+    DRONE_FRAME: Color(0.50, 0.58, 0.66),
+    DRONE_BRAIN: Color(0.40, 0.70, 0.60),
+    NAV_COMPUTER: Color(0.35, 0.55, 0.80),
+    COMMS_ARRAY: Color(0.55, 0.75, 0.90),
+    SHIELD_EMITTER: Color(0.45, 0.65, 0.95),
+    DEFENSE_TURRET: Color(0.60, 0.35, 0.30),
+    HAB_PANEL: Color(0.75, 0.72, 0.62),
+    MEDBAY_MODULE: Color(0.85, 0.90, 0.92),
+    SOLAR_ARRAY: Color(0.20, 0.40, 0.70),
+    FUSION_CORE: Color(0.95, 0.60, 0.20),
+    QUANTUM_PROCESSOR: Color(0.65, 0.30, 0.90),
+    ANTIMATTER_CELL: Color(0.90, 0.25, 0.75),
 }
 
 const DESCRIPTIONS := {
@@ -218,6 +255,18 @@ const DESCRIPTIONS := {
     THRUSTER: "Maneuvering thruster. RCS component.",
     AI_CORE: "AI core. High-value control system.",
     REACTOR_CORE: "Reactor core. High-energy power system.",
+    DRONE_FRAME: "A compact drone chassis. Ready for a brain and power.",
+    DRONE_BRAIN: "A drone control brain. Autonomy in a box.",
+    NAV_COMPUTER: "Navigation computer. Plots routes and docking burns.",
+    COMMS_ARRAY: "Comms array. Long-range telemetry and control.",
+    SHIELD_EMITTER: "Shield emitter. Projects a protective field.",
+    DEFENSE_TURRET: "Defense turret. Point defense for claims and ships.",
+    HAB_PANEL: "Habitat panel. Pressurized crew living space.",
+    MEDBAY_MODULE: "Medbay module. Keeps the crew alive.",
+    SOLAR_ARRAY: "Solar array. Large-area power generation.",
+    FUSION_CORE: "Fusion core. High-energy ship and station power.",
+    QUANTUM_PROCESSOR: "Quantum processor. Exotic computation.",
+    ANTIMATTER_CELL: "Antimatter cell. The densest power source.",
 }
 
 # Terminal sell price per unit. Ore is deliberately not sellable raw: the
@@ -264,6 +313,18 @@ const SELL_PRICE := {
     THRUSTER: 120,
     AI_CORE: 320,
     REACTOR_CORE: 400,
+    DRONE_FRAME: 140,
+    DRONE_BRAIN: 220,
+    NAV_COMPUTER: 260,
+    COMMS_ARRAY: 300,
+    SHIELD_EMITTER: 340,
+    DEFENSE_TURRET: 380,
+    HAB_PANEL: 90,
+    MEDBAY_MODULE: 420,
+    SOLAR_ARRAY: 240,
+    FUSION_CORE: 900,
+    QUANTUM_PROCESSOR: 760,
+    ANTIMATTER_CELL: 1200,
 }
 
 static func name_of(mat: int) -> String:

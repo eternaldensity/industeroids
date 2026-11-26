@@ -8,6 +8,8 @@ var terminal_contract_button: Button
 var terminal_forge_button: Button
 var terminal_sell_rows: Dictionary = {}
 var terminal_electronics_button: Button
+var terminal_alloy_button: Button
+var terminal_systems_button: Button
 var terminal_open: bool = false
 
 func _init(p: Node) -> void:
@@ -90,6 +92,14 @@ func _create_terminal_ui() -> void:
     terminal_electronics_button.text = "Electronics contract"
     terminal_electronics_button.pressed.connect(player._on_deliver_electronics_contract)
     vb.add_child(terminal_electronics_button)
+    terminal_alloy_button = Button.new()
+    terminal_alloy_button.text = "Alloy contract"
+    terminal_alloy_button.pressed.connect(player._on_deliver_alloy_contract)
+    vb.add_child(terminal_alloy_button)
+    terminal_systems_button = Button.new()
+    terminal_systems_button.text = "Systems contract"
+    terminal_systems_button.pressed.connect(player._on_deliver_systems_contract)
+    vb.add_child(terminal_systems_button)
     var buy := Button.new()
     buy.text = "Buy demolition charge  (%d cr)" % player.CHARGE_COST
     buy.pressed.connect(player._on_buy_charge)

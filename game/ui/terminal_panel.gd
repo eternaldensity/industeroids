@@ -56,7 +56,7 @@ func _create_terminal_ui() -> void:
     vb.add_theme_constant_override("separation", 8)
     terminal_ui.add_child(vb)
     var title := Label.new()
-    title.text = "BELT ASSAY TERMINAL"
+    title.text = tr("UI_TERMINAL")
     title.add_theme_font_size_override("font_size", 20)
     title.add_theme_color_override("font_color", Color(0.3, 0.95, 0.75))
     vb.add_child(title)

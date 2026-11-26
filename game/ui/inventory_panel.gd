@@ -139,7 +139,7 @@ func _create() -> void:
     var head := HBoxContainer.new()
     vb.add_child(head)
     var title := Label.new()
-    title.text = "SUIT CARGO"
+    title.text = tr("UI_INVENTORY")
     title.add_theme_font_size_override("font_size", 22)
     title.add_theme_color_override("font_color", Color(0.72, 0.9, 1.0))
     head.add_child(title)

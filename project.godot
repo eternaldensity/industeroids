@@ -33,6 +33,8 @@ SaveManager="*res://game/autoload/save_manager.gd"
 Tutorial="*res://game/autoload/tutorial.gd"
 Achievements="*res://game/autoload/achievements.gd"
 TechTree="*res://game/autoload/tech_tree.gd"
+ContractManager="*res://game/autoload/contract_manager.gd"
+Localization="*res://game/autoload/localization.gd"
 
 [display]
 

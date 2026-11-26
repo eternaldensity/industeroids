@@ -47,7 +47,7 @@ func setup() -> void:
     vb.add_theme_constant_override("separation", 8)
     ui.add_child(vb)
     var title := Label.new()
-    title.text = "ACHIEVEMENTS"
+    title.text = tr("UI_ACHIEVEMENTS")
     title.add_theme_font_size_override("font_size", 22)
     title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
     vb.add_child(title)

@@ -91,6 +91,8 @@
 | Client build validation | ≤14 m; shared-bank cost | `network_manager.gd` | Host checks cost/range |
 | Electronics chain | Furnace Cu/Si; Wire 300/min; Circuits 80/min; Control 15/min | `furnace.gd`, `processor.gd`, `recipes.json` | 7 data recipes |
 | Electronics contract | 2 control units + 6 circuits → 1200 cr | `player.gd` | After Cold Forge |
+| Items / materials | 150 | `materials.gd` | incl. 4 ore types + 12 T3/T4 systems |
+| Contracts | 42 (7 story + 35 templates) | `contract_manager.gd` | `L` board |
 | Claim compositions | 7 sectors: Cinder, Rustline, Glass, Storm, Abyssal, Nickel Belt, Carbon Deep | `claims.gd`, `voxel_world.gd` | Fe/Ice/Cu/Si/Ni/Al/Quartz/C % |
 | Recipes | 245 data-driven | `data/content/recipes.json` | content_check.py |
 | Crew wallet authority | host-owned; requests for buy/upgrade/charge/sell | `network_manager.gd` | Sell clamps 1–200 |

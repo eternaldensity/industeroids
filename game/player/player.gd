@@ -13,6 +13,7 @@ const TechPanelScript = preload("res://game/ui/tech_panel.gd")
 const ClaimBoardPanelScript = preload("res://game/ui/claim_board_panel.gd")
 const CoopPanelScript = preload("res://game/ui/coop_panel.gd")
 const AchievementsPanelScript = preload("res://game/ui/achievements_panel.gd")
+const ContractPanelScript = preload("res://game/ui/contract_panel.gd")
 const VFX = preload("res://game/world/vfx.gd")
 
 const WALK_SPEED: float = 3.6
@@ -121,6 +122,8 @@ var tech_panel: TechPanelScript
 var claim_board_panel: ClaimBoardPanelScript
 var coop_panel: CoopPanelScript
 var achievements_panel: AchievementsPanelScript
+var contract_panel: ContractPanelScript
+var contract_open: bool = false
 var achievements_open: bool = false
 var tech_open: bool = false
 var inventory_open: bool = false
@@ -260,6 +263,8 @@ func _ready() -> void:
     coop_panel.setup()
     achievements_panel = AchievementsPanelScript.new(self)
     achievements_panel.setup()
+    contract_panel = ContractPanelScript.new(self)
+    contract_panel.setup()
     welcome_panel = $HUD/WelcomePanel if has_node("HUD/WelcomePanel") else null
     if welcome_panel != null:
         welcome_panel.visible = true
@@ -399,7 +404,7 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or achievements_open or welcome_open
+    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or achievements_open or contract_open or welcome_open
     var input_dir := Vector2.ZERO
     if not ui_open:
         input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -491,7 +496,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open:
+    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open:
         interact_panel.visible = false
         return
     if build_mode:
@@ -569,6 +574,10 @@ func _unhandled_input(event: InputEvent) -> void:
         if achievements_open:
             if event.keycode == KEY_ESCAPE or event.keycode == KEY_K:
                 _toggle_achievements_panel()
+            return
+        if contract_open:
+            if event.keycode == KEY_ESCAPE or event.keycode == KEY_L:
+                _toggle_contract_panel()
             return
         if claim_open:
             if event.keycode == KEY_ESCAPE:
@@ -661,6 +670,9 @@ func _unhandled_input(event: InputEvent) -> void:
             return
         if event.keycode == KEY_K:
             _toggle_achievements_panel()
+            return
+        if event.keycode == KEY_L:
+            _toggle_contract_panel()
             return
         # X: dismantle the aimed machine for a 50% refund
         if event.keycode == KEY_X:
@@ -825,7 +837,7 @@ func _place_machine() -> void:
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or asteroid == null:
+    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
         if audio != null:
@@ -1136,6 +1148,15 @@ func _create_inventory_ui() -> void:
 func _refresh_inventory() -> void:
     if inventory_panel != null:
         inventory_panel._refresh_inventory()
+
+func _toggle_contract_panel() -> void:
+    if contract_panel == null:
+        return
+    contract_open = not contract_open
+    if contract_open:
+        contract_panel.show_panel()
+    else:
+        contract_panel.close()
 
 func _toggle_achievements_panel() -> void:
     if achievements_panel == null:

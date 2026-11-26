@@ -5,7 +5,7 @@
 
 ## Materials
 
-- 18 → **83 materials**.
+- 18 → **150 materials**.
 - New ores: nickel ore (18), bauxite (19), quartz (20), carbon (21); each has a voxel vein pass, Rust/GDScript color, and claim thresholds.
 - New processed tiers: nickel/aluminum ingots, glass, carbon powder, polymer, water, oxygen, acid.
 - New components: plate, pipe, rod, sheet, gear, bearing, motor, battery.
@@ -25,7 +25,7 @@
 
 ## Contracts
 
-- 3 → **7 contracts**: added **Alloy** (4 nickel + 4 aluminum + 4 plate → 1600 cr) and **Systems** (2 computers + 2 sensors + 2 servos → 2400 cr) after Electronics, plus **Research** (2 data + 2 science → 3200 cr) and **Energy** (2 solar arrays + 2 fusion cores → 4000 cr).
+- 3 → **42 contracts**: added **Alloy** (4 nickel + 4 aluminum + 4 plate → 1600 cr) and **Systems** (2 computers + 2 sensors + 2 servos → 2400 cr) after Electronics, plus **Research** (2 data + 2 science → 3200 cr) and **Energy** (2 solar arrays + 2 fusion cores → 4000 cr).
 - Tutorial extended to 12 steps.
 
 ## Sectors

@@ -45,6 +45,9 @@ func save_game(_asteroid: Node, player: Node) -> void:
     var tt := get_node_or_null("/root/TechTree")
     if tt != null:
         data["techs"] = tt.get_state()
+    var cman := get_node_or_null("/root/ContractManager")
+    if cman != null:
+        data["contracts_done"] = cman.get_state()
     var file := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
     if file == null:
         print("Save failed: cannot open temp file")
@@ -144,6 +147,9 @@ func load_game(_asteroid: Node, player: Node) -> bool:
     var tt := get_node_or_null("/root/TechTree")
     if tt != null and data.get("techs") is Array:
         tt.load_state(data["techs"])
+    var cman := get_node_or_null("/root/ContractManager")
+    if cman != null and data.get("contracts_done") is Dictionary:
+        cman.load_state(data["contracts_done"])
     print("Loaded: version %d, current=%s" % [int(data.get("version", 2)), cm.current_id])
     return true
 

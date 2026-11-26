@@ -19,11 +19,17 @@
 - `Achievements` autoload checks state twice per second, fires a HUD toast, and persists unlocks.
 - Save/load carries the unlocked set.
 
+## Contract board
+
+- `data/content/contracts.json` defines 35 template contracts.
+- `L` opens the contract board; delivery consumes cargo and awards credits; state persists.
+
 ## Localization pipeline
 
 - `data/localization/en.csv` plus 8 language CSVs (de, fr, es, pt, ru, zh, ja, ko) with key parity.
 - `tools/locale_check.py` validates duplicate/missing/extra/empty keys across all locales.
-- Runtime translation wiring remains a follow-up; the data and checker are in place.
+- `Localization` autoload reads the CSVs at runtime, registers `Translation`s, and selects the OS language.
+- Panel titles are wired with `tr()`; broader string coverage remains a follow-up.
 
 ## UI extraction
 
@@ -32,11 +38,11 @@
 
 ## Content
 
-- Materials: **83**.
+- Materials: **150** (launch target reached).
 - Machines: **75** (Beta target reached).
 - Recipes: **245** (target 245).
 - Sectors: 7.
-- Contracts: 7 (Charter, Cold Forge, Electronics, Alloy, Systems, Research, Energy).
+- Contracts: **42** (7 story + 35 data-driven template contracts via the `L` board).
 
 ## Verified
 

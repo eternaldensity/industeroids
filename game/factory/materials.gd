@@ -90,6 +90,73 @@ const POWER_REGULATOR: int = 80
 const COOLING_TOWER: int = 81
 const HEAT_SINK: int = 82
 const STRUCTURAL_TRUSS: int = 83
+const SCANNER_ARRAY: int = 84
+const DRILL_RIG_MODULE: int = 85
+const FABRICATOR_MODULE: int = 86
+const REFINERY_MODULE: int = 87
+const SHIPYARD_MODULE: int = 88
+const HAB_RING: int = 89
+const FOUNDRY_MODULE: int = 90
+const REACTOR_MODULE: int = 91
+const SHIELD_MODULE: int = 92
+const WEAPON_MODULE: int = 93
+const CARGO_MODULE: int = 94
+const ENGINE_MODULE: int = 95
+const THRUSTER_MODULE: int = 96
+const NAV_MODULE: int = 97
+const COMMS_MODULE: int = 98
+const LIFE_SUPPORT_MODULE: int = 99
+const RESEARCH_MODULE: int = 100
+const QUANTUM_MODULE: int = 101
+const ANTIMATTER_MODULE: int = 102
+const SHIP_KIT: int = 103
+const HAULER_KIT: int = 104
+const TUG_KIT: int = 105
+const STATION_KIT: int = 106
+const HABITAT_RING: int = 107
+const SHIP_HULL: int = 108
+const SHIP_COCKPIT: int = 109
+const SHIP_CARGO_BAY: int = 110
+const SHIP_FUEL_TANK: int = 111
+const SHIP_REACTOR: int = 112
+const SHIP_SHIELD: int = 113
+const SHIP_WEAPON: int = 114
+const SHIP_SENSOR: int = 115
+const SHIP_COMPUTER: int = 116
+const DRONE_KIT: int = 117
+const SWARM_CONTROLLER: int = 118
+const NANO_ASSEMBLER: int = 119
+const MASS_DRIVER: int = 120
+const ORBITAL_TETHER: int = 121
+const PRECURSOR_KEY: int = 122
+const PRECURSOR_INTERFACE: int = 123
+const EXOTIC_LATTICE: int = 124
+const METAMATERIAL_PANEL: int = 125
+const QUANTUM_CHIP: int = 126
+const ANTIMATTER_CONTAINMENT: int = 127
+const FUSION_FUEL_PELLET: int = 128
+const HE3_CANISTER: int = 129
+const RARE_EARTH_CONCENTRATE: int = 130
+const URANIUM_FUEL: int = 131
+const GOLD: int = 132
+const PLATINUM: int = 133
+const NICKEL_ALLOY: int = 134
+const TITANIUM_ALLOY: int = 135
+const SUPERALLOY: int = 136
+const STAINLESS_STEEL: int = 137
+const CONCRETE: int = 138
+const PLASTIC: int = 139
+const RUBBER: int = 140
+const GLASS_PANEL: int = 141
+const HEAT_EXCHANGER: int = 142
+const CRYO_UNIT: int = 143
+const RADIATION_SHIELD: int = 144
+const PRESSURE_DOOR: int = 145
+const BATTERY_BANK: int = 146
+const FUSION_REACTOR: int = 147
+const SHIP_ENGINE_2: int = 148
+const SHIP_ENGINE_3: int = 149
+const CHARTER_BEACON: int = 150
 
 const NAMES := {
     AIR: "air",
@@ -176,6 +243,73 @@ const NAMES := {
     COOLING_TOWER: "cooling tower",
     HEAT_SINK: "heat sink",
     STRUCTURAL_TRUSS: "structural truss",
+    SCANNER_ARRAY: "scanner array",
+    DRILL_RIG_MODULE: "drill rig module",
+    FABRICATOR_MODULE: "fabricator module",
+    REFINERY_MODULE: "refinery module",
+    SHIPYARD_MODULE: "shipyard module",
+    HAB_RING: "hab ring",
+    FOUNDRY_MODULE: "foundry module",
+    REACTOR_MODULE: "reactor module",
+    SHIELD_MODULE: "shield module",
+    WEAPON_MODULE: "weapon module",
+    CARGO_MODULE: "cargo module",
+    ENGINE_MODULE: "engine module",
+    THRUSTER_MODULE: "thruster module",
+    NAV_MODULE: "nav module",
+    COMMS_MODULE: "comms module",
+    LIFE_SUPPORT_MODULE: "life support module",
+    RESEARCH_MODULE: "research module",
+    QUANTUM_MODULE: "quantum module",
+    ANTIMATTER_MODULE: "antimatter module",
+    SHIP_KIT: "ship kit",
+    HAULER_KIT: "hauler kit",
+    TUG_KIT: "tug kit",
+    STATION_KIT: "station kit",
+    HABITAT_RING: "habitat ring",
+    SHIP_HULL: "ship hull",
+    SHIP_COCKPIT: "ship cockpit",
+    SHIP_CARGO_BAY: "ship cargo bay",
+    SHIP_FUEL_TANK: "ship fuel tank",
+    SHIP_REACTOR: "ship reactor",
+    SHIP_SHIELD: "ship shield",
+    SHIP_WEAPON: "ship weapon",
+    SHIP_SENSOR: "ship sensor",
+    SHIP_COMPUTER: "ship computer",
+    DRONE_KIT: "drone kit",
+    SWARM_CONTROLLER: "swarm controller",
+    NANO_ASSEMBLER: "nano assembler",
+    MASS_DRIVER: "mass driver",
+    ORBITAL_TETHER: "orbital tether",
+    PRECURSOR_KEY: "precursor key",
+    PRECURSOR_INTERFACE: "precursor interface",
+    EXOTIC_LATTICE: "exotic lattice",
+    METAMATERIAL_PANEL: "metamaterial panel",
+    QUANTUM_CHIP: "quantum chip",
+    ANTIMATTER_CONTAINMENT: "antimatter containment",
+    FUSION_FUEL_PELLET: "fusion fuel pellet",
+    HE3_CANISTER: "He-3 canister",
+    RARE_EARTH_CONCENTRATE: "rare earth concentrate",
+    URANIUM_FUEL: "uranium fuel",
+    GOLD: "gold",
+    PLATINUM: "platinum",
+    NICKEL_ALLOY: "nickel alloy",
+    TITANIUM_ALLOY: "titanium alloy",
+    SUPERALLOY: "superalloy",
+    STAINLESS_STEEL: "stainless steel",
+    CONCRETE: "concrete",
+    PLASTIC: "plastic",
+    RUBBER: "rubber",
+    GLASS_PANEL: "glass panel",
+    HEAT_EXCHANGER: "heat exchanger",
+    CRYO_UNIT: "cryo unit",
+    RADIATION_SHIELD: "radiation shield",
+    PRESSURE_DOOR: "pressure door",
+    BATTERY_BANK: "battery bank",
+    FUSION_REACTOR: "fusion reactor",
+    SHIP_ENGINE_2: "ship engine Mk II",
+    SHIP_ENGINE_3: "ship engine Mk III",
+    CHARTER_BEACON: "charter beacon",
 }
 
 const COLORS := {
@@ -262,6 +396,73 @@ const COLORS := {
     COOLING_TOWER: Color(0.55, 0.70, 0.75),
     HEAT_SINK: Color(0.70, 0.62, 0.55),
     STRUCTURAL_TRUSS: Color(0.62, 0.58, 0.52),
+    SCANNER_ARRAY: Color(0.4, 0.7, 0.9),
+    DRILL_RIG_MODULE: Color(0.5, 0.45, 0.4),
+    FABRICATOR_MODULE: Color(0.45, 0.55, 0.65),
+    REFINERY_MODULE: Color(0.55, 0.45, 0.35),
+    SHIPYARD_MODULE: Color(0.4, 0.42, 0.48),
+    HAB_RING: Color(0.75, 0.72, 0.62),
+    FOUNDRY_MODULE: Color(0.6, 0.5, 0.4),
+    REACTOR_MODULE: Color(0.9, 0.45, 0.2),
+    SHIELD_MODULE: Color(0.45, 0.65, 0.95),
+    WEAPON_MODULE: Color(0.6, 0.3, 0.25),
+    CARGO_MODULE: Color(0.55, 0.6, 0.55),
+    ENGINE_MODULE: Color(0.4, 0.42, 0.48),
+    THRUSTER_MODULE: Color(0.45, 0.47, 0.52),
+    NAV_MODULE: Color(0.35, 0.55, 0.8),
+    COMMS_MODULE: Color(0.55, 0.75, 0.9),
+    LIFE_SUPPORT_MODULE: Color(0.25, 0.5, 0.85),
+    RESEARCH_MODULE: Color(0.3, 0.8, 0.9),
+    QUANTUM_MODULE: Color(0.65, 0.3, 0.9),
+    ANTIMATTER_MODULE: Color(0.9, 0.25, 0.75),
+    SHIP_KIT: Color(0.5, 0.55, 0.65),
+    HAULER_KIT: Color(0.55, 0.6, 0.55),
+    TUG_KIT: Color(0.5, 0.5, 0.45),
+    STATION_KIT: Color(0.6, 0.6, 0.7),
+    HABITAT_RING: Color(0.75, 0.72, 0.62),
+    SHIP_HULL: Color(0.45, 0.5, 0.58),
+    SHIP_COCKPIT: Color(0.35, 0.45, 0.55),
+    SHIP_CARGO_BAY: Color(0.55, 0.6, 0.55),
+    SHIP_FUEL_TANK: Color(0.75, 0.55, 0.4),
+    SHIP_REACTOR: Color(0.95, 0.6, 0.2),
+    SHIP_SHIELD: Color(0.45, 0.65, 0.95),
+    SHIP_WEAPON: Color(0.6, 0.3, 0.25),
+    SHIP_SENSOR: Color(0.35, 0.7, 0.85),
+    SHIP_COMPUTER: Color(0.3, 0.55, 0.75),
+    DRONE_KIT: Color(0.4, 0.7, 0.6),
+    SWARM_CONTROLLER: Color(0.5, 0.4, 0.8),
+    NANO_ASSEMBLER: Color(0.6, 0.8, 0.7),
+    MASS_DRIVER: Color(0.5, 0.5, 0.55),
+    ORBITAL_TETHER: Color(0.7, 0.7, 0.8),
+    PRECURSOR_KEY: Color(0.8, 0.6, 0.9),
+    PRECURSOR_INTERFACE: Color(0.75, 0.55, 0.9),
+    EXOTIC_LATTICE: Color(0.6, 0.4, 0.9),
+    METAMATERIAL_PANEL: Color(0.7, 0.5, 0.9),
+    QUANTUM_CHIP: Color(0.65, 0.3, 0.9),
+    ANTIMATTER_CONTAINMENT: Color(0.9, 0.25, 0.75),
+    FUSION_FUEL_PELLET: Color(0.95, 0.6, 0.2),
+    HE3_CANISTER: Color(0.6, 0.8, 0.9),
+    RARE_EARTH_CONCENTRATE: Color(0.7, 0.6, 0.4),
+    URANIUM_FUEL: Color(0.4, 0.7, 0.3),
+    GOLD: Color(0.95, 0.75, 0.2),
+    PLATINUM: Color(0.8, 0.82, 0.85),
+    NICKEL_ALLOY: Color(0.65, 0.68, 0.72),
+    TITANIUM_ALLOY: Color(0.6, 0.65, 0.7),
+    SUPERALLOY: Color(0.55, 0.6, 0.65),
+    STAINLESS_STEEL: Color(0.62, 0.68, 0.76),
+    CONCRETE: Color(0.55, 0.55, 0.52),
+    PLASTIC: Color(0.7, 0.7, 0.75),
+    RUBBER: Color(0.25, 0.25, 0.28),
+    GLASS_PANEL: Color(0.7, 0.85, 0.92),
+    HEAT_EXCHANGER: Color(0.7, 0.6, 0.5),
+    CRYO_UNIT: Color(0.4, 0.7, 0.9),
+    RADIATION_SHIELD: Color(0.5, 0.55, 0.45),
+    PRESSURE_DOOR: Color(0.6, 0.62, 0.66),
+    BATTERY_BANK: Color(0.3, 0.65, 0.4),
+    FUSION_REACTOR: Color(0.95, 0.6, 0.2),
+    SHIP_ENGINE_2: Color(0.4, 0.42, 0.48),
+    SHIP_ENGINE_3: Color(0.35, 0.38, 0.45),
+    CHARTER_BEACON: Color(0.9, 0.85, 0.4),
 }
 
 const DESCRIPTIONS := {
@@ -348,6 +549,73 @@ const DESCRIPTIONS := {
     COOLING_TOWER: "Cooling tower. Rejects reactor heat.",
     HEAT_SINK: "Heat sink. Passive thermal mass.",
     STRUCTURAL_TRUSS: "Structural truss. Habitat and ship frames.",
+    SCANNER_ARRAY: "Long-range ore scanner.",
+    DRILL_RIG_MODULE: "Rig module for automated drilling.",
+    FABRICATOR_MODULE: "Fabricator module for assembly lines.",
+    REFINERY_MODULE: "Refinery module for bulk smelting.",
+    SHIPYARD_MODULE: "Shipyard module for hull assembly.",
+    HAB_RING: "Pressurized habitation ring.",
+    FOUNDRY_MODULE: "Foundry module for casting.",
+    REACTOR_MODULE: "Reactor module for station power.",
+    SHIELD_MODULE: "Shield module for stations.",
+    WEAPON_MODULE: "Weapon module for defense.",
+    CARGO_MODULE: "Cargo module for haulers.",
+    ENGINE_MODULE: "Main engine module.",
+    THRUSTER_MODULE: "Maneuvering thruster module.",
+    NAV_MODULE: "Navigation module.",
+    COMMS_MODULE: "Comms module.",
+    LIFE_SUPPORT_MODULE: "Life support module.",
+    RESEARCH_MODULE: "Research module.",
+    QUANTUM_MODULE: "Quantum module.",
+    ANTIMATTER_MODULE: "Antimatter module.",
+    SHIP_KIT: "Ship assembly kit.",
+    HAULER_KIT: "Hauler assembly kit.",
+    TUG_KIT: "Tug assembly kit.",
+    STATION_KIT: "Station assembly kit.",
+    HABITAT_RING: "Large habitat ring.",
+    SHIP_HULL: "Ship hull section.",
+    SHIP_COCKPIT: "Ship cockpit.",
+    SHIP_CARGO_BAY: "Ship cargo bay.",
+    SHIP_FUEL_TANK: "Ship fuel tank.",
+    SHIP_REACTOR: "Ship reactor.",
+    SHIP_SHIELD: "Ship shield.",
+    SHIP_WEAPON: "Ship weapon.",
+    SHIP_SENSOR: "Ship sensor.",
+    SHIP_COMPUTER: "Ship computer.",
+    DRONE_KIT: "Drone assembly kit.",
+    SWARM_CONTROLLER: "Drone swarm controller.",
+    NANO_ASSEMBLER: "Nano-scale assembler.",
+    MASS_DRIVER: "Mass driver launcher.",
+    ORBITAL_TETHER: "Orbital tether.",
+    PRECURSOR_KEY: "Precursor access key.",
+    PRECURSOR_INTERFACE: "Precursor interface.",
+    EXOTIC_LATTICE: "Exotic material lattice.",
+    METAMATERIAL_PANEL: "Metamaterial panel.",
+    QUANTUM_CHIP: "Quantum logic chip.",
+    ANTIMATTER_CONTAINMENT: "Antimatter containment.",
+    FUSION_FUEL_PELLET: "Fusion fuel pellet.",
+    HE3_CANISTER: "Helium-3 canister.",
+    RARE_EARTH_CONCENTRATE: "Rare earth concentrate.",
+    URANIUM_FUEL: "Uranium fuel rod.",
+    GOLD: "Refined gold.",
+    PLATINUM: "Refined platinum.",
+    NICKEL_ALLOY: "Nickel alloy.",
+    TITANIUM_ALLOY: "Titanium alloy.",
+    SUPERALLOY: "High-temperature superalloy.",
+    STAINLESS_STEEL: "Stainless steel.",
+    CONCRETE: "Structural concrete.",
+    PLASTIC: "Molded plastic.",
+    RUBBER: "Synthetic rubber.",
+    GLASS_PANEL: "Structural glass panel.",
+    HEAT_EXCHANGER: "Heat exchanger.",
+    CRYO_UNIT: "Cryogenic unit.",
+    RADIATION_SHIELD: "Radiation shield.",
+    PRESSURE_DOOR: "Pressure door.",
+    BATTERY_BANK: "Battery bank.",
+    FUSION_REACTOR: "Fusion reactor.",
+    SHIP_ENGINE_2: "Upgraded ship engine.",
+    SHIP_ENGINE_3: "Advanced ship engine.",
+    CHARTER_BEACON: "Charter beacon.",
 }
 
 # Terminal sell price per unit. Ore is deliberately not sellable raw: the
@@ -426,6 +694,73 @@ const SELL_PRICE := {
     COOLING_TOWER: 90,
     HEAT_SINK: 40,
     STRUCTURAL_TRUSS: 24,
+    SCANNER_ARRAY: 60,
+    DRILL_RIG_MODULE: 140,
+    FABRICATOR_MODULE: 160,
+    REFINERY_MODULE: 170,
+    SHIPYARD_MODULE: 300,
+    HAB_RING: 420,
+    FOUNDRY_MODULE: 180,
+    REACTOR_MODULE: 320,
+    SHIELD_MODULE: 240,
+    WEAPON_MODULE: 260,
+    CARGO_MODULE: 120,
+    ENGINE_MODULE: 360,
+    THRUSTER_MODULE: 180,
+    NAV_MODULE: 220,
+    COMMS_MODULE: 200,
+    LIFE_SUPPORT_MODULE: 200,
+    RESEARCH_MODULE: 260,
+    QUANTUM_MODULE: 400,
+    ANTIMATTER_MODULE: 520,
+    SHIP_KIT: 600,
+    HAULER_KIT: 700,
+    TUG_KIT: 650,
+    STATION_KIT: 900,
+    HABITAT_RING: 900,
+    SHIP_HULL: 400,
+    SHIP_COCKPIT: 350,
+    SHIP_CARGO_BAY: 320,
+    SHIP_FUEL_TANK: 280,
+    SHIP_REACTOR: 800,
+    SHIP_SHIELD: 500,
+    SHIP_WEAPON: 550,
+    SHIP_SENSOR: 300,
+    SHIP_COMPUTER: 450,
+    DRONE_KIT: 300,
+    SWARM_CONTROLLER: 500,
+    NANO_ASSEMBLER: 700,
+    MASS_DRIVER: 600,
+    ORBITAL_TETHER: 800,
+    PRECURSOR_KEY: 1000,
+    PRECURSOR_INTERFACE: 1200,
+    EXOTIC_LATTICE: 900,
+    METAMATERIAL_PANEL: 700,
+    QUANTUM_CHIP: 600,
+    ANTIMATTER_CONTAINMENT: 1100,
+    FUSION_FUEL_PELLET: 120,
+    HE3_CANISTER: 300,
+    RARE_EARTH_CONCENTRATE: 80,
+    URANIUM_FUEL: 260,
+    GOLD: 200,
+    PLATINUM: 260,
+    NICKEL_ALLOY: 40,
+    TITANIUM_ALLOY: 60,
+    SUPERALLOY: 120,
+    STAINLESS_STEEL: 24,
+    CONCRETE: 6,
+    PLASTIC: 8,
+    RUBBER: 10,
+    GLASS_PANEL: 14,
+    HEAT_EXCHANGER: 80,
+    CRYO_UNIT: 140,
+    RADIATION_SHIELD: 160,
+    PRESSURE_DOOR: 70,
+    BATTERY_BANK: 120,
+    FUSION_REACTOR: 1400,
+    SHIP_ENGINE_2: 520,
+    SHIP_ENGINE_3: 780,
+    CHARTER_BEACON: 1000,
 }
 
 static func name_of(mat: int) -> String:

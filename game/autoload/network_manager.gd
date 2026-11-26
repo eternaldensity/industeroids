@@ -463,6 +463,20 @@ func _stop_migrate_listener() -> void:
         _udp_peer.close()
         _udp_peer = null
 
+func _sync_interest_state(peer: int, pos: Vector3) -> void:
+    if not is_host():
+        return
+    # Send pickups within interest radius that this peer may not have
+    for pid in pickup_map:
+        var pk = pickup_map[pid]
+        if is_instance_valid(pk) and pk.global_position.distance_to(pos) <= INTEREST_RADIUS_M:
+            rpc_id(peer, "_pickup_spawned", pid, pk.material_id, pk.units, pk.global_position)
+    # Send charges within interest radius
+    for cid in charge_map:
+        var ch = charge_map[cid]
+        if is_instance_valid(ch) and ch.global_position.distance_to(pos) <= INTEREST_RADIUS_M:
+            rpc_id(peer, "_charge_spawned", cid, ch.global_position)
+
 func _service_reconnect(delta: float) -> void:
     # Migration attempt (client side)
     if not _migrate_pending_snap.is_empty() and not _migrate_attempted:
@@ -605,16 +619,52 @@ func _client_transform(pos: Vector3, basis: Basis) -> void:
     var now := Time.get_ticks_msec()
     var last_pos: Vector3 = _peer_last_pos.get(sender, Vector3.ZERO)
     var last_time: int = int(_peer_last_time.get(sender, now))
+    var last_vel: Vector3 = _peer_last_vel.get(sender, Vector3.ZERO)
     if last_pos != Vector3.ZERO:
         var dt := maxf(float(now - last_time) / 1000.0, 0.05)
+        # Speed clamp
         var max_dist := MAX_PROXY_SPEED_MPS * dt
         if pos.distance_to(last_pos) > max_dist:
             pos = last_pos + (pos - last_pos).normalized() * max_dist
+        # Acceleration clamp: speed change can't exceed 60 m/s^2
+        var new_vel := (pos - last_pos) / dt
+        var accel := (new_vel - last_vel).length()
+        if accel > 60.0 and last_vel.length() > 0.1:
+            var clamped_vel := last_vel + (new_vel - last_vel).normalized() * (60.0 * dt)
+            pos = last_pos + clamped_vel * dt
+            new_vel = clamped_vel
+        # Bounds check: must be within claim radius + 10m margin
+        var ast := bound_asteroid
+        if ast != null and is_instance_valid(ast):
+            var r: float = float(ast.get("radius_m")) if ast.get("radius_m") != null else 30.0
+            if pos.distance_to(ast.global_position) > r + 10.0:
+                # Clamp to boundary sphere
+                var dir: Vector3 = (pos - ast.global_position).normalized()
+                pos = ast.global_position + dir * (r + 9.0)
+        # Collision check: can't be inside solid voxel
+        if ast != null and is_instance_valid(ast) and ast.has_method("get_voxel"):
+            var vx := int(floor(pos.x))
+            var vy := int(floor(pos.y))
+            var vz := int(floor(pos.z))
+            if ast.get_voxel(vx, vy, vz) != 0:
+                # Push up to nearest air
+                for i in range(5):
+                    if ast.get_voxel(vx, vy + i, vz) == 0:
+                        pos.y = vy + i + 0.5
+                        break
+        last_vel = (pos - last_pos) / maxf(dt, 0.05)
     _peer_last_pos[sender] = pos
     _peer_last_time[sender] = now
+    _peer_last_vel[sender] = last_vel
     _ensure_remote(sender)
     if remotes.has(sender):
         remotes[sender].set_remote_transform(pos, basis)
+    # Interest sync: send pickups/charges in range if peer moved significantly
+    if remotes.has(sender) and is_instance_valid(remotes[sender]):
+        var sync_pos: Vector3 = _peer_last_sync_pos.get(sender, Vector3.ZERO)
+        if sync_pos == Vector3.ZERO or sync_pos.distance_to(pos) > 30.0:
+            _peer_last_sync_pos[sender] = pos
+            _sync_interest_state(sender, pos)
     for other in multiplayer.get_peers():
         if other != sender:
             rpc_id(other, "_remote_transform", sender, pos, basis)
@@ -760,6 +810,9 @@ var _rejection_counts: Dictionary = {}
 var _telemetry_last_ms: int = 0
 var _peer_last_pos: Dictionary = {}
 var _peer_last_time: Dictionary = {}
+var _peer_last_vel: Dictionary = {}
+var _peer_last_sync_pos: Dictionary = {}
+var _peer_move_history: Dictionary = {}
 var _udp_peer: PacketPeerUDP = null
 var _migrate_listen_timer: float = 0.0
 var _migrate_broadcast_timer: float = 0.0

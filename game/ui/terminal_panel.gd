@@ -64,7 +64,7 @@ func _create_terminal_ui() -> void:
     terminal_info.add_theme_font_size_override("font_size", 14)
     vb.add_child(terminal_info)
     var sell_header := Label.new()
-    sell_header.text = "SELL CARGO"
+    sell_header.text = tr("UI_SELL_CARGO")
     sell_header.add_theme_font_size_override("font_size", 12)
     sell_header.add_theme_color_override("font_color", Color(0.5, 0.7, 0.8))
     vb.add_child(sell_header)

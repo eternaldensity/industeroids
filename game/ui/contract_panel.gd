@@ -122,13 +122,13 @@ func refresh() -> void:
         btn.custom_minimum_size = Vector2(110, 30)
         btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
         if online:
-            btn.text = "Co-op locked"
+            btn.text = tr("UI_COOP_LOCKED")
             btn.disabled = true
         elif not cm.can_deliver(id, player):
-            btn.text = "Missing cargo"
+            btn.text = tr("UI_MISSING_CARGO")
             btn.disabled = true
         else:
-            btn.text = "Deliver"
+            btn.text = tr("UI_DELIVER")
             btn.pressed.connect(_on_deliver.bind(id))
         row.add_child(btn)
         list.add_child(row)

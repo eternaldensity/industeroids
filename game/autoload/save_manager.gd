@@ -114,7 +114,7 @@ func load_game(_asteroid: Node, player: Node) -> bool:
     var pdata: Dictionary = pdata_value
     if pdata.get("cargo") is Dictionary:
         player.cargo = _int_keys(pdata["cargo"])
-        player.cargo_units = clampi(int(pdata.get("cargo_units", 0)), 0, player.CARGO_CAP)
+        player.cargo_units = clampi(int(pdata.get("cargo_units", 0)), 0, player.cargo_cap())
         player._update_cargo_label()
     if pdata.has("credits"):
         player.credits = int(pdata["credits"])

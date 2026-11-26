@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
                 if _net.collect_pickup_host(self, player):
                     return
             elif _net.is_client() and net_id > 0:
-                if player.cargo_units + units <= player.CARGO_CAP:
+                if player.cargo_units + units <= player.cargo_cap():
                     _net.request_pickup_collect(net_id, player.cargo.duplicate(), player.cargo_units)
                 return
         if player.try_collect(material_id, units):

@@ -532,6 +532,996 @@
       "unlocks": [
         "research_lab"
       ]
+    },
+    "mining_1": {
+      "name": "Mining Efficiency I",
+      "description": "Drill power +5%. (tier 1)",
+      "cost": {
+        "research_data": 2
+      },
+      "prereqs": [],
+      "unlocks": [],
+      "bonus": {
+        "drill_power": 0.05
+      }
+    },
+    "mining_2": {
+      "name": "Mining Efficiency II",
+      "description": "Drill power +5%. (tier 2)",
+      "cost": {
+        "research_data": 4
+      },
+      "prereqs": [
+        "mining_1"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_power": 0.1
+      }
+    },
+    "mining_3": {
+      "name": "Mining Efficiency III",
+      "description": "Drill power +5%. (tier 3)",
+      "cost": {
+        "science_pack": 1
+      },
+      "prereqs": [
+        "mining_2"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_power": 0.15
+      }
+    },
+    "mining_4": {
+      "name": "Mining Efficiency IV",
+      "description": "Drill power +5%. (tier 4)",
+      "cost": {
+        "science_pack": 2
+      },
+      "prereqs": [
+        "mining_3"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_power": 0.2
+      }
+    },
+    "mining_5": {
+      "name": "Mining Efficiency V",
+      "description": "Drill power +5%. (tier 5)",
+      "cost": {
+        "science_pack": 6
+      },
+      "prereqs": [
+        "mining_4"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_power": 0.25
+      }
+    },
+    "mining_6": {
+      "name": "Mining Efficiency VI",
+      "description": "Drill power +5%. (tier 6)",
+      "cost": {
+        "science_pack": 8
+      },
+      "prereqs": [
+        "mining_5"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_power": 0.3
+      }
+    },
+    "mining_7": {
+      "name": "Mining Efficiency VII",
+      "description": "Drill power +5%. (tier 7)",
+      "cost": {
+        "science_pack": 10
+      },
+      "prereqs": [
+        "mining_6"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_power": 0.35
+      }
+    },
+    "mining_8": {
+      "name": "Mining Efficiency VIII",
+      "description": "Drill power +5%. (tier 8)",
+      "cost": {
+        "science_pack": 12
+      },
+      "prereqs": [
+        "mining_7"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_power": 0.4
+      }
+    },
+    "industry_1": {
+      "name": "Industrial Automation I",
+      "description": "Machine speed +4%. (tier 1)",
+      "cost": {
+        "research_data": 2
+      },
+      "prereqs": [],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.04
+      }
+    },
+    "industry_2": {
+      "name": "Industrial Automation II",
+      "description": "Machine speed +4%. (tier 2)",
+      "cost": {
+        "research_data": 4
+      },
+      "prereqs": [
+        "industry_1"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.08
+      }
+    },
+    "industry_3": {
+      "name": "Industrial Automation III",
+      "description": "Machine speed +4%. (tier 3)",
+      "cost": {
+        "science_pack": 1
+      },
+      "prereqs": [
+        "industry_2"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.12
+      }
+    },
+    "industry_4": {
+      "name": "Industrial Automation IV",
+      "description": "Machine speed +4%. (tier 4)",
+      "cost": {
+        "science_pack": 2
+      },
+      "prereqs": [
+        "industry_3"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.16
+      }
+    },
+    "industry_5": {
+      "name": "Industrial Automation V",
+      "description": "Machine speed +4%. (tier 5)",
+      "cost": {
+        "science_pack": 6
+      },
+      "prereqs": [
+        "industry_4"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.2
+      }
+    },
+    "industry_6": {
+      "name": "Industrial Automation VI",
+      "description": "Machine speed +4%. (tier 6)",
+      "cost": {
+        "science_pack": 8
+      },
+      "prereqs": [
+        "industry_5"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.24
+      }
+    },
+    "industry_7": {
+      "name": "Industrial Automation VII",
+      "description": "Machine speed +4%. (tier 7)",
+      "cost": {
+        "science_pack": 10
+      },
+      "prereqs": [
+        "industry_6"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.28
+      }
+    },
+    "industry_8": {
+      "name": "Industrial Automation VIII",
+      "description": "Machine speed +4%. (tier 8)",
+      "cost": {
+        "science_pack": 12
+      },
+      "prereqs": [
+        "industry_7"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.32
+      }
+    },
+    "electronics_1": {
+      "name": "Electronics Yield I",
+      "description": "Sell price +2%. (tier 1)",
+      "cost": {
+        "research_data": 2
+      },
+      "prereqs": [],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.02
+      }
+    },
+    "electronics_2": {
+      "name": "Electronics Yield II",
+      "description": "Sell price +2%. (tier 2)",
+      "cost": {
+        "research_data": 4
+      },
+      "prereqs": [
+        "electronics_1"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.04
+      }
+    },
+    "electronics_3": {
+      "name": "Electronics Yield III",
+      "description": "Sell price +2%. (tier 3)",
+      "cost": {
+        "science_pack": 1
+      },
+      "prereqs": [
+        "electronics_2"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.06
+      }
+    },
+    "electronics_4": {
+      "name": "Electronics Yield IV",
+      "description": "Sell price +2%. (tier 4)",
+      "cost": {
+        "science_pack": 2
+      },
+      "prereqs": [
+        "electronics_3"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.08
+      }
+    },
+    "electronics_5": {
+      "name": "Electronics Yield V",
+      "description": "Sell price +2%. (tier 5)",
+      "cost": {
+        "science_pack": 6
+      },
+      "prereqs": [
+        "electronics_4"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.1
+      }
+    },
+    "electronics_6": {
+      "name": "Electronics Yield VI",
+      "description": "Sell price +2%. (tier 6)",
+      "cost": {
+        "science_pack": 8
+      },
+      "prereqs": [
+        "electronics_5"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.12
+      }
+    },
+    "electronics_7": {
+      "name": "Electronics Yield VII",
+      "description": "Sell price +2%. (tier 7)",
+      "cost": {
+        "science_pack": 10
+      },
+      "prereqs": [
+        "electronics_6"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.14
+      }
+    },
+    "electronics_8": {
+      "name": "Electronics Yield VIII",
+      "description": "Sell price +2%. (tier 8)",
+      "cost": {
+        "science_pack": 12
+      },
+      "prereqs": [
+        "electronics_7"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.16
+      }
+    },
+    "logistics_1": {
+      "name": "Cargo Logistics I",
+      "description": "Cargo capacity +4 units. (tier 1)",
+      "cost": {
+        "research_data": 2
+      },
+      "prereqs": [],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 4.0
+      }
+    },
+    "logistics_2": {
+      "name": "Cargo Logistics II",
+      "description": "Cargo capacity +4 units. (tier 2)",
+      "cost": {
+        "research_data": 4
+      },
+      "prereqs": [
+        "logistics_1"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 8.0
+      }
+    },
+    "logistics_3": {
+      "name": "Cargo Logistics III",
+      "description": "Cargo capacity +4 units. (tier 3)",
+      "cost": {
+        "science_pack": 1
+      },
+      "prereqs": [
+        "logistics_2"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 12.0
+      }
+    },
+    "logistics_4": {
+      "name": "Cargo Logistics IV",
+      "description": "Cargo capacity +4 units. (tier 4)",
+      "cost": {
+        "science_pack": 2
+      },
+      "prereqs": [
+        "logistics_3"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 16.0
+      }
+    },
+    "logistics_5": {
+      "name": "Cargo Logistics V",
+      "description": "Cargo capacity +4 units. (tier 5)",
+      "cost": {
+        "science_pack": 6
+      },
+      "prereqs": [
+        "logistics_4"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 20.0
+      }
+    },
+    "logistics_6": {
+      "name": "Cargo Logistics VI",
+      "description": "Cargo capacity +4 units. (tier 6)",
+      "cost": {
+        "science_pack": 8
+      },
+      "prereqs": [
+        "logistics_5"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 24.0
+      }
+    },
+    "logistics_7": {
+      "name": "Cargo Logistics VII",
+      "description": "Cargo capacity +4 units. (tier 7)",
+      "cost": {
+        "science_pack": 10
+      },
+      "prereqs": [
+        "logistics_6"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 28.0
+      }
+    },
+    "logistics_8": {
+      "name": "Cargo Logistics VIII",
+      "description": "Cargo capacity +4 units. (tier 8)",
+      "cost": {
+        "science_pack": 12
+      },
+      "prereqs": [
+        "logistics_7"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 32.0
+      }
+    },
+    "power_1": {
+      "name": "Power Grid I",
+      "description": "Machine speed +2%. (tier 1)",
+      "cost": {
+        "research_data": 2
+      },
+      "prereqs": [],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.02
+      }
+    },
+    "power_2": {
+      "name": "Power Grid II",
+      "description": "Machine speed +2%. (tier 2)",
+      "cost": {
+        "research_data": 4
+      },
+      "prereqs": [
+        "power_1"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.04
+      }
+    },
+    "power_3": {
+      "name": "Power Grid III",
+      "description": "Machine speed +2%. (tier 3)",
+      "cost": {
+        "science_pack": 1
+      },
+      "prereqs": [
+        "power_2"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.06
+      }
+    },
+    "power_4": {
+      "name": "Power Grid IV",
+      "description": "Machine speed +2%. (tier 4)",
+      "cost": {
+        "science_pack": 2
+      },
+      "prereqs": [
+        "power_3"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.08
+      }
+    },
+    "power_5": {
+      "name": "Power Grid V",
+      "description": "Machine speed +2%. (tier 5)",
+      "cost": {
+        "science_pack": 6
+      },
+      "prereqs": [
+        "power_4"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.1
+      }
+    },
+    "power_6": {
+      "name": "Power Grid VI",
+      "description": "Machine speed +2%. (tier 6)",
+      "cost": {
+        "science_pack": 8
+      },
+      "prereqs": [
+        "power_5"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.12
+      }
+    },
+    "power_7": {
+      "name": "Power Grid VII",
+      "description": "Machine speed +2%. (tier 7)",
+      "cost": {
+        "science_pack": 10
+      },
+      "prereqs": [
+        "power_6"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.14
+      }
+    },
+    "power_8": {
+      "name": "Power Grid VIII",
+      "description": "Machine speed +2%. (tier 8)",
+      "cost": {
+        "science_pack": 12
+      },
+      "prereqs": [
+        "power_7"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "machine_speed": 0.16
+      }
+    },
+    "habitation_1": {
+      "name": "Habitation Systems I",
+      "description": "Cargo capacity +2 units. (tier 1)",
+      "cost": {
+        "research_data": 2
+      },
+      "prereqs": [],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 2.0
+      }
+    },
+    "habitation_2": {
+      "name": "Habitation Systems II",
+      "description": "Cargo capacity +2 units. (tier 2)",
+      "cost": {
+        "research_data": 4
+      },
+      "prereqs": [
+        "habitation_1"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 4.0
+      }
+    },
+    "habitation_3": {
+      "name": "Habitation Systems III",
+      "description": "Cargo capacity +2 units. (tier 3)",
+      "cost": {
+        "science_pack": 1
+      },
+      "prereqs": [
+        "habitation_2"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 6.0
+      }
+    },
+    "habitation_4": {
+      "name": "Habitation Systems IV",
+      "description": "Cargo capacity +2 units. (tier 4)",
+      "cost": {
+        "science_pack": 2
+      },
+      "prereqs": [
+        "habitation_3"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 8.0
+      }
+    },
+    "habitation_5": {
+      "name": "Habitation Systems V",
+      "description": "Cargo capacity +2 units. (tier 5)",
+      "cost": {
+        "science_pack": 6
+      },
+      "prereqs": [
+        "habitation_4"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 10.0
+      }
+    },
+    "habitation_6": {
+      "name": "Habitation Systems VI",
+      "description": "Cargo capacity +2 units. (tier 6)",
+      "cost": {
+        "science_pack": 8
+      },
+      "prereqs": [
+        "habitation_5"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 12.0
+      }
+    },
+    "habitation_7": {
+      "name": "Habitation Systems VII",
+      "description": "Cargo capacity +2 units. (tier 7)",
+      "cost": {
+        "science_pack": 10
+      },
+      "prereqs": [
+        "habitation_6"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 14.0
+      }
+    },
+    "habitation_8": {
+      "name": "Habitation Systems VIII",
+      "description": "Cargo capacity +2 units. (tier 8)",
+      "cost": {
+        "science_pack": 12
+      },
+      "prereqs": [
+        "habitation_7"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "cargo_cap": 16.0
+      }
+    },
+    "research_1": {
+      "name": "Research Methods I",
+      "description": "Research efficiency +5%. (tier 1)",
+      "cost": {
+        "research_data": 2
+      },
+      "prereqs": [],
+      "unlocks": [],
+      "bonus": {
+        "research_bonus": 0.05
+      }
+    },
+    "research_2": {
+      "name": "Research Methods II",
+      "description": "Research efficiency +5%. (tier 2)",
+      "cost": {
+        "research_data": 4
+      },
+      "prereqs": [
+        "research_1"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "research_bonus": 0.1
+      }
+    },
+    "research_3": {
+      "name": "Research Methods III",
+      "description": "Research efficiency +5%. (tier 3)",
+      "cost": {
+        "science_pack": 1
+      },
+      "prereqs": [
+        "research_2"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "research_bonus": 0.15
+      }
+    },
+    "research_4": {
+      "name": "Research Methods IV",
+      "description": "Research efficiency +5%. (tier 4)",
+      "cost": {
+        "science_pack": 2
+      },
+      "prereqs": [
+        "research_3"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "research_bonus": 0.2
+      }
+    },
+    "research_5": {
+      "name": "Research Methods V",
+      "description": "Research efficiency +5%. (tier 5)",
+      "cost": {
+        "science_pack": 6
+      },
+      "prereqs": [
+        "research_4"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "research_bonus": 0.25
+      }
+    },
+    "research_6": {
+      "name": "Research Methods VI",
+      "description": "Research efficiency +5%. (tier 6)",
+      "cost": {
+        "science_pack": 8
+      },
+      "prereqs": [
+        "research_5"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "research_bonus": 0.3
+      }
+    },
+    "research_7": {
+      "name": "Research Methods VII",
+      "description": "Research efficiency +5%. (tier 7)",
+      "cost": {
+        "science_pack": 10
+      },
+      "prereqs": [
+        "research_6"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "research_bonus": 0.35
+      }
+    },
+    "research_8": {
+      "name": "Research Methods VIII",
+      "description": "Research efficiency +5%. (tier 8)",
+      "cost": {
+        "science_pack": 12
+      },
+      "prereqs": [
+        "research_7"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "research_bonus": 0.4
+      }
+    },
+    "exploration_1": {
+      "name": "Exploration I",
+      "description": "Drill range +0.1 m. (tier 1)",
+      "cost": {
+        "research_data": 2
+      },
+      "prereqs": [],
+      "unlocks": [],
+      "bonus": {
+        "drill_range": 0.1
+      }
+    },
+    "exploration_2": {
+      "name": "Exploration II",
+      "description": "Drill range +0.1 m. (tier 2)",
+      "cost": {
+        "research_data": 4
+      },
+      "prereqs": [
+        "exploration_1"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_range": 0.2
+      }
+    },
+    "exploration_3": {
+      "name": "Exploration III",
+      "description": "Drill range +0.1 m. (tier 3)",
+      "cost": {
+        "science_pack": 1
+      },
+      "prereqs": [
+        "exploration_2"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_range": 0.3
+      }
+    },
+    "exploration_4": {
+      "name": "Exploration IV",
+      "description": "Drill range +0.1 m. (tier 4)",
+      "cost": {
+        "science_pack": 2
+      },
+      "prereqs": [
+        "exploration_3"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_range": 0.4
+      }
+    },
+    "exploration_5": {
+      "name": "Exploration V",
+      "description": "Drill range +0.1 m. (tier 5)",
+      "cost": {
+        "science_pack": 6
+      },
+      "prereqs": [
+        "exploration_4"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_range": 0.5
+      }
+    },
+    "exploration_6": {
+      "name": "Exploration VI",
+      "description": "Drill range +0.1 m. (tier 6)",
+      "cost": {
+        "science_pack": 8
+      },
+      "prereqs": [
+        "exploration_5"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_range": 0.6
+      }
+    },
+    "exploration_7": {
+      "name": "Exploration VII",
+      "description": "Drill range +0.1 m. (tier 7)",
+      "cost": {
+        "science_pack": 10
+      },
+      "prereqs": [
+        "exploration_6"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_range": 0.7
+      }
+    },
+    "exploration_8": {
+      "name": "Exploration VIII",
+      "description": "Drill range +0.1 m. (tier 8)",
+      "cost": {
+        "science_pack": 12
+      },
+      "prereqs": [
+        "exploration_7"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "drill_range": 0.8
+      }
+    },
+    "combat_1": {
+      "name": "Combat Systems I",
+      "description": "Sell price +1%. (tier 1)",
+      "cost": {
+        "research_data": 2
+      },
+      "prereqs": [],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.01
+      }
+    },
+    "combat_2": {
+      "name": "Combat Systems II",
+      "description": "Sell price +1%. (tier 2)",
+      "cost": {
+        "research_data": 4
+      },
+      "prereqs": [
+        "combat_1"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.02
+      }
+    },
+    "combat_3": {
+      "name": "Combat Systems III",
+      "description": "Sell price +1%. (tier 3)",
+      "cost": {
+        "science_pack": 1
+      },
+      "prereqs": [
+        "combat_2"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.03
+      }
+    },
+    "combat_4": {
+      "name": "Combat Systems IV",
+      "description": "Sell price +1%. (tier 4)",
+      "cost": {
+        "science_pack": 2
+      },
+      "prereqs": [
+        "combat_3"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.04
+      }
+    },
+    "combat_5": {
+      "name": "Combat Systems V",
+      "description": "Sell price +1%. (tier 5)",
+      "cost": {
+        "science_pack": 6
+      },
+      "prereqs": [
+        "combat_4"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.05
+      }
+    },
+    "combat_6": {
+      "name": "Combat Systems VI",
+      "description": "Sell price +1%. (tier 6)",
+      "cost": {
+        "science_pack": 8
+      },
+      "prereqs": [
+        "combat_5"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.06
+      }
+    },
+    "combat_7": {
+      "name": "Combat Systems VII",
+      "description": "Sell price +1%. (tier 7)",
+      "cost": {
+        "science_pack": 10
+      },
+      "prereqs": [
+        "combat_6"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.07
+      }
+    },
+    "combat_8": {
+      "name": "Combat Systems VIII",
+      "description": "Sell price +1%. (tier 8)",
+      "cost": {
+        "science_pack": 12
+      },
+      "prereqs": [
+        "combat_7"
+      ],
+      "unlocks": [],
+      "bonus": {
+        "sell_bonus": 0.08
+      }
     }
   }
 }

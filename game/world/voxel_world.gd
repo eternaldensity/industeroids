@@ -47,6 +47,7 @@ const FACE_VERTS: Array = [
 @export var regolith_depth: float = 1.5
 @export var claim_name: String = "Claim"
 @export var archetype: String = "stony"
+@export var vug_count: int = 2
 
 var mass_t: float = 0.0
 var spin_rpm: float = 0.5
@@ -151,11 +152,32 @@ func set_voxel(vx: int, vy: int, vz: int, mat: int) -> void:
     if not _generating and not _suppress_sync:
         voxel_changed.emit(vx, vy, vz, mat, old)
 
+func _make_vugs() -> Array:
+    var out := []
+    if vug_count <= 0:
+        return out
+    var rng := RandomNumberGenerator.new()
+    rng.seed = seed + 9001
+    var ores := [MAT_IRON, 11, 18, 20, 21]
+    for i in range(vug_count):
+        var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)).normalized()
+        var dist := rng.randf_range(radius_m * 0.15, radius_m * 0.55)
+        var r := rng.randf_range(1.8, 3.8)
+        if dist + r > radius_m - 3.0:
+            r = maxf(1.0, radius_m - 3.0 - dist)
+        out.append({
+            "c": dir * dist,
+            "r": r,
+            "ore": ores[rng.randi() % ores.size()],
+        })
+    return out
+
 func _generate() -> void:
     _generating = true
     edit_log.clear()
     var r_vox := int(ceil(radius_m / VOXEL_SIZE))
     var r2 := radius_m * radius_m
+    var vugs := _make_vugs()
     for vx in range(-r_vox, r_vox + 1):
         for vy in range(-r_vox, r_vox + 1):
             for vz in range(-r_vox, r_vox + 1):
@@ -196,6 +218,15 @@ func _generate() -> void:
                 var carbon_vein := sin(vx * 0.22 + 1.9) + sin(vy * 0.22 + 4.6) + sin(vz * 0.22 + 3.1)
                 if carbon_vein > carbon_threshold and depth > 1.4:
                     mat = 21
+                # Authored vug pockets: hollow interior lined with an ore
+                for v in vugs:
+                    var dv: Vector3 = Vector3(wx, wy, wz) - v["c"]
+                    var dd: float = dv.length()
+                    if dd < v["r"]:
+                        mat = MAT_AIR
+                        break
+                    elif dd < v["r"] + 1.2:
+                        mat = v["ore"]
                 set_voxel(vx, vy, vz, mat)
     _generating = false
 

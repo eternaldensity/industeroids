@@ -863,7 +863,7 @@ func _peer_position(peer: int, fallback: Vector3) -> Vector3:
 
 func _cargo_cap() -> int:
     var p := local_player()
-    return int(p.CARGO_CAP) if p != null else 200
+    return int(p.cargo_cap()) if p != null else 200
 func _peer_in_interest(peer: int, pos: Vector3) -> bool:
     if not remotes.has(peer) or not is_instance_valid(remotes[peer]):
         return true
@@ -936,7 +936,10 @@ func _request_sell(mat: int, amount: int, cargo_before: Dictionary, units_before
         rpc_id(sender, "_crew_notice", "No %s to sell" % Materials.name_of(mat))
         return
     validation.deduct(peer_cargo, peer_cargo_units, sender, mat, amount)
-    var value := amount * int(Materials.SELL_PRICE[mat])
+    var mult := 1.0
+    if p.has_method("sell_multiplier"):
+        mult = p.sell_multiplier()
+    var value := int(round(amount * int(Materials.SELL_PRICE[mat]) * mult))
     p.credits += value
     p.credits_earned += value
     p._update_progression_hud()
@@ -1815,7 +1818,7 @@ func _peer_cargo(cargo: Dictionary, units: int) -> void:
     for mat in clean:
         total += int(clean[mat])
     p.cargo = clean
-    p.cargo_units = mini(int(units), mini(total, int(p.CARGO_CAP)))
+    p.cargo_units = mini(int(units), mini(total, int(p.cargo_cap())))
     p._update_cargo_label()
     if p.terminal_open:
         p._refresh_terminal()

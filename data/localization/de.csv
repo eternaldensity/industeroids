@@ -1,23 +1,42 @@
 keys,de
-UI_TITLE,"Industeroids"
-UI_CARGO,"Cargo"
-UI_CREDITS,"Credits"
-UI_CHARGES,"Charges"
-UI_DRILL,"Drill"
-UI_CHARTER,"Charter"
-UI_TERMINAL,"Assay Terminal"
-UI_BUILD,"Build"
-UI_RESEARCH,"Research"
-UI_INVENTORY,"Suit Cargo"
-UI_CLAIMS,"Claims"
-UI_COOP,"Crew Session"
-UI_ACHIEVEMENT,"Achievement"
-UI_CARGO_FULL,"Cargo full"
-UI_NO_POWER,"No power"
-UI_JOIN,"Join"
-UI_HOST,"Host"
-UI_LEAVE,"Leave"
-UI_HOST_LOST,"Host disconnected"
-UI_MIGRATED,"Host migrated"
-UI_ACHIEVEMENTS,"Achievements"
-UI_CONTRACTS,"Contract Board"
+UI_TITLE,Industeroids
+UI_CARGO,Cargo
+UI_CREDITS,Credits
+UI_CHARGES,Charges
+UI_DRILL,Drill
+UI_CHARTER,Charter
+UI_TERMINAL,Assay Terminal
+UI_BUILD,Build
+UI_RESEARCH,Research
+UI_INVENTORY,Suit Cargo
+UI_CLAIMS,Claims
+UI_COOP,Crew Session
+UI_ACHIEVEMENT,Achievement
+UI_CARGO_FULL,Cargo full
+UI_NO_POWER,No power
+UI_JOIN,Join
+UI_HOST,Host
+UI_LEAVE,Leave
+UI_HOST_LOST,Host disconnected
+UI_MIGRATED,Host migrated
+UI_ACHIEVEMENTS,Achievements
+UI_CONTRACTS,Contract Board
+UI_MANIFEST,MANIFEST
+UI_JETTISON_1,Jettison 1
+UI_JETTISON_STACK,Jettison stack
+UI_VENT_ROCK,Vent all rock
+UI_SELL_CARGO,SELL CARGO
+UI_TRAVEL,Travel
+UI_UNLOCK,Unlock
+UI_CURRENT,CURRENT
+UI_RESEARCH_BTN,Research
+UI_UNLOCKED,Unlocked
+UI_LOCKED,Locked
+UI_DELIVER,Deliver
+UI_MISSING_CARGO,Missing cargo
+UI_COOP_LOCKED,Co-op locked
+UI_CLOSE,Close
+UI_CLAIM_BOARD,Claims
+UI_CREW,Crew Session
+UI_RESERVE,Reserve
+UI_PLACE,Place

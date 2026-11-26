@@ -851,7 +851,7 @@ func _update_drill(delta: float) -> void:
             audio.set_drill(false)
         return
     var from := camera.global_position
-    var to := from + (-camera.global_transform.basis.z) * drill_range
+    var to := from + (-camera.global_transform.basis.z) * effective_drill_range()
     var hit: Dictionary = asteroid.raycast_voxel(from, to)
     if hit.is_empty():
         drill_progress = 0.0
@@ -867,7 +867,7 @@ func _update_drill(delta: float) -> void:
     var hardness: float = asteroid.hardness_of(mat)
     if audio != null:
         audio.set_drill(true, hardness)
-    drill_progress += (drill_power / hardness) * delta
+    drill_progress += (effective_drill_power() / hardness) * delta
     _update_drill_bar()
     if drill_progress >= 1.0:
         drill_progress = 0.0
@@ -905,7 +905,7 @@ func _spawn_pickup(pos: Vector3, mat: int, units: int) -> void:
     pk.global_position = pos + Vector3(randf_range(-0.3, 0.3), 0.6, randf_range(-0.3, 0.3))
 
 func try_collect(mat: int, units: int) -> bool:
-    if cargo_units + units > CARGO_CAP:
+    if cargo_units + units > cargo_cap():
         _flash("Cargo full — sell at terminal (T)")
         return false
     cargo[mat] = cargo.get(mat, 0) + units
@@ -1018,6 +1018,25 @@ func _claim_manager() -> Node:
 
 func _network() -> Node:
     return get_node_or_null("/root/NetworkManager")
+
+func _tech() -> Node:
+    return get_node_or_null("/root/TechTree")
+
+func cargo_cap() -> int:
+    var t := _tech()
+    return CARGO_CAP + (int(t.get_bonus("cargo_cap")) if t != null else 0)
+
+func effective_drill_power() -> float:
+    var t := _tech()
+    return drill_power * (1.0 + (t.get_bonus("drill_power") if t != null else 0.0))
+
+func effective_drill_range() -> float:
+    var t := _tech()
+    return drill_range + (t.get_bonus("drill_range") if t != null else 0.0)
+
+func sell_multiplier() -> float:
+    var t := _tech()
+    return 1.0 + (t.get_bonus("sell_bonus") if t != null else 0.0)
 
 func _buildable_machines() -> Array:
     var tt := get_node_or_null("/root/TechTree")
@@ -1610,7 +1629,7 @@ func _sell_units(mat: int, amount: int) -> void:
         _update_cargo_label()
         _flash("Sold %d %s to crew market" % [amount, Materials.name_of(mat)])
         return
-    var value: int = amount * Materials.sell_price(mat)
+    var value: int = int(round(amount * Materials.sell_price(mat) * sell_multiplier()))
     cargo[mat] = have - amount
     if cargo[mat] <= 0:
         cargo.erase(mat)
@@ -1784,7 +1803,7 @@ func _collect_materials(materials: Dictionary) -> void:
     for mat in materials:
         if mat == MAT_IRON or mat == MAT_ICE:
             var add: int = materials[mat]
-            var space: int = CARGO_CAP - cargo_units
+            var space: int = cargo_cap() - cargo_units
             add = mini(add, space)
             if add > 0:
                 cargo[mat] = cargo.get(mat, 0) + add
@@ -1821,7 +1840,7 @@ func _try_deposit() -> bool:
             return true
     # 2) otherwise collect whatever it has produced
     if near.has_method("pull_one"):
-        var space: int = CARGO_CAP - cargo_units
+        var space: int = cargo_cap() - cargo_units
         if space <= 0:
             _flash("Cargo full")
             return true
@@ -1865,7 +1884,7 @@ func _try_deposit_client(near: Node, net: Node) -> bool:
         _flash("Deposited to host machine")
         return true
     if near.has_method("get_output") and near.get_output() > 0:
-        var space: int = CARGO_CAP - cargo_units
+        var space: int = cargo_cap() - cargo_units
         if space <= 0:
             _flash("Cargo full")
             return true
@@ -1887,9 +1906,9 @@ func _update_cargo_label() -> void:
         _refresh_inventory()
     if cargo_label == null:
         return
-    var suffix := "  FULL" if cargo_units >= CARGO_CAP else ""
+    var suffix := "  FULL" if cargo_units >= cargo_cap() else ""
     cargo_label.text = "Cargo: %d/%d u  ·  %d cr  ·  [I] inventory%s" % [
-        cargo_units, CARGO_CAP, _cargo_value(), suffix]
+        cargo_units, cargo_cap(), _cargo_value(), suffix]
     _update_progression_hud()
 
 func _flash(text: String) -> void:

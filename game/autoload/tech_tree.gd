@@ -34,6 +34,14 @@ func load_techs() -> void:
 func is_unlocked(id: String) -> bool:
     return bool(unlocked.get(id, false))
 
+func get_bonus(key: String) -> float:
+    var total := 0.0
+    for id in unlocked:
+        if id in techs:
+            var bonus: Dictionary = techs[id].get("bonus", {})
+            total += float(bonus.get(key, 0.0))
+    return total
+
 func is_machine_unlocked(mtype: String) -> bool:
     for id in unlocked:
         if id in techs and techs[id].get("unlocks", []).has(mtype):

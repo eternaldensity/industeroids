@@ -160,7 +160,7 @@ func _create() -> void:
 
     inv_capacity_bar = ProgressBar.new()
     inv_capacity_bar.custom_minimum_size = Vector2(0, 18)
-    inv_capacity_bar.max_value = player.CARGO_CAP
+    inv_capacity_bar.max_value = player.cargo_cap()
     inv_capacity_bar.show_percentage = false
     var bar_bg := StyleBoxFlat.new()
     bar_bg.bg_color = Color(0.06, 0.09, 0.12, 0.95)
@@ -184,7 +184,7 @@ func _create() -> void:
     vb.add_child(inv_value_label)
 
     var manifest := Label.new()
-    manifest.text = "MANIFEST"
+    manifest.text = tr("UI_MANIFEST")
     manifest.add_theme_font_size_override("font_size", 12)
     manifest.add_theme_color_override("font_color", Color(0.5, 0.62, 0.72))
     vb.add_child(manifest)
@@ -210,19 +210,19 @@ func _create() -> void:
     inv_selection_label.add_theme_color_override("font_color", Color(0.78, 0.84, 0.9))
     action_row.add_child(inv_selection_label)
     inv_jettison_one = Button.new()
-    inv_jettison_one.text = "Jettison 1"
+    inv_jettison_one.text = tr("UI_JETTISON_1")
     inv_jettison_one.tooltip_text = "Permanently vent one unit of the selected cargo"
     inv_jettison_one.custom_minimum_size = Vector2(94, 28)
     inv_jettison_one.pressed.connect(_on_jettison_one)
     action_row.add_child(inv_jettison_one)
     inv_jettison_stack = Button.new()
-    inv_jettison_stack.text = "Jettison stack"
+    inv_jettison_stack.text = tr("UI_JETTISON_STACK")
     inv_jettison_stack.tooltip_text = "Permanently vent the selected stack"
     inv_jettison_stack.custom_minimum_size = Vector2(118, 28)
     inv_jettison_stack.pressed.connect(_on_jettison_stack)
     action_row.add_child(inv_jettison_stack)
     inv_vent_rock = Button.new()
-    inv_vent_rock.text = "Vent all rock"
+    inv_vent_rock.text = tr("UI_VENT_ROCK")
     inv_vent_rock.tooltip_text = "Dump all basalt and regolith to free cargo space"
     inv_vent_rock.custom_minimum_size = Vector2(108, 28)
     inv_vent_rock.pressed.connect(_on_vent_rock)
@@ -241,10 +241,10 @@ func _create() -> void:
 func _refresh_inventory() -> void:
     if inventory_ui == null:
         return
-    inv_capacity_bar.max_value = player.CARGO_CAP
+    inv_capacity_bar.max_value = player.cargo_cap()
     inv_capacity_bar.value = player.cargo_units
-    var full: bool = player.cargo_units >= player.CARGO_CAP
-    inv_capacity_label.text = "%d / %d u%s" % [player.cargo_units, player.CARGO_CAP, "  FULL" if full else ""]
+    var full: bool = player.cargo_units >= player.cargo_cap()
+    inv_capacity_label.text = "%d / %d u%s" % [player.cargo_units, player.cargo_cap(), "  FULL" if full else ""]
     var value := 0
     var types := 0
     for mat in player.INVENTORY_MATS:
@@ -260,7 +260,7 @@ func _refresh_inventory() -> void:
         var panel: PanelContainer = slot["slot"]
         panel.modulate = Color(1, 1, 1, 1) if n > 0 else Color(0.62, 0.68, 0.74, 0.55)
     inv_value_label.text = "Manifest value: %d cr   ·   %d item types" % [value, types]
-    var ratio := float(player.cargo_units) / float(player.CARGO_CAP)
+    var ratio := float(player.cargo_units) / float(player.cargo_cap())
     if ratio >= 0.999:
         inv_fill_style.bg_color = Color(0.9, 0.3, 0.25)
     elif ratio >= 0.8:

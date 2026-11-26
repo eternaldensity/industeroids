@@ -168,7 +168,7 @@
       "name": "Technologist",
       "description": "Research every technology.",
       "check": "techs",
-      "target": 38
+      "target": 110
     },
     "contract_1": {
       "name": "Contractor",
@@ -224,6 +224,72 @@
       "name": "Sector Bank",
       "description": "Bank 100,000 credits.",
       "check": "credits",
+      "target": 100000
+    },
+    "tech_20": {
+      "name": "Research Division",
+      "description": "Research 20 technologies.",
+      "check": "techs",
+      "target": 20
+    },
+    "tech_30": {
+      "name": "Innovation Engine",
+      "description": "Research 30 technologies.",
+      "check": "techs",
+      "target": 30
+    },
+    "tech_50": {
+      "name": "Science Directorate",
+      "description": "Research 50 technologies.",
+      "check": "techs",
+      "target": 50
+    },
+    "tech_75": {
+      "name": "Technology Leader",
+      "description": "Research 75 technologies.",
+      "check": "techs",
+      "target": 75
+    },
+    "tech_110": {
+      "name": "Singularity",
+      "description": "Research every technology.",
+      "check": "techs",
+      "target": 110
+    },
+    "contract_35": {
+      "name": "Charter Network",
+      "description": "Complete 35 template contracts.",
+      "check": "contracts_done",
+      "target": 35
+    },
+    "machine_40_types": {
+      "name": "Machine Catalogue",
+      "description": "Build 40 different machine types.",
+      "check": "machine_types",
+      "target": 40
+    },
+    "machine_60_types": {
+      "name": "Industrial Ecologist",
+      "description": "Build 60 different machine types.",
+      "check": "machine_types",
+      "target": 60
+    },
+    "rich_250000": {
+      "name": "Sector Tycoon",
+      "description": "Bank 250,000 credits.",
+      "check": "credits",
+      "target": 250000
+    },
+    "ore_10000": {
+      "name": "Belt Devourer",
+      "description": "Deposit 10,000 units of ore.",
+      "check": "ores_deposited",
+      "target": 10000
+    },
+    "earned_100000": {
+      "name": "Charter Legend",
+      "description": "Earn 100,000 credits.",
+      "check": "credits_earned",
       "target": 100000
     }
   }

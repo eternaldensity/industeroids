@@ -128,16 +128,16 @@ func refresh() -> void:
         btn.custom_minimum_size = Vector2(110, 30)
         btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
         if tt.is_unlocked(id):
-            btn.text = "Unlocked"
+            btn.text = tr("UI_UNLOCKED")
             btn.disabled = true
         elif online:
-            btn.text = "Co-op locked"
+            btn.text = tr("UI_COOP_LOCKED")
             btn.disabled = true
         elif tt.can_research(id, player):
-            btn.text = "Research"
+            btn.text = tr("UI_RESEARCH_BTN")
             btn.pressed.connect(_on_research.bind(id))
         else:
-            btn.text = "Locked"
+            btn.text = tr("UI_LOCKED")
             btn.disabled = true
         row.add_child(btn)
         list.add_child(row)

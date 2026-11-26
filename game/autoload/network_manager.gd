@@ -287,6 +287,15 @@ func _welcome(ids: Array, snapshot: Dictionary, host_pos: Vector3, host_basis: B
 @rpc("authority", "reliable")
 func _peer_joined(id: int) -> void:
     _ensure_remote(id)
+    if is_host():
+        for pid in pickup_map:
+            var pk = pickup_map[pid]
+            if is_instance_valid(pk):
+                rpc_id(id, "_pickup_spawned", pid, pk.material_id, pk.units, pk.global_position)
+        for cid in charge_map:
+            var ch = charge_map[cid]
+            if is_instance_valid(ch):
+                rpc_id(id, "_charge_spawned", cid, ch.global_position)
     _refresh_players_signal()
 
 @rpc("authority", "reliable")
@@ -589,6 +598,14 @@ func _peer_position(peer: int, fallback: Vector3) -> Vector3:
 func _cargo_cap() -> int:
     var p := local_player()
     return int(p.CARGO_CAP) if p != null else 200
+func _peer_in_interest(peer: int, pos: Vector3) -> bool:
+    if not remotes.has(peer) or not is_instance_valid(remotes[peer]):
+        return true
+    var tp: Vector3 = remotes[peer].target_pos
+    if tp == Vector3.ZERO:
+        return true
+    return tp.distance_to(pos) <= INTEREST_RADIUS_M
+
 
 func _send_peer_cargo(peer: int) -> void:
     if peer_cargo.has(peer):
@@ -854,7 +871,9 @@ func _host_spawn_pickup(mat: int, units: int, pos: Vector3) -> void:
     next_pickup_id += 1
     pk.set_meta("net_id", id)
     pickup_map[id] = pk
-    rpc("_pickup_spawned", id, mat, units, pos)
+    for peer in multiplayer.get_peers():
+        if _peer_in_interest(peer, pos):
+            rpc_id(peer, "_pickup_spawned", id, mat, units, pos)
 
 @rpc("any_peer", "reliable")
 func _request_pickup_spawn(mat: int, units: int, pos: Vector3) -> void:
@@ -872,6 +891,8 @@ func _request_pickup_spawn(mat: int, units: int, pos: Vector3) -> void:
 @rpc("authority", "reliable")
 func _pickup_spawned(id: int, mat: int, units: int, pos: Vector3) -> void:
     if is_host():
+        return
+    if pickup_map.has(id):
         return
     var pk = PickupScript.new()
     pk.setup(mat, units)
@@ -958,7 +979,10 @@ func register_charge(c: Node) -> void:
     next_charge_id += 1
     c.set_meta("net_id", id)
     charge_map[id] = c
-    rpc("_charge_spawned", id, c.global_position)
+    var cpos: Vector3 = c.global_position
+    for peer in multiplayer.get_peers():
+        if _peer_in_interest(peer, cpos):
+            rpc_id(peer, "_charge_spawned", id, cpos)
 
 func request_place_charge(pos: Vector3) -> void:
     if is_client():
@@ -998,6 +1022,8 @@ func _create_charge(pos: Vector3) -> Node3D:
 @rpc("authority", "reliable")
 func _charge_spawned(id: int, pos: Vector3) -> void:
     if is_host():
+        return
+    if charge_map.has(id):
         return
     var c = _create_charge(pos)
     if c == null:

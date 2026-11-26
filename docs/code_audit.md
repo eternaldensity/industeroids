@@ -84,6 +84,7 @@ Recommended splits, in order:
 ## 6. Recommendation progress
 
 ### R1 — Split oversized files (partial)
+- Extracted `game/ui/inventory_panel.gd` (`InventoryPanel`) owning all inventory UI creation, refresh, selection, jettison, and vent logic; player delegates to it.
 - Extracted `game/autoload/coop_validation.gd` (`CoopValidation`) holding the rate limiter and all cargo helpers; `NetworkManager` now delegates to it.
 - Added `tests/godot/` smoke scripts and `tools/coop_smoke.py`, giving a repeatable two-process harness.
 - `player.gd` UI extraction (terminal/inventory/claim/co-op panels) is still pending; the cargo split was the lower-risk first slice.

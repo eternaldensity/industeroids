@@ -7,6 +7,7 @@ extends CharacterBody3D
 
 const Materials = preload("res://game/factory/materials.gd")
 const MachineRegistry = preload("res://game/factory/machine_registry.gd")
+const InventoryPanelScript = preload("res://game/ui/inventory_panel.gd")
 const VFX = preload("res://game/world/vfx.gd")
 
 const WALK_SPEED: float = 3.6
@@ -69,18 +70,8 @@ var terminal_ui: PanelContainer
 var terminal_info: Label
 var terminal_contract_button: Button
 var terminal_forge_button: Button
-var inventory_ui: PanelContainer
+var inventory_panel: InventoryPanelScript
 var inventory_open: bool = false
-var inv_capacity_bar: ProgressBar
-var inv_capacity_label: Label
-var inv_value_label: Label
-var inv_slots: Dictionary = {}
-var inv_fill_style: StyleBoxFlat
-var inv_selected_mat: int = -1
-var inv_selection_label: Label
-var inv_jettison_one: Button
-var inv_jettison_stack: Button
-var inv_vent_rock: Button
 var terminal_sell_rows: Dictionary = {}
 var claim_board_ui: PanelContainer
 var claim_open: bool = false
@@ -198,7 +189,8 @@ func _ready() -> void:
     _update_drill_bar()
     _create_hologram()
     _create_terminal_ui()
-    _create_inventory_ui()
+    inventory_panel = InventoryPanelScript.new(self)
+    inventory_panel.setup()
     _create_claim_board_ui()
     _create_coop_ui()
     welcome_panel = $HUD/WelcomePanel if has_node("HUD/WelcomePanel") else null
@@ -1462,357 +1454,39 @@ func _make_terminal_sell_row(mat: int) -> HBoxContainer:
     return row
 
 func _make_inventory_slot(mat: int) -> PanelContainer:
-    var slot := PanelContainer.new()
-    slot.custom_minimum_size = Vector2(190, 92)
-    slot.tooltip_text = Materials.description_of(mat)
-    var slot_style := StyleBoxFlat.new()
-    slot_style.bg_color = Color(0.05, 0.075, 0.105, 0.92)
-    slot_style.border_width_left = 1
-    slot_style.border_width_top = 1
-    slot_style.border_width_right = 1
-    slot_style.border_width_bottom = 1
-    var tint := Materials.color_of(mat)
-    slot_style.border_color = Color(tint.r, tint.g, tint.b, 0.35)
-    slot_style.corner_radius_top_left = 6
-    slot_style.corner_radius_top_right = 6
-    slot_style.corner_radius_bottom_left = 6
-    slot_style.corner_radius_bottom_right = 6
-    slot_style.content_margin_left = 9
-    slot_style.content_margin_top = 7
-    slot_style.content_margin_right = 9
-    slot_style.content_margin_bottom = 7
-    slot.add_theme_stylebox_override("panel", slot_style)
-
-    var hb := HBoxContainer.new()
-    hb.add_theme_constant_override("separation", 9)
-    slot.add_child(hb)
-
-    var chip := Panel.new()
-    chip.custom_minimum_size = Vector2(38, 38)
-    chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-    var chip_style := StyleBoxFlat.new()
-    chip_style.bg_color = tint
-    chip_style.corner_radius_top_left = 5
-    chip_style.corner_radius_top_right = 5
-    chip_style.corner_radius_bottom_left = 5
-    chip_style.corner_radius_bottom_right = 5
-    chip.add_theme_stylebox_override("panel", chip_style)
-    hb.add_child(chip)
-
-    var col := VBoxContainer.new()
-    col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    col.add_theme_constant_override("separation", 0)
-    hb.add_child(col)
-
-    var name_label := Label.new()
-    name_label.text = Materials.name_of(mat)
-    name_label.add_theme_font_size_override("font_size", 13)
-    name_label.add_theme_color_override("font_color", Color(0.78, 0.84, 0.9))
-    col.add_child(name_label)
-
-    var count_label := Label.new()
-    count_label.text = "0 u"
-    count_label.add_theme_font_size_override("font_size", 21)
-    count_label.add_theme_color_override("font_color", tint.lightened(0.35))
-    col.add_child(count_label)
-
-    var value_label := Label.new()
-    var price: int = Materials.sell_price(mat)
-    if mat == MAT_BASALT or mat == MAT_REGOLITH:
-        value_label.text = "inert · jettison"
-    elif price > 0:
-        value_label.text = "%d cr / u" % price
-    else:
-        value_label.text = "raw material"
-    value_label.add_theme_font_size_override("font_size", 11)
-    value_label.add_theme_color_override("font_color", Color(0.55, 0.64, 0.72))
-    col.add_child(value_label)
-
-    for child in [hb, chip, col, name_label, count_label, value_label]:
-        child.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    slot.mouse_filter = Control.MOUSE_FILTER_STOP
-    slot.gui_input.connect(_on_inv_slot_input.bind(mat))
-    inv_slots[mat] = {"slot": slot, "count": count_label, "style": slot_style}
-    return slot
+    return inventory_panel._make_inventory_slot(mat)
 
 func _create_inventory_ui() -> void:
-    var canvas := CanvasLayer.new()
-    canvas.layer = 12
-    add_child(canvas)
-    var root := Control.new()
-    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    canvas.add_child(root)
-
-    inventory_ui = PanelContainer.new()
-    inventory_ui.anchor_left = 0.5
-    inventory_ui.anchor_top = 0.5
-    inventory_ui.anchor_right = 0.5
-    inventory_ui.anchor_bottom = 0.5
-    inventory_ui.offset_left = -320.0
-    inventory_ui.offset_top = -430.0
-    inventory_ui.offset_right = 320.0
-    inventory_ui.offset_bottom = 430.0
-    var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.025, 0.04, 0.06, 0.97)
-    style.border_width_left = 2
-    style.border_width_top = 2
-    style.border_width_right = 2
-    style.border_width_bottom = 2
-    style.border_color = Color(0.35, 0.7, 0.9, 0.9)
-    style.corner_radius_top_left = 10
-    style.corner_radius_top_right = 10
-    style.corner_radius_bottom_left = 10
-    style.corner_radius_bottom_right = 10
-    style.content_margin_left = 18
-    style.content_margin_top = 14
-    style.content_margin_right = 18
-    style.content_margin_bottom = 14
-    inventory_ui.add_theme_stylebox_override("panel", style)
-    root.add_child(inventory_ui)
-
-    var vb := VBoxContainer.new()
-    vb.add_theme_constant_override("separation", 9)
-    inventory_ui.add_child(vb)
-
-    var head := HBoxContainer.new()
-    vb.add_child(head)
-    var title := Label.new()
-    title.text = "SUIT CARGO"
-    title.add_theme_font_size_override("font_size", 22)
-    title.add_theme_color_override("font_color", Color(0.72, 0.9, 1.0))
-    head.add_child(title)
-    var spacer := Control.new()
-    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    head.add_child(spacer)
-    inv_capacity_label = Label.new()
-    inv_capacity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-    inv_capacity_label.add_theme_font_size_override("font_size", 17)
-    inv_capacity_label.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
-    head.add_child(inv_capacity_label)
-    var close_button := Button.new()
-    close_button.text = "✕"
-    close_button.tooltip_text = "Close inventory (I / Esc)"
-    close_button.custom_minimum_size = Vector2(30, 26)
-    close_button.pressed.connect(_close_inventory)
-    head.add_child(close_button)
-
-    inv_capacity_bar = ProgressBar.new()
-    inv_capacity_bar.custom_minimum_size = Vector2(0, 18)
-    inv_capacity_bar.max_value = CARGO_CAP
-    inv_capacity_bar.show_percentage = false
-    var bar_bg := StyleBoxFlat.new()
-    bar_bg.bg_color = Color(0.06, 0.09, 0.12, 0.95)
-    bar_bg.corner_radius_top_left = 4
-    bar_bg.corner_radius_top_right = 4
-    bar_bg.corner_radius_bottom_left = 4
-    bar_bg.corner_radius_bottom_right = 4
-    inv_capacity_bar.add_theme_stylebox_override("background", bar_bg)
-    inv_fill_style = StyleBoxFlat.new()
-    inv_fill_style.bg_color = Color(0.25, 0.75, 0.95)
-    inv_fill_style.corner_radius_top_left = 4
-    inv_fill_style.corner_radius_top_right = 4
-    inv_fill_style.corner_radius_bottom_left = 4
-    inv_fill_style.corner_radius_bottom_right = 4
-    inv_capacity_bar.add_theme_stylebox_override("fill", inv_fill_style)
-    vb.add_child(inv_capacity_bar)
-
-    inv_value_label = Label.new()
-    inv_value_label.add_theme_font_size_override("font_size", 13)
-    inv_value_label.add_theme_color_override("font_color", Color(0.95, 0.8, 0.42))
-    vb.add_child(inv_value_label)
-
-    var manifest := Label.new()
-    manifest.text = "MANIFEST"
-    manifest.add_theme_font_size_override("font_size", 12)
-    manifest.add_theme_color_override("font_color", Color(0.5, 0.62, 0.72))
-    vb.add_child(manifest)
-
-    var grid := GridContainer.new()
-    grid.columns = 3
-    grid.add_theme_constant_override("h_separation", 8)
-    grid.add_theme_constant_override("v_separation", 8)
-    vb.add_child(grid)
-    for mat in INVENTORY_MATS:
-        grid.add_child(_make_inventory_slot(mat))
-
-    var action_row := HBoxContainer.new()
-    action_row.add_theme_constant_override("separation", 6)
-    inv_selection_label = Label.new()
-    inv_selection_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    inv_selection_label.add_theme_font_size_override("font_size", 12)
-    inv_selection_label.add_theme_color_override("font_color", Color(0.78, 0.84, 0.9))
-    action_row.add_child(inv_selection_label)
-    inv_jettison_one = Button.new()
-    inv_jettison_one.text = "Jettison 1"
-    inv_jettison_one.tooltip_text = "Permanently vent one unit of the selected cargo"
-    inv_jettison_one.custom_minimum_size = Vector2(94, 28)
-    inv_jettison_one.pressed.connect(_on_jettison_one)
-    action_row.add_child(inv_jettison_one)
-    inv_jettison_stack = Button.new()
-    inv_jettison_stack.text = "Jettison stack"
-    inv_jettison_stack.tooltip_text = "Permanently vent the selected stack"
-    inv_jettison_stack.custom_minimum_size = Vector2(118, 28)
-    inv_jettison_stack.pressed.connect(_on_jettison_stack)
-    action_row.add_child(inv_jettison_stack)
-    inv_vent_rock = Button.new()
-    inv_vent_rock.text = "Vent all rock"
-    inv_vent_rock.tooltip_text = "Dump all basalt and regolith to free cargo space"
-    inv_vent_rock.custom_minimum_size = Vector2(108, 28)
-    inv_vent_rock.pressed.connect(_on_vent_rock)
-    action_row.add_child(inv_vent_rock)
-    vb.add_child(action_row)
-
-    var foot := Label.new()
-    foot.text = "Click a slot to select  ·  I / Esc close  ·  E at a machine deposits / collects"
-    foot.add_theme_font_size_override("font_size", 12)
-    foot.add_theme_color_override("font_color", Color(0.52, 0.62, 0.7))
-    vb.add_child(foot)
-
-    inventory_ui.visible = false
-    _refresh_inventory()
+    inventory_panel = InventoryPanelScript.new(self)
+    inventory_panel.setup()
 
 func _refresh_inventory() -> void:
-    if inventory_ui == null:
-        return
-    inv_capacity_bar.max_value = CARGO_CAP
-    inv_capacity_bar.value = cargo_units
-    var full := cargo_units >= CARGO_CAP
-    inv_capacity_label.text = "%d / %d u%s" % [cargo_units, CARGO_CAP, "  FULL" if full else ""]
-    var value := 0
-    var types := 0
-    for mat in INVENTORY_MATS:
-        var n: int = int(cargo.get(mat, 0))
-        if n > 0:
-            types += 1
-        value += n * Materials.sell_price(mat)
-        var slot: Dictionary = inv_slots.get(mat, {})
-        if slot.is_empty():
-            continue
-        var count_label: Label = slot["count"]
-        count_label.text = "%d u" % n
-        var panel: PanelContainer = slot["slot"]
-        panel.modulate = Color(1, 1, 1, 1) if n > 0 else Color(0.62, 0.68, 0.74, 0.55)
-    inv_value_label.text = "Manifest value: %d cr   ·   %d item types" % [value, types]
-    var ratio := float(cargo_units) / float(CARGO_CAP)
-    if ratio >= 0.999:
-        inv_fill_style.bg_color = Color(0.9, 0.3, 0.25)
-    elif ratio >= 0.8:
-        inv_fill_style.bg_color = Color(0.95, 0.7, 0.25)
-    else:
-        inv_fill_style.bg_color = Color(0.25, 0.75, 0.95)
-    _update_inv_selection_style()
-    _update_inv_actions()
-
-func _on_inv_slot_input(event: InputEvent, mat: int) -> void:
-    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-        inv_selected_mat = mat
-        _update_inv_selection_style()
-        _update_inv_actions()
-
-func _update_inv_selection_style() -> void:
-    for mat in inv_slots:
-        var slot: Dictionary = inv_slots[mat]
-        var style: StyleBoxFlat = slot.get("style")
-        if style == null:
-            continue
-        var selected := int(mat) == inv_selected_mat
-        var width := 2 if selected else 1
-        style.border_width_left = width
-        style.border_width_top = width
-        style.border_width_right = width
-        style.border_width_bottom = width
-        var tint := Materials.color_of(int(mat))
-        style.border_color = Color(tint.r, tint.g, tint.b, 0.95 if selected else 0.35)
-
-func _update_inv_actions() -> void:
-    if inv_selection_label == null:
-        return
-    var n: int = int(cargo.get(inv_selected_mat, 0)) if inv_selected_mat >= 0 else 0
-    if inv_selected_mat < 0:
-        inv_selection_label.text = "Select a cargo slot to jettison units."
-    elif n <= 0:
-        inv_selection_label.text = "Selected: %s (empty)" % Materials.name_of(inv_selected_mat)
-    else:
-        inv_selection_label.text = "Selected: %d %s" % [n, Materials.name_of(inv_selected_mat)]
-    inv_jettison_one.disabled = n <= 0
-    inv_jettison_stack.disabled = n <= 0
-    inv_vent_rock.disabled = int(cargo.get(MAT_BASALT, 0)) + int(cargo.get(MAT_REGOLITH, 0)) <= 0
-
-func _jettison_selected(amount: int) -> void:
-    if inv_selected_mat < 0:
-        return
-    var have: int = int(cargo.get(inv_selected_mat, 0))
-    if have <= 0:
-        _flash("Nothing to jettison")
-        return
-    amount = clampi(amount, 1, have)
-    var net := _network()
-    if net != null and net.is_client():
-        net.request_jettison({inv_selected_mat: amount}, cargo.duplicate(), cargo_units)
-    cargo[inv_selected_mat] = have - amount
-    if cargo[inv_selected_mat] <= 0:
-        cargo.erase(inv_selected_mat)
-    cargo_units -= amount
-    _update_cargo_label()
-    _flash("Jettisoned %d %s" % [amount, Materials.name_of(inv_selected_mat)])
-
-func _on_jettison_one() -> void:
-    _jettison_selected(1)
-
-func _on_jettison_stack() -> void:
-    _jettison_selected(int(cargo.get(inv_selected_mat, 0)))
-
-func _on_vent_rock() -> void:
-    var items := {}
-    var before := cargo.duplicate()
-    var units_before := cargo_units
-    var removed := 0
-    for mat in [MAT_BASALT, MAT_REGOLITH]:
-        var n: int = int(cargo.get(mat, 0))
-        if n > 0:
-            items[mat] = n
-            cargo.erase(mat)
-            cargo_units -= n
-            removed += n
-    if removed <= 0:
-        _flash("No rock to vent")
-        return
-    var net := _network()
-    if net != null and net.is_client():
-        net.request_jettison(items, before, units_before)
-    _update_cargo_label()
-    _flash("Vented %d units of rock" % removed)
+    if inventory_panel != null:
+        inventory_panel._refresh_inventory()
 
 func _toggle_inventory() -> void:
-    if inventory_open:
-        _close_inventory()
-    else:
-        _open_inventory()
+    if inventory_panel != null:
+        inventory_panel._toggle_inventory()
 
 func _open_inventory() -> void:
-    if coop_open:
-        _close_coop_panel()
-    if claim_open:
-        _close_claim_board()
-    if terminal_open:
-        _close_terminal()
-    if build_mode:
-        build_mode = false
-        if hologram != null:
-            hologram.visible = false
-    inventory_open = true
-    velocity = Vector3.ZERO
-    inventory_ui.visible = true
-    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-    _refresh_inventory()
+    if inventory_panel != null:
+        inventory_panel._open_inventory()
 
 func _close_inventory() -> void:
-    inventory_open = false
-    if inventory_ui != null:
-        inventory_ui.visible = false
-    if not terminal_open:
-        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    if inventory_panel != null:
+        inventory_panel._close_inventory()
+
+func _on_jettison_one() -> void:
+    if inventory_panel != null:
+        inventory_panel._on_jettison_one()
+
+func _on_jettison_stack() -> void:
+    if inventory_panel != null:
+        inventory_panel._on_jettison_stack()
+
+func _on_vent_rock() -> void:
+    if inventory_panel != null:
+        inventory_panel._on_vent_rock()
 
 func _try_terminal() -> void:
     if terminal_open:

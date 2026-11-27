@@ -230,7 +230,7 @@ func _create_ghosts() -> void:
     var bp: Dictionary = player.get_node_or_null("/root/BlueprintManager").get_blueprint(placing_blueprint_id)
     if bp.is_empty():
         return
-    for m in bp.get("machines", []):
+    for m in bp.get("versions", [{}])[0].get("machines", []):
         var mtype := str(m.get("type", ""))
         var path := str(MachineRegistry.SCENES.get(mtype, ""))
         if path.is_empty():
@@ -266,7 +266,7 @@ func _update_placement() -> void:
         return
     var origin := _placement_origin()
     var rot: float = _placement_rotation()
-    var machines: Array = bp.get("machines", [])
+    var machines: Array = bp.get("versions", [{}])[0].get("machines", [])
     for i in range(ghost_nodes.size()):
         if i >= machines.size():
             break
@@ -294,14 +294,15 @@ func confirm_placement() -> void:
     var origin := _placement_origin()
     var rot: float = _placement_rotation()
     var net: Node = player._network()
-    var cost := int(bp.get("cost", 0))
+    var v: Dictionary = bp.get("versions", [{}])[0] if bp.get("versions", []).size() > 0 else {}
+    var cost := int(v.get("cost", 0))
     if net == null or not net.is_client():
         if player.credits < cost:
             player._flash("Need %d cr" % cost)
             return
         player.credits -= cost
         player._update_progression_hud()
-    player.get_node_or_null("/root/BlueprintManager").place_blueprint(bp, origin, rot, net == null or net.is_host())
+    player.get_node_or_null("/root/BlueprintManager").place_blueprint(bp, origin, rot, net == null or not net.is_online() or net.is_host())
     exit_placement_mode()
     player._flash("Placed blueprint '%s'" % bp.get("name", ""))
 
@@ -312,7 +313,7 @@ func _stamp_grid_positions() -> Array:
     var bp: Dictionary = player.get_node_or_null("/root/BlueprintManager").get_blueprint(placing_blueprint_id)
     if bp.is_empty():
         return positions
-    var machines: Array = bp.get("machines", [])
+    var machines: Array = bp.get("versions", [{}])[0].get("machines", [])
     if machines.is_empty():
         return positions
     # Compute blueprint bounding box
@@ -367,7 +368,7 @@ func _update_stamp_ghosts() -> void:
     var bp: Dictionary = player.get_node_or_null("/root/BlueprintManager").get_blueprint(placing_blueprint_id)
     if bp.is_empty():
         return
-    var machines: Array = bp.get("machines", [])
+    var machines: Array = bp.get("versions", [{}])[0].get("machines", [])
     for pos in positions:
         for m in machines:
             var mtype := str(m.get("type", ""))
@@ -405,7 +406,8 @@ func _confirm_stamp() -> void:
     var bp: Dictionary = player.get_node_or_null("/root/BlueprintManager").get_blueprint(placing_blueprint_id)
     if bp.is_empty():
         return
-    var cost := int(bp.get("cost", 0)) * positions.size()
+    var v: Dictionary = bp.get("versions", [{}])[0] if bp.get("versions", []).size() > 0 else {}
+    var cost := int(v.get("cost", 0)) * positions.size()
     var net: Node = player._network()
     if net == null or not net.is_client():
         if player.credits < cost:
@@ -414,7 +416,7 @@ func _confirm_stamp() -> void:
         player.credits -= cost
         player._update_progression_hud()
     for pos in positions:
-        player.get_node_or_null("/root/BlueprintManager").place_blueprint(bp, pos, _placement_rotation_deg, net == null or net.is_host())
+        player.get_node_or_null("/root/BlueprintManager").place_blueprint(bp, pos, _placement_rotation_deg, net == null or not net.is_online() or net.is_host())
     _clear_stamp_ghosts()
     stamp_has_start = false
     exit_placement_mode()

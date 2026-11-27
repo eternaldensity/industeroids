@@ -146,6 +146,13 @@ var coop_join_button: Button
 var coop_leave_button: Button
 var welcome_panel: PanelContainer
 var welcome_open: bool = true
+var arrival_active: bool = false
+var arrival_timer: float = 0.0
+var arrival_label: Label = null
+var arrival_skip_hint: Label = null
+var arrival_start_pos: Vector3 = Vector3.ZERO
+var arrival_end_pos: Vector3 = Vector3.ZERO
+var arrival_start_basis: Basis = Basis.IDENTITY
 var contract_label: Label
 var forge_label: Label
 var electronics_label: Label
@@ -279,8 +286,8 @@ func _ready() -> void:
     contract_panel = ContractPanelScript.new(self)
     contract_panel.setup()
     welcome_panel = $HUD/WelcomePanel if has_node("HUD/WelcomePanel") else null
-    if welcome_panel != null:
-        welcome_panel.visible = true
+    var has_save := FileAccess.file_exists("user://vs_save.json")
+    call_deferred("_try_start_arrival", has_save)
     var net := _network()
     if net != null:
         net.status_changed.connect(_on_net_status_changed)
@@ -336,6 +343,15 @@ func _create_hologram() -> void:
     _update_hologram_arrow()
 
 func _input(event: InputEvent) -> void:
+    if arrival_active:
+        if event is InputEventKey and event.pressed:
+            if event.keycode == KEY_SPACE or event.keycode == KEY_ENTER:
+                _skip_arrival()
+                get_viewport().set_input_as_handled()
+        elif event is InputEventMouseButton and event.pressed:
+            _skip_arrival()
+            get_viewport().set_input_as_handled()
+        return
     if welcome_open:
         if (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
             _dismiss_welcome()
@@ -393,6 +409,9 @@ func _surface_basis(normal: Vector3, yaw_offset: float = 0.0) -> Basis:
     return Basis(right, up, -fwd)
 
 func _physics_process(delta: float) -> void:
+    if arrival_active:
+        _update_arrival(delta)
+        return
     _update_suit(delta)
     _update_flash(delta)
     if build_mode:
@@ -419,7 +438,7 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or achievements_open or contract_open or recipe_book_open or welcome_open
+    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or achievements_open or contract_open or recipe_book_open or welcome_open or arrival_active
     var input_dir := Vector2.ZERO
     if not ui_open:
         input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -512,7 +531,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open:
+    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or arrival_active:
         interact_panel.visible = false
         return
     if build_mode:
@@ -863,7 +882,7 @@ func _place_machine() -> void:
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or asteroid == null:
+    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or arrival_active or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
         if tool_viewmodel != null:
@@ -1040,6 +1059,119 @@ func _scatter_drops(pos: Vector3, materials: Dictionary) -> void:
         var per: int = int(ceil(float(count) / pickups))
         for i in range(pickups):
             _spawn_pickup(pos + Vector3(randf_range(-2, 2), randf_range(-1, 2), randf_range(-2, 2)), mat, per)
+
+func _try_start_arrival(has_save: bool) -> void:
+    if arrival_active:
+        return
+    asteroid = get_tree().get_first_node_in_group("asteroid")
+    if asteroid == null:
+        call_deferred("_try_start_arrival", has_save)
+        return
+    if has_save:
+        if welcome_panel != null:
+            welcome_panel.visible = true
+        return
+    _start_arrival_sequence()
+
+func _start_arrival_sequence() -> void:
+    arrival_active = true
+    arrival_timer = 0.0
+    welcome_open = false
+    if welcome_panel != null:
+        welcome_panel.visible = false
+    # Place the player far from the asteroid, looking at it
+    var r: float = asteroid.radius_m if "radius_m" in asteroid else 25.0
+    var away := Vector3(0, r + 40.0, 0)
+    arrival_start_pos = away
+    arrival_end_pos = Vector3(0, r + 2.0, 0)
+    global_position = arrival_start_pos
+    var spawn_up: Vector3 = (global_position - asteroid.global_position).normalized()
+    body_basis = _surface_basis(spawn_up, yaw)
+    global_transform = Transform3D(body_basis, global_position)
+    pitch = -0.35
+    if camera != null:
+        camera.rotation = Vector3(pitch, 0, 0)
+    # Create arrival subtitle label
+    arrival_label = Label.new()
+    arrival_label.position = Vector2(40, 600)
+    arrival_label.size = Vector2(600, 60)
+    arrival_label.add_theme_font_size_override("font_size", 18)
+    arrival_label.add_theme_color_override("font_color", Color(0.7, 0.9, 1.0))
+    arrival_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    $HUD.add_child(arrival_label)
+    arrival_skip_hint = Label.new()
+    arrival_skip_hint.position = Vector2(40, 670)
+    arrival_skip_hint.size = Vector2(600, 30)
+    arrival_skip_hint.add_theme_font_size_override("font_size", 13)
+    arrival_skip_hint.add_theme_color_override("font_color", Color(0.5, 0.6, 0.7))
+    arrival_skip_hint.text = "SPACE / ENTER to skip"
+    $HUD.add_child(arrival_skip_hint)
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _update_arrival(delta: float) -> void:
+    if not arrival_active:
+        return
+    arrival_timer += delta
+    var total := 10.0
+    var t := clampf(arrival_timer / total, 0.0, 1.0)
+    # Camera slowly approaches
+    global_position = arrival_start_pos.lerp(arrival_end_pos, t * t)
+    var up: Vector3 = (global_position - asteroid.global_position).normalized()
+    if up.length() < 0.1:
+        up = Vector3.UP
+    body_basis = _surface_basis(up, yaw)
+    global_transform = Transform3D(body_basis, global_position)
+    pitch = lerpf(-0.35, -0.5, t)
+    if camera != null:
+        camera.rotation = Vector3(pitch, 0, 0)
+    # Radio chatter
+    var messages := [
+        [0.0, "MAGS (charter operator): Rockhound, you're cleared for approach. Cinder Shelf 7 is on the scope."],
+        [1.5, "MAGS: Spin is light, mass is nominal. Watch your cargo — 200 u cap, no exceptions."],
+        [3.0, "MAGS: Drill the iron, smelt the steel, build the beams. Six beams and the charter is yours."],
+        [4.5, "MAGS: Newer claims need licenses. Rustline and Glass Belt are on the board if you survive this one."],
+        [6.0, "MAGS: Co-op is available — press C to host or join. Crew shares a bank, you keep your own cargo."],
+        [7.5, "MAGS: Deploy when ready. Good luck, prospector."],
+        [9.0, "DEPLOYING — mag-boots armed, drill online, scanner warm."],
+    ]
+    var current_msg := ""
+    for m in messages:
+        if arrival_timer >= float(m[0]):
+            current_msg = str(m[1])
+    if arrival_label != null:
+        arrival_label.text = current_msg
+    # Deploy
+    if arrival_timer >= total:
+        _finish_arrival()
+
+func _finish_arrival() -> void:
+    arrival_active = false
+    if arrival_label != null:
+        arrival_label.queue_free()
+        arrival_label = null
+    if arrival_skip_hint != null:
+        arrival_skip_hint.queue_free()
+        arrival_skip_hint = null
+    # Place on surface
+    var r: float = asteroid.radius_m if "radius_m" in asteroid else 25.0
+    global_position = Vector3(0, r + 2.0, 0)
+    pitch = -0.5
+    var spawn_up: Vector3 = (global_position - asteroid.global_position).normalized()
+    body_basis = _surface_basis(spawn_up, yaw)
+    global_transform = Transform3D(body_basis, global_position)
+    if camera != null:
+        camera.rotation = Vector3(pitch, 0, 0)
+    # Show welcome overlay
+    welcome_open = true
+    if welcome_panel != null:
+        welcome_panel.visible = true
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _skip_arrival() -> void:
+    if not arrival_active:
+        return
+    arrival_timer = 9.5
+    _update_arrival(0.5)
 
 func _dismiss_welcome() -> void:
     if not welcome_open:

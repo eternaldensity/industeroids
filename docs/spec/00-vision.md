@@ -9,7 +9,7 @@
 
 ## 1. High concept
 
-**INDSTEROIDS** is a first-person asteroid mining and factory-building game set in a shattered moon belt. You are an independent rockhound with a debt, a drill, and a Class-D seed rig. Carve into finite, rotating asteroids; anchor machines into the rock; refine ore; automate production; and decide what happens when the rock runs out.
+**INDUSTEROIDS** is a first-person asteroid mining and factory-building game set in a shattered moon belt. You are an independent rockhound with a debt, a drill, and a Class-D seed rig. Carve into finite, rotating asteroids; anchor machines into the rock; refine ore; automate production; and decide what happens when the rock runs out.
 
 > **The rock is the factory. The factory has mass.**
 

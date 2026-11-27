@@ -324,7 +324,7 @@ All tools are dependency-light, documented, and run in CI.
 3. Belt runs; factory hums; player walks through.
 4. Asteroid spins; mass readout; route lines shift.
 5. Ship docks; mass driver launches; ring segment.
-6. Title: **INDSTEROIDS** — *A rock. A rig. A reason.*
+6. Title: **INDUSTEROIDS** — *A rock. A rig. A reason.*
 7. Co-op shot; "1–4 players"; wishlist.
 
 ### 9.4 Community

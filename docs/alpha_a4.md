@@ -59,7 +59,7 @@ All VFX are lightweight primitive meshes/tweens, not heavy particle systems, and
 
 ## 4. Onboarding polish
 
-- **Deploy overlay:** launches with the INDSTEROIDS title, tagline, control summary, and `CLICK OR PRESS ANY KEY TO DEPLOY`. The world is paused and the mouse is visible until dismissed.
+- **Deploy overlay:** launches with the INDUSTEROIDS title, tagline, control summary, and `CLICK OR PRESS ANY KEY TO DEPLOY`. The world is paused and the mouse is visible until dismissed.
 - **Tutorial progress:** the objective banner now reads `STEP 3/9 · …`, making the state-driven chain legible.
 - The welcome panel closes cleanly into the first scan objective.
 

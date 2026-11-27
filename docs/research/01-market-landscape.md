@@ -120,7 +120,7 @@ Full rows in `data/market/comparables.csv` (46 titles, price, genres, owners, me
 ```
                      FULLY DESTRUCTIBLE / PHYSICAL
                                   ▲
-            Deep Rock Galactic    │    ★ INDSTEROIDS
+            Deep Rock Galactic    │    ★ INDUSTEROIDS
             Hydroneer             │    (target)
             Space Engineers       │
             Astroneer             │
@@ -148,7 +148,7 @@ A second useful axis is **automation depth vs. moment-to-moment physicality**:
         │
         │            Satisfactory
         │
-        │   ★ INDSTEROIDS
+        │   ★ INDUSTEROIDS
         │
         │        Astro Colony     Hydroneer
         │   DRG                      Shipbreaker

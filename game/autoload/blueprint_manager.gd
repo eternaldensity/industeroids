@@ -219,8 +219,66 @@ func upgrade_instance(iid: int, new_version: int) -> Dictionary:
     var diff := diff_versions(bp, old_v, new_version)
     var origin: Vector3 = _vec3_from_array(inst.get("origin", []))
     var net := get_node_or_null("/root/NetworkManager")
-    var spawned_ids := []
-    # Add new machines
+    var claim_id := str(inst.get("claim_id", ""))
+    var machine_ids: Array = inst.get("machine_ids", []).duplicate()
+    var removed_count := 0
+    var added_count := 0
+    var changed_count := 0
+    # Handle removed machines: free them and refund
+    for m in diff["removed"]:
+        var offset: Vector3 = m.get("offset", Vector3.ZERO)
+        var target_pos := origin + offset
+        # Find machine at this position
+        for mid in machine_ids.duplicate():
+            # Find by position
+            pass
+        # Dismantle machine at target_pos
+        for node in get_tree().get_nodes_in_group("machine"):
+            if is_instance_valid(node) and node.global_position.distance_to(target_pos) < 1.0:
+                var mtype := str(node.get("machine_type")) if node.get("machine_type") != null else "machine"
+                var refund := int(MachineRegistry.COSTS.get(mtype, 0) * 0.5)
+                var p := get_tree().get_first_node_in_group("player")
+                if p != null:
+                    p.credits += refund
+                    p._update_progression_hud() if p.has_method("_update_progression_hud") else null
+                var parent: Node = node.get_parent()
+                if parent != null:
+                    parent.remove_child(node)
+                node.queue_free()
+                removed_count += 1
+                break
+    # Handle changed machines: replace in-place
+    for c in diff["changed"]:
+        var old_m: Dictionary = c["old"]
+        var new_m: Dictionary = c["new"]
+        var offset: Vector3 = new_m.get("offset", Vector3.ZERO)
+        var target_pos := origin + offset
+        var new_type := str(new_m.get("type", ""))
+        # Find and replace machine at target_pos
+        for node in get_tree().get_nodes_in_group("machine"):
+            if is_instance_valid(node) and node.global_position.distance_to(target_pos) < 1.0:
+                var parent: Node = node.get_parent()
+                if parent != null:
+                    parent.remove_child(node)
+                node.queue_free()
+                # Spawn new
+                var Script = load(str(MachineRegistry.SCENES.get(new_type, "")))
+                if Script != null:
+                    var machine: Node3D = Script.new()
+                    if machine != null:
+                        var p_parent: Node = get_tree().current_scene
+                        if p_parent == null:
+                            p_parent = get_tree().root
+                        p_parent.add_child(machine)
+                        machine.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(new_m.get("rotation", 0.0)))), target_pos)
+                        var mid := 0
+                        if net != null and net.is_host():
+                            net.register_machine(machine)
+                            mid = int(machine.get_meta("net_id", 0))
+                        machine_ids.append(mid)
+                        changed_count += 1
+                break
+    # Handle added machines: spawn new
     for m in diff["added"]:
         var mtype := str(m.get("type", ""))
         var offset: Vector3 = m.get("offset", Vector3.ZERO)
@@ -244,12 +302,26 @@ func upgrade_instance(iid: int, new_version: int) -> Dictionary:
             if net != null and net.is_host():
                 net.register_machine(machine)
                 mid = int(machine.get_meta("net_id", 0))
-            spawned_ids.append(mid)
-    # Update instance version
+            machine_ids.append(mid)
+            added_count += 1
+    # Update instance
     inst["version"] = new_version
-    var old_ids: Array = inst.get("machine_ids", [])
-    inst["machine_ids"] = old_ids + spawned_ids
-    return {"instance_id": iid, "old_version": old_v, "new_version": new_version, "added": diff["added"].size(), "removed": diff["removed"].size(), "changed": diff["changed"].size()}
+    inst["machine_ids"] = machine_ids
+    return {"instance_id": iid, "old_version": old_v, "new_version": new_version, "added": added_count, "removed": removed_count, "changed": changed_count}
+
+
+func revert_instance(iid: int) -> Dictionary:
+    var inst := get_instance(iid)
+    if inst.is_empty():
+        return {"error": "instance not found"}
+    var bp: Dictionary = get_blueprint(str(inst.get("blueprint_id", "")))
+    if bp.is_empty():
+        return {"error": "blueprint not found"}
+    var current_v := int(inst.get("version", 1))
+    var parent_v := int(get_version(bp, current_v).get("parent_version", -1))
+    if parent_v < 1:
+        return {"error": "no parent version"}
+    return upgrade_instance(iid, parent_v)
 
 func _vec3_from_array(a: Array) -> Vector3:
     if a.size() >= 3:

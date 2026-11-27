@@ -280,7 +280,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_2")
 
 [node name="Hint" type="Label" parent="HUD/HintPanel"]
 layout_mode = 2
-text = "LMB drill · Q scan · E interact · T terminal · I cargo · M claims · C crew · B build (1-9/0, Tab) · R recipes · J research · K achievements · L contracts · X dismantle · G/H charge · Esc UI"
+text = "LMB drill · Q scan · E interact · T terminal · I cargo · M claims · C crew · B build (1-9/0, Tab) · R recipes · J research · K achievements · L contracts · Y blueprints · X dismantle · G/H charge · Esc UI"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)

@@ -14,6 +14,7 @@ const RecipeBookPanelScript = preload("res://game/ui/recipe_book_panel.gd")
 const ClaimBoardPanelScript = preload("res://game/ui/claim_board_panel.gd")
 const CoopPanelScript = preload("res://game/ui/coop_panel.gd")
 const AchievementsPanelScript = preload("res://game/ui/achievements_panel.gd")
+const BlueprintPanelScript = preload("res://game/ui/blueprint_panel.gd")
 const ContractPanelScript = preload("res://game/ui/contract_panel.gd")
 const ToolViewmodelScript = preload("res://game/player/tool_viewmodel.gd")
 const BlueprintControllerScript = preload("res://game/player/blueprint_controller.gd")
@@ -127,6 +128,8 @@ var recipe_book_open: bool = false
 var claim_board_panel: ClaimBoardPanelScript
 var coop_panel: CoopPanelScript
 var achievements_panel: AchievementsPanelScript
+var blueprint_panel: BlueprintPanelScript
+var blueprint_panel_open: bool = false
 var contract_panel: ContractPanelScript
 var contract_open: bool = false
 var achievements_open: bool = false
@@ -287,6 +290,8 @@ func _ready() -> void:
     coop_panel.setup()
     achievements_panel = AchievementsPanelScript.new(self)
     achievements_panel.setup()
+    blueprint_panel = BlueprintPanelScript.new(self)
+    blueprint_panel.setup()
     contract_panel = ContractPanelScript.new(self)
     contract_panel.setup()
     welcome_panel = $HUD/WelcomePanel if has_node("HUD/WelcomePanel") else null
@@ -446,7 +451,7 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or achievements_open or contract_open or recipe_book_open or welcome_open or arrival_active
+    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or achievements_open or contract_open or recipe_book_open or blueprint_panel_open or welcome_open or arrival_active
     var input_dir := Vector2.ZERO
     if not ui_open:
         input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -541,7 +546,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or arrival_active or (blueprint_ctrl != null and blueprint_ctrl.is_active()):
+    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or blueprint_panel_open or arrival_active or (blueprint_ctrl != null and blueprint_ctrl.is_active()):
         interact_panel.visible = false
         return
     if build_mode:
@@ -627,6 +632,10 @@ func _unhandled_input(event: InputEvent) -> void:
         if contract_open:
             if event.keycode == KEY_ESCAPE or event.keycode == KEY_L:
                 _toggle_contract_panel()
+            return
+        if blueprint_panel_open:
+            if event.keycode == KEY_ESCAPE or event.keycode == KEY_Y:
+                _toggle_blueprint_panel()
             return
         if claim_open:
             if event.keycode == KEY_ESCAPE:
@@ -732,6 +741,9 @@ func _unhandled_input(event: InputEvent) -> void:
             return
         if event.keycode == KEY_L:
             _toggle_contract_panel()
+            return
+        if event.keycode == KEY_Y:
+            _toggle_blueprint_panel()
             return
         # X: dismantle the aimed machine for a 50% refund
         if event.keycode == KEY_X:
@@ -899,7 +911,7 @@ func _place_machine() -> void:
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or arrival_active or asteroid == null:
+    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or blueprint_panel_open or arrival_active or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
         if tool_viewmodel != null:
@@ -1363,6 +1375,15 @@ func _create_inventory_ui() -> void:
 func _refresh_inventory() -> void:
     if inventory_panel != null:
         inventory_panel._refresh_inventory()
+
+func _toggle_blueprint_panel() -> void:
+    if blueprint_panel == null:
+        return
+    blueprint_panel_open = not blueprint_panel_open
+    if blueprint_panel_open:
+        blueprint_panel.show_panel()
+    else:
+        blueprint_panel.close()
 
 func _toggle_contract_panel() -> void:
     if contract_panel == null:

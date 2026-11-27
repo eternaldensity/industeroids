@@ -4183,6 +4183,48 @@
       },
       "power_kw": 100,
       "machine": "solar_foundry"
+    },
+    "synthesize_propellant": {
+      "name": "Propellant Synthesis",
+      "time_s": 3.0,
+      "inputs": {
+        "carbon_powder": 4,
+        "acid": 2
+      },
+      "outputs": {
+        "propellant": 4
+      },
+      "power_kw": 55,
+      "machine": "chemical_reactor"
+    },
+    "assemble_hab_ring": {
+      "name": "Hab Ring",
+      "time_s": 6.0,
+      "inputs": {
+        "hab_panel": 4,
+        "structural_truss": 2,
+        "glass": 4
+      },
+      "outputs": {
+        "habitat_ring": 1
+      },
+      "power_kw": 120,
+      "machine": "station_assembler"
+    },
+    "alloy_superalloy": {
+      "name": "Superalloy",
+      "time_s": 5.0,
+      "inputs": {
+        "steel": 4,
+        "nickel_ingot": 2,
+        "aluminum_ingot": 2,
+        "carbon": 1
+      },
+      "outputs": {
+        "superalloy": 2
+      },
+      "power_kw": 150,
+      "machine": "alloy_forge"
     }
   }
 }

@@ -20,6 +20,7 @@ var active_recipe: Dictionary = {}
 var power_kw: float = 20.0
 var accent_color: Color = Color(0.4, 0.7, 0.9)
 var body_size: Vector3 = Vector3(2, 2, 2)
+var base_shape: String = "box"
 var has_rotor: bool = false
 var rotor_speed: float = 2.4
 var display_name: String = "Processor"
@@ -56,9 +57,35 @@ func _ready() -> void:
     recipe = recipes[0] if not recipes.is_empty() else {}
 
     mesh_instance = MeshInstance3D.new()
-    var box := BoxMesh.new()
-    box.size = body_size
-    mesh_instance.mesh = box
+    var mesh: Mesh
+    match base_shape:
+        "cylinder":
+            var cyl := CylinderMesh.new()
+            cyl.top_radius = body_size.x * 0.48
+            cyl.bottom_radius = body_size.x * 0.48
+            cyl.height = body_size.y
+            mesh = cyl
+        "cone":
+            var cone := CylinderMesh.new()
+            cone.top_radius = body_size.x * 0.15
+            cone.bottom_radius = body_size.x * 0.48
+            cone.height = body_size.y
+            mesh = cone
+        "dome":
+            var cyl := CylinderMesh.new()
+            cyl.top_radius = body_size.x * 0.42
+            cyl.bottom_radius = body_size.x * 0.5
+            cyl.height = body_size.y
+            mesh = cyl
+        "flat":
+            var box := BoxMesh.new()
+            box.size = Vector3(body_size.x, body_size.y * 0.5, body_size.z)
+            mesh = box
+        _:
+            var box := BoxMesh.new()
+            box.size = body_size
+            mesh = box
+    mesh_instance.mesh = mesh
     var mat := StandardMaterial3D.new()
     mat.albedo_color = accent_color.darkened(0.45)
     mat.roughness = 0.6

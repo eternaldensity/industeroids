@@ -8,6 +8,7 @@ extends Node
 const Materials = preload("res://game/factory/materials.gd")
 
 var steps: Array[Dictionary] = [
+    {"text": "0. Tier 0.5 onboarding: Press B, then 2 to place a mining rig on iron ore. Press 3 to place a belt toward the furnace. The starter generator powers both.", "done": false},
     {"text": "1. Hold Q to scan. Red iron, blue ice, green copper, gold silicon.", "done": false},
     {"text": "2. Hold LMB to drill. Hardness sets the time; the bar under the crosshair fills.", "done": false},
     {"text": "3. Walk over drops to collect them. Press I to inspect cargo and vent unwanted rock.", "done": false},
@@ -59,46 +60,52 @@ func _check_step() -> void:
         return
     match current_step:
         0:
-            if player.scan_strength > 0.5:
+            if get_tree().get_nodes_in_group("mining_rig").size() > 0 and get_tree().get_nodes_in_group("belt").size() > 0:
                 _advance()
         1:
-            if asteroid != null and asteroid.get_removed_mass_t() > 1.0:
+            if player.scan_strength > 0.5:
                 _advance()
         2:
-            if player.cargo_units > 0:
+            if asteroid != null and asteroid.get_removed_mass_t() > 1.0:
                 _advance()
         3:
-            if player.ores_deposited > 0:
+            if player.cargo_units > 0:
                 _advance()
         4:
-            if player.credits_earned > 0:
+            if player.ores_deposited > 0:
                 _advance()
         5:
+            if player.credits_earned > 0:
+                _advance()
+        6:
             if get_tree().get_nodes_in_group("mining_rig").size() > 0 \
                     and get_tree().get_nodes_in_group("belt").size() > 0:
                 _advance()
-        6:
-            if _has_steel():
-                _advance()
         7:
-            if player.contract_complete:
+            if get_tree().get_nodes_in_group("fabricator").size() > 0:
                 _advance()
         8:
-            if player.forge_complete:
+            if _has_steel():
                 _advance()
         9:
-            if player.electronics_complete:
+            if player.contract_complete:
                 _advance()
         10:
-            if player.alloy_complete:
+            if player.forge_complete:
                 _advance()
         11:
-            if player.systems_complete:
+            if player.electronics_complete:
                 _advance()
         12:
-            if player.research_complete:
+            if player.alloy_complete:
                 _advance()
         13:
+            if player.systems_complete:
+                _advance()
+        14:
+            if player.research_complete:
+                _advance()
+        15:
             if player.energy_complete:
                 _advance()
 

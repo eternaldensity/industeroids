@@ -9,4 +9,5 @@ func _ready() -> void:
     has_rotor = true
     rotor_speed = 5.0
     display_name = "Wire Mill"
+    base_shape = "cylinder"
     super._ready()

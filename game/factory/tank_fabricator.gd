@@ -9,4 +9,5 @@ func _ready() -> void:
     has_rotor = false
     rotor_speed = 3.0
     display_name = "Tank Fabricator"
+    base_shape = "cylinder"
     super._ready()

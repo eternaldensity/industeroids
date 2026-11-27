@@ -9,4 +9,5 @@ func _ready() -> void:
     has_rotor = true
     rotor_speed = 3.0
     display_name = "Plate Roller"
+    base_shape = "cylinder"
     super._ready()

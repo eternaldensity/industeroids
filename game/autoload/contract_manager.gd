@@ -1,5 +1,7 @@
 extends Node
 
+const Materials = preload("res://game/factory/materials.gd")
+
 # Data-driven contract board. Template contracts live in contracts.json and
 # consume converted cargo for credits. Single-player/offline for now.
 
@@ -54,7 +56,15 @@ func deliver(id: String, player: Node) -> bool:
         if player.cargo[mat] <= 0:
             player.cargo.erase(mat)
         player.cargo_units -= qty
-    var reward := int(c.get("reward", 0))
+    # Scale reward by material value: 2x sell price x quantity, floored at the authored reward.
+    var computed := 0
+    for key in deliverables:
+        var mat := int(ContentDB.MATERIAL_KEYS.get(str(key), -1))
+        var qty := int(deliverables[key])
+        computed += Materials.sell_price(mat) * qty
+    computed *= 2
+    var authored := int(c.get("reward", 0))
+    var reward := maxi(computed, authored)
     var tt := get_node_or_null("/root/TechTree")
     if tt != null and tt.has_method("get_bonus"):
         reward = int(round(reward * (1.0 + float(tt.get_bonus("contract_reward")))))

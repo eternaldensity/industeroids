@@ -9,4 +9,5 @@ func _ready() -> void:
     has_rotor = true
     rotor_speed = 2.8
     display_name = "Assembler"
+    base_shape = "flat"
     super._ready()

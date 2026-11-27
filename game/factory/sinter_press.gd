@@ -8,4 +8,5 @@ func _ready() -> void:
     body_size = Vector3(2.0, 1.6, 2.0)
     has_rotor = false
     display_name = "Sinter Press"
+    base_shape = "box"
     super._ready()

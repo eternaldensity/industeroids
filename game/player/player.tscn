@@ -93,6 +93,11 @@ layout_mode = 2
 text = "Credits: 0"
 theme_override_font_sizes/font_size = 14
 
+[node name="MachineCountLabel" type="Label" parent="HUD/StatsPanel/VBox"]
+layout_mode = 2
+text = "Machines: 0"
+theme_override_font_sizes/font_size = 14
+
 [node name="ScanLabel" type="Label" parent="HUD/StatsPanel/VBox"]
 layout_mode = 2
 text = "Scan ○  Fe 0% · Ice 0% · Cu 0% · Si 0% · Rock 0%"

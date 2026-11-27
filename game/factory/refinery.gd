@@ -9,4 +9,5 @@ func _ready() -> void:
     has_rotor = false
     rotor_speed = 3.2
     display_name = "Refinery"
+    base_shape = "dome"
     super._ready()

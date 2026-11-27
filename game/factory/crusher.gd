@@ -9,4 +9,5 @@ func _ready() -> void:
     has_rotor = true
     rotor_speed = 4.2
     display_name = "Crusher"
+    base_shape = "cone"
     super._ready()

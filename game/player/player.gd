@@ -189,6 +189,7 @@ var interact_panel: PanelContainer
 var interact_label: Label
 var charges_label: Label
 var credits_label: Label
+var machine_count_label: Label
 var drill_bar: ProgressBar
 
 var initial_mass: float = 0.0
@@ -231,6 +232,7 @@ func _ready() -> void:
     interact_label = $HUD/InteractPanel/InteractLabel if has_node("HUD/InteractPanel/InteractLabel") else null
     charges_label = $HUD/StatsPanel/VBox/ChargesLabel if has_node("HUD/StatsPanel/VBox/ChargesLabel") else null
     credits_label = $HUD/StatsPanel/VBox/CreditsLabel if has_node("HUD/StatsPanel/VBox/CreditsLabel") else null
+    machine_count_label = $HUD/StatsPanel/VBox/MachineCountLabel if has_node("HUD/StatsPanel/VBox/MachineCountLabel") else null
     drill_bar = $HUD/DrillBar if has_node("HUD/DrillBar") else null
     scan_label = $HUD/StatsPanel/VBox/ScanLabel if has_node("HUD/StatsPanel/VBox/ScanLabel") else null
     contract_label = $HUD/StatsPanel/VBox/ContractLabel if has_node("HUD/StatsPanel/VBox/ContractLabel") else null
@@ -1987,6 +1989,9 @@ func _raycast_down() -> Dictionary:
 func _update_hud() -> void:
     if asteroid == null:
         return
+    if machine_count_label != null:
+        var mc := get_tree().get_nodes_in_group("machine").size()
+        machine_count_label.text = "Machines: %d" % mc
     var mass: float = asteroid.get_mass_t()
     var spin: float = asteroid.get_spin_rpm()
     var removed: float = asteroid.get_removed_mass_t()

@@ -9,4 +9,5 @@ func _ready() -> void:
     has_rotor = false
     rotor_speed = 3.0
     display_name = "Fusion Assembler"
+    base_shape = "box"
     super._ready()

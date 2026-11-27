@@ -39,6 +39,10 @@
 - `Localization` autoload reads the CSVs at runtime, registers `Translation`s, and selects the OS language.
 - Panel titles are wired with `tr()`; broader string coverage remains a follow-up.
 
+## Recipe book
+
+- `R` opens a scrollable, filterable catalog of all 310 recipes (by machine + search).
+
 ## UI extraction
 
 - Claim board and crew session panels extracted to `game/ui/claim_board_panel.gd` and `game/ui/coop_panel.gd`.

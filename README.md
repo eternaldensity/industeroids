@@ -20,6 +20,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Alpha Phase 4:** [`docs/alpha_a4.md`](docs/alpha_a4.md) — machine art kit, procedural audio, VFX, welcome/onboarding polish
 - **Alpha Phase 5:** [`docs/alpha_a5.md`](docs/alpha_a5.md) — copper/silicon electronics chain, new claims, build pagination, electronics contract
 - **Alpha hardening:** [`docs/alpha_hardening.md`](docs/alpha_hardening.md) — authoritative crew economy, request validation, atomic saves, headless host
+- **Recipe book (R):** filterable catalog of all 310 recipes by machine and search
 - **Beta systems:** [`docs/beta_systems.md`](docs/beta_systems.md) — tech tree, achievements, localization, UI extraction
 - **Code quality audit (current):** [`docs/code_audit.md`](docs/code_audit.md) — fixed defects, structure review, repository hygiene, remaining refactors
 

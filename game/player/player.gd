@@ -10,6 +10,7 @@ const MachineRegistry = preload("res://game/factory/machine_registry.gd")
 const InventoryPanelScript = preload("res://game/ui/inventory_panel.gd")
 const TerminalPanelScript = preload("res://game/ui/terminal_panel.gd")
 const TechPanelScript = preload("res://game/ui/tech_panel.gd")
+const RecipeBookPanelScript = preload("res://game/ui/recipe_book_panel.gd")
 const ClaimBoardPanelScript = preload("res://game/ui/claim_board_panel.gd")
 const CoopPanelScript = preload("res://game/ui/coop_panel.gd")
 const AchievementsPanelScript = preload("res://game/ui/achievements_panel.gd")
@@ -120,6 +121,8 @@ var terminal_forge_button: Button
 var inventory_panel: InventoryPanelScript
 var terminal_panel: TerminalPanelScript
 var tech_panel: TechPanelScript
+var recipe_book_panel: RecipeBookPanelScript
+var recipe_book_open: bool = false
 var claim_board_panel: ClaimBoardPanelScript
 var coop_panel: CoopPanelScript
 var achievements_panel: AchievementsPanelScript
@@ -261,6 +264,8 @@ func _ready() -> void:
     terminal_panel.setup()
     tech_panel = TechPanelScript.new(self)
     tech_panel.setup()
+    recipe_book_panel = RecipeBookPanelScript.new(self)
+    recipe_book_panel.setup()
     inventory_panel = InventoryPanelScript.new(self)
     inventory_panel.setup()
     claim_board_panel = ClaimBoardPanelScript.new(self)
@@ -412,7 +417,7 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or achievements_open or contract_open or welcome_open
+    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or achievements_open or contract_open or recipe_book_open or welcome_open
     var input_dir := Vector2.ZERO
     if not ui_open:
         input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -505,7 +510,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open:
+    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open:
         interact_panel.visible = false
         return
     if build_mode:
@@ -580,6 +585,10 @@ func _unhandled_input(event: InputEvent) -> void:
             if event.keycode == KEY_ESCAPE or event.keycode == KEY_J:
                 _toggle_tech_panel()
             return
+        if recipe_book_open:
+            if event.keycode == KEY_ESCAPE or event.keycode == KEY_R:
+                _toggle_recipe_book()
+            return
         if achievements_open:
             if event.keycode == KEY_ESCAPE or event.keycode == KEY_K:
                 _toggle_achievements_panel()
@@ -614,6 +623,9 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.keycode == KEY_B:
             build_mode = not build_mode
             hologram.visible = build_mode
+            return
+        if event.keycode == KEY_R and not build_mode:
+            _toggle_recipe_book()
             return
         if build_mode:
             if event.keycode == KEY_R:
@@ -849,7 +861,7 @@ func _place_machine() -> void:
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or asteroid == null:
+    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
         if tool_viewmodel != null:
@@ -1220,6 +1232,15 @@ func _toggle_achievements_panel() -> void:
         achievements_panel.show_panel()
     else:
         achievements_panel.close()
+
+func _toggle_recipe_book() -> void:
+    if recipe_book_panel == null:
+        return
+    recipe_book_open = not recipe_book_open
+    if recipe_book_open:
+        recipe_book_panel.show_panel()
+    else:
+        recipe_book_panel.close()
 
 func _toggle_tech_panel() -> void:
     if tech_panel == null:

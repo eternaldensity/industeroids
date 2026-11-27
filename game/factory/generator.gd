@@ -63,3 +63,8 @@ func serialize() -> Dictionary:
 
 func restore(_data: Dictionary) -> void:
     pass
+
+func set_highlight(on: bool) -> void:
+    for c in get_children():
+        if c is MeshInstance3D:
+            c.scale = Vector3(1.08, 1.08, 1.08) if on else Vector3.ONE

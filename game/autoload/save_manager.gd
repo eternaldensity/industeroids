@@ -42,6 +42,9 @@ func save_game(_asteroid: Node, player: Node) -> void:
     var ach := get_node_or_null("/root/Achievements")
     if ach != null:
         data["achievements"] = ach.get_state()
+    var bp := get_node_or_null("/root/BlueprintManager")
+    if bp != null:
+        data["blueprints"] = bp.get_state()
     var tt := get_node_or_null("/root/TechTree")
     if tt != null:
         data["techs"] = tt.get_state()
@@ -144,6 +147,9 @@ func load_game(_asteroid: Node, player: Node) -> bool:
     var ach := get_node_or_null("/root/Achievements")
     if ach != null and data.get("achievements") is Array:
         ach.load_state(data["achievements"])
+    var bp := get_node_or_null("/root/BlueprintManager")
+    if bp != null and data.get("blueprints") is Dictionary:
+        bp.load_state(data["blueprints"])
     var tt := get_node_or_null("/root/TechTree")
     if tt != null and data.get("techs") is Array:
         tt.load_state(data["techs"])

@@ -16,6 +16,7 @@ const CoopPanelScript = preload("res://game/ui/coop_panel.gd")
 const AchievementsPanelScript = preload("res://game/ui/achievements_panel.gd")
 const ContractPanelScript = preload("res://game/ui/contract_panel.gd")
 const ToolViewmodelScript = preload("res://game/player/tool_viewmodel.gd")
+const BlueprintControllerScript = preload("res://game/player/blueprint_controller.gd")
 const VFX = preload("res://game/world/vfx.gd")
 
 const WALK_SPEED: float = 3.6
@@ -130,6 +131,7 @@ var contract_panel: ContractPanelScript
 var contract_open: bool = false
 var achievements_open: bool = false
 var tool_viewmodel: ToolViewmodelScript = null
+var blueprint_ctrl: BlueprintControllerScript = null
 var tech_open: bool = false
 var inventory_open: bool = false
 var terminal_sell_rows: Dictionary = {}
@@ -269,6 +271,8 @@ func _ready() -> void:
         tool_viewmodel = ToolViewmodelScript.new()
         tool_viewmodel.setup(self)
         camera.add_child(tool_viewmodel)
+    blueprint_ctrl = BlueprintControllerScript.new(self)
+    blueprint_ctrl.setup()
     terminal_panel = TerminalPanelScript.new(self)
     terminal_panel.setup()
     tech_panel = TechPanelScript.new(self)
@@ -357,6 +361,10 @@ func _input(event: InputEvent) -> void:
             _dismiss_welcome()
             get_viewport().set_input_as_handled()
         return
+    if blueprint_ctrl != null and blueprint_ctrl.is_active():
+        if blueprint_ctrl.handle_input(event):
+            get_viewport().set_input_as_handled()
+            return
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         var up := body_basis.y
         body_basis = body_basis.rotated(up, -event.relative.x * MOUSE_SENS).orthonormalized()
@@ -507,6 +515,8 @@ func _physics_process(delta: float) -> void:
 
     move_and_slide()
     _update_drill(delta)
+    if blueprint_ctrl != null:
+        blueprint_ctrl._update(delta)
     _update_crosshair()
     _update_interact_prompt()
 
@@ -531,7 +541,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or arrival_active:
+    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or arrival_active or (blueprint_ctrl != null and blueprint_ctrl.is_active()):
         interact_panel.visible = false
         return
     if build_mode:
@@ -644,6 +654,13 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.keycode == KEY_B:
             build_mode = not build_mode
             hologram.visible = build_mode
+            return
+        if event.keycode == KEY_P and not build_mode:
+            if blueprint_ctrl != null:
+                if blueprint_ctrl.capture_mode:
+                    blueprint_ctrl.exit_capture_mode()
+                else:
+                    blueprint_ctrl.enter_capture_mode()
             return
         if event.keycode == KEY_R and not build_mode:
             _toggle_recipe_book()

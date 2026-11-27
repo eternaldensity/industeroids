@@ -261,6 +261,23 @@ func _fmt(inv: Dictionary) -> String:
             parts.append("%d %s" % [inv[mat], Materials.name_of(mat)])
     return ", ".join(parts) if parts.size() > 0 else "empty"
 
+func set_highlight(on: bool) -> void:
+    if mesh_instance == null:
+        return
+    if on:
+        mesh_instance.scale = Vector3(1.08, 1.08, 1.08)
+        if mesh_instance.material_override is StandardMaterial3D:
+            var m: StandardMaterial3D = mesh_instance.material_override
+            m.emission_enabled = true
+            m.emission = accent_color.lightened(0.4)
+            m.emission_energy_multiplier = 2.0
+    else:
+        mesh_instance.scale = Vector3.ONE
+        if mesh_instance.material_override is StandardMaterial3D:
+            var m: StandardMaterial3D = mesh_instance.material_override
+            m.emission_enabled = false
+            m.emission_energy_multiplier = 0.0
+
 func serialize() -> Dictionary:
     return {
         "input": input_items.duplicate(),

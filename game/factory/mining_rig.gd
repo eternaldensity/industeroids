@@ -142,3 +142,7 @@ func _update_label(state: String) -> void:
     for mat in output:
         total += output[mat]
     label.text = "Mining Rig\n%s  ·  out %d" % [state, total]
+func set_highlight(on: bool) -> void:
+    for c in get_children():
+        if c is MeshInstance3D:
+            c.scale = Vector3(1.08, 1.08, 1.08) if on else Vector3.ONE

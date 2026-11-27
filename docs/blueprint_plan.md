@@ -19,6 +19,88 @@ These problems appear at different times and have different solutions. Solving t
 
 ## 2. Stage 1: Blueprint Capture (after Cold Forge, ~stage 4)
 
+### 2.0 Selection UX (jetpack-aware)
+
+The player builds in 3D on a rotating asteroid. A flat 2D selection box or a
+single "aim and capture" sphere does not work: the player cannot see what is
+behind them, machines are at different elevations, and jetpack movement makes
+precision aiming difficult. The selection system must be **visible, editable,
+and jetpack-friendly**.
+
+#### 2.0.1 Selection volume (aim-anchored)
+
+- A translucent sphere follows the aim point (raycast hit on the asteroid surface).
+- Radius adjustable: **scroll wheel** (±1 m, range 2–20 m), or `+`/`-` keys.
+- The sphere is always visible in capture mode, even through walls (no occlusion).
+- Machines inside the volume are **highlighted** (green emission + pulsing outline).
+- Machines outside are dimmed slightly so the selection is unambiguous.
+- A wireframe outline on the sphere itself makes the boundary clear at all angles.
+
+#### 2.0.2 Machine-by-machine toggle (precision)
+
+- **LMB click** on any machine toggles it in/out of the selection, regardless of
+  whether it is inside the volume.
+- Selected machines get a **green highlight** (emission + outline).
+- Deselected machines revert to normal.
+- This lets the player fly around with the jetpack and "paint" machines one by
+  one, or remove individual machines from a volume selection.
+
+#### 2.0.3 Paint mode (jetpack-friendly)
+
+- Hold **Shift** while in capture mode to enter paint mode.
+- In paint mode, the selection volume is **anchored to the player** (not the aim
+  point). As the player flies around with the jetpack, any machine that enters
+  the volume is automatically added to the selection.
+- This is the primary jetpack workflow: fly through a build, painting machines
+  as you pass. The volume follows you; you don't need to aim precisely.
+- Release Shift to return to aim-anchored mode.
+
+#### 2.0.4 Selection HUD
+
+A compact panel (bottom-right, always visible in capture mode) shows:
+- **Selected count** and **total cost** (credits).
+- **Machine type breakdown** (e.g., "3× Furnace, 2× Belt, 1× Fabricator").
+- **Keybindings:**
+  - `LMB` — toggle machine
+  - `Scroll` — adjust radius
+  - `Shift` — paint mode (volume follows player)
+  - `C` — clear selection
+  - `I` — invert selection
+  - `Enter` — confirm capture
+  - `Esc` — cancel
+
+#### 2.0.5 Editing the selection
+
+- **`C`** — clear all selected machines.
+- **`I`** — invert (select all machines in the volume that aren't selected, deselect selected ones).
+- **`Delete`** — remove the last-toggled machine from the selection.
+- **`1–9`** — quick-radius presets (2 m, 4 m, 6 m, 8 m, 10 m, 12 m, 15 m, 18 m, 20 m).
+
+#### 2.0.6 Preview and confirmation
+
+- Before confirming, a **ghost preview** shows the blueprint at the target placement position (same as placement preview).
+- The player can rotate the preview with `R` (same as build mode).
+- `Enter` confirms and creates the blueprint item.
+- `Esc` cancels without creating.
+
+#### 2.0.7 Visual feedback summary
+
+| State | Visual |
+|---|---|
+| Machine in selection volume (not selected) | Dimmed 30% opacity |
+| Machine selected | Green emission + pulsing outline |
+| Machine toggled out (explicitly deselected) | Red outline (briefly, then normal) |
+| Selection volume boundary | Translucent green sphere with wireframe |
+| Paint mode active | Sphere anchored to player, pulsing faster |
+
+#### 2.0.8 Jetpack considerations
+
+- The selection volume does **not** move with the camera. It stays anchored to the aim point (or player in paint mode). This prevents accidental deselection when looking around.
+- The player can fly freely while in capture mode. The volume stays put.
+- Machines that move (belts, moving parts) are captured at their current transform.
+- The HUD panel is anchored to the screen (not the world) so it's always readable.
+
+
 ### 2.1 Unlock
 - **Tech ID:** `mech_blueprint_capture`
 - **Cost:** 4 science packs

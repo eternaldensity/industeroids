@@ -4225,6 +4225,170 @@
       },
       "power_kw": 150,
       "machine": "alloy_forge"
+    },
+    "induction_steel": {
+      "name": "Induction Steel",
+      "time_s": 2.0,
+      "inputs": {
+        "iron_ingot": 10,
+        "ice": 5
+      },
+      "outputs": {
+        "steel": 10
+      },
+      "power_kw": 200,
+      "machine": "induction_furnace"
+    },
+    "induction_ingot": {
+      "name": "Induction Ingot",
+      "time_s": 2.0,
+      "inputs": {
+        "iron_ore": 10
+      },
+      "outputs": {
+        "iron_ingot": 12
+      },
+      "power_kw": 200,
+      "machine": "induction_furnace"
+    },
+    "solar_steel": {
+      "name": "Solar Steel",
+      "time_s": 6.0,
+      "inputs": {
+        "iron_ingot": 10,
+        "ice": 5
+      },
+      "outputs": {
+        "steel": 8
+      },
+      "power_kw": 60,
+      "machine": "solar_furnace"
+    },
+    "solar_ingot": {
+      "name": "Solar Ingot",
+      "time_s": 6.0,
+      "inputs": {
+        "iron_ore": 10
+      },
+      "outputs": {
+        "iron_ingot": 10
+      },
+      "power_kw": 60,
+      "machine": "solar_furnace"
+    },
+    "fractionate_gas": {
+      "name": "Fractionate Gas",
+      "time_s": 3.0,
+      "inputs": {
+        "water": 4
+      },
+      "outputs": {
+        "oxygen": 2,
+        "acid": 1
+      },
+      "power_kw": 80,
+      "machine": "fractionator"
+    },
+    "fractionate_oil": {
+      "name": "Fractionate Oil",
+      "time_s": 3.0,
+      "inputs": {
+        "carbon": 4,
+        "water": 2
+      },
+      "outputs": {
+        "polymer": 2,
+        "acid": 1
+      },
+      "power_kw": 80,
+      "machine": "fractionator"
+    },
+    "bore_ore": {
+      "name": "Bore Ore",
+      "time_s": 1.5,
+      "inputs": {
+        "iron_ore": 1
+      },
+      "outputs": {
+        "iron_ore": 5
+      },
+      "power_kw": 40,
+      "machine": "bore_rig"
+    },
+    "munch_surface": {
+      "name": "Munch Surface",
+      "time_s": 1.0,
+      "inputs": {
+        "regolith": 4
+      },
+      "outputs": {
+        "iron_ore": 1,
+        "carbon": 1
+      },
+      "power_kw": 20,
+      "machine": "muncher"
+    },
+    "grind_ore": {
+      "name": "Grind Ore",
+      "time_s": 2.0,
+      "inputs": {
+        "iron_ore": 10
+      },
+      "outputs": {
+        "iron_concentrate": 12
+      },
+      "power_kw": 30,
+      "machine": "grinder"
+    },
+    "grind_copper": {
+      "name": "Grind Copper",
+      "time_s": 2.0,
+      "inputs": {
+        "copper_ore": 10
+      },
+      "outputs": {
+        "iron_concentrate": 8
+      },
+      "power_kw": 30,
+      "machine": "grinder"
+    },
+    "grind_quartz": {
+      "name": "Grind Quartz",
+      "time_s": 2.0,
+      "inputs": {
+        "quartz": 10
+      },
+      "outputs": {
+        "carbon_powder": 4
+      },
+      "power_kw": 30,
+      "machine": "grinder"
+    },
+    "print_part": {
+      "name": "Print Part",
+      "time_s": 3.0,
+      "inputs": {
+        "plate": 2,
+        "polymer": 1
+      },
+      "outputs": {
+        "gear": 1
+      },
+      "power_kw": 60,
+      "machine": "printer"
+    },
+    "print_frame": {
+      "name": "Print Frame",
+      "time_s": 4.0,
+      "inputs": {
+        "plate": 4,
+        "polymer": 2
+      },
+      "outputs": {
+        "machine_frame": 1
+      },
+      "power_kw": 60,
+      "machine": "printer"
     }
   }
 }

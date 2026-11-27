@@ -99,7 +99,7 @@
 | Vugs | per-claim 2–4 procedural ore pockets | `voxel_world.gd` | deterministic from seed |
 | Tech bonuses | drill power/range, machine speed, sell price, cargo capacity | `tech_tree.gd`, `player.gd`, `processor.gd` | stacking tiers |
 | Claim compositions | 7 sectors: Cinder, Rustline, Glass, Storm, Abyssal, Nickel Belt, Carbon Deep | `claims.gd`, `voxel_world.gd` | Fe/Ice/Cu/Si/Ni/Al/Quartz/C % |
-| Recipes | 245 data-driven | `data/content/recipes.json` | content_check.py |
+| Recipes | 326 data-driven | `data/content/recipes.json` | content_check.py |
 | Crew wallet authority | host-owned; requests for buy/upgrade/charge/sell | `network_manager.gd` | Sell clamps 1–200 |
 | Peer cargo authority | clamped snapshots, sell/deposit/collect/jettison/contract validation | `network_manager.gd` | First snapshot is trusted; host updates after |
 | Co-op errors | rejected edit → 3 s ack timeout → client rollback; connect timeout 8 s; 5 reconnect attempts | `network_manager.gd` | Reliable RPC channel |

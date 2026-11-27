@@ -46,6 +46,8 @@ KNOWN_MACHINES = {"crusher", "arc_furnace", "assembler", "sinter_press", "wire_m
     "computer_assembler", "radiator_assembler", "solar_assembler", "heat_pipe_press", "tank_fabricator",
     "drill_head_fabricator", "mining_head_fabricator", "fabricator_head_fabricator", "thruster_assembler",
     "ship_engine_assembler", "ai_core_assembler", "reactor_assembler",
+    "solar_panel", "battery_bank", "rtg", "fuel_cell", "radiator", "induction_furnace",
+    "solar_furnace", "fractionator", "bore_rig", "muncher", "grinder", "printer",
     "sorter", "magnetic_separator", "centrifuge", "chemical_reactor", "crystal_grower", "foundry",
     "drone_dock", "assembly_bay", "nav_assembler", "comms_assembler", "shield_assembler", "turret_assembler",
     "hab_assembler", "medbay_assembler", "solar_array_assembler", "fusion_assembler", "quantum_assembler",

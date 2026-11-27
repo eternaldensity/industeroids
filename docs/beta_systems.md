@@ -51,7 +51,7 @@
 ## Content
 
 - Materials: **150** (launch target reached).
-- Machines: **75** (Beta target reached).
+- Machines: **87** (Beta target 75 exceeded).
 - Recipes: **310** (target 245).
 - Sectors: **8** with 6 asteroid archetypes and procedural vug pockets.
 - Contracts: **42** (7 story + 35 data-driven template contracts via the `L` board).

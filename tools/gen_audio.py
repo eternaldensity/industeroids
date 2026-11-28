@@ -123,7 +123,8 @@ def make_furnace() -> None:
 
 
 def make_belt() -> None:
-    n = seconds(1.0)
+    beat = int(0.25 * RATE)          # integer samples per beat (was 5512.5 -> drift)
+    n = beat * 4
     rng = random.Random(31)
     noise = low_noise(n, rng, 0.95)
     out = []
@@ -131,11 +132,18 @@ def make_belt() -> None:
         t = i / RATE
         hum = 0.35 * math.sin(2 * math.pi * 120.0 * t) + 0.12 * math.sin(2 * math.pi * 240.0 * t + 0.8)
         click = 0.0
-        phase = t % 0.25
+        phase_i = i % beat
+        phase = phase_i / RATE
         if phase < 0.012:
             click = 0.35 * math.exp(-phase * 300.0)
         out.append(hum + click + 0.04 * noise[i])
-    write_wav("belt_loop.wav", loop_crossfade(out, 0.15))
+    # In-place crossfade over one full beat so the loop seam is seamless without
+    # changing the loop length (which would break the beat grid).
+    fade = beat
+    for i in range(fade):
+        a = 0.5 * (1.0 - math.cos(math.pi * i / fade))
+        out[i] = out[i] * a + out[-fade + i] * (1.0 - a)
+    write_wav("belt_loop.wav", out)
 
 
 def make_scan() -> None:

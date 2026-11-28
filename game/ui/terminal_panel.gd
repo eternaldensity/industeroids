@@ -124,6 +124,13 @@ func _create_terminal_ui() -> void:
     vb.add_child(close)
     terminal_ui.visible = false
 
+func _close_terminal() -> void:
+    terminal_open = false
+    if terminal_ui != null:
+        terminal_ui.visible = false
+    if player != null:
+        player.terminal_open = false
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 func _make_terminal_sell_row(mat: int) -> HBoxContainer:
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation", 6)

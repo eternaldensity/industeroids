@@ -5,7 +5,7 @@ func _ready() -> void:
     recipe_ids = ["assemble_sensor", "sensor_heavy", "sensor_magnet", "make_scanner"]
     power_kw = 50.0
     accent_color = Color(0.35, 0.7, 0.85)
-    body_size = Vector3(2.0, 1.8.0, 2.0)
+    body_size = Vector3(2.0, 1.8, 2.0)
     has_rotor = false
     rotor_speed = 3.0
     display_name = "Sensor Assembler"

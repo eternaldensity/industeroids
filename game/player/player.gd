@@ -278,6 +278,18 @@ func _ready() -> void:
     blueprint_ctrl.setup()
     terminal_panel = TerminalPanelScript.new(self)
     terminal_panel.setup()
+    # Alias the extracted panel's UI nodes onto the player so the legacy
+    # terminal code paths (and network_manager refresh calls) keep working.
+    terminal_ui = terminal_panel.terminal_ui
+    terminal_info = terminal_panel.terminal_info
+    terminal_contract_button = terminal_panel.terminal_contract_button
+    terminal_forge_button = terminal_panel.terminal_forge_button
+    terminal_electronics_button = terminal_panel.terminal_electronics_button
+    terminal_alloy_button = terminal_panel.terminal_alloy_button
+    terminal_systems_button = terminal_panel.terminal_systems_button
+    terminal_research_button = terminal_panel.terminal_research_button
+    terminal_energy_button = terminal_panel.terminal_energy_button
+    terminal_sell_rows = terminal_panel.terminal_sell_rows
     tech_panel = TechPanelScript.new(self)
     tech_panel.setup()
     recipe_book_panel = RecipeBookPanelScript.new(self)
@@ -1468,6 +1480,8 @@ func _try_terminal() -> void:
     for t in get_tree().get_nodes_in_group("terminal"):
         if t.global_position.distance_to(global_position) < 6.0:
             terminal_open = true
+            if terminal_panel != null:
+                terminal_panel.terminal_open = true
             terminal_ui.visible = true
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
             _refresh_terminal()
@@ -1959,6 +1973,8 @@ func _on_upgrade() -> void:
 
 func _close_terminal() -> void:
     terminal_open = false
+    if terminal_panel != null:
+        terminal_panel.terminal_open = false
     if terminal_ui != null:
         terminal_ui.visible = false
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

@@ -109,6 +109,8 @@ func _ready() -> void:
     label = Label3D.new()
     label.position = Vector3(0, body_size.y * 0.5 + 1.15, 0)
     label.font_size = 24
+    label.fixed_size = true
+    label.pixel_size = 0.004
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
     MachineKit.add_base(self, body_size, accent_color.darkened(0.6))

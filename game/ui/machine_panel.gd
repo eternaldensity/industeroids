@@ -15,6 +15,8 @@ func _ready() -> void:
     panel.text = ""
     panel.font_size = 22
     panel.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    panel.fixed_size = true
+    panel.pixel_size = 0.004
     panel.visible = false
     panel.no_depth_test = true
     add_child(panel)
@@ -85,13 +87,7 @@ func _show_panel(machine: Node) -> void:
         lines.append("Draw: %.0f kW" % float(machine.power_kw))
     if kind == "generator":
         lines.append("%.0f kW · 16 m radius" % machine.get_power())
-    if machine.has_method("get_recipe_summary"):
-        lines.append(machine.get_recipe_summary())
-    elif kind == "furnace":
-        lines.append("10 ore -> 10 ingot  ·  +5 ice -> 8 steel")
-        lines.append("10 conc -> 14 ingot  ·  +5 ice -> 10 steel")
-    elif kind == "fabricator":
-        lines.append("4 steel -> 2 beams")
+    lines.append("Press R: full recipe book")
     panel.text = "\n".join(lines)
 
 func _fmt(inv: Dictionary) -> String:

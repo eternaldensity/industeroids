@@ -82,6 +82,8 @@ func _ready() -> void:
     label.text = "Belt Mk I: 240 u/min"
     label.position = Vector3(0, 0.5, 0)
     label.font_size = 22
+    label.fixed_size = true
+    label.pixel_size = 0.004
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
 

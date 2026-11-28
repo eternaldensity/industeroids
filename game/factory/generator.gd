@@ -43,6 +43,8 @@ func _ready() -> void:
     label.text = ("Starter Generator\n120 kW" if is_starter else "Generator\n120 kW")
     label.position = Vector3(0, 2.15, 0)
     label.font_size = 26
+    label.fixed_size = true
+    label.pixel_size = 0.004
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
 

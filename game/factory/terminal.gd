@@ -36,5 +36,7 @@ func _ready() -> void:
     label.text = "ASSAY TERMINAL\n[T] trade"
     label.position = Vector3(0, 1.1, 0.35)
     label.font_size = 28
+    label.fixed_size = true
+    label.pixel_size = 0.004
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)

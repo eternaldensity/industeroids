@@ -105,10 +105,12 @@ func toggle() -> void:
     else:
         show_panel()
 
-func show_panel() -> void:
+func show_panel(filtered_machine: String = "") -> void:
     open = true
     ui.visible = true
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    if not filtered_machine.is_empty():
+        _set_filter_machine(filtered_machine)
     refresh()
 
 func close() -> void:
@@ -132,6 +134,17 @@ func _populate_filter() -> void:
     _ms.sort()
     for m in _ms:
         filter_btn.add_item(m)
+
+func _set_filter_machine(machine: String) -> void:
+    _filter_machine = machine
+    if filter_btn != null:
+        for i in range(filter_btn.item_count):
+            if filter_btn.get_item_text(i) == machine:
+                filter_btn.select(i)
+                return
+        # machine not in list: fall back to all
+        _filter_machine = "all"
+        filter_btn.select(0)
 
 func _on_filter_changed(idx: int) -> void:
     if idx == 0:

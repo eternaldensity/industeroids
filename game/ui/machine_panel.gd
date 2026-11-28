@@ -11,6 +11,7 @@ var look_range: float = 9.0
 var hidden_labels: Array[Node] = []
 
 func _ready() -> void:
+    add_to_group("machine_panel")
     panel = Label3D.new()
     panel.text = ""
     panel.font_size = 22
@@ -104,6 +105,11 @@ func _restore_labels() -> void:
         if is_instance_valid(lbl):
             lbl.visible = true
     hidden_labels.clear()
+
+func get_target_machine_type() -> String:
+    if target_machine != null and target_machine.get("machine_type") != null:
+        return str(target_machine.get("machine_type"))
+    return ""
 
 func _hide_panel() -> void:
     if panel != null:

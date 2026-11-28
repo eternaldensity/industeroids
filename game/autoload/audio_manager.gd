@@ -98,8 +98,10 @@ func _scan_machines() -> void:
             var p := AudioStreamPlayer3D.new()
             p.stream = _get_looped(key)
             p.volume_db = -60.0
-            p.unit_size = 4.0
+            p.unit_size = 6.0
             p.max_distance = 26.0
+            p.max_db = -3.0
+            p.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
             p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
             m.add_child(p)
             p.play()
@@ -211,6 +213,8 @@ func play_3d(key: String, pos: Vector3, volume_db: float = -6.0, pitch: float = 
     p.pitch_scale = pitch
     p.unit_size = 5.0
     p.max_distance = 45.0
+    p.max_db = 0.0
+    p.doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
     p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
     var parent := get_tree().current_scene
     if parent == null:

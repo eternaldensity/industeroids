@@ -1422,7 +1422,11 @@ func _toggle_recipe_book() -> void:
         return
     recipe_book_open = not recipe_book_open
     if recipe_book_open:
-        recipe_book_panel.show_panel()
+        var looked := ""
+        var mp = get_tree().get_first_node_in_group("machine_panel")
+        if mp != null and mp.has_method("get_target_machine_type"):
+            looked = mp.get_target_machine_type()
+        recipe_book_panel.show_panel(looked)
     else:
         recipe_book_panel.close()
 

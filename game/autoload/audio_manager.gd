@@ -43,6 +43,11 @@ var _pickup_pitch: float = 1.0
 var _pickup_cooldown: float = 0.0
 
 func _ready() -> void:
+    # Prevent master-bus clipping/crackle when many machine loops start at once.
+    var master_idx := AudioServer.get_bus_index("Master")
+    var limiter := AudioEffectHardLimiter.new()
+    limiter.ceiling_db = -2.0
+    AudioServer.add_bus_effect(master_idx, limiter)
     for key in STREAM_PATHS:
         var s = load(STREAM_PATHS[key])
         if s != null:

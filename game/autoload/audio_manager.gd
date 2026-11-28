@@ -138,9 +138,8 @@ func _update_machine_loops(delta: float) -> void:
             base_db = -16.0
         var target := base_db if active else -55.0
         p.volume_db = lerpf(p.volume_db, target, clampf(delta * 4.0, 0.0, 1.0))
-        if kind == "furnace" or kind == "crusher" or kind == "arc_furnace" or kind == "assembler" or kind == "sinter_press":
-            var prog: float = float(m.progress) if "progress" in m else 0.0
-            p.pitch_scale = lerpf(p.pitch_scale, 0.96 + prog * 0.07, clampf(delta * 3.0, 0.0, 1.0))
+        # Keep pitch stable: modulating pitch_scale on a playing loop breaks the
+        # loop seam and causes crackling, especially audible up close.
 
 func set_drill(active: bool, hardness: float = 1.0) -> void:
     if drill_player == null:

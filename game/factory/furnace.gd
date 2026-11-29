@@ -188,19 +188,17 @@ func _tick(tick_dt: float) -> void:
 func _update_label() -> void:
     if label == null:
         return
-    var iron: int = input_items.get(Materials.IRON, 0)
-    var conc: int = input_items.get(Materials.CONCENTRATE, 0)
-    var ice: int = input_items.get(Materials.ICE, 0)
-    var copper: int = input_items.get(Materials.COPPER_ORE, 0)
-    var silicon: int = input_items.get(Materials.SILICON_ORE, 0)
-    var ingot: int = output_items.get(Materials.INGOT, 0)
-    var steel: int = output_items.get(Materials.STEEL, 0)
-    var cingot: int = output_items.get(Materials.COPPER_INGOT, 0)
-    var wafer: int = output_items.get(Materials.WAFER, 0)
     var state := "%.0f%%" % (progress * 100.0) if processing else "idle"
     if not powered:
         state = "NO POWER"
-    label.text = "Furnace [%s]\nin %d Fe %d Cu %d Si %d ice  ·  out %d ingot %d steel %d Cu %d wafer" % [state, iron, copper, silicon, ice, ingot, steel, cingot, wafer]
+    label.text = "Furnace [%s]\nin %s  ·  out %s" % [state, _fmt(input_items), _fmt(output_items)]
+
+func _fmt(inv: Dictionary) -> String:
+    var parts := PackedStringArray()
+    for mat in inv:
+        if inv[mat] > 0:
+            parts.append("%d %s" % [inv[mat], Materials.name_of(mat)])
+    return ", ".join(parts) if parts.size() > 0 else "empty"
 
 # ---- save/load -----------------------------------------------------------
 func serialize() -> Dictionary:

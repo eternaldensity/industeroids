@@ -24,6 +24,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
     _update_target()
+    _update_label_distances()
 
 func _update_target() -> void:
     var player = get_tree().get_first_node_in_group("player")
@@ -110,6 +111,30 @@ func get_target_machine_type() -> String:
     if target_machine != null and target_machine.get("machine_type") != null:
         return str(target_machine.get("machine_type"))
     return ""
+
+func _update_label_distances() -> void:
+    var player = get_tree().get_first_node_in_group("player")
+    if player == null:
+        return
+    var ppos: Vector3 = player.global_position
+    for group in ["machine", "belt", "terminal"]:
+        for m in get_tree().get_nodes_in_group(group):
+            for child in m.get_children():
+            if not (child is Label3D):
+                continue
+            # Don't touch the panel's own look-at label (it's a child of machine_panel).
+            var dist := (m.global_position - ppos).length()
+            if hidden_labels.has(child):
+                continue
+            if dist > 6.0:
+                child.visible = false
+            else:
+                child.visible = true
+                if child.fixed_size:
+                    if dist > 3.0:
+                        child.pixel_size = 0.004 * (3.0 / dist)
+                    else:
+                        child.pixel_size = 0.004
 
 func _hide_panel() -> void:
     if panel != null:

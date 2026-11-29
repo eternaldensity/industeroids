@@ -120,21 +120,21 @@ func _update_label_distances() -> void:
     for group in ["machine", "belt", "terminal"]:
         for m in get_tree().get_nodes_in_group(group):
             for child in m.get_children():
-            if not (child is Label3D):
-                continue
-            # Don't touch the panel's own look-at label (it's a child of machine_panel).
-            var dist := (m.global_position - ppos).length()
-            if hidden_labels.has(child):
-                continue
-            if dist > 6.0:
-                child.visible = false
-            else:
-                child.visible = true
-                if child.fixed_size:
-                    if dist > 3.0:
-                        child.pixel_size = 0.004 * (3.0 / dist)
-                    else:
-                        child.pixel_size = 0.004
+                if not (child is Label3D):
+                    continue
+                # Don't touch the panel's own look-at label (it's a child of machine_panel).
+                var dist := (m.global_position - ppos).length()
+                if hidden_labels.has(child):
+                    continue
+                if dist > 6.0:
+                    child.visible = false
+                else:
+                    child.visible = true
+                    if child.fixed_size:
+                        if dist > 3.0:
+                            child.pixel_size = 0.004 * (3.0 / dist)
+                        else:
+                            child.pixel_size = 0.004
 
 func _hide_panel() -> void:
     if panel != null:

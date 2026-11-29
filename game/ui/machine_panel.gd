@@ -119,11 +119,14 @@ func _update_label_distances() -> void:
     var ppos: Vector3 = player.global_position
     for group in ["machine", "belt", "terminal"]:
         for m in get_tree().get_nodes_in_group(group):
-            for child in m.get_children():
+            var m3: Node3D = m as Node3D
+            if m3 == null:
+                continue
+            for child in m3.get_children():
                 if not (child is Label3D):
                     continue
                 # Don't touch the panel's own look-at label (it's a child of machine_panel).
-                var dist := (m.global_position - ppos).length()
+                var dist := (m3.global_position - ppos).length()
                 if hidden_labels.has(child):
                     continue
                 if dist > 6.0:

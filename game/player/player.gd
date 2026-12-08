@@ -158,7 +158,7 @@ var coop_host_button: Button
 var coop_join_button: Button
 var coop_leave_button: Button
 var welcome_panel: PanelContainer
-var welcome_open: bool = true
+var welcome_open: bool = false
 var arrival_active: bool = false
 var arrival_timer: float = 0.0
 var arrival_label: Label = null
@@ -321,8 +321,12 @@ func _ready() -> void:
     contract_panel = ContractPanelScript.new(self)
     contract_panel.setup()
     welcome_panel = $HUD/WelcomePanel if has_node("HUD/WelcomePanel") else null
-    var has_save := FileAccess.file_exists("user://vs_save.json")
-    call_deferred("_try_start_arrival", has_save)
+    # A menu-chosen load skips the arrival cinematic; a new game plays it.
+    var sm := get_node_or_null("/root/SaveManager")
+    var loading := false
+    if sm != null:
+        loading = str(sm.peek_pending_action().get("type", "")) == "load"
+    call_deferred("_try_start_arrival", loading)
     var net := _network()
     if net != null:
         net.status_changed.connect(_on_net_status_changed)
@@ -916,6 +920,7 @@ func _unhandled_input(event: InputEvent) -> void:
             var sm = get_node_or_null("/root/SaveManager")
             if sm != null:
                 sm.save_game(asteroid, self)
+                _flash("Saved to slot %d" % sm.current_slot)
             return
         if event.keycode == KEY_F9:
             var net := _network()
@@ -924,7 +929,10 @@ func _unhandled_input(event: InputEvent) -> void:
                 return
             var sm = get_node_or_null("/root/SaveManager")
             if sm != null:
-                sm.load_game(asteroid, self)
+                if sm.load_game(asteroid, self):
+                    _flash("Loaded slot %d" % sm.current_slot)
+                else:
+                    _flash("No save in slot %d" % sm.current_slot)
             return
         # E: deposit into furnace (or, if not near one, context prompt)
         if event.keycode == KEY_E:
@@ -1302,16 +1310,12 @@ func _scatter_drops(pos: Vector3, materials: Dictionary) -> void:
         for i in range(pickups):
             _spawn_pickup(pos + Vector3(randf_range(-2, 2), randf_range(-1, 2), randf_range(-2, 2)), mat, per)
 
-func _try_start_arrival(has_save: bool) -> void:
-    if arrival_active:
+func _try_start_arrival(skip: bool) -> void:
+    if arrival_active or skip:
         return
     asteroid = get_tree().get_first_node_in_group("asteroid")
     if asteroid == null:
-        call_deferred("_try_start_arrival", has_save)
-        return
-    if has_save:
-        if welcome_panel != null:
-            welcome_panel.visible = true
+        call_deferred("_try_start_arrival", skip)
         return
     _start_arrival_sequence()
 
@@ -1403,11 +1407,9 @@ func _finish_arrival() -> void:
     global_transform = Transform3D(body_basis, global_position)
     if camera != null:
         camera.rotation = Vector3(pitch, 0, 0)
-    # Show welcome overlay
-    welcome_open = true
-    if welcome_panel != null:
-        welcome_panel.visible = true
-    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    welcome_open = false
+    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    _flash("Welcome to Cinder Shelf 7 — hold Q to scan, F1 for controls.")
 
 func _skip_arrival() -> void:
     if not arrival_active:

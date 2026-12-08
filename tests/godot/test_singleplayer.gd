@@ -46,6 +46,18 @@ func _init() -> void:
     _check(p.cargo.get(5, 0) == 4, "cargo not restored")
     _check(ast.get_voxel(5, 5, 5) == 2, "voxel edit not restored")
 
+    # Save slots
+    p.credits = 777
+    sm.save_game(ast, p, 2)
+    p.credits = 0
+    _check(sm.load_game(ast, p, 2), "slot 2 load failed")
+    ast = get_first_node_in_group("asteroid")
+    _check(p.credits == 777, "slot 2 credits not restored")
+    _check(bool(sm.get_slots()[1]["exists"]), "slot 2 not listed")
+    _check(sm.current_slot == 2, "current slot not tracked")
+    sm.delete_slot(2)
+    _check(not bool(sm.get_slots()[1]["exists"]), "slot 2 not deleted")
+
     # Sector licenses gate claim unlocks
     var cm2 = get_root().get_node("ClaimManager")
     p.credits = 100000

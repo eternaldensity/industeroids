@@ -141,61 +141,6 @@ autowrap_mode = 3
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(1.0, 0.92, 0.6, 1)
 
-[node name="WelcomePanel" type="PanelContainer" parent="HUD"]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -380.0
-offset_top = -200.0
-offset_right = 380.0
-offset_bottom = 200.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_1")
-
-[node name="VBox" type="VBoxContainer" parent="HUD/WelcomePanel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="Title" type="Label" parent="HUD/WelcomePanel/VBox"]
-layout_mode = 2
-text = "INDUSTEROIDS"
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 46
-theme_override_colors/font_color = Color(0.95, 0.82, 0.38, 1)
-
-[node name="Tagline" type="Label" parent="HUD/WelcomePanel/VBox"]
-layout_mode = 2
-text = "A rock. A rig. A reason."
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.72, 0.88, 1.0, 1)
-
-[node name="Blurb" type="Label" parent="HUD/WelcomePanel/VBox"]
-layout_mode = 2
-text = "The rock is the factory. The factory has mass."
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.72, 0.76, 0.82, 1)
-
-[node name="Controls" type="Label" parent="HUD/WelcomePanel/VBox"]
-layout_mode = 2
-text = "CORE:  Hold Q scan  ·  Hold LMB drill  ·  E interact machine  ·  T terminal  ·  X dismantle\nNAV:  WASD move  ·  Shift sprint  ·  Space jetpack  ·  Ctrl descend  ·  Mouse look\nUI:  I cargo  ·  M claims  ·  C crew session  ·  B build (1-9/0, Tab pages)  ·  R recipes  ·  J research  ·  K achievements  ·  L contracts\nCOMBAT:  G place charge  ·  H detonate  ·  Esc close UI  ·  F5/F9 save/load"
-horizontal_alignment = 1
-autowrap_mode = 3
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.8, 0.86, 0.92, 1)
-
-[node name="Deploy" type="Label" parent="HUD/WelcomePanel/VBox"]
-layout_mode = 2
-text = "CLICK OR PRESS ANY KEY TO DEPLOY"
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.55, 1.0, 0.65, 1)
-
 [node name="MassFlash" type="Label" parent="HUD"]
 anchors_preset = 8
 anchor_left = 0.5

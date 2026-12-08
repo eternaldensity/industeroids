@@ -25,6 +25,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Logistics machines:** [`docs/logistics_machines.md`](docs/logistics_machines.md) — splitter, merger, filter, port-aware belt routing
 - **Sector licenses and holdings:** [`docs/sector_licenses_and_holdings.md`](docs/sector_licenses_and_holdings.md) — D→A license ladder, charter marks, AI Holdings with upkeep
 - **QoL pass:** [`docs/qol_pass.md`](docs/qol_pass.md) — label readability, recipe book, belt backpressure, mining telemetry, controls overlay
+- **Menu and saves:** [`docs/menu_and_saves.md`](docs/menu_and_saves.md) — title menu, three save slots, legacy migration, boot flow
 - **Code quality audit (current):** [`docs/code_audit.md`](docs/code_audit.md) — fixed defects, structure review, repository hygiene, remaining refactors
 
 ## Repository map
@@ -72,6 +73,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 27 — Sector license ladder (D→A) with charter marks; AI Holdings with upkeep, condition, and shipments
 - [x] Stage 28 — QoL pass: label readability/fading, recipe book filters and sorting, belt backpressure, mining rig telemetry, contextual hints and F1 controls
 - [x] Stage 29 — Follow-up audit: implemented 12 missing machine scripts, tech-unlocked them, fixed belt intake backpressure, `grind_copper`, holding iteration, flash guard
+- [x] Stage 30 — Title menu with three save slots, legacy save migration, menu-driven boot flow; removed the welcome overlay
 
 ## Quick start for tools
 

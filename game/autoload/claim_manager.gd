@@ -22,6 +22,8 @@ var states: Dictionary = {}
 var unlocked: Dictionary = {"cinder_shelf": true}
 var busy: bool = false
 var _holding_accum: float = 0.0
+# The menu suppresses the starter claim when it is about to load a save.
+var suppress_autostart: bool = false
 
 func _ready() -> void:
     call_deferred("_enter_initial_claim")
@@ -170,6 +172,8 @@ func repair_holding(id: String, player: Node) -> bool:
     return true
 
 func _enter_initial_claim() -> void:
+    if suppress_autostart:
+        return
     if get_tree().get_first_node_in_group("asteroid") != null:
         return
     var player := get_tree().get_first_node_in_group("player")

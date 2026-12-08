@@ -221,6 +221,8 @@ var foundation_depth: float = 0.0
 var placement_normal: Vector3 = Vector3.UP
 var hologram_visible_size: Vector3 = Vector3(2, 2, 2)
 var build_page: int = 0
+var build_palette: PanelContainer
+var build_palette_list: VBoxContainer
 
 var yaw: float = 0.0
 var body_basis: Basis = Basis.IDENTITY
@@ -261,6 +263,7 @@ func _ready() -> void:
         body_basis = _surface_basis(spawn_up, yaw)
         global_transform = Transform3D(body_basis, global_position)
         camera.rotation = Vector3(pitch, 0, 0)
+    _create_build_palette()
     # make HUD labels ignore mouse so clicks reach _unhandled_input
     for child in $HUD.get_children():
         if child is Control:
@@ -363,6 +366,76 @@ func _create_hologram() -> void:
     add_child(hologram)
     _update_hologram_arrow()
 
+func _create_build_palette() -> void:
+    var hud := get_node_or_null("HUD")
+    if hud == null:
+        return
+    build_palette = PanelContainer.new()
+    build_palette.anchor_left = 0.0
+    build_palette.anchor_top = 1.0
+    build_palette.anchor_right = 0.0
+    build_palette.anchor_bottom = 1.0
+    build_palette.offset_left = 12.0
+    build_palette.offset_top = -300.0
+    build_palette.offset_right = 340.0
+    build_palette.offset_bottom = -12.0
+    build_palette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.04, 0.06, 0.09, 0.82)
+    style.border_width_left = 2
+    style.border_width_top = 2
+    style.border_width_right = 2
+    style.border_width_bottom = 2
+    style.border_color = Color(0.3, 0.55, 0.65, 0.7)
+    style.corner_radius_top_left = 6
+    style.corner_radius_top_right = 6
+    style.corner_radius_bottom_left = 6
+    style.corner_radius_bottom_right = 6
+    style.content_margin_left = 10
+    style.content_margin_top = 8
+    style.content_margin_right = 10
+    style.content_margin_bottom = 8
+    build_palette.add_theme_stylebox_override("panel", style)
+    build_palette.visible = false
+    hud.add_child(build_palette)
+    build_palette_list = VBoxContainer.new()
+    build_palette_list.add_theme_constant_override("separation", 2)
+    build_palette_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    build_palette.add_child(build_palette_list)
+
+func _refresh_build_palette() -> void:
+    if build_palette_list == null:
+        return
+    for c in build_palette_list.get_children():
+        build_palette_list.remove_child(c)
+        c.free()
+    var buildable := _buildable_machines()
+    var pages := maxi(int(ceil(float(buildable.size()) / BUILD_PAGE_SIZE)), 1)
+    var header := Label.new()
+    header.text = "BUILD  ·  page %d/%d  ·  TAB next  ·  1-9/0 pick" % [build_page + 1, pages]
+    header.add_theme_font_size_override("font_size", 12)
+    header.add_theme_color_override("font_color", Color(0.55, 0.8, 0.9))
+    header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    build_palette_list.add_child(header)
+    var start := build_page * BUILD_PAGE_SIZE
+    if buildable.is_empty():
+        var empty := Label.new()
+        empty.text = "No machines unlocked"
+        empty.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        build_palette_list.add_child(empty)
+        return
+    for i in range(start, mini(start + BUILD_PAGE_SIZE, buildable.size())):
+        var m: String = buildable[i]
+        var key := "0" if i - start == 9 else str(i - start + 1)
+        var row := Label.new()
+        row.text = "%s [%s] %s  ·  %d cr" % [
+            "▶" if m == selected_machine else " ", key, m.capitalize(), MACHINE_COSTS.get(m, 0)]
+        row.add_theme_font_size_override("font_size", 13)
+        row.add_theme_color_override("font_color",
+            Color(0.55, 1.0, 0.7) if m == selected_machine else Color(0.75, 0.8, 0.85))
+        row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        build_palette_list.add_child(row)
+
 func _input(event: InputEvent) -> void:
     if arrival_active:
         if event is InputEventKey and event.pressed:
@@ -441,6 +514,10 @@ func _physics_process(delta: float) -> void:
     _update_flash(delta)
     if build_mode:
         _update_hologram()
+    if build_palette != null and build_palette.visible != build_mode:
+        build_palette.visible = build_mode
+        if build_mode:
+            _refresh_build_palette()
 
     # local "up" is away from the asteroid centre; on the underside it points down
     var up := Vector3.UP
@@ -706,6 +783,7 @@ func _unhandled_input(event: InputEvent) -> void:
                 if machine_index < buildable.size():
                     selected_machine = buildable[machine_index]
                 _update_hologram_size()
+                _refresh_build_palette()
                 return
             var slot := -1
             if event.keycode >= KEY_1 and event.keycode <= KEY_9:
@@ -718,6 +796,7 @@ func _unhandled_input(event: InputEvent) -> void:
                 machine_index = idx
                 selected_machine = buildable[idx]
                 _update_hologram_size()
+                _refresh_build_palette()
                 return
         if event.keycode == KEY_F5:
             var net := _network()

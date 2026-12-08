@@ -23,6 +23,7 @@ func _init() -> void:
     _test_filter()
     _test_serialize()
     _test_belt_ports()
+    _test_build_palette()
     _finish()
 
 func _test_splitter() -> void:
@@ -109,6 +110,20 @@ func _test_belt_ports() -> void:
     _check(s.queues[1].get(Materials.IRON, 0) == 2, "belt disturbed other splitter port")
     s.queue_free()
     belt.queue_free()
+
+func _test_build_palette() -> void:
+    var p = get_first_node_in_group("player")
+    _check(p != null, "no player for palette test")
+    if p == null:
+        return
+    p.build_page = 0
+    p._refresh_build_palette()
+    _check(p.build_palette != null, "build palette not created")
+    var found := false
+    for c in p.build_palette_list.get_children():
+        if c is Label and "Splitter" in c.text:
+            found = true
+    _check(found, "splitter missing from build palette")
 
 func _finish() -> void:
     if _failures.is_empty():

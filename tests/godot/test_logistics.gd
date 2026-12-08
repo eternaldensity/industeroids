@@ -1,0 +1,119 @@
+extends SceneTree
+# Logistics machine smoke test. Run with:
+#   godot --headless --path <repo> --script res://tests/godot/test_logistics.gd
+# Prints LOGISTICS_OK on success or FAIL: <reason> on failure.
+
+const Materials = preload("res://game/factory/materials.gd")
+
+var _failures: Array[String] = []
+
+func _check(cond: bool, reason: String) -> void:
+    if not cond:
+        _failures.append(reason)
+
+func _init() -> void:
+    # Boot the main scene like the single-player harness so the tree and
+    # autoloads are fully initialized before adding test machines.
+    var inst = load("res://game/main.tscn").instantiate()
+    get_root().add_child(inst)
+    for _i in range(5):
+        await process_frame
+    _test_splitter()
+    _test_merger()
+    _test_filter()
+    _test_serialize()
+    _test_belt_ports()
+    _finish()
+
+func _test_splitter() -> void:
+    var Splitter = load("res://game/factory/splitter.gd")
+    var s = Splitter.new()
+    print("splitter new")
+    get_root().add_child(s)
+    print("splitter added, queues=", s.queues.size())
+    _check(s.add_input(Materials.IRON, 4), "splitter rejected input")
+    print("splitter input")
+    _check(s.queues[0].get(Materials.IRON, 0) == 2, "splitter A not 2")
+    _check(s.queues[1].get(Materials.IRON, 0) == 2, "splitter B not 2")
+    var left: Vector3 = s.global_position + Vector3(-1.35, 0.1, 0)
+    var right: Vector3 = s.global_position + Vector3(1.35, 0.1, 0)
+    _check(s.pull_one_for(left) == Materials.IRON, "splitter left pull wrong")
+    _check(s.queues[0].get(Materials.IRON, 0) == 1, "splitter left drained wrong port")
+    _check(s.queues[1].get(Materials.IRON, 0) == 2, "splitter left touched port B")
+    _check(s.pull_one_for(right) == Materials.IRON, "splitter right pull wrong")
+    _check(s.queues[1].get(Materials.IRON, 0) == 1, "splitter right drained wrong port")
+    s.queue_free()
+
+func _test_merger() -> void:
+    var Merger = load("res://game/factory/merger.gd")
+    var m = Merger.new()
+    get_root().add_child(m)
+    _check(m.add_input(Materials.IRON, 2), "merger rejected iron")
+    _check(m.add_input(Materials.ICE, 1), "merger rejected ice")
+    _check(m.get_output() == 3, "merger total wrong")
+    _check(m.pull_one() == Materials.IRON, "merger did not drain FIFO")
+    _check(m.pull_one() == Materials.IRON, "merger second iron pull wrong")
+    _check(m.pull_one() == Materials.ICE, "merger ice pull wrong")
+    _check(m.pull_one() == -1, "merger drained empty")
+    m.queue_free()
+
+func _test_filter() -> void:
+    var Filter = load("res://game/factory/filter.gd")
+    var f = Filter.new()
+    get_root().add_child(f)
+    f.filter_mat = Materials.IRON
+    f.add_input(Materials.IRON, 3)
+    f.add_input(Materials.ICE, 2)
+    _check(f.queues[0].get(Materials.IRON, 0) == 3, "filter pass queue wrong")
+    _check(f.queues[1].get(Materials.ICE, 0) == 2, "filter rest queue wrong")
+    var left: Vector3 = f.global_position + Vector3(-1.35, 0.1, 0)
+    var right: Vector3 = f.global_position + Vector3(1.35, 0.1, 0)
+    _check(f.pull_one_for(left) == Materials.IRON, "filter pass port wrong")
+    _check(f.pull_one_for(right) == Materials.ICE, "filter rest port wrong")
+    var before: int = f.filter_mat
+    f.cycle_filter()
+    _check(f.filter_mat != before, "filter cycle did not change material")
+    f.queue_free()
+
+func _test_serialize() -> void:
+    var Splitter = load("res://game/factory/splitter.gd")
+    var a = Splitter.new()
+    get_root().add_child(a)
+    a.add_input(Materials.IRON, 2)
+    a.add_input(Materials.ICE, 3)
+    var data: Dictionary = a.serialize()
+    var b = Splitter.new()
+    get_root().add_child(b)
+    b.restore(data)
+    _check(b.get_output() == a.get_output(), "serialize round trip total mismatch")
+    _check(b.get_output_items().get(Materials.ICE, 0) == 3, "serialize round trip material mismatch")
+    a.queue_free()
+    b.queue_free()
+
+func _test_belt_ports() -> void:
+    var Splitter = load("res://game/factory/splitter.gd")
+    var Belt = load("res://game/factory/belt.gd")
+    var s = Splitter.new()
+    get_root().add_child(s)
+    # Far from any claim machine so the belt can only see this splitter.
+    s.global_position = Vector3(2000, 0, 0)
+    s.add_input(Materials.IRON, 4)
+    var belt = Belt.new()
+    get_root().add_child(belt)
+    # Belt intake (start_pos is (0,0,-2) local) sits on the splitter's left port.
+    var left: Vector3 = s.global_position + Vector3(-1.35, 0.1, 0)
+    belt.global_position = left + Vector3(0, 0, 2)
+    belt._process(0.26)
+    _check(belt.items.size() == 1, "belt did not pull from splitter")
+    _check(s.queues[0].get(Materials.IRON, 0) == 1, "belt pulled from wrong splitter port")
+    _check(s.queues[1].get(Materials.IRON, 0) == 2, "belt disturbed other splitter port")
+    s.queue_free()
+    belt.queue_free()
+
+func _finish() -> void:
+    if _failures.is_empty():
+        print("LOGISTICS_OK")
+    else:
+        for f in _failures:
+            print("FAIL: " + f)
+    quit(0)

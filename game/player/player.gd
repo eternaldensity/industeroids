@@ -463,7 +463,7 @@ func _physics_process(delta: float) -> void:
     camera.position = Vector3(0, 1.6, 0)
     camera.rotation = Vector3(pitch, 0, 0)
 
-    var ui_open := inventory_open or terminal_open or claim_open or coop_open or tech_open or achievements_open or contract_open or recipe_book_open or blueprint_panel_open or welcome_open or arrival_active
+    var ui_open := _any_ui_open()
     var input_dir := Vector2.ZERO
     if not ui_open:
         input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -537,6 +537,12 @@ func _physics_process(delta: float) -> void:
     _update_crosshair()
     _update_interact_prompt()
 
+func _any_ui_open() -> bool:
+    return inventory_open or terminal_open or claim_open or coop_open or welcome_open \
+        or tech_open or achievements_open or contract_open or recipe_book_open \
+        or blueprint_panel_open or arrival_active \
+        or (blueprint_ctrl != null and blueprint_ctrl.is_active())
+
 func _nearest_machine(max_dist: float = 5.0) -> Node:
     var near: Node = null
     var best := max_dist
@@ -558,7 +564,7 @@ func _machine_title(m: Node) -> String:
 func _update_interact_prompt() -> void:
     if interact_panel == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or blueprint_panel_open or arrival_active or (blueprint_ctrl != null and blueprint_ctrl.is_active()):
+    if _any_ui_open():
         interact_panel.visible = false
         return
     if build_mode:
@@ -589,6 +595,8 @@ func _update_interact_prompt() -> void:
         else:
             interact_label.text = "%s  ·  idle  ·  E to interact" % _machine_title(near)
             interact_label.modulate = Color(0.8, 0.85, 0.9)
+        if near.has_method("cycle_filter"):
+            interact_label.text += "  ·  [F] keep %s" % Materials.name_of(near.filter_mat)
         interact_panel.visible = true
         return
     for t in get_tree().get_nodes_in_group("terminal"):
@@ -603,7 +611,7 @@ func _update_interact_prompt() -> void:
 func _update_crosshair() -> void:
     if crosshair == null or asteroid == null:
         return
-    if inventory_open or terminal_open or claim_open or coop_open or welcome_open:
+    if _any_ui_open():
         crosshair.visible = false
         return
     crosshair.visible = true
@@ -745,6 +753,10 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.keycode == KEY_T:
             _try_terminal()
             return
+        # F: cycle a nearby filter's material
+        if event.keycode == KEY_F:
+            _try_cycle_filter()
+            return
         if event.keycode == KEY_J:
             _toggle_tech_panel()
             return
@@ -762,7 +774,7 @@ func _unhandled_input(event: InputEvent) -> void:
             _dismantle_machine()
             return
     if event is InputEventMouseButton and event.pressed:
-        if inventory_open or terminal_open or claim_open or coop_open:
+        if _any_ui_open():
             return
         # Always capture mouse on first click
         if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -923,7 +935,7 @@ func _place_machine() -> void:
 
 # ---- Timed drill ---------------------------------------------------------
 func _update_drill(delta: float) -> void:
-    if build_mode or inventory_open or terminal_open or claim_open or coop_open or welcome_open or tech_open or achievements_open or contract_open or recipe_book_open or blueprint_panel_open or arrival_active or asteroid == null:
+    if build_mode or _any_ui_open() or asteroid == null:
         drill_progress = 0.0
         _update_drill_bar()
         if tool_viewmodel != null:
@@ -1466,6 +1478,14 @@ func _on_jettison_stack() -> void:
 func _on_vent_rock() -> void:
     if inventory_panel != null:
         inventory_panel._on_vent_rock()
+
+func _try_cycle_filter() -> void:
+    var near := _nearest_machine(5.0)
+    if near != null and near.has_method("cycle_filter"):
+        near.cycle_filter()
+        _flash("Filter material: %s" % Materials.name_of(near.filter_mat))
+    else:
+        _flash("No filter nearby")
 
 func _try_terminal() -> void:
     if terminal_open:

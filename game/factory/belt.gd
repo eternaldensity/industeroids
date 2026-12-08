@@ -130,7 +130,8 @@ func _try_pull_from_machine() -> bool:
             candidates.append({"node": m, "d": d})
     candidates.sort_custom(func(a, b): return a["d"] < b["d"])
     for c in candidates:
-        var mat: int = c["node"].pull_one()
+        var node: Node = c["node"]
+        var mat: int = node.pull_one_for(belt_start_world) if node.has_method("pull_one_for") else node.pull_one()
         if mat >= 0:
             _spawn_item(mat)
             return true

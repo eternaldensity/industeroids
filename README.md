@@ -22,13 +22,14 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Alpha hardening:** [`docs/alpha_hardening.md`](docs/alpha_hardening.md) — authoritative crew economy, request validation, atomic saves, headless host
 - **Recipe book (R):** filterable catalog of all 310 recipes by machine and search
 - **Beta systems:** [`docs/beta_systems.md`](docs/beta_systems.md) — tech tree, achievements, localization, UI extraction
+- **Logistics machines:** [`docs/logistics_machines.md`](docs/logistics_machines.md) — splitter, merger, filter, port-aware belt routing
 - **Code quality audit (current):** [`docs/code_audit.md`](docs/code_audit.md) — fixed defects, structure review, repository hygiene, remaining refactors
 
 ## Repository map
 
 | Path | Contents |
 |---|---|
-| `game/` | Playable Godot 4.7.2 Alpha (player, voxel world, shader scanner, 13 machines, manifest, terminal, claim board, co-op, save v3) |
+| `game/` | Playable Godot 4.7.2 Alpha (player, voxel world, shader scanner, 90 machines, manifest, terminal, claim board, co-op, save v3) |
 | `rust/` | Native Rust GDExtension (`VoxelMesher` air-only greedy mesher via `godot-rust` / `gdext`) |
 | `docs/research/` | Market landscape, teardowns, synthesis, data benchmarks |
 | `docs/spec/` | The game specification (chapters 00–11, references; v0.2 aligned with vertical slice) |
@@ -63,6 +64,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 21 — Content production: 51 materials, 39 machines, 59 recipes, 7 claim sectors
 - [x] Stage 22 — Content expansion: 63 materials, 57 machines, 77 recipes, 5 contracts
 - [x] Stage 23 — Beta systems: tech tree, achievements, localization pipeline, claim/co-op panel extraction, 75 machines / 310 recipes
+- [x] Stage 24 — Logistics verbs: splitter, merger, filter, port-aware belt routing, distance-culled machine labels
 
 ## Quick start for tools
 

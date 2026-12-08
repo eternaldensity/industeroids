@@ -9,6 +9,7 @@ var target_machine: Node = null
 var panel: Label3D = null
 var look_range: float = 9.0
 var hidden_labels: Array[Node] = []
+var _dist_timer: float = 0.0
 
 func _ready() -> void:
     add_to_group("machine_panel")
@@ -22,9 +23,14 @@ func _ready() -> void:
     panel.no_depth_test = true
     add_child(panel)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
     _update_target()
-    _update_label_distances()
+    # Label culling/scaling is cosmetic; 10 Hz is plenty and keeps the cost
+    # off the per-frame path as machine counts grow.
+    _dist_timer += delta
+    if _dist_timer >= 0.1:
+        _dist_timer = 0.0
+        _update_label_distances()
 
 func _update_target() -> void:
     var player = get_tree().get_first_node_in_group("player")

@@ -18,7 +18,9 @@ func _ready() -> void:
     panel.font_size = 22
     panel.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     panel.fixed_size = true
-    panel.pixel_size = 0.004
+    panel.pixel_size = 0.0032
+    panel.outline_size = 8
+    panel.outline_modulate = Color(0.02, 0.03, 0.05)
     panel.visible = false
     panel.no_depth_test = true
     add_child(panel)
@@ -139,11 +141,15 @@ func _update_label_distances() -> void:
                     child.visible = false
                 else:
                     child.visible = true
+                    # Fade with distance so labels from neighbouring machines
+                    # stop competing with the one you are near.
+                    var fade := clampf((6.0 - dist) / 3.0, 0.0, 1.0)
+                    child.modulate.a = lerpf(0.15, 1.0, fade)
                     if child.fixed_size:
-                        if dist > 3.0:
-                            child.pixel_size = 0.004 * (3.0 / dist)
+                        if dist > 2.5:
+                            child.pixel_size = 0.0032 * clampf(2.5 / dist, 0.35, 1.0)
                         else:
-                            child.pixel_size = 0.004
+                            child.pixel_size = 0.0032
 
 func _hide_panel() -> void:
     if panel != null:

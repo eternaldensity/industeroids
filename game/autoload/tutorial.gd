@@ -8,14 +8,14 @@ extends Node
 const Materials = preload("res://game/factory/materials.gd")
 
 var steps: Array[Dictionary] = [
-    {"text": "0. Tier 0.5 onboarding: Press B, then 2 to place a mining rig on iron ore. Press 3 to place a belt toward the furnace. The starter generator powers both.", "done": false},
+    {"text": "0. You start with 60 cr (charter advance). Sell processed goods at the terminal (T) for more. Press B and pick Mining Rig (70 cr) on iron ore, then a Belt (10 cr) toward the furnace. The starter generator powers both.", "done": false},
     {"text": "1. Hold Q to scan. Red iron, blue ice, green copper, gold silicon.", "done": false},
     {"text": "2. Hold LMB to drill. Hardness sets the time; the bar under the crosshair fills.", "done": false},
     {"text": "3. Walk over drops to collect them. Press I to inspect cargo and vent unwanted rock.", "done": false},
     {"text": "4. Take ore to the furnace and press E. Ice + iron smelts into steel.", "done": false},
     {"text": "5. Press E again at the furnace to collect ingots, then T at the terminal to sell.", "done": false},
     {"text": "6. Build automation: B, then 2 = mining rig, 3 = belt. The starter generator powers them.", "done": false},
-    {"text": "7. Build a fabricator (B, then 6). It turns 4 steel into 2 beams.", "done": false},
+    {"text": "7. Build a Fabricator from the build palette (B, then Tab to page 2 if needed). It turns 4 steel into 2 beams.", "done": false},
     {"text": "8. Deliver 6 steel beams at the terminal (T) to complete the charter.", "done": false},
     {"text": "9. Cold Forge: build a Crusher, Arc Furnace, and Assembler. Deliver 4 frames + 6 beams at the terminal.", "done": false},
     {"text": "10. Electronics: build Wire Mill, Circuit Assembler, and Control Assembler. Deliver 2 control units + 6 circuits.", "done": false},

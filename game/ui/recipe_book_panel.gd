@@ -9,8 +9,25 @@ var scroll: ScrollContainer
 var list: VBoxContainer
 var filter_btn: OptionButton
 var search_box: LineEdit
+var sort_btn: OptionButton
 var open: bool = false
 var _filter_machine: String = "all"
+var _sort_mode: int = 0
+
+# Code-defined machines whose recipes are not in recipes.json. Shown so the
+# book is complete when filtered to them.
+const BUILTIN_RECIPES := [
+    {"id": "builtin_furnace_iron", "name": "Smelt iron ore", "machine": "furnace",
+        "inputs": {"iron_ore": 10}, "outputs": {"iron_ingot": 10}, "time_s": 6.0, "power_kw": 0.0},
+    {"id": "builtin_furnace_conc", "name": "Smelt concentrate", "machine": "furnace",
+        "inputs": {"iron_concentrate": 10}, "outputs": {"iron_ingot": 14}, "time_s": 6.0, "power_kw": 0.0},
+    {"id": "builtin_furnace_steel", "name": "Flux iron into steel", "machine": "furnace",
+        "inputs": {"iron_ore": 10, "ice": 5}, "outputs": {"steel": 8}, "time_s": 6.0, "power_kw": 0.0},
+    {"id": "builtin_furnace_steel2", "name": "Flux concentrate into steel", "machine": "furnace",
+        "inputs": {"iron_concentrate": 10, "ice": 5}, "outputs": {"steel": 10}, "time_s": 6.0, "power_kw": 0.0},
+    {"id": "builtin_fabricator_beam", "name": "Fabricate steel beam", "machine": "fabricator",
+        "inputs": {"steel": 4}, "outputs": {"steel_beam": 2}, "time_s": 4.0, "power_kw": 0.0},
+]
 
 func _init(p: Node) -> void:
     player = p
@@ -86,6 +103,13 @@ func setup() -> void:
     search_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     search_box.text_changed.connect(_on_search_changed)
     filter_row.add_child(search_box)
+    sort_btn = OptionButton.new()
+    sort_btn.custom_minimum_size = Vector2(150, 28)
+    sort_btn.add_item("Sort: machine")
+    sort_btn.add_item("Sort: name")
+    sort_btn.add_item("Sort: time")
+    sort_btn.item_selected.connect(_on_sort_changed)
+    filter_row.add_child(sort_btn)
 
     scroll = ScrollContainer.new()
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -119,68 +143,94 @@ func close() -> void:
         ui.visible = false
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+func _pretty_machine(m: String) -> String:
+    return m.replace("_", " ").capitalize()
+
 func _populate_filter() -> void:
     if filter_btn == null:
         return
     filter_btn.clear()
     filter_btn.add_item("All machines")
+    filter_btn.set_item_metadata(0, "all")
     var machines: Dictionary = {}
     for id in _cdb().recipes:
-        var r: Dictionary = _cdb().recipes[id]
-        var m := str(r.get("machine", ""))
+        var m := str(_cdb().recipes[id].get("machine", ""))
         if not m.is_empty():
             machines[m] = true
-    var _ms := machines.keys()
-    _ms.sort()
-    for m in _ms:
-        filter_btn.add_item(m)
+    for r in BUILTIN_RECIPES:
+        machines[str(r["machine"])] = true
+    var ms := machines.keys()
+    ms.sort_custom(func(a, b): return _pretty_machine(a) < _pretty_machine(b))
+    for m in ms:
+        filter_btn.add_item(_pretty_machine(m))
+        filter_btn.set_item_metadata(filter_btn.item_count - 1, m)
 
 func _set_filter_machine(machine: String) -> void:
-    _filter_machine = machine
+    _filter_machine = "all"
     if filter_btn != null:
         for i in range(filter_btn.item_count):
-            if filter_btn.get_item_text(i) == machine:
+            if str(filter_btn.get_item_metadata(i)) == machine:
                 filter_btn.select(i)
+                _filter_machine = machine
                 return
-        # machine not in list: fall back to all
-        _filter_machine = "all"
         filter_btn.select(0)
 
 func _on_filter_changed(idx: int) -> void:
-    if idx == 0:
-        _filter_machine = "all"
-    else:
-        _filter_machine = filter_btn.get_item_text(idx)
+    _filter_machine = "all" if idx == 0 else str(filter_btn.get_item_metadata(idx))
+    refresh()
+
+func _on_sort_changed(idx: int) -> void:
+    _sort_mode = idx
     refresh()
 
 func _on_search_changed(_text: String) -> void:
     refresh()
 
+func _matches(r: Dictionary, machine: String, id: String, search: String) -> bool:
+    if _filter_machine != "all" and machine != _filter_machine:
+        return false
+    if search.is_empty():
+        return true
+    var hay: String = (str(r.get("name", id)) + " " + id + " " + machine).to_lower()
+    for k in r.get("inputs", {}):
+        hay += " " + str(k)
+    for k in r.get("outputs", {}):
+        hay += " " + str(k)
+    return search in hay
+
+func _sort_entries(a: Dictionary, b: Dictionary) -> bool:
+    var ra: Dictionary = a["r"]
+    var rb: Dictionary = b["r"]
+    if _sort_mode == 1:
+        return str(ra.get("name", "")).to_lower() < str(rb.get("name", "")).to_lower()
+    if _sort_mode == 2:
+        return float(ra.get("time_s", 0.0)) < float(rb.get("time_s", 0.0))
+    var ma := _pretty_machine(str(ra.get("machine", "")))
+    var mb := _pretty_machine(str(rb.get("machine", "")))
+    if ma != mb:
+        return ma < mb
+    return str(ra.get("name", "")).to_lower() < str(rb.get("name", "")).to_lower()
+
 func refresh() -> void:
     if list == null:
         return
     for c in list.get_children():
-        c.queue_free()
+        list.remove_child(c)
+        c.free()
     var search := search_box.text.strip_edges().to_lower() if search_box != null else ""
-    var count := 0
+    var entries := []
     for id in _cdb().recipes:
         var r: Dictionary = _cdb().recipes[id]
-        var machine := str(r.get("machine", ""))
-        if _filter_machine != "all" and machine != _filter_machine:
-            continue
-        var name := str(r.get("name", id))
-        if not search.is_empty():
-            var hay: String = (name + " " + id + " " + machine).to_lower()
-            for k in r.get("inputs", {}):
-                hay += " " + str(k)
-            for k in r.get("outputs", {}):
-                hay += " " + str(k)
-            if search not in hay:
-                continue
-        _add_recipe_row(id, r)
-        count += 1
+        if _matches(r, str(r.get("machine", "")), id, search):
+            entries.append({"id": id, "r": r})
+    for r in BUILTIN_RECIPES:
+        if _matches(r, str(r["machine"]), str(r["id"]), search):
+            entries.append({"id": str(r["id"]), "r": r})
+    entries.sort_custom(_sort_entries)
+    for e in entries:
+        _add_recipe_row(str(e["id"]), e["r"])
     var footer := Label.new()
-    footer.text = "%d recipes shown" % count
+    footer.text = "%d recipes shown" % entries.size()
     footer.add_theme_font_size_override("font_size", 11)
     footer.add_theme_color_override("font_color", Color(0.5, 0.6, 0.7))
     list.add_child(footer)

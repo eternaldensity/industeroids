@@ -34,9 +34,13 @@ func _ready() -> void:
     MachineKit.add_status_light(self, Vector3(1.2, 1.8, 0.6), Color(0.1, 0.9, 0.7), Vector3(0.45, 0.72, 0.31))
     var label := Label3D.new()
     label.text = "ASSAY TERMINAL\n[T] trade"
-    label.position = Vector3(0, 1.1, 0.35)
+    # Above the terminal rather than in front of the screen: the screen mesh
+    # would otherwise occlude the text from most angles.
+    label.position = Vector3(0, 2.15, 0)
     label.font_size = 28
     label.fixed_size = true
-    label.pixel_size = 0.004
+    label.pixel_size = 0.0032
+    label.outline_size = 8
+    label.outline_modulate = Color(0.02, 0.03, 0.05)
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)

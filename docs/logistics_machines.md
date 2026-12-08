@@ -27,6 +27,8 @@ Belt Mk II reuses the Mk I belt script with a higher rate and item speed (`fast_
 
 Each logistics machine owns one item queue per output port. Belts normally pull from the nearest machine with `pull_one()`; the belt now prefers `pull_one_for(world_pos)` when the machine provides it. The machine resolves which output port is nearest to the belt intake and drains only that queue.
 
+Belts apply backpressure: an item that reaches the end waits there until a destination accepts it, and the belt refuses new items while its intake is blocked. Items never vanish at the end of a belt.
+
 This is what makes the verbs real:
 
 - Two belts anchored on opposite sides of a **Splitter** each receive their own alternating stream.

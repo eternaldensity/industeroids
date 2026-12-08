@@ -144,6 +144,11 @@ var claim_board_ui: PanelContainer
 var claim_open: bool = false
 var claim_rows: Dictionary = {}
 var claim_license_button: Button
+var hint_label: Label
+var controls_panel: PanelContainer
+var controls_open: bool = false
+var is_near_asteroid: bool = true
+var _last_hint: String = ""
 var claim_credits_label: Label
 var coop_ui: PanelContainer
 var coop_open: bool = false
@@ -210,6 +215,7 @@ var drill_bar: ProgressBar
 var initial_mass: float = 0.0
 var initial_spin: float = 0.5
 var flash_timer: float = 0.0
+var flash_duration: float = 1.5
 
 # Build mode
 var build_mode: bool = false
@@ -266,6 +272,8 @@ func _ready() -> void:
         body_basis = _surface_basis(spawn_up, yaw)
         global_transform = Transform3D(body_basis, global_position)
         camera.rotation = Vector3(pitch, 0, 0)
+    hint_label = $HUD/HintPanel/Hint if has_node("HUD/HintPanel/Hint") else null
+    _create_controls_overlay()
     _create_build_palette()
     # make HUD labels ignore mouse so clicks reach _unhandled_input
     for child in $HUD.get_children():
@@ -368,6 +376,80 @@ func _create_hologram() -> void:
     hologram.visible = false
     add_child(hologram)
     _update_hologram_arrow()
+
+func _create_controls_overlay() -> void:
+    var hud := get_node_or_null("HUD")
+    if hud == null:
+        return
+    controls_panel = PanelContainer.new()
+    controls_panel.anchor_left = 0.5
+    controls_panel.anchor_top = 0.5
+    controls_panel.anchor_right = 0.5
+    controls_panel.anchor_bottom = 0.5
+    controls_panel.offset_left = -400.0
+    controls_panel.offset_top = -220.0
+    controls_panel.offset_right = 400.0
+    controls_panel.offset_bottom = 220.0
+    controls_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.03, 0.05, 0.08, 0.97)
+    style.border_width_left = 2
+    style.border_width_top = 2
+    style.border_width_right = 2
+    style.border_width_bottom = 2
+    style.border_color = Color(0.45, 0.65, 0.85, 0.9)
+    style.corner_radius_top_left = 8
+    style.corner_radius_top_right = 8
+    style.corner_radius_bottom_left = 8
+    style.corner_radius_bottom_right = 8
+    style.content_margin_left = 18
+    style.content_margin_top = 12
+    style.content_margin_right = 18
+    style.content_margin_bottom = 12
+    controls_panel.add_theme_stylebox_override("panel", style)
+    controls_panel.visible = false
+    hud.add_child(controls_panel)
+    var vb := VBoxContainer.new()
+    vb.add_theme_constant_override("separation", 6)
+    controls_panel.add_child(vb)
+    var title := Label.new()
+    title.text = "CONTROLS"
+    title.add_theme_font_size_override("font_size", 20)
+    title.add_theme_color_override("font_color", Color(0.65, 0.85, 1.0))
+    vb.add_child(title)
+    for line in [
+        "MOVE   WASD walk · Shift sprint · Space jetpack up · Ctrl jetpack down",
+        "MINE   LMB drill · Q scan · G place charge · H detonate charges",
+        "SUIT   E deposit / collect · F configure filter or splitter · T terminal",
+        "BUILD  B build mode · 1-9/0 pick · Tab page · R rotate · LMB place · RMB cancel · X dismantle",
+        "CLAIMS M claim board · C crew / co-op · P capture blueprint · Y blueprints",
+        "LAB    J research · K achievements · L contracts · R recipe book",
+        "DATA   F5 save · F9 load · Esc close panel / release mouse · F1 controls",
+    ]:
+        var l := Label.new()
+        l.text = line
+        l.add_theme_font_size_override("font_size", 14)
+        l.add_theme_color_override("font_color", Color(0.8, 0.86, 0.92))
+        vb.add_child(l)
+
+func _update_hint_bar() -> void:
+    if hint_label == null:
+        return
+    var text := ""
+    if controls_open:
+        text = "F1 / Esc closes controls"
+    elif not is_near_asteroid:
+        text = "DRIFTING FROM ASTEROID  ·  Ctrl = jetpack down / descend  ·  Space = up  ·  F1 controls"
+    elif build_mode:
+        if selected_machine == "belt" or selected_machine == "fast_belt":
+            text = "BUILD  ·  belt intake pulls from machines within 3.5 m behind it · its front end deposits within 3 m ahead  ·  R rotate · Tab page"
+        else:
+            text = "BUILD  ·  1-9/0 pick · Tab page · R rotate · LMB place · RMB exit build  ·  F1 controls"
+    else:
+        text = "WASD move · Space/Ctrl jetpack · LMB drill · Q scan · E interact · I cargo · B build · M claims · R recipes · F1 controls"
+    if text != _last_hint:
+        _last_hint = text
+        hint_label.text = text
 
 func _create_build_palette() -> void:
     var hud := get_node_or_null("HUD")
@@ -532,6 +614,8 @@ func _physics_process(delta: float) -> void:
         up = -to_center.normalized()
         near_asteroid = dist < r + 15.0
     up_direction = up
+    is_near_asteroid = near_asteroid
+    _update_hint_bar()
 
     # parallel-transport the body basis so its Y follows the local gravity up
     # (incremental rotation avoids the reference-vector singularity at the poles)
@@ -566,16 +650,19 @@ func _physics_process(delta: float) -> void:
     tangent_vel = tangent_vel.move_toward(wish * speed, 30.0 * delta)
     velocity = tangent_vel + normal_vel
 
-    # spherical gravity toward the centre
+    # spherical gravity toward the centre; a gentle recall pull beyond the
+    # local field keeps jetpack overshoot from becoming a one-way trip
     if near_asteroid:
         velocity += -up * 9.8 * delta
+    elif asteroid != null:
+        velocity += -up * 3.5 * delta
 
     # jetpack: Space = away from the local centre of gravity, Ctrl = toward it
     var thrust := 0.0
     if not ui_open and Input.is_action_pressed("jetpack") and jetpack_fuel > 0.0:
         thrust += 1.0
     if not ui_open and Input.is_action_pressed("jetpack_down") and jetpack_fuel > 0.0:
-        thrust -= 1.0
+        thrust -= 1.25
     var eff_jet := jetpack_efficiency()
     if thrust != 0.0:
         velocity += up * thrust * JETPACK_THRUST * (1.0 + eff_jet * 0.25) * delta
@@ -620,7 +707,7 @@ func _physics_process(delta: float) -> void:
 func _any_ui_open() -> bool:
     return inventory_open or terminal_open or claim_open or coop_open or welcome_open \
         or tech_open or achievements_open or contract_open or recipe_book_open \
-        or blueprint_panel_open or arrival_active \
+        or blueprint_panel_open or arrival_active or controls_open \
         or (blueprint_ctrl != null and blueprint_ctrl.is_active())
 
 func _nearest_machine(max_dist: float = 5.0) -> Node:
@@ -679,6 +766,8 @@ func _update_interact_prompt() -> void:
             interact_label.text += "  ·  [F] keep %s" % Materials.name_of(near.filter_mat)
         elif near.has_method("cycle_ratio"):
             interact_label.text += "  ·  [F] ratio %s" % near.ratio_text()
+        if str(near.get("machine_type")) == "mining_rig":
+            interact_label.text += "  ·  bore %.1f/7.0 m  ·  r 2.2 m" % float(near.get("last_depth_m"))
         interact_panel.visible = true
         return
     for t in get_tree().get_nodes_in_group("terminal"):
@@ -709,6 +798,17 @@ func _update_crosshair() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed:
+        if event.keycode == KEY_F1:
+            controls_open = not controls_open
+            if controls_panel != null:
+                controls_panel.visible = controls_open
+            return
+        if controls_open:
+            if event.keycode == KEY_ESCAPE:
+                controls_open = false
+                if controls_panel != null:
+                    controls_panel.visible = false
+            return
         if event.keycode == KEY_C:
             _toggle_coop_panel()
             return
@@ -757,6 +857,11 @@ func _unhandled_input(event: InputEvent) -> void:
                 _close_terminal()
             return
         if event.keycode == KEY_ESCAPE:
+            if controls_open:
+                controls_open = false
+                if controls_panel != null:
+                    controls_panel.visible = false
+                return
             if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
                 Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
             else:
@@ -2333,7 +2438,8 @@ func _flash(text: String) -> void:
     if mass_flash != null:
         mass_flash.text = text
         mass_flash.modulate.a = 1.0
-        flash_timer = 1.2
+        flash_duration = 2.0
+        flash_timer = flash_duration
 
 func _update_suit(delta: float) -> void:
     suit_oxygen_s = maxf(0.0, suit_oxygen_s - delta)
@@ -2373,7 +2479,8 @@ func _flash_mass(removed_voxels: int, dt_ms: int, spin_before: float = 0.0) -> v
     var spin_pct: float = ((spin_after - spin_before) / spin_before) * 100.0 if spin_before > 0 else 0.0
     mass_flash.text = "-%.0f t  (%.2f%%)  spin %+.2f%%  %d ms" % [removed_t, pct, spin_pct, dt_ms]
     mass_flash.modulate.a = 1.0
-    flash_timer = 1.5
+    flash_duration = 1.5
+    flash_timer = flash_duration
     if spin_label != null:
         spin_label.modulate = Color(1.0, 0.85, 0.3)
     if beep_player != null:
@@ -2384,7 +2491,7 @@ func _update_flash(delta: float) -> void:
         mass_flash.modulate.a = 0.0
         return
     flash_timer -= delta
-    mass_flash.modulate.a = clampf(flash_timer / 1.5, 0.0, 1.0)
+    mass_flash.modulate.a = clampf(flash_timer / maxf(flash_duration, 0.01), 0.0, 1.0)
     if flash_timer <= 0.0:
         mass_flash.text = ""
         if spin_label != null:

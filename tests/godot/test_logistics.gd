@@ -26,6 +26,7 @@ func _init() -> void:
     _test_filter()
     _test_serialize()
     _test_belt_ports()
+    _test_belt_backpressure()
     _test_build_palette()
     _test_interest()
     _test_registry_complete()
@@ -139,6 +140,28 @@ func _test_belt_ports() -> void:
     _check(s.queues[1].get(Materials.IRON, 0) == 2, "belt disturbed other splitter port")
     s.queue_free()
     belt.queue_free()
+
+func _test_belt_backpressure() -> void:
+    var Belt = load("res://game/factory/belt.gd")
+    var Storage = load("res://game/factory/storage.gd")
+    var belt = Belt.new()
+    get_root().add_child(belt)
+    belt.global_position = Vector3(4000, 0, 0)
+    _check(belt.receive_item(Materials.IRON), "belt refused first item")
+    belt._process(5.0)
+    _check(belt.items.size() == 1, "belt dropped an undeliverable item")
+    _check(absf(float(belt.items[0]["pos"]) - belt.length) < 0.01, "belt item did not reach the end")
+    _check(belt.receive_item(Materials.ICE), "belt refused item with space behind")
+    _check(not belt.receive_item(Materials.IRON), "belt accepted item at a blocked intake")
+    var st = Storage.new()
+    get_root().add_child(st)
+    st.global_position = belt.global_position + belt.end_pos + Vector3(0, 0, 0.2)
+    for _i in range(6):
+        belt._process(1.0)
+    _check(belt.items.size() == 0, "belt did not deliver into storage")
+    _check(st.get_output() == 2, "storage did not receive both belt items")
+    belt.queue_free()
+    st.queue_free()
 
 func _test_build_palette() -> void:
     var p = get_first_node_in_group("player")

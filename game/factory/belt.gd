@@ -89,7 +89,9 @@ func _ready() -> void:
     label.position = Vector3(0, 0.5, 0)
     label.font_size = 22
     label.fixed_size = true
-    label.pixel_size = 0.004
+    label.pixel_size = 0.0032
+    label.outline_size = 8
+    label.outline_modulate = Color(0.02, 0.03, 0.05)
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
 
@@ -106,24 +108,28 @@ func _process(delta: float) -> void:
         if not _try_pull_from_machine():
             break
 
-    # move items
+    # Move items front-first, enforcing spacing. The front item stays on the
+    # belt if nothing accepts it (backpressure) instead of vanishing.
     var item_speed: float = item_speed_base * speed_mult
-    var to_remove: Array[int] = []
     for i in range(items.size()):
         var item: Dictionary = items[i]
-        item.pos += item_speed * delta
+        var max_pos: float = length if i == 0 else float(items[i - 1].get("pos", 0.0)) - ITEM_SPACING
+        max_pos = maxf(max_pos, 0.0)
+        item.pos = minf(float(item.pos) + item_speed * delta, max_pos)
         var mesh: MeshInstance3D = item.mesh
         mesh.position = start_pos + direction * item.pos
         mesh.rotation.y += delta * 0.9
-        if item.pos >= length:
-            to_remove.append(i)
-    for i in range(to_remove.size() - 1, -1, -1):
-        var idx: int = to_remove[i]
-        var item: Dictionary = items[idx]
-        var mesh: MeshInstance3D = item.mesh
-        mesh.queue_free()
-        items.remove_at(idx)
-        _deposit_into_machine(int(item.get("mat", 1)))
+    var guard := 0
+    while items.size() > 0 and guard < 8:
+        guard += 1
+        var front: Dictionary = items[0]
+        if float(front.get("pos", 0.0)) < length - 0.01:
+            break
+        if not _deposit_into_machine(int(front.get("mat", 1))):
+            break
+        var fmesh: MeshInstance3D = front.mesh
+        fmesh.queue_free()
+        items.remove_at(0)
 
 func _try_pull_from_machine() -> bool:
     var belt_start_world := global_position + start_pos
@@ -143,7 +149,7 @@ func _try_pull_from_machine() -> bool:
             return true
     return false
 
-func _deposit_into_machine(mat: int) -> void:
+func _deposit_into_machine(mat: int) -> bool:
     var belt_end_world := global_position + end_pos
     var best: Node = null
     var best_dist: float = 3.0
@@ -157,8 +163,7 @@ func _deposit_into_machine(mat: int) -> void:
             best_dist = d
             best = f
     if best != null:
-        best.add_input(mat, 1)
-        return
+        return bool(best.add_input(mat, 1))
     var best_belt: Node = null
     var best_belt_dist: float = 2.0
     for b in get_tree().get_nodes_in_group("belt"):
@@ -169,10 +174,15 @@ func _deposit_into_machine(mat: int) -> void:
             best_belt_dist = d
             best_belt = b
     if best_belt != null and best_belt.has_method("receive_item"):
-        best_belt.receive_item(mat)
+        return bool(best_belt.receive_item(mat))
+    return false
 
-func receive_item(mat: int = 1) -> void:
+func receive_item(mat: int = 1) -> bool:
+    # Refuse when the tail is still at the intake: the belt is backed up.
+    if items.size() > 0 and float(items[items.size() - 1].get("pos", 0.0)) < ITEM_SPACING:
+        return false
     _spawn_item(mat)
+    return true
 
 # ---- visual sync for co-op clients --------------------------------------
 func get_sync_items() -> Array:

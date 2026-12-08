@@ -7,10 +7,14 @@ const MachineKit = preload("res://game/factory/machine_kit.gd")
 # Mining rig: autonomously removes ore voxels beneath it and exposes output.
 # Needs a generator within range; a belt nearby pulls the output.
 
+const REACH_M: float = 7.0
+const BORE_RADIUS_M: float = 2.2
+
 var machine_type: String = "mining_rig"
 var power_required: float = 25.0
 var mine_rate: float = 1.0  # voxels per second
 var output: Dictionary = {}  # material id -> units
+var last_depth_m: float = 0.0
 
 var _timer: float = 0.0
 var _anim_time: float = 0.0
@@ -51,7 +55,9 @@ func _ready() -> void:
     label.position = Vector3(0, 1.5, 0)
     label.font_size = 26
     label.fixed_size = true
-    label.pixel_size = 0.004
+    label.pixel_size = 0.0032
+    label.outline_size = 8
+    label.outline_modulate = Color(0.02, 0.03, 0.05)
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(label)
     MachineKit.add_base(self, Vector3(2, 2, 2), Color(0.15, 0.16, 0.18))
@@ -85,18 +91,20 @@ func _has_power() -> bool:
 func _mine_one() -> void:
     if asteroid == null:
         return
-    # scan downward for the first solid voxel within 6 m, then drill there
+    # scan downward for the first solid voxel within REACH_M, then drill there
     var base := global_position + Vector3(0, -1.4, 0)
     var target := Vector3.ZERO
     var found := false
-    for i in range(14):
+    for i in range(int(REACH_M / 0.5)):
         var p := base + Vector3(0, -0.5 * i, 0)
         var v := Vector3i(int(floor(p.x)), int(floor(p.y)), int(floor(p.z)))
         if asteroid.get_voxel(v.x, v.y, v.z) != 0:
             target = Vector3(v.x + 0.5, v.y + 0.5, v.z + 0.5)
+            last_depth_m = (i + 1) * 0.5
             found = true
             break
     if not found:
+        last_depth_m = REACH_M
         return
     var removed: int = asteroid.drill_sphere(target, 2.2)
     if removed <= 0:
@@ -143,7 +151,8 @@ func _update_label(state: String) -> void:
     var total := 0
     for mat in output:
         total += output[mat]
-    label.text = "Mining Rig\n%s  ·  out %d" % [state, total]
+    label.text = "Mining Rig\n%s  ·  out %d\nbore %.1f / %.0f m  ·  r %.1f m" % [
+        state, total, last_depth_m, REACH_M, BORE_RADIUS_M]
 func set_highlight(on: bool) -> void:
     for c in get_children():
         if c is MeshInstance3D:

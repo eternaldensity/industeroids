@@ -28,6 +28,8 @@ func _init() -> void:
     _test_belt_ports()
     _test_build_palette()
     _test_interest()
+    _test_registry_complete()
+    _test_drone_carrier()
     _finish()
 
 func _test_splitter() -> void:
@@ -151,6 +153,37 @@ func _test_build_palette() -> void:
         if c is Label and "Splitter" in c.text:
             found = true
     _check(found, "splitter missing from build palette")
+
+func _test_drone_carrier() -> void:
+    var Carrier = load("res://game/factory/drone_carrier.gd")
+    var Generator = load("res://game/factory/generator.gd")
+    var Pickup = load("res://game/world/pickup.gd")
+    var c = Carrier.new()
+    get_root().add_child(c)
+    c.global_position = Vector3(3000, 0, 0)
+    var g = Generator.new()
+    get_root().add_child(g)
+    g.global_position = Vector3(3000, 0, 0)
+    var pk = Pickup.new()
+    pk.setup(Materials.IRON, 3)
+    get_root().add_child(pk)
+    pk.global_position = Vector3(3004, 0, 0)
+    c.launch_timer = 0.0
+    c._process(0.1)
+    _check(c.drones.size() == 1, "carrier did not launch a drone")
+    c._process(1.0)
+    c._process(1.0)
+    _check(c.items.get(Materials.IRON, 0) == 3, "carrier did not collect the pickup")
+    c.queue_free()
+    g.queue_free()
+
+func _test_registry_complete() -> void:
+    var R = preload("res://game/factory/machine_registry.gd")
+    var missing := []
+    for m in R.ORDER:
+        if not R.COSTS.has(m) or not R.SIZES.has(m) or not R.SCENES.has(m):
+            missing.append(m)
+    _check(missing.is_empty(), "registry incomplete: %s" % str(missing))
 
 func _test_interest() -> void:
     _check(NetworkInterest.in_range(Vector3.ZERO, Vector3.ZERO, 10.0), "interest zero target should pass")

@@ -29,7 +29,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 
 | Path | Contents |
 |---|---|
-| `game/` | Playable Godot 4.7.2 Alpha (player, voxel world, shader scanner, 90 machines, manifest, terminal, claim board, co-op, save v3) |
+| `game/` | Playable Godot 4.7.2 Alpha (player, voxel world, shader scanner, 92 machines, manifest, terminal, claim board, co-op, save v3) |
 | `rust/` | Native Rust GDExtension (`VoxelMesher` air-only greedy mesher via `godot-rust` / `gdext`) |
 | `docs/research/` | Market landscape, teardowns, synthesis, data benchmarks |
 | `docs/spec/` | The game specification (chapters 00–11, references; v0.2 aligned with vertical slice) |
@@ -66,6 +66,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 23 — Beta systems: tech tree, achievements, localization pipeline, claim/co-op panel extraction, 75 machines / 310 recipes
 - [x] Stage 24 — Logistics verbs: splitter, merger, filter, port-aware belt routing, distance-culled machine labels
 - [x] Stage 25 — Logistics depth: splitter ratio modes, Belt Mk II, interest-helper extraction, build palette
+- [x] Stage 26 — Drone Carrier machine (mechanic tech), complete machine pricing, registry integrity test
 
 ## Quick start for tools
 

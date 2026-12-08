@@ -549,6 +549,23 @@
         "cargo_cap": 10.0
       }
     },
+    "mech_drone_carrier": {
+      "name": "Drone Carrier",
+      "description": "Autonomous drones collect nearby ore drops into a buffer.",
+      "cost": {
+        "science_pack": 4
+      },
+      "prereqs": [
+        "nav"
+      ],
+      "unlocks": [
+        "drone_carrier"
+      ],
+      "category": "automation",
+      "bonus": {
+        "belt_speed": 0.05
+      }
+    },
     "nav": {
       "name": "Navigation",
       "description": "Nav and comms assembly.",

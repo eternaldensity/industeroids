@@ -15,8 +15,9 @@ The progression analysis ([`progression_analysis.md`](progression_analysis.md) �
 | **Splitter** | One input stream, two output streams, configurable ratio | A, B (left/right) | 45 cr |
 | **Merger** | Many input streams, one output stream | OUT | 35 cr |
 | **Filter** | Separate one material from everything else | PASS, REST | 55 cr |
+| **Drone Carrier** | Drones collect nearby dropped ore into a buffer | – | 140 cr |
 
-All four are unlocked by the auto-granted `starter` tech and appear in the build palette after the belt.
+The first four are unlocked by the auto-granted `starter` tech and appear in the build palette after the belt. The Drone Carrier is unlocked by the `mech_drone_carrier` tech (4 science packs, requires Navigation).
 
 The splitter starts at a 1:1 ratio. Press `F` near it to cycle 1:1 → 2:1 → 1:2 → 3:1 → 1:3. The ratio is persisted in the machine's serialized state.
 
@@ -57,6 +58,18 @@ godot --headless --path <repo> --script res://tests/godot/test_logistics.gd
 ```
 
 It prints `LOGISTICS_OK` on success.
+
+## 4b. Drone Carrier
+
+The Drone Carrier is a powered machine that launches up to two visible drones:
+
+1. A drone picks the nearest dropped ore chunk (`pickup` group) within 20 m that no other drone is already chasing.
+2. It flies to the chunk, absorbing it on arrival, and returns to the pad.
+3. On landing, the cargo enters the carrier's 200-unit buffer.
+
+The buffer exposes the standard belt/player interface (`accepts`, `add_input`, `pull_one`, `get_output`), so belts can drain it and the player can collect with `E`. Drones are host-authoritative in co-op: clients receive the buffer contents through machine state sync, while drone flight is simulated on the host.
+
+Drone movement clamps onto its target instead of stepping past it, so fast drones cannot orbit a target forever.
 
 ## 5. Co-op
 

@@ -5,7 +5,7 @@ extends RefCounted
 
 const COSTS := {
     "furnace": 40, "mining_rig": 70, "belt": 10, "storage": 20, "generator": 80,
-    "fast_belt": 25, "splitter": 45, "merger": 35, "filter": 55,
+    "fast_belt": 25, "splitter": 45, "merger": 35, "filter": 55, "drone_carrier": 140,
     "fabricator": 90, "crusher": 60, "arc_furnace": 150, "assembler": 120, "sinter_press": 50,
     "wire_mill": 70, "circuit_assembler": 110, "control_assembler": 160,
     "glass_kiln": 70,
@@ -34,6 +34,26 @@ const COSTS := {
     "ship_engine_assembler": 280,
     "ai_core_assembler": 300,
     "reactor_assembler": 360,
+    # Late content pass machines: keep every ORDER entry priced. A missing
+    # entry silently makes a machine free to build.
+    "sorter": 60, "magnetic_separator": 85, "centrifuge": 95,
+    "chemical_reactor": 130, "crystal_grower": 115, "foundry": 170,
+    "drone_dock": 120, "assembly_bay": 145,
+    "nav_assembler": 150, "comms_assembler": 150, "shield_assembler": 175,
+    "turret_assembler": 175, "hab_assembler": 165, "medbay_assembler": 185,
+    "solar_array_assembler": 175, "fusion_assembler": 270,
+    "quantum_assembler": 310, "antimatter_assembler": 350,
+    "refinery": 130, "electrorefinery": 150, "alloy_forge": 165,
+    "ceramic_kiln": 90, "glassblower": 100, "wire_drawer": 80,
+    "circuit_etcher": 120, "control_fabricator": 145,
+    "drone_assembler": 165, "shipyard": 280, "station_assembler": 300,
+    "life_support_assembler": 220, "research_lab": 200, "quantum_lab": 320,
+    "solar_foundry": 220, "reactor_foundry": 320, "turret_foundry": 260,
+    "comms_foundry": 220,
+    "solar_panel": 90, "battery_bank": 100, "rtg": 130, "fuel_cell": 110,
+    "radiator": 70, "induction_furnace": 180, "solar_furnace": 190,
+    "fractionator": 200, "bore_rig": 220, "muncher": 120, "grinder": 110,
+    "printer": 150,
 }
 
 const ORDER: Array[String] = [
@@ -73,6 +93,7 @@ const ORDER: Array[String] = [
     "crystal_grower",
     "foundry",
     "drone_dock",
+    "drone_carrier",
     "assembly_bay",
     "nav_assembler",
     "comms_assembler",
@@ -171,6 +192,7 @@ const SIZES := {
     "crystal_grower": Vector3(2, 2, 2),
     "foundry": Vector3(2, 2, 2),
     "drone_dock": Vector3(2, 2, 2),
+    "drone_carrier": Vector3(2, 1.6, 2),
     "assembly_bay": Vector3(2, 2, 2),
     "nav_assembler": Vector3(2, 2, 2),
     "comms_assembler": Vector3(2, 2, 2),
@@ -265,6 +287,7 @@ const SCENES := {
     "crystal_grower": "res://game/factory/crystal_grower.gd",
     "foundry": "res://game/factory/foundry.gd",
     "drone_dock": "res://game/factory/drone_dock.gd",
+    "drone_carrier": "res://game/factory/drone_carrier.gd",
     "assembly_bay": "res://game/factory/assembly_bay.gd",
     "nav_assembler": "res://game/factory/nav_assembler.gd",
     "comms_assembler": "res://game/factory/comms_assembler.gd",

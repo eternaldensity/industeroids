@@ -674,6 +674,8 @@ func _update_interact_prompt() -> void:
             interact_label.modulate = Color(0.8, 0.85, 0.9)
         if near.has_method("cycle_filter"):
             interact_label.text += "  ·  [F] keep %s" % Materials.name_of(near.filter_mat)
+        elif near.has_method("cycle_ratio"):
+            interact_label.text += "  ·  [F] ratio %s" % near.ratio_text()
         interact_panel.visible = true
         return
     for t in get_tree().get_nodes_in_group("terminal"):
@@ -832,9 +834,9 @@ func _unhandled_input(event: InputEvent) -> void:
         if event.keycode == KEY_T:
             _try_terminal()
             return
-        # F: cycle a nearby filter's material
+        # F: cycle a nearby machine's configuration (filter material, splitter ratio)
         if event.keycode == KEY_F:
-            _try_cycle_filter()
+            _try_cycle_config()
             return
         if event.keycode == KEY_J:
             _toggle_tech_panel()
@@ -1558,13 +1560,19 @@ func _on_vent_rock() -> void:
     if inventory_panel != null:
         inventory_panel._on_vent_rock()
 
-func _try_cycle_filter() -> void:
+func _try_cycle_config() -> void:
     var near := _nearest_machine(5.0)
-    if near != null and near.has_method("cycle_filter"):
+    if near == null:
+        _flash("No configurable machine nearby")
+        return
+    if near.has_method("cycle_filter"):
         near.cycle_filter()
         _flash("Filter material: %s" % Materials.name_of(near.filter_mat))
+    elif near.has_method("cycle_ratio"):
+        near.cycle_ratio()
+        _flash("Splitter ratio: %s" % near.ratio_text())
     else:
-        _flash("No filter nearby")
+        _flash("No configurable machine nearby")
 
 func _try_terminal() -> void:
     if terminal_open:

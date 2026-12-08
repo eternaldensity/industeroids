@@ -15,9 +15,11 @@ const PickupScript = preload("res://game/world/pickup.gd")
 const ChargeScript = preload("res://game/factory/charge.gd")
 const VFX = preload("res://game/world/vfx.gd")
 const CoopValidationScript = preload("res://game/autoload/coop_validation.gd")
+const NetworkInterest = preload("res://game/autoload/network_interest.gd")
 
 const DEFAULT_PORT: int = 7777
-const MAX_PLAYERS: int = 4
+# ENet's server limit excludes the host: host + up to 4 clients.
+const MAX_CLIENTS: int = 4
 const MAX_RECONNECT_ATTEMPTS: int = 5
 const RECONNECT_DELAY_S: float = 2.5
 const CONNECT_TIMEOUT_MS: int = 8000
@@ -119,7 +121,7 @@ func host_game(p: int = DEFAULT_PORT) -> bool:
         return false
     port = p
     var peer := ENetMultiplayerPeer.new()
-    var err := peer.create_server(port, MAX_PLAYERS)
+    var err := peer.create_server(port, MAX_CLIENTS)
     if err != OK:
         _set_status("Host failed (port %d)" % port)
         return false
@@ -495,12 +497,12 @@ func _sync_interest_state(peer: int, pos: Vector3) -> void:
     # Send pickups within interest radius that this peer may not have
     for pid in pickup_map:
         var pk = pickup_map[pid]
-        if is_instance_valid(pk) and pk.global_position.distance_to(pos) <= INTEREST_RADIUS_M:
+        if is_instance_valid(pk) and NetworkInterest.in_range(pk.global_position, pos, INTEREST_RADIUS_M):
             rpc_id(peer, "_pickup_spawned", pid, pk.material_id, pk.units, pk.global_position)
     # Send charges within interest radius
     for cid in charge_map:
         var ch = charge_map[cid]
-        if is_instance_valid(ch) and ch.global_position.distance_to(pos) <= INTEREST_RADIUS_M:
+        if is_instance_valid(ch) and NetworkInterest.in_range(ch.global_position, pos, INTEREST_RADIUS_M):
             rpc_id(peer, "_charge_spawned", cid, ch.global_position)
 
 func _service_reconnect(delta: float) -> void:
@@ -875,10 +877,7 @@ func _cargo_cap() -> int:
 func _peer_in_interest(peer: int, pos: Vector3) -> bool:
     if not remotes.has(peer) or not is_instance_valid(remotes[peer]):
         return true
-    var tp: Vector3 = remotes[peer].target_pos
-    if tp == Vector3.ZERO:
-        return true
-    return tp.distance_to(pos) <= INTEREST_RADIUS_M
+    return NetworkInterest.in_range(pos, remotes[peer].target_pos, INTEREST_RADIUS_M)
 
 
 func _send_peer_cargo(peer: int) -> void:
@@ -1741,22 +1740,7 @@ func _broadcast_machine_states() -> void:
         var target_pos := Vector3.ZERO
         if remotes.has(peer) and is_instance_valid(remotes[peer]):
             target_pos = remotes[peer].target_pos
-        var states := []
-        for id in machine_map:
-            var m = machine_map[id]
-            if not is_instance_valid(m):
-                continue
-            if target_pos != Vector3.ZERO and m.global_position.distance_to(target_pos) > INTEREST_RADIUS_M:
-                continue
-            if m.has_method("get_sync_items"):
-                states.append({"id": id, "belt_items": m.get_sync_items()})
-                continue
-            if not m.has_method("serialize"):
-                continue
-            var rec := {"id": id, "state": m.serialize()}
-            if "powered" in m:
-                rec["powered"] = m.powered
-            states.append(rec)
+        var states := NetworkInterest.machine_states(machine_map, target_pos, INTEREST_RADIUS_M)
         if not states.is_empty():
             _net_stats_calls += 1
             _net_stats_states += states.size()

@@ -4,6 +4,7 @@ extends SceneTree
 # Prints LOGISTICS_OK on success or FAIL: <reason> on failure.
 
 const Materials = preload("res://game/factory/materials.gd")
+const NetworkInterest = preload("res://game/autoload/network_interest.gd")
 
 var _failures: Array[String] = []
 
@@ -19,11 +20,14 @@ func _init() -> void:
     for _i in range(5):
         await process_frame
     _test_splitter()
+    _test_splitter_ratio()
+    _test_fast_belt()
     _test_merger()
     _test_filter()
     _test_serialize()
     _test_belt_ports()
     _test_build_palette()
+    _test_interest()
     _finish()
 
 func _test_splitter() -> void:
@@ -44,6 +48,29 @@ func _test_splitter() -> void:
     _check(s.pull_one_for(right) == Materials.IRON, "splitter right pull wrong")
     _check(s.queues[1].get(Materials.IRON, 0) == 1, "splitter right drained wrong port")
     s.queue_free()
+
+func _test_splitter_ratio() -> void:
+    var Splitter = load("res://game/factory/splitter.gd")
+    var s = Splitter.new()
+    get_root().add_child(s)
+    s.ratio_a = 2
+    s.ratio_b = 1
+    s._ratio_count = 0
+    s.add_input(Materials.IRON, 6)
+    _check(s.queues[0].get(Materials.IRON, 0) == 4, "2:1 splitter A not 4")
+    _check(s.queues[1].get(Materials.IRON, 0) == 2, "2:1 splitter B not 2")
+    s.cycle_ratio()
+    _check(s.ratio_text() == "1:2", "splitter ratio cycle wrong (%s)" % s.ratio_text())
+    s.queue_free()
+
+func _test_fast_belt() -> void:
+    var FastBelt = load("res://game/factory/fast_belt.gd")
+    var b = FastBelt.new()
+    get_root().add_child(b)
+    _check(absf(b.spawn_interval - 0.125) < 0.001, "fast belt interval not 0.125")
+    _check(b.rate_u_min == 480.0, "fast belt rate not 480")
+    _check(b.item_speed_base == 4.0, "fast belt item speed not 4")
+    b.queue_free()
 
 func _test_merger() -> void:
     var Merger = load("res://game/factory/merger.gd")
@@ -124,6 +151,11 @@ func _test_build_palette() -> void:
         if c is Label and "Splitter" in c.text:
             found = true
     _check(found, "splitter missing from build palette")
+
+func _test_interest() -> void:
+    _check(NetworkInterest.in_range(Vector3.ZERO, Vector3.ZERO, 10.0), "interest zero target should pass")
+    _check(NetworkInterest.in_range(Vector3.ZERO, Vector3(5, 0, 0), 10.0), "interest in range failed")
+    _check(not NetworkInterest.in_range(Vector3.ZERO, Vector3(50, 0, 0), 10.0), "interest out of range failed")
 
 func _finish() -> void:
     if _failures.is_empty():

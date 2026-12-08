@@ -5,7 +5,7 @@ extends RefCounted
 
 const COSTS := {
     "furnace": 40, "mining_rig": 70, "belt": 10, "storage": 20, "generator": 80,
-    "splitter": 45, "merger": 35, "filter": 55,
+    "fast_belt": 25, "splitter": 45, "merger": 35, "filter": 55,
     "fabricator": 90, "crusher": 60, "arc_furnace": 150, "assembler": 120, "sinter_press": 50,
     "wire_mill": 70, "circuit_assembler": 110, "control_assembler": 160,
     "glass_kiln": 70,
@@ -37,7 +37,7 @@ const COSTS := {
 }
 
 const ORDER: Array[String] = [
-    "furnace", "mining_rig", "belt", "splitter", "merger", "filter", "storage", "generator",
+    "furnace", "mining_rig", "belt", "fast_belt", "splitter", "merger", "filter", "storage", "generator",
     "fabricator", "crusher", "arc_furnace", "assembler", "sinter_press",
     "wire_mill", "circuit_assembler", "control_assembler",
     "glass_kiln",
@@ -120,6 +120,7 @@ const SIZES := {
     "furnace": Vector3(2, 2, 2),
     "mining_rig": Vector3(2, 2, 2),
     "belt": Vector3(0.6, 0.2, 4.0),
+    "fast_belt": Vector3(0.6, 0.2, 4.0),
     "splitter": Vector3(2, 1.4, 2),
     "merger": Vector3(2, 1.4, 2),
     "filter": Vector3(2, 1.4, 2),
@@ -216,6 +217,7 @@ const SCENES := {
     "storage": "res://game/factory/storage.gd",
     "generator": "res://game/factory/generator.gd",
     "belt": "res://game/factory/belt.gd",
+    "fast_belt": "res://game/factory/fast_belt.gd",
     "splitter": "res://game/factory/splitter.gd",
     "merger": "res://game/factory/merger.gd",
     "filter": "res://game/factory/filter.gd",

@@ -11,11 +11,16 @@ The progression analysis ([`progression_analysis.md`](progression_analysis.md) �
 
 | Machine | Verb | Ports | Cost |
 |---|---|---|---:|
-| **Splitter** | One input stream, two output streams | A, B (left/right) | 45 cr |
+| **Belt Mk II** | Same belt verb at double speed (480 u/min) | – | 25 cr |
+| **Splitter** | One input stream, two output streams, configurable ratio | A, B (left/right) | 45 cr |
 | **Merger** | Many input streams, one output stream | OUT | 35 cr |
 | **Filter** | Separate one material from everything else | PASS, REST | 55 cr |
 
-All three are unlocked by the auto-granted `starter` tech and appear in the build palette after the belt.
+All four are unlocked by the auto-granted `starter` tech and appear in the build palette after the belt.
+
+The splitter starts at a 1:1 ratio. Press `F` near it to cycle 1:1 → 2:1 → 1:2 → 3:1 → 1:3. The ratio is persisted in the machine's serialized state.
+
+Belt Mk II reuses the Mk I belt script with a higher rate and item speed (`fast_belt.gd`), so pull, deposit, and co-op visual sync behave identically.
 
 ## 2. Port model
 
@@ -59,6 +64,13 @@ All three machines implement `serialize()`/`restore()`, so the existing host-aut
 
 ## 6. Follow-ups
 
-- Splitters currently alternate per unit; a future ratio mode (2:1, 3:1) would let players balance lines deliberately.
 - A filter with more than two ports would allow multi-material sorting in one machine.
-- Belt throughput is still 240 u/min regardless of machine; a fast belt tier would make mergers more valuable.
+- A belt Mk III and machine-side throughput tiers would keep logistics ahead of late-game processors.
+- Ratio splitters could gain a locked mode so a build can be copied without re-cycling.
+
+## 7. Network helper extraction
+
+The pure interest logic in `NetworkManager` (range checks and per-peer machine
+state record building) now lives in `game/autoload/network_interest.gd`, the
+first slice of the recommended session/economy/factory split. It has no
+transport state and is covered by `tests/godot/test_logistics.gd`.

@@ -10,6 +10,11 @@ var machine_type: String = "belt"
 const RATE_U_MIN: float = 240.0
 const ITEM_SPACING: float = 0.5
 
+# Overridable tier parameters (fast_belt.gd raises these before _ready).
+var tier_name: String = "Mk I"
+var rate_u_min: float = RATE_U_MIN
+var item_speed_base: float = 2.0
+
 var start_pos: Vector3 = Vector3(0, 0, -2)
 var end_pos: Vector3 = Vector3(0, 0, 2)
 var length: float = 4.0
@@ -24,6 +29,7 @@ var remote_meshes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
     add_to_group("belt")
+    spawn_interval = 60.0 / maxf(rate_u_min, 1.0)
     start_pos = Vector3(0, 0, -2)
     end_pos = Vector3(0, 0, 2)
     direction = (end_pos - start_pos).normalized()
@@ -79,7 +85,7 @@ func _ready() -> void:
     arrow.rotation_degrees.x = 90.0
     add_child(arrow)
     label = Label3D.new()
-    label.text = "Belt Mk I: 240 u/min"
+    label.text = "Belt %s: %d u/min" % [tier_name, int(rate_u_min)]
     label.position = Vector3(0, 0.5, 0)
     label.font_size = 22
     label.fixed_size = true
@@ -101,7 +107,7 @@ func _process(delta: float) -> void:
             break
 
     # move items
-    var item_speed: float = 2.0 * speed_mult
+    var item_speed: float = item_speed_base * speed_mult
     var to_remove: Array[int] = []
     for i in range(items.size()):
         var item: Dictionary = items[i]

@@ -65,6 +65,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 22 — Content expansion: 63 materials, 57 machines, 77 recipes, 5 contracts
 - [x] Stage 23 — Beta systems: tech tree, achievements, localization pipeline, claim/co-op panel extraction, 75 machines / 310 recipes
 - [x] Stage 24 — Logistics verbs: splitter, merger, filter, port-aware belt routing, distance-culled machine labels
+- [x] Stage 25 — Logistics depth: splitter ratio modes, Belt Mk II, interest-helper extraction, build palette
 
 ## Quick start for tools
 

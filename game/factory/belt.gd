@@ -131,7 +131,12 @@ func _process(delta: float) -> void:
         fmesh.queue_free()
         items.remove_at(0)
 
+func _intake_blocked() -> bool:
+    return items.size() > 0 and float(items[items.size() - 1].get("pos", 0.0)) < ITEM_SPACING
+
 func _try_pull_from_machine() -> bool:
+    if _intake_blocked():
+        return false
     var belt_start_world := global_position + start_pos
     var candidates: Array[Dictionary] = []
     for m in get_tree().get_nodes_in_group("machine"):
@@ -179,7 +184,7 @@ func _deposit_into_machine(mat: int) -> bool:
 
 func receive_item(mat: int = 1) -> bool:
     # Refuse when the tail is still at the intake: the belt is backed up.
-    if items.size() > 0 and float(items[items.size() - 1].get("pos", 0.0)) < ITEM_SPACING:
+    if _intake_blocked():
         return false
     _spawn_item(mat)
     return true

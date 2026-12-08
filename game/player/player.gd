@@ -2487,6 +2487,8 @@ func _flash_mass(removed_voxels: int, dt_ms: int, spin_before: float = 0.0) -> v
         beep_player.play()
 
 func _update_flash(delta: float) -> void:
+    if mass_flash == null:
+        return
     if flash_timer <= 0.0:
         mass_flash.modulate.a = 0.0
         return

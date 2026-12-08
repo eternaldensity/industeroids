@@ -166,6 +166,8 @@ func _populate_filter() -> void:
         filter_btn.set_item_metadata(filter_btn.item_count - 1, m)
 
 func _set_filter_machine(machine: String) -> void:
+    if filter_btn != null and filter_btn.item_count == 0:
+        _populate_filter()
     _filter_machine = "all"
     if filter_btn != null:
         for i in range(filter_btn.item_count):
@@ -227,6 +229,12 @@ func refresh() -> void:
         if _matches(r, str(r["machine"]), str(r["id"]), search):
             entries.append({"id": str(r["id"]), "r": r})
     entries.sort_custom(_sort_entries)
+    if entries.is_empty():
+        var empty := Label.new()
+        empty.text = "No recipes for this machine yet." if _filter_machine != "all" else "No recipes match the search."
+        empty.add_theme_font_size_override("font_size", 13)
+        empty.add_theme_color_override("font_color", Color(0.6, 0.65, 0.72))
+        list.add_child(empty)
     for e in entries:
         _add_recipe_row(str(e["id"]), e["r"])
     var footer := Label.new()

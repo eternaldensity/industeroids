@@ -31,6 +31,12 @@ const MACHINE_STREAMS := {
     "mining_rig": "drill",
     "generator": "belt",
     "belt": "belt",
+    "solar_panel": "belt", "battery_bank": "belt", "rtg": "belt",
+    "fuel_cell": "belt", "radiator": "belt",
+    "induction_furnace": "furnace", "solar_furnace": "furnace",
+    "fractionator": "furnace", "muncher": "furnace",
+    "grinder": "furnace", "printer": "furnace",
+    "bore_rig": "drill",
 }
 
 var streams: Dictionary = {}

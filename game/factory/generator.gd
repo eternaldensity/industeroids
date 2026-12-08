@@ -5,8 +5,10 @@ const MachineKit = preload("res://game/factory/machine_kit.gd")
 # Generator: supplies power to machines within a radius (expanded by power_radius tech).
 
 var machine_type: String = "generator"
+var display_name: String = "Generator"
 var is_starter: bool = false
 var power_output: float = 120.0
+var accent_color: Color = Color(0.2, 0.9, 1.0)
 var radius: float = 16.0
 var processing: bool = true
 var powered: bool = true
@@ -17,6 +19,8 @@ var label: Label3D
 var _anim_time: float = 0.0
 
 func _ready() -> void:
+    if is_starter:
+        display_name = "Starter Generator"
     add_to_group("generator")
     add_to_group("machine")
     var mesh := MeshInstance3D.new()
@@ -32,15 +36,15 @@ func _ready() -> void:
     MachineKit.add_base(self, Vector3(2, 2, 2), Color(0.14, 0.16, 0.19))
     MachineKit.add_bolts(self, Vector3(2, 2, 2))
     MachineKit.add_stripes(self, Vector3(2, 2, 2))
-    status_light = MachineKit.add_status_light(self, Vector3(2, 2, 2), Color(0.2, 0.9, 1.0))
-    var parts := MachineKit.decorate_processor(self, "reactor_assembler", Vector3(2, 2, 2), Color(0.2, 0.85, 1.0))
+    status_light = MachineKit.add_status_light(self, Vector3(2, 2, 2), accent_color)
+    var parts := MachineKit.decorate_processor(self, "reactor_assembler", Vector3(2, 2, 2), accent_color)
     if parts.has("rotor"):
         rotor = parts["rotor"]
     if parts.has("secondary_rotor"):
         secondary_rotor = parts["secondary_rotor"]
 
     label = Label3D.new()
-    label.text = ("Starter Generator\n120 kW" if is_starter else "Generator\n120 kW")
+    label.text = "%s\n%.0f kW" % [display_name, get_power()]
     label.position = Vector3(0, 2.15, 0)
     label.font_size = 26
     label.fixed_size = true
@@ -54,8 +58,7 @@ func _process(delta: float) -> void:
     _anim_time += delta
     MachineKit.animate_machine(self, delta, _anim_time)
     if label != null:
-        var title := "Starter Generator" if is_starter else "Generator"
-        label.text = "%s\n%.0f kW" % [title, get_power()]
+        label.text = "%s\n%.0f kW" % [display_name, get_power()]
 
 func get_power() -> float:
     var tt := get_node_or_null("/root/TechTree")

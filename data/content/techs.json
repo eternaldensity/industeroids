@@ -37,7 +37,8 @@
       "prereqs": [],
       "unlocks": [
         "refinery",
-        "electrorefinery"
+        "electrorefinery",
+        "induction_furnace"
       ],
       "category": "metallurgy",
       "bonus": {
@@ -126,7 +127,8 @@
       ],
       "unlocks": [
         "magnetic_separator",
-        "centrifuge"
+        "centrifuge",
+        "fractionator"
       ],
       "category": "automation",
       "bonus": {
@@ -251,7 +253,9 @@
       ],
       "unlocks": [
         "motor_assembler",
-        "battery_assembler"
+        "battery_assembler",
+        "battery_bank",
+        "fuel_cell"
       ],
       "category": "automation",
       "bonus": {
@@ -305,7 +309,8 @@
       ],
       "unlocks": [
         "radiator_assembler",
-        "heat_pipe_press"
+        "heat_pipe_press",
+        "radiator"
       ],
       "category": "power",
       "bonus": {
@@ -325,7 +330,9 @@
       "unlocks": [
         "solar_assembler",
         "solar_array_assembler",
-        "solar_foundry"
+        "solar_foundry",
+        "solar_panel",
+        "solar_furnace"
       ],
       "category": "power",
       "bonus": {
@@ -361,7 +368,8 @@
       ],
       "unlocks": [
         "drill_head_fabricator",
-        "mining_head_fabricator"
+        "mining_head_fabricator",
+        "bore_rig"
       ],
       "category": "automation",
       "bonus": {
@@ -378,7 +386,10 @@
         "drilling"
       ],
       "unlocks": [
-        "fabricator_head_fabricator"
+        "fabricator_head_fabricator",
+        "muncher",
+        "grinder",
+        "printer"
       ],
       "category": "automation",
       "bonus": {
@@ -450,7 +461,8 @@
       ],
       "unlocks": [
         "reactor_assembler",
-        "reactor_foundry"
+        "reactor_foundry",
+        "rtg"
       ],
       "category": "power",
       "bonus": {

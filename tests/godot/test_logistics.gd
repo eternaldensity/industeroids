@@ -28,6 +28,7 @@ func _init() -> void:
     _test_belt_ports()
     _test_belt_backpressure()
     _test_build_palette()
+    _test_recipe_book()
     _test_interest()
     _test_registry_complete()
     _test_drone_carrier()
@@ -206,7 +207,41 @@ func _test_registry_complete() -> void:
     for m in R.ORDER:
         if not R.COSTS.has(m) or not R.SIZES.has(m) or not R.SCENES.has(m):
             missing.append(m)
+        elif not ResourceLoader.exists(str(R.SCENES[m])):
+            missing.append(m + " (no scene file)")
     _check(missing.is_empty(), "registry incomplete: %s" % str(missing))
+    var tt = get_root().get_node_or_null("TechTree")
+    var locked := []
+    if tt != null:
+        for m in R.ORDER:
+            if tt.machine_tech(m) == "":
+                locked.append(m)
+    _check(locked.is_empty(), "machines with no unlocking tech: %s" % str(locked))
+
+func _test_recipe_book() -> void:
+    var p = get_first_node_in_group("player")
+    _check(p != null, "no player for recipe book test")
+    if p == null:
+        return
+    var rb = p.recipe_book_panel
+    _check(rb != null, "no recipe book panel")
+    if rb == null:
+        return
+    rb._populate_filter()
+    var cdb = get_root().get_node_or_null("ContentDB")
+    var checked := 0
+    for id in cdb.recipes:
+        var m := str(cdb.recipes[id].get("machine", ""))
+        if m.is_empty():
+            continue
+        rb._set_filter_machine(m)
+        _check(rb._filter_machine == m, "recipe filter did not select " + m)
+        checked += 1
+    _check(checked > 0, "no recipe machines checked")
+    rb._set_filter_machine("furnace")
+    _check(rb._filter_machine == "furnace", "furnace builtin filter not selectable")
+    rb._set_filter_machine("mining_rig")
+    _check(rb._filter_machine == "all", "machine without recipes should fall back to all")
 
 func _test_interest() -> void:
     _check(NetworkInterest.in_range(Vector3.ZERO, Vector3.ZERO, 10.0), "interest zero target should pass")

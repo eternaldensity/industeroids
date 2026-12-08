@@ -71,6 +71,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 26 — Drone Carrier machine (mechanic tech), complete machine pricing, registry integrity test
 - [x] Stage 27 — Sector license ladder (D→A) with charter marks; AI Holdings with upkeep, condition, and shipments
 - [x] Stage 28 — QoL pass: label readability/fading, recipe book filters and sorting, belt backpressure, mining rig telemetry, contextual hints and F1 controls
+- [x] Stage 29 — Follow-up audit: implemented 12 missing machine scripts, tech-unlocked them, fixed belt intake backpressure, `grind_copper`, holding iteration, flash guard
 
 ## Quick start for tools
 

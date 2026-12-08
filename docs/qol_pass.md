@@ -41,3 +41,15 @@
 - `F1` opens a grouped controls overlay (movement, mining, suit, building, claims, lab, data).
 - Jetpacking beyond the local gravity field now applies a gentle recall pull (3.5 m/s²) toward the asteroid, and Ctrl descend thrust is 25% stronger, so leaving the rock is recoverable.
 - The tutorial's first step explains the 60 cr charter advance, machine costs, and earning credits at the terminal.
+
+## 7. Follow-up audit fixes
+
+After the QoL pass, a registry and data audit found:
+
+- **12 registry entries pointed at scripts that did not exist** (solar panel, battery bank, RTG, fuel cell, radiator, induction furnace, solar furnace, fractionator, bore rig, muncher, grinder, printer). Building them silently did nothing and their 13 recipes were uncraftable. All 12 scripts now exist: five generator variants and seven processor variants using their authored recipes.
+- **None of those 12 machines was unlocked by any tech**, so they could never appear in the build palette. They are now attached to Solar Power, Thermal Systems, Metallurgy, Motors & Power, Reactors, Separation, Drilling Systems, and Fabrication Systems.
+- **Belt intake ignored backpressure when pulling from a machine**; a backed-up belt could keep pulling and stack items at its start. It now refuses to pull while its intake is blocked.
+- **`grind_copper` produced iron concentrate from copper ore**; it now produces 8 copper ingots.
+- **Holding collection erased dictionary entries while iterating**; it iterates a key copy now.
+- **The center flash assumed its label always exists**; it now guards against a missing HUD node.
+- The registry integrity test now also checks that every scene path exists and that every machine is unlocked by a tech.

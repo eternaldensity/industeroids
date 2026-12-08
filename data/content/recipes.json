@@ -4347,7 +4347,7 @@
         "copper_ore": 10
       },
       "outputs": {
-        "iron_concentrate": 8
+        "copper_ingot": 8
       },
       "power_kw": 30,
       "machine": "grinder"

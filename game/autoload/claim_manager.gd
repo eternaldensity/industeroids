@@ -125,9 +125,11 @@ func collect_holding(id: String, player: Node) -> int:
     var holding: Dictionary = h
     var buf: Dictionary = holding.get("buffer", {})
     var collected := 0
-    for mat in buf:
+    # keys() is a copy: erasing from buf while iterating it is unsafe.
+    for mat in buf.keys():
         var want := int(buf[mat])
         if want <= 0:
+            buf.erase(mat)
             continue
         var space: int = player.cargo_cap() - player.cargo_units
         var take := mini(want, space)

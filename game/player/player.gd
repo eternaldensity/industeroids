@@ -115,6 +115,8 @@ var debug_drill_hold: bool = false
 var charges: int = 2
 var credits: int = 60  # charter advance
 var credits_earned: int = 0
+var sector_license: String = "D"
+var charter_marks: int = 0
 var placed_charges: Array[Node3D] = []
 var terminal_ui: PanelContainer
 var terminal_info: Label
@@ -141,6 +143,7 @@ var terminal_sell_rows: Dictionary = {}
 var claim_board_ui: PanelContainer
 var claim_open: bool = false
 var claim_rows: Dictionary = {}
+var claim_license_button: Button
 var claim_credits_label: Label
 var coop_ui: PanelContainer
 var coop_open: bool = false
@@ -1405,6 +1408,9 @@ func _on_claim_action(id: String) -> void:
     if not info["unlocked"]:
         var def: Dictionary = info["def"]
         var cost := int(def.get("unlock_cost", 0))
+        if not cm.has_license(id, self):
+            _flash("Requires Sector License %s (open the claim board to upgrade)" % cm.required_license(id))
+            return
         if cm.unlock_claim(id, self):
             _flash("Claim license acquired: %s" % def.get("name", id))
             _refresh_claim_board()
@@ -1415,6 +1421,58 @@ func _on_claim_action(id: String) -> void:
         _close_claim_board()
     else:
         _flash("Cannot travel to %s" % id)
+
+func _on_holding_action(id: String) -> void:
+    var cm := _claim_manager()
+    if cm == null:
+        return
+    var net := _network()
+    if net != null and net.is_online():
+        _flash("Holdings are managed by the host in co-op")
+        return
+    var info: Dictionary = cm.get_claim_info(id)
+    var holding: Dictionary = info.get("holding", {})
+    var claim_name := str(info["def"].get("name", id))
+    if holding.is_empty():
+        if cm.establish_holding(id, self):
+            _flash("Holding established at %s" % claim_name)
+        else:
+            _flash("Need 1 mark + 300 cr, and the claim must be visited")
+        _refresh_claim_board()
+        return
+    var cond := float(holding.get("condition", 1.0))
+    if cond < 1.0:
+        if cm.repair_holding(id, self):
+            _flash("Holding repaired at %s" % claim_name)
+        else:
+            _flash("Need %d cr to repair" % int(round((1.0 - cond) * 300.0)))
+    else:
+        var got: int = cm.collect_holding(id, self)
+        if got > 0:
+            _flash("Collected %d units from %s" % [got, claim_name])
+        else:
+            _flash("Nothing to collect (or cargo full)")
+    _refresh_claim_board()
+
+func _on_upgrade_license() -> void:
+    var cm := _claim_manager()
+    if cm == null:
+        return
+    var net := _network()
+    if net != null and net.is_online():
+        _flash("Sector licenses are managed by the host in co-op")
+        return
+    var next: String = cm.next_license_for(self)
+    if next.is_empty():
+        _flash("Sector License A is the highest tier")
+        return
+    if cm.try_upgrade_license(self):
+        _flash("Sector License upgraded to %s" % next)
+        _refresh_claim_board()
+    else:
+        var cost: Dictionary = cm.license_cost(next)
+        _flash("Need %d marks + %d cr for License %s" % [
+            int(cost.get("marks", 0)), int(cost.get("credits", 0)), next])
 
 func _toggle_coop_panel() -> void:
     if coop_open:
@@ -1763,6 +1821,7 @@ func _on_deliver_forge_contract() -> void:
     forge_complete = true
     credits += FORGE_REWARD
     credits_earned += FORGE_REWARD
+    charter_marks += 1
     if beep_player != null:
         beep_player.play()
     _update_cargo_label()
@@ -1805,6 +1864,7 @@ func _on_deliver_electronics_contract() -> void:
     electronics_complete = true
     credits += ELECTRONICS_REWARD
     credits_earned += ELECTRONICS_REWARD
+    charter_marks += 1
     if audio != null:
         audio.play_success()
     _update_cargo_label()
@@ -1836,6 +1896,7 @@ func _on_deliver_alloy_contract() -> void:
     alloy_complete = true
     credits += ALLOY_REWARD
     credits_earned += ALLOY_REWARD
+    charter_marks += 1
     if audio != null:
         audio.play_success()
     _update_cargo_label()
@@ -1879,6 +1940,7 @@ func _on_deliver_systems_contract() -> void:
     systems_complete = true
     credits += SYSTEMS_REWARD
     credits_earned += SYSTEMS_REWARD
+    charter_marks += 1
     if audio != null:
         audio.play_success()
     _update_cargo_label()
@@ -1918,6 +1980,7 @@ func _on_deliver_research_contract() -> void:
     research_complete = true
     credits += RESEARCH_REWARD
     credits_earned += RESEARCH_REWARD
+    charter_marks += 1
     if audio != null:
         audio.play_success()
     _update_cargo_label()
@@ -1948,6 +2011,7 @@ func _on_deliver_energy_contract() -> void:
     energy_complete = true
     credits += ENERGY_REWARD
     credits_earned += ENERGY_REWARD
+    charter_marks += 1
     if audio != null:
         audio.play_success()
     _update_cargo_label()
@@ -2036,6 +2100,7 @@ func _on_deliver_contract() -> void:
         contract_complete = true
         credits += CONTRACT_REWARD
         credits_earned += CONTRACT_REWARD
+        charter_marks += 1
         if audio != null:
             audio.play_success()
         elif beep_player != null:
@@ -2109,7 +2174,7 @@ func _update_progression_hud() -> void:
     if charges_label != null:
         charges_label.text = "Charges: %d   Drill Mk %d (%.1f m)" % [charges, drill_level, drill_range]
     if credits_label != null:
-        credits_label.text = "Credits: %d" % credits
+        credits_label.text = "Credits: %d   Marks: %d   License: %s" % [credits, charter_marks, sector_license]
     if contract_label != null:
         if contract_complete:
             contract_label.text = "Charter: COMPLETE  ·  +%d cr paid" % CONTRACT_REWARD

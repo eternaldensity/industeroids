@@ -46,6 +46,51 @@ func _init() -> void:
     _check(p.cargo.get(5, 0) == 4, "cargo not restored")
     _check(ast.get_voxel(5, 5, 5) == 2, "voxel edit not restored")
 
+    # Sector licenses gate claim unlocks
+    var cm2 = get_root().get_node("ClaimManager")
+    p.credits = 100000
+    p.charter_marks = 0
+    p.sector_license = "D"
+    _check(not cm2.unlock_claim("glass_cryo", p), "C-license claim unlocked without license")
+    _check(not cm2.try_upgrade_license(p), "license upgraded without marks")
+    p.charter_marks = 2
+    _check(cm2.try_upgrade_license(p), "C license upgrade failed with 2 marks")
+    _check(p.sector_license == "C", "license did not become C")
+    _check(p.charter_marks == 0, "marks not deducted")
+    _check(cm2.unlock_claim("glass_cryo", p), "C-license claim failed to unlock")
+    _check(cm2.is_unlocked("glass_cryo"), "glass_cryo not marked unlocked")
+
+    # AI Holdings: establish, produce with upkeep, collect, degrade, repair
+    cm2.states["storm_rim"] = {
+        "visited": true,
+        "composition": {2: 30.0, 3: 10.0, 11: 5.0},
+        "machines": [{}, {}, {}],
+    }
+    cm2.unlocked["storm_rim"] = true
+    p.credits = 5000
+    p.charter_marks = 1
+    _check(cm2.establish_holding("storm_rim", p), "holding not established")
+    var holding: Dictionary = cm2.states["storm_rim"]["holding"]
+    _check(bool(holding["active"]), "holding not active")
+    var credits_before: int = p.credits
+    cm2.tick_holdings(p)
+    _check(p.credits == credits_before - int(holding["upkeep"]), "holding upkeep not charged")
+    var buffered := 0
+    for k in cm2.states["storm_rim"]["holding"]["buffer"]:
+        buffered += int(cm2.states["storm_rim"]["holding"]["buffer"][k])
+    _check(buffered > 0, "holding produced nothing")
+    p.cargo = {}
+    p.cargo_units = 0
+    var collected: int = cm2.collect_holding("storm_rim", p)
+    _check(collected > 0, "holding collect returned nothing")
+    _check(p.cargo_units == collected, "holding collect cargo mismatch")
+    p.credits = 0
+    cm2.tick_holdings(p)
+    _check(float(cm2.states["storm_rim"]["holding"]["condition"]) < 1.0, "holding did not degrade when unpaid")
+    p.credits = 1000
+    _check(cm2.repair_holding("storm_rim", p), "holding repair failed")
+    _check(float(cm2.states["storm_rim"]["holding"]["condition"]) == 1.0, "holding not repaired")
+
     # Terminal sell (offline path)
     p.cargo = {5: 5}
     p.cargo_units = 5

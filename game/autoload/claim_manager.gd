@@ -12,13 +12,160 @@ const FurnaceScript = preload("res://game/factory/furnace.gd")
 const GeneratorScript = preload("res://game/factory/generator.gd")
 const Materials = preload("res://game/factory/materials.gd")
 
+const HOLDING_PERIOD_S: float = 30.0
+const HOLDING_BUFFER_CAP: int = 100
+const HOLDING_MARK_COST: int = 1
+const HOLDING_CREDIT_COST: int = 300
+
 var current_id: String = "cinder_shelf"
 var states: Dictionary = {}
 var unlocked: Dictionary = {"cinder_shelf": true}
 var busy: bool = false
+var _holding_accum: float = 0.0
 
 func _ready() -> void:
     call_deferred("_enter_initial_claim")
+
+func _process(delta: float) -> void:
+    # AI Holdings run while you are away from their claim. Host/offline only:
+    # co-op sessions keep claim progression on the host.
+    if busy:
+        return
+    var net := get_node_or_null("/root/NetworkManager")
+    if net != null and net.is_online() and not net.is_host():
+        return
+    var player := get_tree().get_first_node_in_group("player")
+    if player == null:
+        return
+    _holding_accum += delta
+    while _holding_accum >= HOLDING_PERIOD_S:
+        _holding_accum -= HOLDING_PERIOD_S
+        tick_holdings(player)
+
+func tick_holdings(player: Node) -> void:
+    for id in states.keys():
+        if id == current_id:
+            continue
+        var state: Dictionary = states[id]
+        var h: Variant = state.get("holding")
+        if not (h is Dictionary) or not bool(h.get("active", false)):
+            continue
+        var holding: Dictionary = h
+        var cond := float(holding.get("condition", 1.0))
+        var upkeep := int(holding.get("upkeep", 0))
+        if player.credits >= upkeep:
+            player.credits -= upkeep
+            if player.has_method("_update_progression_hud"):
+                player._update_progression_hud()
+        else:
+            cond = maxf(0.0, cond - 0.1)
+            holding["condition"] = cond
+        var prod: Dictionary = holding.get("production", {})
+        var buf: Dictionary = holding.get("buffer", {})
+        for mat in prod:
+            var units := int(floor(float(prod[mat]) * cond))
+            if units <= 0:
+                continue
+            buf[mat] = mini(HOLDING_BUFFER_CAP, int(buf.get(mat, 0)) + units)
+        holding["buffer"] = buf
+        state["holding"] = holding
+        states[id] = state
+
+func holding_eligible(id: String) -> bool:
+    if id == current_id or not is_unlocked(id):
+        return false
+    var state: Dictionary = states.get(id, {})
+    if not bool(state.get("visited", false)):
+        return false
+    return not (state.get("holding") is Dictionary)
+
+func establish_holding(id: String, player: Node) -> bool:
+    if player == null or not holding_eligible(id):
+        return false
+    if player.charter_marks < HOLDING_MARK_COST or player.credits < HOLDING_CREDIT_COST:
+        return false
+    var state: Dictionary = states.get(id, {})
+    var machines: Array = state.get("machines", [])
+    var machine_count := machines.size()
+    var comp: Dictionary = state.get("composition", {})
+    var ranked := []
+    for mat in comp:
+        var v := float(comp[mat])
+        if v > 0.0:
+            ranked.append({"mat": int(mat), "v": v})
+    ranked.sort_custom(func(a, b): return a["v"] > b["v"])
+    var production := {}
+    var base: int = 2 + int(machine_count / 2)
+    for i in range(mini(3, ranked.size())):
+        production[int(ranked[i]["mat"])] = base
+    if production.is_empty():
+        production[2] = base  # iron fallback
+    var upkeep := 10 + machine_count * 5
+    player.charter_marks -= HOLDING_MARK_COST
+    player.credits -= HOLDING_CREDIT_COST
+    state["holding"] = {
+        "active": true,
+        "condition": 1.0,
+        "production": production,
+        "buffer": {},
+        "upkeep": upkeep,
+        "machines": machine_count,
+    }
+    states[id] = state
+    player._update_progression_hud()
+    return true
+
+func collect_holding(id: String, player: Node) -> int:
+    if player == null:
+        return 0
+    var state: Dictionary = states.get(id, {})
+    var h: Variant = state.get("holding")
+    if not (h is Dictionary):
+        return 0
+    var holding: Dictionary = h
+    var buf: Dictionary = holding.get("buffer", {})
+    var collected := 0
+    for mat in buf:
+        var want := int(buf[mat])
+        if want <= 0:
+            continue
+        var space: int = player.cargo_cap() - player.cargo_units
+        var take := mini(want, space)
+        if take <= 0:
+            break
+        player.cargo[mat] = int(player.cargo.get(mat, 0)) + take
+        player.cargo_units += take
+        buf[mat] = want - take
+        collected += take
+        if buf[mat] <= 0:
+            buf.erase(mat)
+    holding["buffer"] = buf
+    state["holding"] = holding
+    states[id] = state
+    if collected > 0:
+        player._update_cargo_label()
+    return collected
+
+func repair_holding(id: String, player: Node) -> bool:
+    if player == null:
+        return false
+    var state: Dictionary = states.get(id, {})
+    var h: Variant = state.get("holding")
+    if not (h is Dictionary):
+        return false
+    var holding: Dictionary = h
+    var cond := float(holding.get("condition", 1.0))
+    if cond >= 1.0:
+        return false
+    var cost := int(round((1.0 - cond) * 300.0))
+    if player.credits < cost:
+        return false
+    player.credits -= cost
+    holding["condition"] = 1.0
+    state["holding"] = holding
+    states[id] = state
+    player._update_progression_hud()
+    return true
 
 func _enter_initial_claim() -> void:
     if get_tree().get_first_node_in_group("asteroid") != null:
@@ -42,6 +189,7 @@ func get_current_name() -> String:
     return str(Claims.get_def(current_id).get("name", current_id))
 
 func get_claim_info(id: String) -> Dictionary:
+    var player := get_tree().get_first_node_in_group("player")
     var def := Claims.get_def(id)
     var state: Dictionary = states.get(id, {})
     var comp: Dictionary = state.get("composition", {})
@@ -59,12 +207,50 @@ func get_claim_info(id: String) -> Dictionary:
         "visited": bool(state.get("visited", false)),
         "composition": comp,
         "mass_t": mass,
+        "license": required_license(id),
+        "license_ok": has_license(id, player),
+        "holding": state.get("holding", {}),
     }
+
+func required_license(id: String) -> String:
+    return str(Claims.get_def(id).get("license", "D"))
+
+func has_license(id: String, player: Node) -> bool:
+    if player == null:
+        return false
+    return Claims.license_rank(player.sector_license) >= Claims.license_rank(required_license(id))
+
+func next_license_for(player: Node) -> String:
+    if player == null:
+        return ""
+    return Claims.next_license(player.sector_license)
+
+func license_cost(lic: String) -> Dictionary:
+    return Claims.LICENSE_COSTS.get(lic, {})
+
+func try_upgrade_license(player: Node) -> bool:
+    if player == null:
+        return false
+    var next: String = Claims.next_license(player.sector_license)
+    if next.is_empty():
+        return false
+    var cost: Dictionary = Claims.LICENSE_COSTS.get(next, {})
+    var marks := int(cost.get("marks", 0))
+    var credits := int(cost.get("credits", 0))
+    if player.charter_marks < marks or player.credits < credits:
+        return false
+    player.charter_marks -= marks
+    player.credits -= credits
+    player.sector_license = next
+    player._update_progression_hud()
+    return true
 
 func unlock_claim(id: String, player: Node) -> bool:
     if is_unlocked(id):
         return true
     var def := Claims.get_def(id)
+    if not has_license(id, player):
+        return false
     var cost := int(def.get("unlock_cost", 0))
     if player == null or player.credits < cost:
         return false

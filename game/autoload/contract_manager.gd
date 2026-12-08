@@ -70,6 +70,7 @@ func deliver(id: String, player: Node) -> bool:
         reward = int(round(reward * (1.0 + float(tt.get_bonus("contract_reward")))))
     player.credits += reward
     player.credits_earned += reward
+    player.charter_marks += 1
     completed[id] = int(completed.get(id, 0)) + 1
     if player.has_method("_update_cargo_label"):
         player._update_cargo_label()

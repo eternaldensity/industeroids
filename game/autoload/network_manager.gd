@@ -317,7 +317,9 @@ func _hello() -> void:
         host_player.alloy_complete if host_player != null else false,
         host_player.systems_complete if host_player != null else false,
         host_player.research_complete if host_player != null else false,
-        host_player.energy_complete if host_player != null else false)
+        host_player.energy_complete if host_player != null else false,
+        host_player.charter_marks if host_player != null else 0,
+        host_player.sector_license if host_player != null else "D")
     for other in multiplayer.get_peers():
         if other != sender:
             rpc_id(other, "_peer_joined", sender)
@@ -447,6 +449,8 @@ func _try_migrate_host(snap: Dictionary) -> void:
         p.systems_complete = bool(crew.get("systems", p.systems_complete))
         p.research_complete = bool(crew.get("research", p.research_complete))
         p.energy_complete = bool(crew.get("energy", p.energy_complete))
+        p.charter_marks = int(crew.get("marks", p.charter_marks))
+        p.sector_license = str(crew.get("license", p.sector_license))
         p._update_progression_hud()
     if host_game(port):
         _start_migrate_broadcast(local_ip, port)
@@ -605,6 +609,7 @@ func _process(delta: float) -> void:
                     "forge": p.forge_complete, "electronics": p.electronics_complete,
                     "alloy": p.alloy_complete, "systems": p.systems_complete,
                     "research": p.research_complete, "energy": p.energy_complete,
+                    "marks": p.charter_marks, "license": p.sector_license,
                 }
             if not multiplayer.get_peers().is_empty():
                 rpc("_session_snapshot", snap)
@@ -891,19 +896,22 @@ func _sync_crew_state() -> void:
     if is_host():
         var sig := [p.credits, p.contract_delivered, p.contract_complete, p.forge_complete,
             p.electronics_complete, p.charges, p.drill_level, p.drill_power, p.drill_range, p.credits_earned,
-            p.alloy_complete, p.systems_complete, p.research_complete, p.energy_complete]
+            p.alloy_complete, p.systems_complete, p.research_complete, p.energy_complete,
+            p.charter_marks, p.sector_license]
         if sig != _last_crew_sig:
             _last_crew_sig = sig.duplicate()
             if not multiplayer.get_peers().is_empty():
                 rpc("_crew_state", p.credits, p.contract_delivered, p.contract_complete,
                     p.forge_complete, p.electronics_complete, p.charges,
                     p.drill_level, p.drill_power, p.drill_range, p.credits_earned,
-                    p.alloy_complete, p.systems_complete, p.research_complete, p.energy_complete)
+                    p.alloy_complete, p.systems_complete, p.research_complete, p.energy_complete,
+                    p.charter_marks, p.sector_license)
 
 @rpc("authority", "reliable")
 func _crew_state(credits: int, delivered: int, complete: bool, forge: bool, electronics: bool,
         charges: int, drill_level: int, drill_power: float, drill_range: float, earned: int,
-        alloy: bool = false, systems: bool = false, research: bool = false, energy: bool = false) -> void:
+        alloy: bool = false, systems: bool = false, research: bool = false, energy: bool = false,
+        marks: int = 0, license: String = "D") -> void:
     var p := local_player()
     if p == null:
         return
@@ -921,6 +929,8 @@ func _crew_state(credits: int, delivered: int, complete: bool, forge: bool, elec
     p.systems_complete = systems
     p.research_complete = research
     p.energy_complete = energy
+    p.charter_marks = marks
+    p.sector_license = license
     p._update_progression_hud()
     if p.terminal_open:
         p._refresh_terminal()
@@ -1031,6 +1041,7 @@ func _request_charter_delivery(amount: int, cargo_before: Dictionary, units_befo
         p.contract_complete = true
         p.credits += p.CONTRACT_REWARD
         p.credits_earned += p.CONTRACT_REWARD
+        p.charter_marks += 1
         p._update_progression_hud()
         p._flash("Crew charter complete  +%d cr" % p.CONTRACT_REWARD)
     _send_peer_cargo(sender)
@@ -1064,6 +1075,7 @@ func _request_forge_delivery(cargo_before: Dictionary, units_before: int) -> voi
     p.forge_complete = true
     p.credits += p.FORGE_REWARD
     p.credits_earned += p.FORGE_REWARD
+    p.charter_marks += 1
     p._update_progression_hud()
     p._flash("Crew Cold Forge complete  +%d cr" % p.FORGE_REWARD)
     _send_peer_cargo(sender)
@@ -1097,6 +1109,7 @@ func _request_electronics_delivery(cargo_before: Dictionary, units_before: int) 
     p.electronics_complete = true
     p.credits += p.ELECTRONICS_REWARD
     p.credits_earned += p.ELECTRONICS_REWARD
+    p.charter_marks += 1
     p._update_progression_hud()
     p._flash("Crew electronics contract complete  +%d cr" % p.ELECTRONICS_REWARD)
     _send_peer_cargo(sender)
@@ -1132,6 +1145,7 @@ func _request_alloy_delivery(cargo_before: Dictionary, units_before: int) -> voi
     p.alloy_complete = true
     p.credits += p.ALLOY_REWARD
     p.credits_earned += p.ALLOY_REWARD
+    p.charter_marks += 1
     p._update_progression_hud()
     p._flash("Crew alloy contract complete  +%d cr" % p.ALLOY_REWARD)
     _send_peer_cargo(sender)
@@ -1167,6 +1181,7 @@ func _request_systems_delivery(cargo_before: Dictionary, units_before: int) -> v
     p.systems_complete = true
     p.credits += p.SYSTEMS_REWARD
     p.credits_earned += p.SYSTEMS_REWARD
+    p.charter_marks += 1
     p._update_progression_hud()
     p._flash("Crew systems contract complete  +%d cr" % p.SYSTEMS_REWARD)
     _send_peer_cargo(sender)
@@ -1200,6 +1215,7 @@ func _request_research_delivery(cargo_before: Dictionary, units_before: int) -> 
     p.research_complete = true
     p.credits += p.RESEARCH_REWARD
     p.credits_earned += p.RESEARCH_REWARD
+    p.charter_marks += 1
     p._update_progression_hud()
     p._flash("Crew research contract complete  +%d cr" % p.RESEARCH_REWARD)
     _send_peer_cargo(sender)
@@ -1233,6 +1249,7 @@ func _request_energy_delivery(cargo_before: Dictionary, units_before: int) -> vo
     p.energy_complete = true
     p.credits += p.ENERGY_REWARD
     p.credits_earned += p.ENERGY_REWARD
+    p.charter_marks += 1
     p._update_progression_hud()
     p._flash("Crew energy contract complete  +%d cr" % p.ENERGY_REWARD)
     _send_peer_cargo(sender)

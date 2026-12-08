@@ -23,6 +23,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - **Recipe book (R):** filterable catalog of every recipe by machine and search
 - **Beta systems:** [`docs/beta_systems.md`](docs/beta_systems.md) — tech tree, achievements, localization, UI extraction
 - **Logistics machines:** [`docs/logistics_machines.md`](docs/logistics_machines.md) — splitter, merger, filter, port-aware belt routing
+- **Sector licenses and holdings:** [`docs/sector_licenses_and_holdings.md`](docs/sector_licenses_and_holdings.md) — D→A license ladder, charter marks, AI Holdings with upkeep
 - **Code quality audit (current):** [`docs/code_audit.md`](docs/code_audit.md) — fixed defects, structure review, repository hygiene, remaining refactors
 
 ## Repository map
@@ -67,6 +68,7 @@ Design research and specification for an ambitious **3D first-person asteroid mi
 - [x] Stage 24 — Logistics verbs: splitter, merger, filter, port-aware belt routing, distance-culled machine labels
 - [x] Stage 25 — Logistics depth: splitter ratio modes, Belt Mk II, interest-helper extraction, build palette
 - [x] Stage 26 — Drone Carrier machine (mechanic tech), complete machine pricing, registry integrity test
+- [x] Stage 27 — Sector license ladder (D→A) with charter marks; AI Holdings with upkeep, condition, and shipments
 
 ## Quick start for tools
 

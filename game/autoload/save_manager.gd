@@ -35,6 +35,8 @@ func save_game(_asteroid: Node, player: Node) -> void:
         "research_complete": player.research_complete,
         "energy_complete": player.energy_complete,
         "ores_deposited": player.ores_deposited,
+        "sector_license": player.sector_license,
+        "charter_marks": player.charter_marks,
     }
     var tutorial := get_node_or_null("/root/Tutorial")
     if tutorial != null:
@@ -137,6 +139,8 @@ func load_game(_asteroid: Node, player: Node) -> bool:
     player.research_complete = bool(pdata.get("research_complete", false))
     player.energy_complete = bool(pdata.get("energy_complete", false))
     player.ores_deposited = int(pdata.get("ores_deposited", 0))
+    player.sector_license = str(pdata.get("sector_license", "D"))
+    player.charter_marks = int(pdata.get("charter_marks", 0))
     player._update_cargo_label()
     player._update_progression_hud()
 
